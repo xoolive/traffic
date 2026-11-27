@@ -185,7 +185,7 @@ class OpenSky:
     def __init__(self) -> None:
         self.rest_client = rest.REST()
         self.trino_client = trino.Trino()
-        self.JaJa = JaJa(self)
+        self.zhawdecoded = ZHAW_Decoded(self)
 
     @copy_documentation(rest.REST.states)
     def api_states(
@@ -343,15 +343,15 @@ class OpenSky:
     def history(self, start: timelike, stop: None | timelike = None, *args: ColumnExpressionArgument[bool],
         callsign=None, icao24=None, serials=None, bounds=None, departure_airport=None, arrival_airport=None,
         airport=None, time_buffer=None, cached=True, compress=False, limit=None, selected_columns=(),
-        return_flight: bool = False, method: Literal["trino", "jaja"] = "trino",
+        return_flight: bool = False, method: Literal["trino", "decoded"] = "trino",
         batch_hours: None | int = None, batch_path: None | str = None, **kwargs: Any) -> None | Flight | Traffic:
         p = {k: v for k, v in locals().items() if k not in ("self", "start", "stop", "args", "kwargs", "return_flight", "method", "batch_hours", "batch_path")} | kwargs
         if batch_hours:
             if not batch_path: raise ValueError("batch_path is required when batch_hours is set")
             stop = stop or pd.Timestamp(start) + pd.Timedelta(days=1)
             return batches(lambda s, e: self.history(s, e, *args, method=method, return_flight=return_flight, **p), start, stop, batch_hours, batch_path)
-        if method.lower() == "jaja":
-            return self.JaJa.history(start, stop, *args, return_flight=return_flight, **p)
+        if method.lower() == "decoded":
+            return self.zhawdecoded.history(start, stop, *args, return_flight=return_flight, **p)
         df = self.trino_client.history(start, stop, *args, **p)
         if df is None:
             return None
@@ -477,7 +477,19 @@ class OpenSky:
         else:
             return FlarmData(df)
 
-class JaJa():
+class ZHAW_Decoded():
+    """
+    An alternative to the default .history() method, built by decoding raw ADS-B messages (position, velocity, identification and squawk) rather than relying on pre-computed state vectors.
+    It provides access to individual decoded messages, including additional fields such as `nic` and `geominusbaro`.
+
+    The following columns available in the traditional .history() query are not provided: 'spi', 'alert', 'hour', 'lastcontact', 'last_position' and 'serials'.
+
+    The arguments 'selected_columns', 'time_buffer' and 'limit' are not supported by this method.
+
+    Query execution is likely to take longer, as additional raw tables need to be queried and decoded to build the dataset.
+
+    Developed by the ZHAW Institute of Aviation.
+    """
     def __init__(self, parent): self.parent = parent
 
     def history(
@@ -544,12 +556,10 @@ class JaJa():
         compress,
         limit,
         selected_columns,
-        max_alt=None,
-        polygon=None,
         **kwargs,
               ):
-        if selected_columns or time_buffer or limit:
-            raise NotImplementedError("selected_columns/time_buffer are not supported by method='JaJa'")
+        if selected_columns or time_buffer or limit or serials:
+            raise NotImplementedError("selected_columns/time_buffer/limit/serials are not supported by method='decoded'")
         bounds = getattr(bounds, "bounds", bounds)
         w, s, e, n = bounds or (None,) * 4
         c = lambda n, d: print(f"{n}: {len(d)}")
@@ -557,11 +567,11 @@ class JaJa():
         # Get icaos of flights that crossed rectangle---------------------------
         filters = [] if bounds is None else [PositionData4.lon > w, PositionData4.lon < e, PositionData4.lat > s, PositionData4.lat < n]
         icao24s = rd(*filters, Table=PositionData4, callsign=callsign, icao24=icao24).data.icao24.unique()
-        c("icao24s", icao24s)   
+        c("Number of icao24 codes found", icao24s)   
         # Get position data ----------------------------------------------------
         # Fetch data from PositionData4 table
         pos_data = rd(Table=PositionData4,icao24=icao24s,extra_columns=(PositionData4.lat,PositionData4.lon,PositionData4.alt,PositionData4.groundspeed,PositionData4.heading,PositionData4.surface,PositionData4.nic),).data
-        c("pos raw", pos_data) 
+        c("Number of rows after data from PositionData4 table has been added", pos_data) 
         # Convert timestamp
         pos_data["timestamp"] = pd.to_datetime(pos_data["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC")
         # Rename columns
@@ -570,10 +580,6 @@ class JaJa():
         pos_data["altitude"] = pos_data["altitude"].replace(0, pd.NA)
         # Convert units (altitude to ft, groundspeed to kts)
         pos_data["altitude"] = pos_data["altitude"] * 3.28084
-        #Altitude filter below max altitude defined:
-        if max_alt != None:
-            pos_data = pos_data[pos_data["altitude"] < max_alt]
-        c("pos alt<max", pos_data)
         # Remove duplicates in raw message
         pos_data = pos_data.drop_duplicates(subset=["rawmsg"])
         # Remove columns that are not decoded
@@ -600,7 +606,7 @@ class JaJa():
         speed_data = speed_data.dropna(subset=["groundspeed", "track", "vertical_rate", "geominusbaro"], how="all")[["timestamp", "icao24", "groundspeed", "track", "vertical_rate", "geominusbaro"]]
         # Merge speed data----------------------------------------------------------
         pos_data = pd.merge_asof(pos_data,speed_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(seconds=5),)
-        c("pos merged", pos_data)
+        c("Number of rows after data from VelocityData4 table has been added", pos_data)
         pos_data["geoaltitude"] = pos_data["altitude"] + pos_data["geominusbaro"]
         pos_data["groundspeed"] = pos_data["groundspeed_x"].combine_first(pos_data["groundspeed_y"])
         pos_data["track"] = pos_data["track_x"].combine_first(pos_data["track_y"])
@@ -613,11 +619,8 @@ class JaJa():
         # Merge rollcall (squawk) data----------------------------------------------
         pos_data = pd.merge_asof(pos_data,rollcall_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(minutes=10),)
         # --- Filter to polygon right after lat/lon are available ---
-        if polygon is not None:
-            pos_data = pos_data[contains_xy(polygon, pos_data.longitude.values, pos_data.latitude.values)]
-        elif bounds is not None:
+        if bounds is not None:
             pos_data = pos_data.query("@s < latitude < @n and @w < longitude < @e")
-        c("pos in polygon", pos_data)
         # Fetch identification (callsign) data--------------------------------------
         identification_data = rd(Table=IdentificationData4, icao24=icao24s, extra_columns=(IdentificationData4.identity,)).data
         identification_data = identification_data.rename(columns={"identity": "callsign",})
@@ -626,21 +629,8 @@ class JaJa():
         identification_data = identification_data.dropna(subset=["callsign"])[["timestamp", "icao24", "callsign"]]
         # Merge identification (callsign) data--------------------------------------
         pos_data = pd.merge_asof(pos_data,identification_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(minutes=10),)
-        # Crop to rectangle---------------------------------------------------------
-        # Function to filter each group
-        def filter_group(group):
-            # Find rows where latitude is not null
-            valid_rows = group[group["latitude"].notna()]
-            if valid_rows.empty:
-                return pd.DataFrame()  # Return empty if no valid latitude
-            # Get the time range
-            start_time = valid_rows["timestamp"].iloc[0]
-            end_time = valid_rows["timestamp"].iloc[-1]
-            # Filter rows in that time range
-            return group[(group["timestamp"] >= start_time) & (group["timestamp"] <= end_time)]
-        # Apply per group
-        pos_data = (pos_data.groupby("icao24", group_keys=False).apply(filter_group).sort_values(by=["timestamp"]))
-        return pos_data
+        valid = pos_data["timestamp"].where(pos_data["latitude"].notna()).groupby(pos_data["icao24"])
+        return pos_data[(pos_data["timestamp"] >= valid.transform("min")) & (pos_data["timestamp"] <= valid.transform("max"))].sort_values("timestamp")
 
 def batches(query, start, stop, interval=1, savepath=".", **kwargs):
     """Call query(s, e, **kwargs) per `interval`-hour chunk; one parquet per chunk, existing files skipped."""
