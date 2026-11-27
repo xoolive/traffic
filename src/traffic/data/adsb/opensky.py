@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import traceback
+import hashlib
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -27,9 +28,7 @@ from sqlalchemy.orm.attributes import InstrumentedAttribute
 from sqlalchemy.sql import ColumnExpressionArgument
 
 import pandas as pd
-from shapely.geometry import Polygon, Point
-from shapely.vectorized import contains
-from shapely import contains_xy
+from shapely.geometry import Polygon
 from functools import partial
 
 from pathlib import Path
@@ -346,10 +345,12 @@ class OpenSky:
         return_flight: bool = False, method: Literal["trino", "decoded"] = "trino",
         batch_hours: None | int = None, batch_path: None | str = None, **kwargs: Any) -> None | Flight | Traffic:
         p = {k: v for k, v in locals().items() if k not in ("self", "start", "stop", "args", "kwargs", "return_flight", "method", "batch_hours", "batch_path")} | kwargs
+        m = method.lower()
+        if m not in ("trino", "decoded"): raise ValueError(f"method must be 'trino' or 'decoded', got {method!r}")
         if batch_hours:
             if not batch_path: raise ValueError("batch_path is required when batch_hours is set")
             stop = stop or pd.Timestamp(start) + pd.Timedelta(days=1)
-            return batches(lambda s, e: self.history(s, e, *args, method=method, return_flight=return_flight, **p), start, stop, batch_hours, batch_path)
+            return batches(lambda s, e, **k: self.history(s, e, *args, **k), start, stop, batch_hours, batch_path, method=m, return_flight=return_flight, **p)
         if method.lower() == "decoded":
             return self.zhawdecoded.history(start, stop, *args, return_flight=return_flight, **p)
         df = self.trino_client.history(start, stop, *args, **p)
@@ -566,84 +567,78 @@ class ZHAW_Decoded():
         rd = partial(self.parent.rawdata, start, stop, cached=cached, compress=compress, serials=serials,departure_airport=departure_airport, arrival_airport=arrival_airport, airport=airport)
         # Get icaos of flights that crossed rectangle---------------------------
         filters = [] if bounds is None else [PositionData4.lon > w, PositionData4.lon < e, PositionData4.lat > s, PositionData4.lat < n]
-        icao24s = rd(*filters, Table=PositionData4, callsign=callsign, icao24=icao24).data.icao24.unique()
-        c("Number of icao24 codes found", icao24s)   
-        # Get position data ----------------------------------------------------
-        # Fetch data from PositionData4 table
-        pos_data = rd(Table=PositionData4,icao24=icao24s,extra_columns=(PositionData4.lat,PositionData4.lon,PositionData4.alt,PositionData4.groundspeed,PositionData4.heading,PositionData4.surface,PositionData4.nic),).data
-        c("Number of rows after data from PositionData4 table has been added", pos_data) 
-        # Convert timestamp
-        pos_data["timestamp"] = pd.to_datetime(pos_data["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC")
-        # Rename columns
-        pos_data = pos_data.rename(columns={"lat": "latitude","lon": "longitude","surface": "onground","alt": "altitude","heading": "track",})
-        # # Where altitude is 0, replace with nan
-        pos_data["altitude"] = pos_data["altitude"].replace(0, pd.NA)
-        # Convert units (altitude to ft, groundspeed to kts)
-        pos_data["altitude"] = pos_data["altitude"] * 3.28084
-        # Remove duplicates in raw message
-        pos_data = pos_data.drop_duplicates(subset=["rawmsg"])
-        # Remove columns that are not decoded
-        pos_data = pos_data.dropna(subset=["latitude", "longitude", "groundspeed", "track", "altitude", "nic"],how="all",)[["timestamp","icao24","latitude","longitude","groundspeed","track","onground","altitude","nic",]]
-        # Get speed data------------------------------------------------------------
-        # Fetch data from VelocityData4 table
-        speed_data = rd(Table=VelocityData4,icao24=icao24s,extra_columns=(VelocityData4.velocity,VelocityData4.heading,VelocityData4.vertrate,),).data
-        # Convert timestamp
-        speed_data["timestamp"] = pd.to_datetime(speed_data["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC")
-        # Rename columns
-        speed_data = speed_data.rename(columns={"velocity": "groundspeed","heading": "track","vertrate": "vertical_rate",})
-        # Drop duplicates
-        speed_data = speed_data.drop_duplicates(subset=["rawmsg"])
-        # Convert units (groundspeed to kts, vertical rate to ft/min)
-        speed_data["groundspeed"] = speed_data["groundspeed"] * 1.94384
-        speed_data["vertical_rate"] = speed_data["vertical_rate"] * 196.850394
-        # Extract geo-baro difference
-        diff_binary = (speed_data["rawmsg"].str[-20:-6].apply(lambda x: bin(int(x, 16))[2:].zfill(len(x) * 4)))
-        speed_data["s_diff_alt"] = diff_binary.str[-8]
-        speed_data["geominusbaro"] = diff_binary.str[-7:]
-        speed_data["geominusbaro"] = (speed_data["geominusbaro"].apply(lambda x: int(x, 2)) - 1) * 25
-        speed_data.loc[speed_data["s_diff_alt"] == "1", "geominusbaro"] = -speed_data.loc[speed_data["s_diff_alt"] == "1", "geominusbaro"]
-        # Remove columns that are not decoded
-        speed_data = speed_data.dropna(subset=["groundspeed", "track", "vertical_rate", "geominusbaro"], how="all")[["timestamp", "icao24", "groundspeed", "track", "vertical_rate", "geominusbaro"]]
-        # Merge speed data----------------------------------------------------------
-        pos_data = pd.merge_asof(pos_data,speed_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(seconds=5),)
-        c("Number of rows after data from VelocityData4 table has been added", pos_data)
-        pos_data["geoaltitude"] = pos_data["altitude"] + pos_data["geominusbaro"]
-        pos_data["groundspeed"] = pos_data["groundspeed_x"].combine_first(pos_data["groundspeed_y"])
-        pos_data["track"] = pos_data["track_x"].combine_first(pos_data["track_y"])
-        pos_data = pos_data.drop(columns=["groundspeed_x", "groundspeed_y", "track_x", "track_y"])
-        # Fetch rollcall (squawk) data----------------------------------------------
-        rollcall_data = rd(Table=RollcallRepliesData4, icao24=icao24s, extra_columns=(RollcallRepliesData4.identity,)).data
-        rollcall_data = rollcall_data.rename(columns={"identity": "squawk",})
-        rollcall_data["timestamp"] = pd.to_datetime(rollcall_data["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC")
-        rollcall_data = rollcall_data.dropna(subset=["squawk"])[["timestamp", "icao24", "squawk"]]
-        # Merge rollcall (squawk) data----------------------------------------------
-        pos_data = pd.merge_asof(pos_data,rollcall_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(minutes=10),)
-        # --- Filter to polygon right after lat/lon are available ---
-        if bounds is not None:
-            pos_data = pos_data.query("@s < latitude < @n and @w < longitude < @e")
-        # Fetch identification (callsign) data--------------------------------------
-        identification_data = rd(Table=IdentificationData4, icao24=icao24s, extra_columns=(IdentificationData4.identity,)).data
-        identification_data = identification_data.rename(columns={"identity": "callsign",})
-        identification_data["callsign"] = identification_data["callsign"].str.replace(" ", "", regex=False)
-        identification_data["timestamp"] = pd.to_datetime(identification_data["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC")
-        identification_data = identification_data.dropna(subset=["callsign"])[["timestamp", "icao24", "callsign"]]
-        # Merge identification (callsign) data--------------------------------------
-        pos_data = pd.merge_asof(pos_data,identification_data,on="timestamp",by="icao24",direction="nearest",tolerance=pd.Timedelta(minutes=10),)
-        valid = pos_data["timestamp"].where(pos_data["latitude"].notna()).groupby(pos_data["icao24"])
-        return pos_data[(pos_data["timestamp"] >= valid.transform("min")) & (pos_data["timestamp"] <= valid.transform("max"))].sort_values("timestamp")
+        r = rd(*filters, Table=PositionData4, callsign=callsign, icao24=icao24)
+        if r is None or r.data.empty: return None
+        icao24s = r.data.icao24.unique()
+        c("Number of icao24 codes found", icao24s)
+
+        def table(Table, *cols):
+            """Rows of one raw table with a UTC timestamp, or None when it is empty."""
+            r = rd(Table=Table, icao24=icao24s, extra_columns=tuple(getattr(Table, k) for k in cols))
+            if r is None or r.data.empty: return None
+            d = r.data.drop_duplicates(subset=["icao24", "mintime", "rawmsg"])   # see point 2
+            return d.assign(timestamp=pd.to_datetime(d["mintime"], unit="s", errors="coerce").dt.tz_localize("UTC"))
+
+        def asof(df, other, cols, tol):
+            """Nearest-in-time merge; the columns are NaN when `other` is missing or empty."""
+            if other is None or other.empty: return df.assign(**dict.fromkeys(cols, float("nan")))
+            return pd.merge_asof(df, other[["timestamp", "icao24", *cols]], on="timestamp", by="icao24", direction="nearest", tolerance=tol)
+
+        # Positions: the only table whose absence returns None --------------------
+        pos = table(PositionData4, "lat", "lon", "alt", "groundspeed", "heading", "surface", "nic")
+        if pos is None: return None
+        c("Number of rows after data from PositionData4 table has been added", pos)
+        pos = pos.rename(columns={"lat": "latitude", "lon": "longitude", "surface": "onground", "alt": "altitude", "heading": "track"})
+        alt = pd.to_numeric(pos["altitude"], errors="coerce")
+        pos["altitude"] = alt.where(alt != 0) * 3.28084          # 0 -> NaN (stays float), then m to ft
+        pos = pos.dropna(subset=["latitude", "longitude", "groundspeed", "track", "altitude", "nic"], how="all")[["timestamp", "icao24", "latitude", "longitude", "groundspeed", "track", "onground", "altitude", "nic"]]
+        if pos.empty: return None
+        # Velocity: optional ------------------------------------------------------
+        sp = table(VelocityData4, "velocity", "heading", "vertrate")
+        if sp is not None:
+            sp = sp.rename(columns={"velocity": "groundspeed_v", "heading": "track_v", "vertrate": "vertical_rate"})
+            sp["groundspeed_v"] *= 1.94384
+            sp["vertical_rate"] *= 196.850394
+            bits = sp["rawmsg"].str[-20:-6].apply(lambda x: bin(int(x, 16))[2:].zfill(len(x) * 4))
+            g = bits.str[-7:].apply(lambda x: int(x, 2))
+            sp["geominusbaro"] = ((g - 1) * 25 * (1 - 2 * (bits.str[-8] == "1").astype("int64"))).where(g > 0)
+            sp = sp.dropna(subset=["groundspeed_v", "track_v", "vertical_rate", "geominusbaro"], how="all")
+        pos = asof(pos, sp, ["groundspeed_v", "track_v", "vertical_rate", "geominusbaro"], pd.Timedelta(seconds=5))
+        c("Number of rows after data from VelocityData4 table has been added", pos)
+        pos["groundspeed"] = pos["groundspeed"].combine_first(pos.pop("groundspeed_v"))
+        pos["track"] = pos["track"].combine_first(pos.pop("track_v"))
+        pos["geoaltitude"] = pos["altitude"] + pos["geominusbaro"]
+
+        # Squawk, bounds, callsign: optional --------------------------------------
+        rc = table(RollcallRepliesData4, "identity")
+        if rc is not None: rc = rc.rename(columns={"identity": "squawk"}).dropna(subset=["squawk"])
+        pos = asof(pos, rc, ["squawk"], pd.Timedelta(minutes=10))
+        if bounds is not None: pos = pos.query("@s < latitude < @n and @w < longitude < @e")
+        if pos.empty: return None
+        idn = table(IdentificationData4, "identity")
+        if idn is not None: idn = idn.rename(columns={"identity": "callsign"}).dropna(subset=["callsign"]).assign(callsign=lambda d: d["callsign"].str.replace(" ", "", regex=False))
+        pos = asof(pos, idn, ["callsign"], pd.Timedelta(minutes=10))
+
+        valid = pos["timestamp"].where(pos["latitude"].notna()).groupby(pos["icao24"])
+        return pos[(pos["timestamp"] >= valid.transform("min")) & (pos["timestamp"] <= valid.transform("max"))].sort_values("timestamp")
 
 def batches(query, start, stop, interval=1, savepath=".", **kwargs):
-    """Call query(s, e, **kwargs) per `interval`-hour chunk; one parquet per chunk, existing files skipped."""
-    savepath = Path(savepath); savepath.mkdir(parents=True, exist_ok=True)
-    stop = pd.Timestamp(stop)
+    """Run query(s, e, **kwargs) per `interval`-hour chunk [s, e), one parquet per chunk, in a folder keyed by the query.
+    Existing chunks are skipped. Returns the folder; raises after the loop if any chunk failed (rerun retries only those)."""
+    start, stop = pd.to_datetime(start, utc=True), pd.to_datetime(stop, utc=True)
+    key = hashlib.md5(repr(sorted((k, v) for k, v in kwargs.items() if k not in ("cached", "compress"))).encode()).hexdigest()[:8]
+    savepath = Path(savepath) / key; savepath.mkdir(parents=True, exist_ok=True)
+    failed = {}
     for s in pd.date_range(start, stop, freq=pd.Timedelta(hours=interval), inclusive="left"):
         e = min(s + pd.Timedelta(hours=interval), stop)
         f = savepath / f"{s:%Y%m%d_%H%M}_{e:%Y%m%d_%H%M}.parquet"
-        if f.exists():
-            continue
+        if f.exists(): continue
         try:
             t = query(s, e, **kwargs)
-            if t is not None:
-                getattr(t, "data", t).to_parquet(f)
+            if t is None: continue
+            d = getattr(t, "data", t); d = d[(d["timestamp"] >= s) & (d["timestamp"] < e)]   # half-open: no boundary row in two files
+            if not d.empty: d.to_parquet(f.with_suffix(".tmp")); f.with_suffix(".tmp").replace(f)   # write then rename
         except Exception as ex:
-            print(f"{f.name} failed: {type(ex).__name__}: {ex}"); traceback.print_exc()
+            failed[f.name] = f"{type(ex).__name__}: {ex}"; traceback.print_exc()
+    if failed: raise RuntimeError(f"{len(failed)} chunk(s) failed, rerun to retry them: {failed}")
+    return savepath
