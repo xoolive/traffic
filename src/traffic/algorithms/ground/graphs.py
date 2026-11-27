@@ -2,7 +2,7 @@ import json
 import logging
 from collections import defaultdict
 from itertools import pairwise
-from typing import Any, Iterator, TypeVar, cast
+from typing import Any, Iterator, Self, TypeVar, cast
 
 import geopandas as gpd
 import networkx as nx
@@ -10,7 +10,6 @@ from cartes.crs import EuroPP, Projection  # type: ignore
 from ipyleaflet import Marker, Polyline
 from ipywidgets import HTML
 from scipy.spatial import KDTree
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd

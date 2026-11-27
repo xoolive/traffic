@@ -20,6 +20,7 @@ from typing import (
     Literal,
     Mapping,
     Optional,
+    Self,
     Set,
     Tuple,
     TypedDict,
@@ -32,7 +33,6 @@ import rs1090
 from impunity import impunity
 from pitot import geodesy as geo
 from rich.console import Console, ConsoleOptions, RenderResult
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd

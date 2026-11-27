@@ -1,7 +1,5 @@
 from pathlib import Path
-from typing import Any, Optional, Union
-
-from typing_extensions import Self
+from typing import Any, Optional, Self, Union
 
 import pandas as pd
 

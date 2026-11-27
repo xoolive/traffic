@@ -4,7 +4,7 @@ description = "A toolbox for manipulating and analysing air traffic data"
 authors = [{ name = "Xavier Olive", email = "git@xoolive.org" }]
 license = "MIT"
 readme = "readme.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dynamic = ["version"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -20,10 +20,9 @@ classifiers = [
   "Topic :: Software Development :: Libraries",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
 dependencies = [
@@ -33,6 +32,7 @@ dependencies = [
   "metar>=1.11.0",
   "onnxruntime>=1.19.2",
   "openap>=2.0",
+  "pillow>=13",
   "pitot>=0.3.1",
   "py7zr>=0.22.0",
   "pyarrow>=18.0.0",
@@ -40,7 +40,6 @@ dependencies = [
   "python-dotenv>=1.0.1",
   "rich>=13.9.4",
   "rs1090>=0.4.4",
-  "typing-extensions>=4.12.2",
 ]
 
 [dependency-groups]
@@ -100,7 +99,7 @@ fallback-version = "0.0.0"
 
 [tool.ruff]
 line-length = 80
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 # Existing annotations use ``None | T`` throughout the public API.  Keep that

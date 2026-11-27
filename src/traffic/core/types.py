@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Iterable, Iterator, TypeVar
-
-from typing_extensions import Annotated, Protocol
+from typing import Annotated, Any, Iterable, Iterator, Protocol, TypeVar
 
 import numpy as np
 import numpy.typing as npt

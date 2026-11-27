@@ -7,6 +7,7 @@ from typing import (
     Iterable,
     Iterator,
     Optional,
+    Self,
     Set,
     Tuple,
     Union,
@@ -16,7 +17,6 @@ from typing import (
 
 from py7zr import SevenZipFile
 from tqdm.rich import tqdm
-from typing_extensions import Self
 
 import pandas as pd
 

@@ -1,6 +1,4 @@
-from typing import ClassVar, TypedDict
-
-from typing_extensions import NotRequired
+from typing import ClassVar, NotRequired, TypedDict
 
 import numpy as np
 import pandas as pd

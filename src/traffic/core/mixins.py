@@ -15,6 +15,7 @@ from typing import (
     Literal,
     Mapping,
     Protocol,
+    Self,
     Sequence,
     SupportsFloat,
     TypedDict,
@@ -27,7 +28,6 @@ from py7zr.io import NullIO, Py7zIO, WriterFactory
 from rich.box import SIMPLE_HEAVY
 from rich.console import Console, ConsoleOptions, RenderResult
 from rich.table import Table
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd

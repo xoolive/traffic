@@ -1,8 +1,7 @@
-from typing import Iterable, Optional, Type, TypeVar
+from typing import Annotated, Iterable, Optional, Type, TypeVar
 
 import rs1090
 from pitot.geodesy import distance
-from typing_extensions import Annotated
 
 import pandas as pd
 

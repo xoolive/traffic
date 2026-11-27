@@ -4,9 +4,7 @@ import logging
 import zipfile
 from importlib import import_module
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union, cast
-
-from typing_extensions import Self
+from typing import Any, Dict, List, Optional, Self, Union, cast
 
 import pandas as pd
 
