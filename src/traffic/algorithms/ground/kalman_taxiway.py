@@ -127,7 +127,7 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         self.x_mes = df.iloc[0].values
         self.x_pre = self.x_mes
-        self.x1_cor = df.iloc[0].values
+        self.x1_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
         self.p1_cor = _id4 * 1e5
 
         # >>> First FORWARD  <<<
@@ -138,7 +138,9 @@ class KalmanTaxiway(ProcessXYFilterBase):
             self.x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, self.x_pre)
             # prediction
             A = np.eye(4) + dt * np.eye(4, k=2)
-            x1_cor = self.x1_cor
+            # a copy: the logged state is not to be modified in place (and
+            # with pandas copy-on-write, the first one is read-only)
+            x1_cor = self.x1_cor.copy()
             x1_cor[2:] = np.where(~np.isnan(x1_cor[2:]), x1_cor[2:], 0)
 
             x_pre = A @ x1_cor
@@ -179,7 +181,9 @@ class KalmanTaxiway(ProcessXYFilterBase):
         self.p2_cor = 100 * self.p1_cor
         dt = -dt
 
-        for i in range(df.shape[0] - 1, 0, -1):
+        # the last state comes from the forward pass: the backward pass
+        # starts from there, back to the first measurement
+        for i in range(df.shape[0] - 2, -1, -1):
             # measurement
             self.x_mes = df.iloc[i].values
 

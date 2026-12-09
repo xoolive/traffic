@@ -14,6 +14,32 @@ from . import FilterBase
 V = TypeVar("V")
 
 
+def measurement_noise(
+    df: pd.DataFrame, window: int = 17, floor: float = 1e-2
+) -> npt.NDArray[np.float64]:
+    """Diagonal covariance of the measurement noise.
+
+    Each feature's standard deviation is estimated from its distance to a
+    rolling mean. A derivative which is never measured (e.g. ``dx`` when no
+    groundspeed nor track angle are available) gets the deviation of the
+    differences of its feature (``x``): its NaN measurements are ignored, but
+    the process noise, scaled on this matrix, must leave the estimated
+    derivative free to follow the positions. A feature which does not vary
+    (e.g. the altitude of an aircraft on the ground) gets a ``floor``
+    standard deviation, so that the covariance stays invertible.
+    """
+
+    def deviation(series: pd.Series) -> float:
+        return float((series - series.rolling(window).mean()).std())
+
+    std = np.array([deviation(df[c]) for c in df.columns], dtype=float)
+    for i, c in enumerate(df.columns):
+        if np.isnan(std[i]) and c.startswith("d") and c[1:] in df.columns:
+            std[i] = deviation(df[c[1:]].diff())
+    std = np.where(np.isnan(std), 1.0, np.maximum(std, floor))
+    return cast(npt.NDArray[np.float64], np.diag(std**2))
+
+
 class TrackVariable(Generic[V]):
     def __set_name__(self, owner: FilterBase, name: str) -> None:
         self.public_name = name
@@ -180,23 +206,11 @@ class KalmanFilter6D(ProcessXYZFilterBase):
         dt = 1
 
         self.x_mes = df.iloc[0].values
-        self.x_cor = df.iloc[0].values
+        self.x_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
         self.p_pre = _id6 * 1e5
         self.p_cor = _id6 * 1e5
 
-        R = (
-            np.diag(
-                [
-                    (df.x - df.x.rolling(17).mean()).std(),
-                    (df.y - df.y.rolling(17).mean()).std(),
-                    (df.z - df.z.rolling(17).mean()).std(),
-                    (df.dx - df.dx.rolling(17).mean()).std(),
-                    (df.dy - df.dy.rolling(17).mean()).std(),
-                    (df.dz - df.dz.rolling(17).mean()).std(),
-                ]
-            )
-            ** 2
-        )
+        R = measurement_noise(df)
 
         # plus de bruit de modèle sur les dérivées qui sont pas recalées
         Q = 1e-1 * np.diag([0.25, 0.25, 0.25, 1, 1, 1]) * R
@@ -206,15 +220,17 @@ class KalmanFilter6D(ProcessXYZFilterBase):
         for i in range(1, df.shape[0]):
             # measurement
             self.x_mes = df.iloc[i].values
-            # replace NaN values with crazy values
-            # they will be filtered out because out of the 3 \sigma enveloppe
-            x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, 1e24)
 
             # prediction
             A = np.eye(6) + dt * np.eye(6, k=3)
             x_pre = A @ self.x_cor
             p_pre = A @ self.p_cor @ A.T + Q
             H = _id6.copy()
+            # missing measurements (NaN) are ignored: replaced by the
+            # prediction, and left out of the update
+            missing = np.isnan(self.x_mes)
+            x_mes = np.where(missing, x_pre, self.x_mes)
+            H[missing, missing] = 0
 
             # DEBUG: p_pre should be symmetric
             # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
@@ -223,7 +239,8 @@ class KalmanFilter6D(ProcessXYZFilterBase):
             nu = x_mes - x_pre
             S = H @ p_pre @ H.T + R
 
-            if (nu.T @ np.linalg.inv(S) @ nu) > self.reject_sigma**2 * 6:
+            chi2 = nu.T @ np.linalg.inv(S) @ nu
+            if chi2 > self.reject_sigma**2 * (~missing).sum():
                 sm1 = np.linalg.inv(S)
 
                 x = (sm1 @ nu) * nu
@@ -295,22 +312,10 @@ class KalmanSmoother6D(ProcessXYZFilterBase):
         dt = 1
 
         self.x_mes = df.iloc[0].values
-        self.x1_cor = df.iloc[0].values
+        self.x1_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
         self.p1_cor = _id6 * 1e5
 
-        R = (
-            np.diag(
-                [
-                    (df.x - df.x.rolling(17).mean()).std(),
-                    (df.y - df.y.rolling(17).mean()).std(),
-                    (df.z - df.z.rolling(17).mean()).std(),
-                    (df.dx - df.dx.rolling(17).mean()).std(),
-                    (df.dy - df.dy.rolling(17).mean()).std(),
-                    (df.dz - df.dz.rolling(17).mean()).std(),
-                ]
-            )
-            ** 2
-        )
+        R = measurement_noise(df)
 
         # plus de bruit de modèle sur les dérivées qui sont pas recalées
         Q = 1e-1 * np.diag([0.25, 0.25, 0.25, 1, 1, 1]) * R
@@ -323,15 +328,16 @@ class KalmanSmoother6D(ProcessXYZFilterBase):
             # measurement
             self.x_mes = df.iloc[i].values
 
-            # replace NaN values with crazy values
-            # they will be filtered out because out of the 3 \sigma enveloppe
-            x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, 1e24)
-
             # prediction
             A = np.eye(6) + dt * np.eye(6, k=3)
             x_pre = A @ self.x1_cor
             p_pre = A @ self.p1_cor @ A.T + Q
             H = _id6.copy()
+            # missing measurements (NaN) are ignored: replaced by the
+            # prediction, and left out of the update
+            missing = np.isnan(self.x_mes)
+            x_mes = np.where(missing, x_pre, self.x_mes)
+            H[missing, missing] = 0
 
             # DEBUG symmetric matrices
             # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
@@ -340,8 +346,9 @@ class KalmanSmoother6D(ProcessXYZFilterBase):
             nu = x_mes - x_pre
             S = H @ p_pre @ H.T + R
 
-            if (nu.T @ np.linalg.inv(S) @ nu) > self.reject_sigma**2 * 6:
-                # 3 sigma ^2 * nb_dim (6)
+            chi2 = nu.T @ np.linalg.inv(S) @ nu
+            if chi2 > self.reject_sigma**2 * (~missing).sum():
+                # 3 sigma ^2 * nb_dim (measured)
 
                 sm1 = np.linalg.inv(S)
 
@@ -378,18 +385,22 @@ class KalmanSmoother6D(ProcessXYZFilterBase):
         self.p2_cor = 100 * self.p1_cor
         dt = -dt
 
-        for i in range(df.shape[0] - 1, 0, -1):
+        # the last state comes from the forward pass: the backward pass
+        # starts from there, back to the first measurement
+        for i in range(df.shape[0] - 2, -1, -1):
             # measurement
             self.x_mes = df.iloc[i].values
-            # replace NaN values with crazy values
-            # they will be filtered out because out of the 3 \sigma enveloppe
-            x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, 1e24)
 
             # prediction
             A = np.eye(6) + dt * np.eye(6, k=3)
             x_pre = A @ self.x2_cor
             p_pre = A @ self.p2_cor @ A.T + Q
             H = _id6.copy()
+            # missing measurements (NaN) are ignored: replaced by the
+            # prediction, and left out of the update
+            missing = np.isnan(self.x_mes)
+            x_mes = np.where(missing, x_pre, self.x_mes)
+            H[missing, missing] = 0
 
             # DEBUG symmetric matrices
             # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
@@ -398,8 +409,9 @@ class KalmanSmoother6D(ProcessXYZFilterBase):
             nu = x_mes - x_pre
             S = H @ p_pre @ H.T + R
 
-            if (nu.T @ np.linalg.inv(S) @ nu) > self.reject_sigma**2 * 6:
-                # 3 sigma ^2 * nb_dim (6)
+            chi2 = nu.T @ np.linalg.inv(S) @ nu
+            if chi2 > self.reject_sigma**2 * (~missing).sum():
+                # 3 sigma ^2 * nb_dim (measured)
 
                 sm1 = np.linalg.inv(S)
 
