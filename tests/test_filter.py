@@ -1,5 +1,7 @@
+from typing import Any
+
 import pytest
-from cartes.crs import Lambert93  # type: ignore
+from cartes.crs import EuroPP, Lambert93  # type: ignore
 
 import numpy as np
 import pandas as pd
@@ -43,14 +45,56 @@ def test_ekf() -> None:
         'bds in ["05", "09"]'
     )
     assert subset is not None
-    # TODO the filter should work with partial measurements
     f = subset.resample("1s")
     assert f is not None
     g = f.filter(EKF())
     distance = g.distance(f)
 
-    # assert distance.lateral.max() <  # currently 0
+    assert distance.lateral.median() < 0.05  # in nautical miles
     assert distance.vertical.max() < 50
+
+
+def airborne() -> Flight:
+    subset = full_flight_short.compute_xy(projection=EuroPP()).query(
+        'bds in ["05", "09"]'
+    )
+    assert subset is not None
+    return subset
+
+
+def test_ekf_partial_measurements() -> None:
+    # Positions (BDS 0,5) and velocities (BDS 0,9) come in separate
+    # messages: each row only has part of the measurements, and the
+    # timestamps are not regular.
+    f = airborne().first("10 min")
+    assert f is not None
+    g = f.filter(EKF())
+    assert g.data.x.notna().all()
+    assert g.distance(f).lateral.median() < 0.05
+
+
+@pytest.mark.parametrize("filter", [KalmanFilter6D, KalmanSmoother6D, EKF])
+def test_kalman_grid_convergence(filter: Any) -> None:
+    # In EuroPP, the grid north is ~5° away from the true north over France:
+    # the track angle must be rotated before being compared with x and y.
+    f = airborne().resample("1s")
+    assert f is not None
+    g = f.filter(filter())
+    assert g.distance(f).lateral.median() < 0.05
+    gap = (g.data.track - f.data.track.astype(float) + 180) % 360 - 180
+    assert gap.abs().median() < 1
+
+
+@pytest.mark.parametrize("filter", [KalmanFilter6D, KalmanSmoother6D, EKF])
+def test_kalman_outliers(filter: Any) -> None:
+    # pyarrow columns (as in the samples), and wrong altitudes
+    f = airborne().resample("1s")
+    assert f is not None
+    altitude = f.data.altitude.astype(float).to_numpy().copy()
+    altitude[100::200] += 5000
+    noisy = f.assign(altitude=altitude)
+    g = noisy.filter(filter())
+    assert (g.data.altitude - f.data.altitude).abs().max() < 100
 
 
 def test_filter_clustering_onground_pyarrow() -> None:
@@ -122,6 +166,31 @@ def test_kalman_smoother_without_velocity() -> None:
 
     f = g.filter(KalmanFilter6D())
     assert f.data.x.notna().all()
+
+
+def test_kalman_smoother_irregular() -> None:
+    # The time step follows the timestamps: no need to resample
+    n, speed = 60, 10.0  # m/s
+    t = np.cumsum(np.random.default_rng(1).uniform(0.2, 3, n))
+    flight = Flight(
+        pd.DataFrame(
+            {
+                "timestamp": pd.Timestamp("2025-01-01", tz="UTC")
+                + pd.to_timedelta(t, unit="s"),
+                "icao24": "abcdef",
+                "callsign": "TEST",
+                "x": speed * t,
+                "y": 0.0,
+                "altitude": 0.0,
+                "groundspeed": np.nan,
+                "track": np.nan,
+                "vertical_rate": 0.0,
+            }
+        )
+    )
+    smoothed = flight.filter(KalmanSmoother6D()).data
+    assert (smoothed.x - speed * t).abs().max() < 1
+    assert (smoothed.groundspeed * 0.514444 - speed).abs().max() < 0.5
 
 
 def test_kalman_smoother_aligned() -> None:

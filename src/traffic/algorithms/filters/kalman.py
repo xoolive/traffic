@@ -7,37 +7,76 @@ from impunity import impunity
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import pyproj
 from pandas.api.extensions import ExtensionArray
 
 from . import FilterBase
+from .kalman_core import (
+    ConstantVelocity,
+    first_valid,
+    kalman_filter,
+    measurement_noise,
+    rts_smoother,
+    timestamps_to_seconds,
+)
 
 V = TypeVar("V")
 
 
-def measurement_noise(
-    df: pd.DataFrame, window: int = 17, floor: float = 1e-2
+def grid_convergence(
+    df: pd.DataFrame, min_distance: float = 100.0, window: int = 31
 ) -> npt.NDArray[np.float64]:
-    """Diagonal covariance of the measurement noise.
+    """The angle (in degrees) between the grid north of the projection of
+    the x and y features and the true north, at each row.
 
-    Each feature's standard deviation is estimated from its distance to a
-    rolling mean. A derivative which is never measured (e.g. ``dx`` when no
-    groundspeed nor track angle are available) gets the deviation of the
-    differences of its feature (``x``): its NaN measurements are ignored, but
-    the process noise, scaled on this matrix, must leave the estimated
-    derivative free to follow the positions. A feature which does not vary
-    (e.g. the altitude of an aircraft on the ground) gets a ``floor``
-    standard deviation, so that the covariance stays invertible.
+    The track angle is measured from the true north: in most projections
+    (all but at their central meridian), it must be rotated by this angle to
+    be compared with the evolution of x and y. With both the latitude and
+    longitude and the x and y features, the angle is the difference between
+    the bearing of a segment in the grid and its geodesic azimuth, for
+    conformal projections and segments of a few kilometres at most.
+
+    Returns zeros if the latitude or longitude are not available, or if x
+    and y are not a projection of them.
     """
+    n = len(df)
+    if not {"latitude", "longitude", "x", "y"} <= set(df.columns):
+        return np.zeros(n)
+    cols = df[["latitude", "longitude", "x", "y"]].astype("float64")
+    valid = np.flatnonzero(cols.notna().all(axis=1).to_numpy())
+    if len(valid) < 2:
+        return np.zeros(n)
+    lat, lon, x, y = cols.to_numpy()[valid].T
 
-    def deviation(series: pd.Series) -> float:
-        return float((series - series.rolling(window).mean()).std())
+    # pairs of points at least min_distance apart
+    step = np.hypot(np.diff(x), np.diff(y))
+    s = np.concatenate([[0.0], np.cumsum(step)])
+    j = np.searchsorted(s, s + min_distance)
+    i = np.flatnonzero(j < len(s))
+    if len(i) == 0:
+        return np.zeros(n)
+    j = j[i]
 
-    std = np.array([deviation(df[c]) for c in df.columns], dtype=float)
-    for i, c in enumerate(df.columns):
-        if np.isnan(std[i]) and c.startswith("d") and c[1:] in df.columns:
-            std[i] = deviation(df[c[1:]].diff())
-    std = np.where(np.isnan(std), 1.0, np.maximum(std, floor))
-    return cast(npt.NDArray[np.float64], np.diag(std**2))
+    azimuth, _, distance = pyproj.Geod(ellps="WGS84").inv(
+        lon[i], lat[i], lon[j], lat[j]
+    )
+    bearing = np.degrees(np.arctan2(x[j] - x[i], y[j] - y[i]))
+    delta = (bearing - azimuth + 180) % 360 - 180
+
+    # x and y must be a projection of the latitude and longitude
+    grid = np.hypot(x[j] - x[i], y[j] - y[i])
+    consistent = np.abs(distance / grid - 1) < 0.1
+    if not consistent.any():
+        return np.zeros(n)
+    i, delta = i[consistent], delta[consistent]
+
+    angle = pd.Series(np.nan, index=range(n))
+    angle.iloc[valid[i]] = delta
+    angle = angle.rolling(window, center=True, min_periods=1).median()
+    return cast(
+        npt.NDArray[np.float64],
+        angle.interpolate(limit_direction="both").to_numpy(dtype=float),
+    )
 
 
 class TrackVariable(Generic[V]):
@@ -65,12 +104,20 @@ class ProcessXYFilterBase(FilterBase):
     - Expects x and y features.
     - Provides x, y, dx and dy features.
     - Reconstruct groundspeed (in kts) and track angle.
+
+    The track angle is rotated from the true north to the north of the grid
+    of the projection (see :func:`grid_convergence`), and back.
     """
+
+    convergence: Any = 0.0
 
     @impunity
     def preprocess(self, df: pd.DataFrame) -> pd.DataFrame:
+        self.convergence = grid_convergence(df)
         groundspeed: Annotated[Any, "kts"] = df.groundspeed
-        track: Annotated[Any, "radians"] = np.radians(90.0 - df.track)
+        track: Annotated[Any, "radians"] = np.radians(
+            90.0 - df.track.astype("float64") - self.convergence
+        )
 
         velocity: Annotated[Any, "m/s"] = groundspeed
 
@@ -102,11 +149,11 @@ class ProcessXYFilterBase(FilterBase):
             dy: Annotated[pd.Series[float], "m/s"] = df.dy
 
             velocity = np.sqrt(dx**2 + dy**2)
-            track = 90.0 - np.degrees(np.arctan2(dy, dx))
+            track = 90.0 - np.degrees(np.arctan2(dy, dx)) - self.convergence
             track = track % 360
         else:
             velocity = df.v
-            track = 90 - np.degrees(df.theta.values)
+            track = 90 - np.degrees(df.theta.values) - self.convergence
             track = track % 360
 
         groundspeed: Annotated[Any, "kts"] = velocity
@@ -125,13 +172,21 @@ class ProcessXYZFilterBase(FilterBase):
     - Expects x and y features.
     - Provides x, y, z, dx, dy and dz features.
     - Reconstruct vertical rate (in ft/min), groundspeed (in kts) and track.
+
+    The track angle is rotated from the true north to the north of the grid
+    of the projection (see :func:`grid_convergence`), and back.
     """
+
+    convergence: Any = 0.0
 
     @impunity
     def preprocess(self, df: pd.DataFrame) -> pd.DataFrame:
+        self.convergence = grid_convergence(df)
         alt: Annotated[Any, "ft"] = df.altitude
         groundspeed: Annotated[Any, "kts"] = df.groundspeed
-        track: Annotated[Any, "radians"] = np.radians(90.0 - df.track)
+        track: Annotated[Any, "radians"] = np.radians(
+            90.0 - df.track.astype("float64") - self.convergence
+        )
         vertical_rate: Annotated[Any, "ft/min"] = df.vertical_rate
 
         velocity: Annotated[Any, "m/s"] = groundspeed
@@ -162,7 +217,7 @@ class ProcessXYZFilterBase(FilterBase):
 
         velocity: Annotated[pd.Series[float], "m/s"]
         velocity = np.sqrt(dx**2 + dy**2)
-        track = 90.0 - np.degrees(np.arctan2(dy, dx))
+        track = 90.0 - np.degrees(np.arctan2(dy, dx)) - self.convergence
         track = track % 360
 
         altitude: Annotated[pd.Series[float], "ft"] = z
@@ -180,287 +235,86 @@ class ProcessXYZFilterBase(FilterBase):
 
 
 class KalmanFilter6D(ProcessXYZFilterBase):
-    """A basic Kalman Filter with 6 components.
+    """A Kalman filter with 6 components: positions and velocities.
 
-    The filter requires x, y, z, dx, dy and dz components.
+    The filter requires x, y, altitude, groundspeed, track and vertical_rate
+    features. Missing values (NaN) are not used, and the time step follows the
+    timestamps: the trajectory does not need to be resampled.
+
+    :param reject_sigma: a measurement is rejected when its innovation exceeds
+        this many standard deviations
+    :param acceleration_std: the standard deviation of the accelerations
+        (in m/s², along the track, across the track and vertical) in the
+        process noise
+    :param measurement_std: the standard deviations of the measurements of
+        the position (horizontal and vertical, in m) and of the velocity
+        (horizontal and vertical, in m/s); by default, they are estimated on
+        the data (see :func:`~.kalman_core.measurement_noise`)
+    :param smooth: run a backward (Rauch-Tung-Striebel) pass after the filter
     """
 
-    # Descriptors are convenient to store the evolution of the process
-    x_mes: TrackVariable[Any] = TrackVariable()
-    x_cor: TrackVariable[Any] = TrackVariable()
-    p_cor: TrackVariable[Any] = TrackVariable()
-    p_pre: TrackVariable[Any] = TrackVariable()
-
-    def __init__(self, reject_sigma: float = 3) -> None:
+    def __init__(
+        self,
+        reject_sigma: float = 3,
+        acceleration_std: tuple[float, float, float] = (0.5, 3.0, 0.5),
+        measurement_std: None | tuple[float, float, float, float] = None,
+        smooth: bool = False,
+    ) -> None:
         super().__init__()
         self.reject_sigma = reject_sigma
+        self.acceleration_std = acceleration_std
+        self.measurement_std = measurement_std
+        self.smooth = smooth
 
     def apply(self, data: pd.DataFrame) -> pd.DataFrame:
-        df = self.preprocess(data)
+        df = self.preprocess(data).astype("float64")
+        z = df.to_numpy()
 
-        for cumul in self.tracked_variables.values():
-            cumul.clear()
+        t = timestamps_to_seconds(data["timestamp"])
+        x0, P0 = first_valid(z), np.eye(6) * 1e5
+        along, across, vertical = self.acceleration_std
+        model = ConstantVelocity(
+            acceleration_std=np.array([across, across, vertical]),
+            along_across=(along, across),
+        )
+        std = (10.0, 10.0, 1.0, 1.0)
+        if self.measurement_std is not None:
+            std = self.measurement_std
+        R = np.diag(np.array(std)[[0, 0, 1, 2, 2, 3]] ** 2)
+        if self.measurement_std is None:
+            R = measurement_noise(t, z, np.sqrt(np.diag(R)))
 
-        # initial state
-        _id6 = np.eye(df.shape[1])
-        dt = 1
-
-        self.x_mes = df.iloc[0].values
-        self.x_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
-        self.p_pre = _id6 * 1e5
-        self.p_cor = _id6 * 1e5
-
-        R = measurement_noise(df)
-
-        # plus de bruit de modèle sur les dérivées qui sont pas recalées
-        Q = 1e-1 * np.diag([0.25, 0.25, 0.25, 1, 1, 1]) * R
-        Q += 0.5 * np.diag(Q.diagonal()[3:], k=3)
-        Q += 0.5 * np.diag(Q.diagonal()[3:], k=-3)
-
-        for i in range(1, df.shape[0]):
-            # measurement
-            self.x_mes = df.iloc[i].values
-
-            # prediction
-            A = np.eye(6) + dt * np.eye(6, k=3)
-            x_pre = A @ self.x_cor
-            p_pre = A @ self.p_cor @ A.T + Q
-            H = _id6.copy()
-            # missing measurements (NaN) are ignored: replaced by the
-            # prediction, and left out of the update
-            missing = np.isnan(self.x_mes)
-            x_mes = np.where(missing, x_pre, self.x_mes)
-            H[missing, missing] = 0
-
-            # DEBUG: p_pre should be symmetric
-            # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
-
-            # innovation
-            nu = x_mes - x_pre
-            S = H @ p_pre @ H.T + R
-
-            chi2 = nu.T @ np.linalg.inv(S) @ nu
-            if chi2 > self.reject_sigma**2 * (~missing).sum():
-                sm1 = np.linalg.inv(S)
-
-                x = (sm1 @ nu) * nu
-
-                # identify faulty measurements
-                idx = np.where(x > self.reject_sigma**2)
-
-                # replace the measure by the prediction for faulty data
-                x_mes[idx] = x_pre[idx]
-                nu = x_mes - x_pre
-
-                # ignore the fault data for the covariance update
-                H[idx, idx] = 0
-
-                p_pre = A @ self.p_cor @ A.T + Q
-                S = H @ p_pre @ H.T + R
-
-            # Logging the final value...
-            self.p_pre = p_pre
-
-            # Kalman gain
-            K = p_pre @ H.T @ np.linalg.inv(S)
-
-            # state correction
-            self.x_cor = x_pre + K @ nu
-
-            # covariance correction
-            imkh = _id6 - K @ H
-            self.p_cor = imkh @ p_pre @ imkh.T + K @ R @ K.T
-
-            # DEBUG: p_cor should be symmetric
-            # assert np.abs(self.p_cor - self.p_cor.T).sum() < 1e-6
+        result = kalman_filter(
+            model,
+            t,
+            z,
+            R,
+            x0,
+            P0,
+            reject_sigma=self.reject_sigma,
+            groups=[[0, 1], [2], [3, 4], [5]],
+        )
+        states = rts_smoother(result)[0] if self.smooth else result.x
 
         filtered = pd.DataFrame(
-            self.tracked_variables["x_cor"],
-            columns=["x", "y", "z", "dx", "dy", "dz"],
+            states, columns=["x", "y", "z", "dx", "dy", "dz"]
         )
-
         return data.assign(**self.postprocess(filtered))
 
 
-class KalmanSmoother6D(ProcessXYZFilterBase):
-    """A basic two-pass Kalman smoother with 6 components.
+class KalmanSmoother6D(KalmanFilter6D):
+    """A Kalman smoother with 6 components: positions and velocities.
 
-    The filter requires x, y, z, dx, dy and dz components.
+    A :class:`KalmanFilter6D` followed by a backward (Rauch-Tung-Striebel)
+    pass: each state is estimated from all measurements, before and after.
     """
 
-    # Descriptors are convenient to store the evolution of the process
-    x_mes: TrackVariable[Any] = TrackVariable()
-    x1_cor: TrackVariable[Any] = TrackVariable()
-    p1_cor: TrackVariable[Any] = TrackVariable()
-    x2_cor: TrackVariable[Any] = TrackVariable()
-    p2_cor: TrackVariable[Any] = TrackVariable()
-
-    xs: TrackVariable[Any] = TrackVariable()
-
-    def __init__(self, reject_sigma: float = 3) -> None:
-        super().__init__()
-        self.reject_sigma = reject_sigma
-
-    def apply(self, data: pd.DataFrame) -> pd.DataFrame:
-        df = self.preprocess(data)
-
-        for cumul in self.tracked_variables.values():
-            cumul.clear()
-
-        # initial state
-        _id6 = np.eye(df.shape[1])
-        dt = 1
-
-        self.x_mes = df.iloc[0].values
-        self.x1_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
-        self.p1_cor = _id6 * 1e5
-
-        R = measurement_noise(df)
-
-        # plus de bruit de modèle sur les dérivées qui sont pas recalées
-        Q = 1e-1 * np.diag([0.25, 0.25, 0.25, 1, 1, 1]) * R
-        Q += 0.5 * np.diag(Q.diagonal()[3:], k=3)
-        Q += 0.5 * np.diag(Q.diagonal()[3:], k=-3)
-
-        # >>> First FORWARD  <<<
-
-        for i in range(1, df.shape[0]):
-            # measurement
-            self.x_mes = df.iloc[i].values
-
-            # prediction
-            A = np.eye(6) + dt * np.eye(6, k=3)
-            x_pre = A @ self.x1_cor
-            p_pre = A @ self.p1_cor @ A.T + Q
-            H = _id6.copy()
-            # missing measurements (NaN) are ignored: replaced by the
-            # prediction, and left out of the update
-            missing = np.isnan(self.x_mes)
-            x_mes = np.where(missing, x_pre, self.x_mes)
-            H[missing, missing] = 0
-
-            # DEBUG symmetric matrices
-            # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
-
-            # innovation
-            nu = x_mes - x_pre
-            S = H @ p_pre @ H.T + R
-
-            chi2 = nu.T @ np.linalg.inv(S) @ nu
-            if chi2 > self.reject_sigma**2 * (~missing).sum():
-                # 3 sigma ^2 * nb_dim (measured)
-
-                sm1 = np.linalg.inv(S)
-
-                x = (sm1 @ nu) * nu
-
-                # identify faulty measurements
-                idx = np.where(x > self.reject_sigma**2)
-
-                # replace the measure by the prediction for faulty data
-                x_mes[idx] = x_pre[idx]
-                nu = x_mes - x_pre
-
-                # ignore the fault data for the covariance update
-                H[idx, idx] = 0
-
-                p_pre = A @ self.p1_cor @ A.T + Q
-                S = H @ p_pre @ H.T + R
-
-            # Kalman gain
-            K = p_pre @ H.T @ np.linalg.inv(S)
-
-            # state correction
-            self.x1_cor = x_pre + K @ nu
-
-            # covariance correction
-            imkh = _id6 - K @ H
-            self.p1_cor = imkh @ p_pre @ imkh.T + K @ R @ K.T
-
-            # DEBUG symmetric matrices
-            # assert np.abs(self.p1_cor - self.p1_cor.T).sum() < 1e-6
-
-        # >>> Now BACKWARD  <<<
-        self.x2_cor = self.x1_cor
-        self.p2_cor = 100 * self.p1_cor
-        dt = -dt
-
-        # the last state comes from the forward pass: the backward pass
-        # starts from there, back to the first measurement
-        for i in range(df.shape[0] - 2, -1, -1):
-            # measurement
-            self.x_mes = df.iloc[i].values
-
-            # prediction
-            A = np.eye(6) + dt * np.eye(6, k=3)
-            x_pre = A @ self.x2_cor
-            p_pre = A @ self.p2_cor @ A.T + Q
-            H = _id6.copy()
-            # missing measurements (NaN) are ignored: replaced by the
-            # prediction, and left out of the update
-            missing = np.isnan(self.x_mes)
-            x_mes = np.where(missing, x_pre, self.x_mes)
-            H[missing, missing] = 0
-
-            # DEBUG symmetric matrices
-            # assert np.abs(p_pre - p_pre.T).sum() < 1e-6
-
-            # innovation
-            nu = x_mes - x_pre
-            S = H @ p_pre @ H.T + R
-
-            chi2 = nu.T @ np.linalg.inv(S) @ nu
-            if chi2 > self.reject_sigma**2 * (~missing).sum():
-                # 3 sigma ^2 * nb_dim (measured)
-
-                sm1 = np.linalg.inv(S)
-
-                x = (sm1 @ nu) * nu
-
-                # identify faulty measurements
-                idx = np.where(x > self.reject_sigma**2)
-
-                # replace the measure by the prediction for faulty data
-                x_mes[idx] = x_pre[idx]
-                nu = x_mes - x_pre
-
-                # ignore the fault data for the covariance update
-                H[idx, idx] = 0
-
-                p_pre = A @ self.p2_cor @ A.T + Q
-                S = H @ p_pre @ H.T + R
-
-            # Logging the final value...
-            self.p_pre = p_pre
-
-            # Kalman gain
-            K = p_pre @ H.T @ np.linalg.inv(S)
-
-            # state correction
-            self.x2_cor = x_pre + K @ nu
-
-            # covariance correction
-            imkh = _id6 - K @ H
-            self.p2_cor = imkh @ p_pre @ imkh.T + K @ R @ K.T
-
-            # DEBUG symmetric matrices
-            # assert np.abs(self.p2_cor - self.p2_cor.T).sum() < 1e-6
-
-        # and the smoothing
-        x1_cor = np.array(self.tracked_variables["x1_cor"])
-        p1_cor = np.array(self.tracked_variables["p1_cor"])
-        x2_cor = np.array(self.tracked_variables["x2_cor"][::-1])
-        p2_cor = np.array(self.tracked_variables["p2_cor"][::-1])
-
-        for i in range(df.shape[0]):
-            s1 = np.linalg.inv(p1_cor[i])
-            s2 = np.linalg.inv(p2_cor[i])
-            self.ps = np.linalg.inv(s1 + s2)
-            self.xs = (self.ps @ (s1 @ x1_cor[i] + s2 @ x2_cor[i])).T
-
-        filtered = pd.DataFrame(
-            self.tracked_variables["xs"],
-            columns=["x", "y", "z", "dx", "dy", "dz"],
+    def __init__(
+        self,
+        reject_sigma: float = 3,
+        acceleration_std: tuple[float, float, float] = (0.5, 3.0, 0.5),
+        measurement_std: None | tuple[float, float, float, float] = None,
+    ) -> None:
+        super().__init__(
+            reject_sigma, acceleration_std, measurement_std, smooth=True
         )
-
-        return data.assign(**self.postprocess(filtered))
