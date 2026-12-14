@@ -137,10 +137,10 @@ nav:
           - EUROCONTROL data: user-guide/eurocontrol.md
       - Data processing:
           - Trajectory cleaning: user-guide/cleaning.md
-          - Trajectory interpolation: user-guide/interpolation.md
-          - Trajectory resampling: user-guide/resampling.md
           - Trajectory filtering: user-guide/filtering.md
           - Trajectory simplification: user-guide/simplification.md
+          - Trajectory resampling: user-guide/resampling.md
+          - Trajectory interpolation: user-guide/interpolation.md
           - Trajectory arithmetic: user-guide/arithmetic.md
           - Trajectory iteration: user-guide/iteration.md
           - Trajectory generation: user-guide/generation.md
