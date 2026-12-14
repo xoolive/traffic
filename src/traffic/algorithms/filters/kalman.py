@@ -241,8 +241,8 @@ class KalmanFilter6D(ProcessXYZFilterBase):
     features. Missing values (NaN) are not used, and the time step follows the
     timestamps: the trajectory does not need to be resampled.
 
-    :param reject_sigma: a measurement is rejected when its innovation exceeds
-        this many standard deviations
+    :param reject_sigma: a measurement is down-weighted when its innovation
+        exceeds this many standard deviations
     :param acceleration_std: the standard deviation of the accelerations
         (in m/s², along the track, across the track and vertical) in the
         process noise
