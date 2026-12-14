@@ -6,8 +6,6 @@ import pandas as pd
 from traffic.data import aircraft
 from traffic.data.basic.aircraft import Aircraft
 
-aircraft.download_junzis()  # make tests based on Junzi's (light) database
-
 
 def test_getter() -> None:
     a = aircraft["PH-BHA"]

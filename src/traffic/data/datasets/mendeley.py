@@ -60,16 +60,19 @@ class Mendeley:
 
         if not (filename := dirname / key).exists():
             entry = next(e for e in self.spec if e["filename"] == key)
+            sha256_hash = hashlib.sha256()
+            # download to a temporary file: a failed download must not
+            # leave a partial file in the cache
+            partial = filename.with_suffix(filename.suffix + ".part")
 
-            with filename.open("wb") as file_handle:
+            with partial.open("wb") as file_handle:
                 with client.stream(
                     "GET", entry["content_details"]["download_url"]
                 ) as response:
-                    total = int(response.headers["Content-Length"])
-                    if total != entry["size"]:
+                    response.raise_for_status()
+                    total = response.headers.get("Content-Length")
+                    if total is not None and int(total) != entry["size"]:
                         raise ValueError("Mismatch in expected file size")
-
-                    sha256_hash = hashlib.sha256()
 
                     with tqdm(
                         total=entry["size"],
@@ -88,11 +91,12 @@ class Mendeley:
 
             digest = sha256_hash.hexdigest()
             if digest != entry["content_details"]["sha256_hash"]:
-                filename.unlink()
+                partial.unlink()
                 msg = (
                     "Mismatch in SHA256 hash expected:"
                     f"{entry['content_details']['sha256_hash']} got: {digest}"
                 )
                 raise ValueError(msg)
+            partial.rename(filename)
 
         return filename

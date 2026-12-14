@@ -210,8 +210,10 @@ class Aircraft(DataFrameMixin):
                 if isinstance(pickled, pd.Series)
                 else pickled
             )
+            return
 
         f = client.get("https://junzis.com/adb/download/aircraft_db.zip")
+        f.raise_for_status()
         with zipfile.ZipFile(io.BytesIO(f.content)) as zfile:
             with zfile.open("aircraft_db.csv", "r") as dbfile:
                 self.data = (

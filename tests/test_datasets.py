@@ -1,3 +1,4 @@
+import httpx
 import pytest
 
 import pandas as pd
@@ -5,15 +6,23 @@ from traffic.data.basic.navaid import Navaids
 from traffic.data.datasets.scat import SCAT
 
 
+def scat(**kwargs: bool) -> SCAT:
+    """Mendeley may refuse automated downloads: skip the test then."""
+    try:
+        return SCAT("scat20161015_20161021.zip", nflights=10, **kwargs)
+    except httpx.HTTPError as e:
+        pytest.skip(f"SCAT dataset not available: {e}")
+
+
 def test_scat() -> None:
-    s = SCAT("scat20161015_20161021.zip", nflights=10)
+    s = scat()
     assert len(s.traffic) == 10
     assert s.flight_plans.flight_id.nunique() == 10
     assert s.clearances.flight_id.nunique() == 10
 
 
 def test_scat_waypoints() -> None:
-    s = SCAT("scat20161015_20161021.zip", nflights=10, include_waypoints=True)
+    s = scat(include_waypoints=True)
     assert isinstance(s.waypoints, Navaids)
     assert len(s.waypoints) == 15871
 
@@ -32,7 +41,7 @@ def test_scat_waypoints() -> None:
 
 @pytest.mark.slow
 def test_scat_weather() -> None:
-    s = SCAT("scat20161015_20161021.zip", nflights=10, include_weather=True)
+    s = scat(include_weather=True)
     assert isinstance(s.weather, pd.DataFrame)
     assert not s.weather.isna().any().max()
     assert len(s.weather) == 1519310
