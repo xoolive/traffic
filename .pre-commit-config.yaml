@@ -23,8 +23,9 @@ repos:
     rev: v3.1.0
     hooks:
       - id: prettier
-        # Cache payloads are fixtures, not source JSON; preserve their writer format.
-        exclude: ^(tests/(cache|cartes)/|docs/cache/)
+        # Cache payloads are fixtures and charts are generated, not source JSON;
+        # preserve their writer format.
+        exclude: ^(tests/(cache|cartes)/|docs/cache/|docs-new/docs/assets/charts/)
   - repo: local
     hooks:
       - id: ty-check
