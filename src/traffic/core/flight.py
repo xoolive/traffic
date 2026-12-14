@@ -1915,7 +1915,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             is applied after the filter to deal with resulting NaN values.
 
             - Explicitely specify to `None` if NaN values should be left as is.
-            - ``lambda x: x.interpolate()`` may be a smart strategy
+            - interpolation may be a smart strategy::
+
+                lambda df: df.assign(
+                    **df.select_dtypes("number").interpolate()
+                )
 
         More filters are available on the :ref:`traffic.algorithms.filters` page
 

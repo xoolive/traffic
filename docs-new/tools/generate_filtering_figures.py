@@ -1,8 +1,8 @@
-"""Generate the static figures used by the Kalman filtering guide.
+"""Generate the static figures used by the trajectory filtering guide.
 
 Run from the repository root with:
 
-    uv run --no-sync docs-new/tools/generate_kalman_figures.py
+    uv run --no-sync docs-new/tools/generate_filtering_figures.py
 """
 
 from pathlib import Path
@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 from cartes.crs import EuroPP
 
 import numpy as np
+from traffic.algorithms.filters.consistency import FilterConsistency
 from traffic.algorithms.filters.ekf import EKF
 from traffic.algorithms.filters.kalman import (
     KalmanFilter6D,
@@ -31,6 +32,49 @@ COLORS = {
 def minutes(flight):
     t = flight.data.timestamp
     return (t - t.iloc[0]).dt.total_seconds() / 60
+
+
+def comparison_figure() -> None:
+    flight = noisy_landing.compute_xy(EuroPP())
+    t = minutes(flight)
+    filtered = {
+        '"default"': flight.filter("default"),
+        '"aggressive"': flight.filter("aggressive"),
+        "FilterConsistency()": flight.filter(FilterConsistency()),
+        "KalmanSmoother6D()": flight.filter(KalmanSmoother6D()),
+    }
+    features = [
+        ("altitude", "ft"),
+        ("groundspeed", "kts"),
+        ("track", "°"),
+        ("vertical_rate", "ft/min"),
+    ]
+    fig, axes = plt.subplots(
+        len(features),
+        len(filtered),
+        figsize=(16, 10),
+        layout="constrained",
+        sharex=True,
+        sharey="row",
+    )
+    for col, (name, result) in enumerate(filtered.items()):
+        axes[0, col].set_title(
+            f"filter({name})", loc="left", family="monospace"
+        )
+        for row, (feature, unit) in enumerate(features):
+            ax = axes[row, col]
+            raw = flight.data[feature].astype(float)
+            ax.plot(t, raw, **RAW)
+            ax.plot(t, result.data[feature], color=COLORS["KalmanSmoother6D"])
+            low, high = raw.quantile([0.01, 0.99])
+            margin = 0.15 * (high - low)
+            ax.set_ylim(low - margin, high + margin)
+            if col == 0:
+                ax.set_ylabel(f"{feature} ({unit})")
+    for ax in axes[-1]:
+        ax.set_xlabel("time (min)")
+    fig.savefig(OUTPUT_DIR / "filtering-comparison.png", dpi=100)
+    plt.close(fig)
 
 
 def landing_figure() -> None:
@@ -158,6 +202,7 @@ def convergence_figure() -> None:
 
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    comparison_figure()
     landing_figure()
     outliers_figure()
     convergence_figure()

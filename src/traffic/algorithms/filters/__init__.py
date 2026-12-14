@@ -123,7 +123,8 @@ class FilterAboveSigmaMedian(FilterBase):
     forward/backward fill. Other strategies may be passed, for instance:
 
     - *do nothing*: ``None``; or
-    - *interpolate*: ``lambda x: x.interpolate()``.
+    - *interpolate*:
+      ``lambda df: df.assign(**df.select_dtypes("number").interpolate())``.
 
     !!! note "Kernel tuning"
         This method is often more efficient when applied several times with

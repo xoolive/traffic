@@ -134,7 +134,7 @@ nav:
           - Trajectory cleaning: user-guide/cleaning.md
           - Trajectory interpolation: user-guide/interpolation.md
           - Trajectory resampling: user-guide/resampling.md
-          - Kalman filtering: user-guide/kalman.md
+          - Trajectory filtering: user-guide/filtering.md
           - Trajectory simplification: user-guide/simplification.md
           - Trajectory arithmetic: user-guide/arithmetic.md
           - Trajectory iteration: user-guide/iteration.md
