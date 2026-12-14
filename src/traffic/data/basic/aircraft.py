@@ -418,9 +418,14 @@ class Aircraft(DataFrameMixin):
         if query_str != "":
             return super().query(query_str, *args, **kwargs)
 
-        subs = (getattr(self, key)(value) for key, value in kwargs.items())
+        subs = [getattr(self, key)(value) for key, value in kwargs.items()]
+        if any(elt is None for elt in subs):
+            # one of the criteria matches no aircraft
+            return None
         res = reduce(
             lambda a, b: a.merge(b, how="inner"),
             (elt.data for elt in subs if elt is not None),
         )
+        if res.shape[0] == 0:
+            return None
         return self.__class__(res)

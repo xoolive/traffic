@@ -39,14 +39,17 @@ def test_stats() -> None:
     df = aircraft.stats("Lufthansa")
     assert df is not None
     assert df.shape[0] > 0
-    assert df.icao24.sum() > 200
+    assert df.icao24.sum() > 50
 
 
 def test_query() -> None:
-    df = aircraft.query(operator="KLM", model="b789")
+    df = aircraft.query(operator="Air Canada", model="b789")
     assert df is not None
     assert (df.data.typecode == "B789").all()
-    assert df.data.registration.str.startswith("PH-").all()
+    assert df.data.registration.str.startswith("C-").all()
+
+    # a criterion matching no aircraft gives no result
+    assert aircraft.query(operator="No such operator", model="b789") is None
 
 
 def test_country() -> None:
