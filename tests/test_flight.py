@@ -739,3 +739,26 @@ def test_traffic_sub_with_flight_id() -> None:
 
     t = switzerland.assign_id().eval()
     assert len(t - "EZY12VJ") == len(t) - 1
+
+
+def test_resample_preserves_gaps() -> None:
+    """Interpolation fills a gap, how=None preserves it (issue #579)."""
+    from traffic.data.samples import quickstart
+
+    flight = quickstart["MSR799"]
+    assert flight is not None
+    start = pd.Timestamp("2021-10-07 12:15:16Z")
+    stop = pd.Timestamp("2021-10-07 12:16:16Z")
+    with_gap = flight.query(f"timestamp <= '{start}' or timestamp >= '{stop}'")
+    assert with_gap is not None
+    assert len(flight) - len(with_gap) == 59
+
+    filled = with_gap.resample("1s").data.set_index("timestamp").altitude
+    kept = with_gap.resample("1s", how=None).data.set_index("timestamp")
+    altitude = kept.altitude
+
+    assert filled[start:stop].iloc[1:-1].notna().all()
+    assert altitude[start:stop].iloc[1:-1].isna().sum() == 59
+    # the reports around the gap are kept
+    assert altitude[start] == 11325
+    assert altitude[stop] == 10600

@@ -184,6 +184,82 @@ def resampling_landing() -> alt.LayerChart:
 # -- Interpolation --
 
 
+LEVEL_OFF_GAP = (
+    pd.Timestamp("2021-10-07 12:15:16Z"),
+    pd.Timestamp("2021-10-07 12:16:16Z"),
+)
+
+
+def level_off() -> tuple[Flight, Flight]:
+    """MSR799 levels off near 11,000 ft: the reports are removed between
+    12:15:16 and 12:16:16 (see issue #579)."""
+    flight = quickstart["MSR799"]
+    assert flight is not None
+    start, stop = LEVEL_OFF_GAP
+    timestamp = flight.data.timestamp
+    with_gap = Flight(flight.data[(timestamp <= start) | (timestamp >= stop)])
+    return flight, with_gap
+
+
+def resampling_gap() -> alt.VConcatChart:
+    flight, with_gap = level_off()
+    window = (
+        pd.Timestamp("2021-10-07 12:14:30Z"),
+        pd.Timestamp("2021-10-07 12:17:00Z"),
+    )
+
+    def cut(f: Flight, name: str) -> pd.DataFrame:
+        data = frame(f, name, "altitude")
+        return data[data.timestamp.between(*window)]
+
+    removed = cut(flight, "removed reports")
+    removed = removed[
+        removed.timestamp.between(*LEVEL_OFF_GAP, inclusive="neither")
+    ]
+    domain = ["removed reports", "resampled"]
+    color = alt.Color(
+        "name:N",
+        title=None,
+        scale=alt.Scale(domain=domain, range=["#bab0ac", "#4c78a8"]),
+        legend=alt.Legend(orient="bottom"),
+    )
+    x = alt.X(
+        "timestamp:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M:%S", title="time (UTC)"),
+    )
+    y = alt.Y(
+        "altitude:Q", title="altitude (in ft)", scale=alt.Scale(zero=False)
+    )
+    band = (
+        alt.Chart(
+            pd.DataFrame(
+                {"start": [LEVEL_OFF_GAP[0]], "stop": [LEVEL_OFF_GAP[1]]}
+            )
+        )
+        .mark_rect(opacity=0.12, color="#888")
+        .encode(
+            alt.X("start:T", scale=alt.Scale(type="utc")),
+            x2="stop:T",
+        )
+    )
+
+    def panel(resampled: Flight, title: str) -> alt.LayerChart:
+        line = cut(resampled, "resampled")
+        return alt.layer(
+            band,
+            alt.Chart(removed).mark_circle(size=20).encode(x, y, color),
+            alt.Chart(line)
+            .mark_line(point=alt.OverlayMarkDef(size=12))
+            .encode(x, y, color),
+        ).properties(width=620, height=180, title=title)
+
+    return alt.vconcat(
+        panel(with_gap.resample("1s"), 'resample("1s")'),
+        panel(with_gap.resample("1s", how=None), 'resample("1s", how=None)'),
+    ).configure_title(anchor="start", fontSize=14, font="monospace")
+
+
 def gap() -> tuple[Flight, Flight]:
     flight = elal747
     t0 = flight.start + (flight.stop - flight.start) * 0.3
@@ -284,6 +360,7 @@ def main() -> None:
     save(simplification_altitude(), "simplification-altitude")
     save(resampling_altitude(), "resampling-altitude")
     save(resampling_landing(), "resampling-landing")
+    save(resampling_gap(), "resampling-gap")
     save(interpolation_gap(), "interpolation-gap")
     save(interpolation_great_circle(), "interpolation-great-circle")
 

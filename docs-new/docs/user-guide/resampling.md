@@ -100,12 +100,56 @@ landing_lfpo = (
 `Traffic.resample()` applies the same resampling to every flight. Like other
 methods on collections, it is evaluated lazily, hence the final `.eval()`.
 
+## Resampling across gaps
+
+By default, resampling fills every interval, including those where nothing
+was received. Within a gap, the interpolated values are a straight line
+between the last report before the gap and the first report after it. They
+look like measurements, but they are not.
+
+This matters when the resampled trajectory is used to detect events. Around
+12:15 UTC, flight MSR799 in the `quickstart` sample descends, levels off near
+11,000 ft for about 30 seconds, then descends again. If the reports between
+12:15:16 and 12:16:16 are missing, the interpolation replaces the level-off
+with a continuous descent:
+
+```python
+import pandas as pd
+from traffic.data.samples import quickstart
+
+flight = quickstart["MSR799"]
+
+# remove the 59 reports between 12:15:16 and 12:16:16
+start = pd.Timestamp("2021-10-07 12:15:16Z")
+stop = pd.Timestamp("2021-10-07 12:16:16Z")
+with_gap = flight.query(f"timestamp <= '{start}' or timestamp >= '{stop}'")
+
+filled = with_gap.resample("1s")  # a descent through the gap
+kept = with_gap.resample("1s", how=None)  # missing values in the gap
+```
+
+<div class="vega-chart" data-src="../../assets/charts/resampling-gap.json"></div>
+
+With `how=None`, the points of the gap are still created, at regular times,
+but their values stay missing. The reports before and after the gap keep their
+values. A level-off detector, or any other analysis, then sees that it has no
+evidence in the gap instead of a made-up descent.
+
+This also requires the analysis to treat missing values as missing. For
+instance, `Flight.phases()` labels the points with a missing altitude as
+`LEVEL`: check the result, or [split](cleaning.md#gaps-and-legs) the
+trajectory at the gaps before resampling each part.
+
+`how=None` leaves all missing values, including the callsign or the
+coordinates on lines where they were not received. To fill only what was
+measured around each point, see [trajectory interpolation](interpolation.md).
+
 ## Pitfalls
 
-- **Gaps.** Resampling fills every interval, including long gaps in the data.
-  The interpolated values in a gap are a straight line between the last point
-  before and the first point after. Split the trajectory at the gaps first (see
-  [trajectory cleaning](cleaning.md#gaps-and-legs)), or read
+- **Gaps.** Resampling fills every interval, including long gaps in the data
+  (see [above](#resampling-across-gaps)). Split the trajectory at the gaps first
+  (see [trajectory cleaning](cleaning.md#gaps-and-legs)), keep the missing
+  values with `how=None`, or read
   [trajectory interpolation](interpolation.md#gaps-in-the-data).
 - **Noise.** Resampling does not remove noise or outliers: a wrong value is
   interpolated like any other. [Filter](filtering.md) the trajectory before
