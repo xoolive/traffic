@@ -1,0 +1,305 @@
+# Trajectory iteration
+
+Most analyses repeat the same steps on many trajectories: select the flights
+landing at an airport, keep the last minutes before touchdown, compute a few
+statistics. They also look for events inside one trajectory: the landing
+attempts, the holding patterns, the runway changes.
+
+`traffic` provides two kinds of iteration for these questions:
+
+- iterating over the **flights of a `Traffic`** collection;
+- iterating over the **segments of a `Flight`**, with a `FlightIterator`.
+
+The [declarative processing tutorial](../tutorials/declarative.md) shows how
+to combine them on a complete example. This page explains how each one works.
+
+## Iterating over a `Traffic` collection
+
+### How flights are separated
+
+A `Traffic` object stores all trajectories in one table. Iterating over it
+yields one `Flight` at a time:
+
+```python
+from traffic.data.samples import quickstart
+
+for flight in quickstart:
+    print(flight.callsign, flight.start, flight.duration)
+    break
+# MSR799 2021-10-07 12:12:53+00:00 0 days 00:21:29
+```
+
+How the table is cut into flights depends on the columns available:
+
+- if a `flight_id` column exists, each value of `flight_id` is one flight;
+- otherwise, the data is grouped by `icao24` and `callsign`, and each group is
+  split where more than 10 minutes pass without data.
+
+The second rule is a heuristic. In `quickstart`, the 236 pairs of `icao24` and
+`callsign` give 238 flights: `PEA501` and `FMY8055` each appear twice, with
+more than 10 minutes between their two trajectories. The heuristic fails when the same callsign is used twice within
+10 minutes, or when coverage is lost for more than 10 minutes during a flight.
+[Trajectory cleaning](cleaning.md#gaps-and-legs) explains how to split
+trajectories with other rules.
+
+`Traffic.iterate()` exposes the parameters of this heuristic:
+
+```python
+quickstart.iterate(by="1h")  # split after one hour without data
+quickstart.iterate(on=["icao24"])  # ignore the callsign
+```
+
+### Assigning an identifier
+
+Once flights are separated as you want, store the separation in a
+`flight_id` column with `assign_id()`. Later iterations, and the indexing of
+the collection, use that column and no longer depend on the heuristic:
+
+```python
+t = quickstart.assign_id().eval()
+t.flight_ids[:3]  # ['ABR471_198', 'ACA871_237', 'AEA1297_010']
+t["MSR799_000"]  # a Flight
+```
+
+By default, the identifier is the callsign followed by the position of the
+flight in the iteration. Another template can be passed, for instance
+`assign_id(name="{self.icao24}_{idx}")`.
+
+### Indexing
+
+A `Traffic` can also be indexed without iterating explicitly:
+
+```python
+quickstart["TAR722"]  # a Flight, selected by callsign (or icao24, or flight_id)
+quickstart[0]  # the first Flight
+quickstart[:10]  # a Traffic with the first 10 flights
+quickstart[["AFR83HQ", "AFR83PX"]]  # a Traffic with these flights
+```
+
+### Collecting the results
+
+A `for` loop is the most explicit way to process flights. To build a new
+`Traffic` from the results, pass a generator to `Traffic.from_flights()`, which
+ignores `None` values:
+
+```python
+from traffic.core import Traffic
+
+Traffic.from_flights(
+    flight.last("10 min")
+    for flight in quickstart
+    if flight.landing_at("LFPG")
+)
+```
+
+## Lazy iteration
+
+Writing loops for every step of a processing chain quickly becomes tedious.
+`Traffic` objects accept most `Flight` methods directly: the method is applied
+to every flight, but only when `eval()` is called.
+
+```python
+lazy = quickstart.has('landing("LFPG")').last("10 min")
+type(lazy)  # traffic.core.lazy.LazyTraffic: nothing is computed yet
+
+result = lazy.eval()  # a Traffic with 48 flights
+```
+
+### What gets stacked
+
+A `Flight` method called on a `Traffic` is **stacked** when it returns a
+`Flight`, `None` or a boolean. The `LazyTraffic` object only stores the list
+of operations. `eval()` iterates once over the flights and applies all
+operations to each of them:
+
+- a `Flight` result is passed to the next operation;
+- `None` or `False` discards the flight;
+- `True` passes the flight as it is to the next operation.
+
+Methods computed on the whole table are not stacked: `query()`,
+`between()` or `compute_xy()` return a `Traffic` immediately. They can still
+appear in a chain, before or after stacked operations:
+
+```python
+(
+    quickstart.query("altitude < 10000")  # Traffic, computed at once
+    .assign_id()  # LazyTraffic: stacked
+    .resample("10s")  # stacked
+    .eval()  # a single iteration applies both stacked operations
+)
+```
+
+If a `Traffic` method is called on a `LazyTraffic`, `eval()` is appended
+automatically, with a warning. Call it explicitly to choose its options.
+
+### Your own functions
+
+`pipe()` stacks any function taking a `Flight`. For simple conditions,
+`feature_gt()` and `feature_lt()` compare an aggregated feature, such as
+`altitude_max`, to a value:
+
+```python
+def climbs_high(flight):
+    return flight.altitude_max > 30000
+
+
+quickstart.pipe(climbs_high).eval()
+quickstart.feature_gt("altitude_max", 30000).eval()  # the same 53 flights
+```
+
+The result of `eval()` depends on what the last operation returns. Flights
+give a `Traffic`. Dictionaries give a `pandas.DataFrame`, with one row per
+flight:
+
+```python
+def summary(flight):
+    return dict(
+        callsign=flight.callsign,
+        duration=flight.duration,
+        altitude_max=flight.altitude_max,
+    )
+
+
+quickstart.iterate_lazy().pipe(summary).eval()  # a DataFrame with 238 rows
+```
+
+`iterate_lazy()` starts a lazy iteration explicitly. Its `iterate_kw`
+argument is passed to `Traffic.iterate()`, for instance
+`iterate_lazy(iterate_kw=dict(by="1h"))`.
+
+### Evaluation options
+
+`eval()` accepts three options:
+
+- `max_workers` distributes the flights over several processes. It is worth it
+  for long operations on many flights.
+- `desc` displays a progress bar with this description.
+- `cache_file` stores the result in a file and loads it from that file in
+  later calls, instead of computing it again.
+
+```python
+quickstart.resample("1s").eval(max_workers=4, desc="resampling")
+```
+
+!!! warning "Multiprocessing in scripts"
+
+    With `max_workers` above 1, Python starts new processes that import your
+    script. On macOS and Windows, protect the code of a script with
+    `if __name__ == "__main__":`. Functions passed to `pipe()` must be defined
+    at the top level of a module, not inside another function.
+
+## Iterating over the segments of a flight
+
+### The `FlightIterator`
+
+Many methods look for events inside one trajectory: `landing()`, `takeoff()`,
+`go_around()`, `holding_pattern()`, `split()`, `emergency()`, etc. An event
+may happen zero, one or several times, so these methods return a
+`FlightIterator`: a sequence of pieces of the trajectory.
+
+In `quickstart`, `AFR17YC` lines up for runway 08R at Paris-Charles de Gaulle,
+then sidesteps to runway 08L:
+
+```python
+flight = quickstart["AFR17YC"]
+
+for segment in flight.landing("LFPG"):
+    print(segment.start, segment.duration, segment.ILS_max)
+# 2021-10-07 13:34:17+00:00 0 days 00:02:16 08R
+# 2021-10-07 13:36:35+00:00 0 days 00:03:24 08L
+```
+
+<div class="vega-chart" data-src="../../assets/charts/iteration-runway-change.json"></div>
+
+### Getting results out of a `FlightIterator`
+
+A `FlightIterator` is not a `Flight`. Its methods answer the usual questions:
+
+| Method           | Returns                                     | On `AFR17YC`       |
+| ---------------- | ------------------------------------------- | ------------------ |
+| `has()`          | whether there is at least one segment       | `True`             |
+| `sum()`          | the number of segments                      | `2`                |
+| `next()`         | the first segment, or `None`                | the 08R segment    |
+| `final()`        | the last segment, or `None`                 | the 08L segment    |
+| `max()`, `min()` | the longest or shortest segment             | 08L, 08R           |
+| `all()`          | all segments concatenated in one `Flight`   | 5 min 42 s of data |
+| `[0]`, `[1:]`    | a segment, or a `FlightIterator` (slice)    | 08R, then 08L      |
+| `map(f)`         | a `FlightIterator` with `f` applied to each | –                  |
+
+```python
+flight.landing("LFPG").sum()  # 2
+flight.landing("LFPG").max().ILS_max  # '08L'
+flight.landing("LFPG").max(key="altitude_max")  # compare on another attribute
+flight.landing("LFPG").map(lambda s: s.resample("10s")).all()
+```
+
+`all()` keeps the segments in one `Flight`. Its `flight_id` argument tells
+them apart, for instance `all(flight_id="{self.callsign}_{i}")` gives
+`AFR17YC_0` and `AFR17YC_1`.
+
+To keep the whole trajectory and mark the segments instead, use `label()`. It
+adds columns filled on the segments only:
+
+```python
+flight.label('landing("LFPG")', landing=True, runway=lambda s: s.ILS_max)
+```
+
+### The string syntax
+
+The same questions can be asked from the `Flight`, with the method passed as a
+string or as a function:
+
+```python
+flight.has('landing("LFPG")')  # True
+flight.sum('landing("LFPG")')  # 2
+flight.next('landing("LFPG")')  # the 08R segment
+flight.next(lambda f: f.landing("LFPG"))  # the same
+```
+
+This form returns a `Flight`, `None`, a boolean or a number, so it can be
+stacked on a `Traffic`. It turns an event detection on one flight into a
+selection on a whole collection:
+
+```python
+quickstart.has('landing("LFPG")').eval()  # the 48 flights landing at LFPG
+quickstart.next('landing("LFPG")').eval()  # their first landing segment
+```
+
+<div class="vega-chart" data-src="../../assets/charts/iteration-landings.json"></div>
+
+### Pitfalls
+
+- **`next()` moves forward.** On a stored `FlightIterator`, each call to
+  `next()` returns the following segment, then `None`. The other methods
+  (`sum()`, `all()`, a `for` loop, etc.) always start from the first segment.
+  Calling the method again, as in `flight.landing("LFPG").next()`, avoids
+  surprises.
+- **Segments are computed on demand.** Detecting events may be expensive:
+  `has()` and `next()` stop at the first segment, while `sum()` and `all()`
+  compute all of them.
+- **A `FlightIterator` is not a `Flight`.** Flight methods cannot be called on
+  it directly: get a `Flight` first with `next()`, `all()` or `max()`.
+
+## Combining with arithmetic
+
+Segments can be removed from a trajectory with the `-` operator. The result is
+a `FlightIterator` over what remains:
+
+```python
+for segment in flight - flight.landing("LFPG"):
+    print(segment.start, segment.duration)
+# 2021-10-07 13:19:06+00:00 0 days 00:15:11  (before the landing segments)
+# 2021-10-07 13:36:33+00:00 0 days 00:00:02  (between the two segments)
+```
+
+Adding flights or segments with `+` gives a `Traffic`. These operators are
+detailed in [Trajectory arithmetic](arithmetic.md).
+
+## Charts
+
+The charts on this page are generated by
+`docs-new/tools/generate_iteration_charts.py`:
+
+```bash
+uv run --no-sync docs-new/tools/generate_iteration_charts.py
+```

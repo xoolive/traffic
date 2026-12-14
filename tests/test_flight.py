@@ -711,3 +711,31 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_resample_interpolates_pyarrow_columns() -> None:
+    from traffic.data.samples import texas_longhorn
+
+    columns = ["latitude", "longitude", "altitude", "groundspeed"]
+    resampled = texas_longhorn.resample("1s")
+    assert resampled.data[columns].isna().sum().sum() == 0
+
+    # columns missing from the data are ignored
+    partial = texas_longhorn.resample(
+        "1s", how={"interpolate": ["altitude", "squawk"]}
+    )
+    assert partial.data.altitude.isna().sum() == 0
+
+
+def test_flight_iterator_index_out_of_range() -> None:
+    from traffic.data.samples import belevingsvlucht
+
+    with pytest.raises(IndexError):
+        belevingsvlucht.go_around("EHLE")[10]
+
+
+def test_traffic_sub_with_flight_id() -> None:
+    from traffic.data.samples import switzerland
+
+    t = switzerland.assign_id().eval()
+    assert len(t - "EZY12VJ") == len(t) - 1

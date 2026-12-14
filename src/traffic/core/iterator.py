@@ -98,6 +98,7 @@ class FlightIterator:
             for i, elt in enumerate(self):
                 if i == index:
                     return elt
+            raise IndexError("FlightIterator index out of range")
         if isinstance(index, slice):
             if index.step is not None and index.step <= 0:
                 raise ValueError("Negative steps are not supported")

@@ -1863,10 +1863,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
             for meth, columns in how.items():
                 if meth is not None:
-                    idx = data.columns.get_indexer(columns)
-                    kwargs = interpolate_kw if meth == "interpolate" else {}
-                    value = getattr(data[list(columns)], meth)(**kwargs)
-                    data[data.columns[idx]] = value
+                    columns = [c for c in columns if c in data.columns]
+                    subset = data[columns]
+                    kwargs = {}
+                    if meth == "interpolate":
+                        kwargs = interpolate_kw
+                        # pandas does not interpolate missing values in
+                        # pyarrow-backed columns
+                        subset = subset.astype("float64")
+                    data[columns] = getattr(subset, meth)(**kwargs)
 
         elif isinstance(rule, int):
             # use pd.date_range to compute the best freq
@@ -3426,10 +3431,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         - You may scale the z-axis for more relevance (``z_factor``). The
           default value works well in most situations.
 
-        The method returns a :class:`~traffic.core.Flight` or a 1D mask if you
-        specify ``return_mask=True``.
-
-        **See also**: :ref:`How to simplify or resample a trajectory?`
+        The method returns a :class:`~traffic.core.Flight`.
 
         """
 
