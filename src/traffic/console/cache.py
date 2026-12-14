@@ -47,8 +47,6 @@ def main(args_list: List[str]) -> None:
         dispatch_open(cache_path)
 
     if args.fill:
-        import httpx
-
         from traffic.data import aircraft, airports, navaids
         from traffic.data.datasets import landing_zurich_2019
         from traffic.data.datasets.scat import SCAT
@@ -58,13 +56,8 @@ def main(args_list: List[str]) -> None:
         a = aircraft["F-HNAV"]
         assert p is not None and n is not None and a is not None
 
-        try:
-            s = SCAT("scat20161015_20161021.zip", nflights=10)
-            assert s is not None
-        except httpx.HTTPError as e:
-            # Mendeley may refuse automated downloads: the SCAT tests are
-            # then skipped, the rest of the cache is still filled
-            logger.warning(f"SCAT dataset not available: {e}")
+        s = SCAT("scat20161015_20161021.zip", nflights=10)
+        assert s is not None
 
         f = landing_zurich_2019[0]
         assert f is not None
