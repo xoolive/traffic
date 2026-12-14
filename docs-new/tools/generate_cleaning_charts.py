@@ -10,6 +10,7 @@ Each chart is saved as a Vega-Lite specification with inlined data.
 from pathlib import Path
 
 import altair as alt
+from chart_style import save
 
 import pandas as pd
 from traffic.core import Flight
@@ -68,15 +69,11 @@ def chart(data: pd.DataFrame, title: str, top: float) -> alt.Chart:
     base = alt.Chart(data).encode(x, y, color)
     computed = base.transform_filter("datum.source != 'groundspeed'")
     reference = base.transform_filter("datum.source == 'groundspeed'")
-    return (
-        alt.layer(
-            computed.mark_line(strokeWidth=1, clip=True, opacity=0.8),
-            reference.mark_line(strokeWidth=2, strokeDash=[4, 2]),
-            title=title,
-        )
-        .properties(width=WIDTH, height=220)
-        .configure_title(anchor="start", fontSize=14)
-    )
+    return alt.layer(
+        computed.mark_line(strokeWidth=1, clip=True, opacity=0.8),
+        reference.mark_line(strokeWidth=2, strokeDash=[4, 2]),
+        title=title,
+    ).properties(width=WIDTH, height=220)
 
 
 def repeated_positions() -> alt.Chart:
@@ -110,9 +107,7 @@ def main() -> None:
         ("repeated-positions", repeated_positions),
         ("time-issue", time_issue),
     ]:
-        path = OUTPUT_DIR / f"cleaning-{name}.json"
-        path.write_text(build().to_json(indent=None) + "\n")
-        print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
+        save(build(), f"cleaning-{name}")
 
 
 if __name__ == "__main__":

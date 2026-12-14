@@ -11,6 +11,7 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
+from chart_style import save
 
 import pandas as pd
 from traffic.data.samples import belevingsvlucht, dreamliner_airfrance
@@ -23,12 +24,6 @@ X = alt.X(
     scale=alt.Scale(type="utc"),
 )
 Y = alt.Y("altitude:Q", title="altitude (in ft)")
-
-
-def save(chart: alt.TopLevelMixin, name: str) -> None:
-    """Save a compact Vega-Lite specification."""
-    path = OUTPUT_DIR / f"{name}.json"
-    path.write_text(chart.to_json(indent=None) + "\n")
 
 
 def difference() -> alt.LayerChart:

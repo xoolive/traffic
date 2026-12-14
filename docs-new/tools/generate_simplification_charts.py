@@ -12,6 +12,7 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
+from chart_style import save
 
 import pandas as pd
 from traffic.core import Flight
@@ -27,13 +28,6 @@ TIME = alt.X(
 
 def frame(flight: Flight, name: str, *columns: str) -> pd.DataFrame:
     return flight.data[["timestamp", *columns]].assign(name=name)
-
-
-def save(chart: alt.TopLevelMixin, name: str) -> None:
-    """Save a compact Vega-Lite specification."""
-    path = OUTPUT_DIR / f"{name}.json"
-    path.write_text(chart.to_json(indent=None) + "\n")
-    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 
 def track_map(
@@ -257,7 +251,7 @@ def resampling_gap() -> alt.VConcatChart:
     return alt.vconcat(
         panel(with_gap.resample("1s"), 'resample("1s")'),
         panel(with_gap.resample("1s", how=None), 'resample("1s", how=None)'),
-    ).configure_title(anchor="start", fontSize=14, font="monospace")
+    )
 
 
 def gap() -> tuple[Flight, Flight]:

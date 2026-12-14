@@ -3,3 +3,10 @@
   margin: 1em 0;
   overflow-x: auto;
 }
+
+/* In dark mode, charts stand out on a lighter card, like code blocks */
+[data-md-color-scheme="slate"] .vega-chart {
+  background: var(--md-code-bg-color);
+  border-radius: 0.4rem;
+  padding: 0.8rem;
+}

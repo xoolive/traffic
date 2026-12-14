@@ -12,6 +12,7 @@ from pathlib import Path
 
 import altair as alt
 from cartes.crs import EuroPP
+from chart_style import save
 
 import numpy as np
 import pandas as pd
@@ -172,12 +173,6 @@ def convergence() -> alt.LayerChart:
         .mark_line()
         .encode(x, y, color),
     ).properties(width=650, height=200)
-
-
-def save(chart: alt.TopLevelMixin, name: str) -> None:
-    """Save a compact Vega-Lite specification."""
-    path = OUTPUT_DIR / f"{name}.json"
-    path.write_text(chart.to_json(indent=None) + "\n")
 
 
 def main() -> None:
