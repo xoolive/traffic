@@ -120,26 +120,40 @@ noisy_landing.filter(strategy=interpolate)
 See [filtering](filtering.md#filtering-a-flight) for an explanation of each
 step.
 
-A [Kalman smoother](filtering.md#kalman-filters) can fill the missing values
-too. Composed after another filter with `|`, it estimates every feature on every
-line from a motion model, including the lines where values were removed. Over a
-gap, the estimate follows the last speeds and vertical rates instead of a
-straight line between two values. The smoother works on positions in metres:
+A [Kalman smoother](filtering.md#kalman-filters) can replace both the filter and
+the strategy. It down-weights the measurements too far from its prediction
+([outliers](filtering.md#outliers)), so it needs no other filter first, and it
+estimates every feature on every line from a motion model, including the lines
+where a value is missing. Over a gap, the estimate follows the last speeds and
+vertical rates instead of a straight line between two values.
+
+Repeated positions should still be removed first. Resampling with `how=None`
+does it: on OpenSky state vectors, the positions repeated on several lines
+(the `last_position` column) are removed, and the missing values are left
+for the smoother to estimate. The smoother works on positions in metres:
 
 ```python
-from traffic.algorithms.filters import FilterAboveSigmaMedian
 from traffic.algorithms.filters.kalman import KalmanSmoother6D
 
 projection = noisy_landing.projection()
 smoothed = (
-    noisy_landing.compute_xy(projection)
-    .filter(FilterAboveSigmaMedian() | KalmanSmoother6D(), strategy=None)
+    noisy_landing.resample("1s", how=None)  # one line per second, no repeats
+    .compute_xy(projection)
+    .filter(KalmanSmoother6D(), strategy=None)
     .compute_latlon_from_xy(projection)  # the smoother only updates x and y
 )
 ```
 
-The smoother also changes the values that were not removed: it smooths the whole
-trajectory, where interpolation only fills the gaps.
+Do not interpolate before the smoother: it would take the straight lines drawn
+by the interpolation for measurements.
+
+On `noisy_landing` and `noisy_takeoff`, the smoother alone already ignores the
+wrong altitudes. Removing the repeated positions brings the smoothed
+trajectory closer to the actual position updates: within 50 m instead of 65 m
+for 95% of them on `noisy_landing`.
+
+The smoother also changes the values that were not removed: it smooths the
+whole trajectory, where interpolation only fills the gaps.
 
 In both cases, a filled value is only an estimate, and it is less reliable when
 the gap is long.
