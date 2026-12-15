@@ -181,6 +181,23 @@ try {
 }
 </script>
 
+`Flight.at()` returns the point recorded at a given time, as a `Position`, and the last recorded point without argument:
+
+```python
+>>> belevingsvlucht.at("2018-05-30 19:00:01").altitude
+8233
+>>> belevingsvlucht.at()  # the last recorded position
+```
+
+If nothing was recorded at that exact time, the method logs a warning and returns `None`. [Resample](../user-guide/resampling.md) first to get a value at any second:
+
+```python
+belevingsvlucht.at("2018-05-30 19:00:07")  # None: nothing recorded
+belevingsvlucht.resample("1s").at("2018-05-30 19:00:07")
+```
+
+`Flight.at_ratio()` returns the point at a fraction of the duration of the flight: `at_ratio(0)` is the first point, `at_ratio(0.5)` the point recorded at mid-flight, `at_ratio(1)` the last point. It is useful to place a label or a marker on a trajectory in a plot.
+
 ## Traffic objects
 
 Traffic is the core class to represent collections of trajectories. In practice, all trajectories are flattened in the same pd.DataFrame.

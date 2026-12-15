@@ -49,10 +49,18 @@ extra_css:
   - assets/stylesheets/extra.css
   - assets/stylesheets/observable.css
   - assets/stylesheets/traffic.css
+  - assets/stylesheets/vega.css
   - https://unpkg.com/leaflet@1.9.4/dist/leaflet.css
 
 extra_javascript:
   - https://unpkg.com/leaflet@1.9.4/dist/leaflet.js
+  - https://cdn.jsdelivr.net/npm/vega@6
+  - https://cdn.jsdelivr.net/npm/vega-lite@6
+  - https://cdn.jsdelivr.net/npm/vega-embed@7
+  - assets/javascripts/vega-charts.js
+  - assets/javascripts/leaflet-maps.js
+  - assets/javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 markdown_extensions:
   - admonition
@@ -72,6 +80,8 @@ markdown_extensions:
         - ..
   - pymdownx.tabbed:
       alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
 
 plugins:
   - search
@@ -132,9 +142,10 @@ nav:
           - EUROCONTROL data: user-guide/eurocontrol.md
       - Data processing:
           - Trajectory cleaning: user-guide/cleaning.md
-          - Trajectory interpolation: user-guide/interpolation.md
-          - Trajectory resampling: user-guide/resampling.md
+          - Trajectory filtering: user-guide/filtering.md
           - Trajectory simplification: user-guide/simplification.md
+          - Trajectory resampling: user-guide/resampling.md
+          - Trajectory interpolation: user-guide/interpolation.md
           - Trajectory arithmetic: user-guide/arithmetic.md
           - Trajectory iteration: user-guide/iteration.md
           - Trajectory generation: user-guide/generation.md
@@ -143,6 +154,7 @@ nav:
           - Go-around: user-guide/go-around.md
           - Runway detection: user-guide/runway-detection.md
           - Holding patterns: user-guide/holding-patterns.md
+          - Following the taxiways: user-guide/taxiways.md
           - Point merge: user-guide/point-merge.md
           - Top of climb: user-guide/top-of-climb.md
           - Top of descent: user-guide/top-of-descent.md

@@ -123,7 +123,10 @@ class FilterAboveSigmaMedian(FilterBase):
     forward/backward fill. Other strategies may be passed, for instance:
 
     - *do nothing*: ``None``; or
-    - *interpolate*: ``lambda x: x.interpolate()``.
+    - *interpolate* (pandas only fills the first missing value of each run
+      in pyarrow-backed columns, hence the conversion to float64):
+      ``lambda df: df.assign(**df.select_dtypes("number").astype("float64")
+      .interpolate(limit_direction="both"))``.
 
     !!! note "Kernel tuning"
         This method is often more efficient when applied several times with

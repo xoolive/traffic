@@ -349,7 +349,7 @@ class Traffic(HBoxMixin, GeographyMixin):
         if isinstance(other, list) or isinstance(other, set):
             if "flight_id" in self.data.columns:
                 df = self.data.query(
-                    "flight_id not in @other and"
+                    "flight_id not in @other and "
                     "icao24 not in @other and callsign not in @other"
                 )
             elif "callsign" in self.data.columns:

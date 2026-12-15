@@ -17,7 +17,7 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
 - **Data sources**
   - `sample-trajectories`, `airports`, `aircraft`, `navigation`, `airspace`, `flight-plans`, `opensky`, `eurocontrol`, `raw-data`
 - **Processing**
-  - `cleaning`, `interpolation`, `resampling`, `simplification`, `arithmetic`, `iteration`
+  - `cleaning`, `filtering`, `simplification`, `resampling`, `interpolation`, `arithmetic`, `iteration`, `generation`
 - **Navigation events**
   - `flight-phases`, `go-around`, `runway-detection`, `holding-patterns`, `point-merge`, `top-of-climb`, `top-of-descent`
 - **Analysis and modeling**

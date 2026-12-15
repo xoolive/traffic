@@ -265,8 +265,12 @@ class FilterConsistency(FilterBase):
 
     This filter replaces unacceptable values with NaNs. Then, a strategy may be
     applied to fill the NaN values, by default a forward/backward fill. Other
-    strategies may be passed, for instance do nothing: ``None``; or interpolate:
-    ``lambda x: x.interpolate(limit_area='inside')``
+    strategies may be passed, for instance do nothing: ``None``; or
+    interpolate the numeric columns::
+
+        lambda df: df.assign(
+            **df.select_dtypes("number").interpolate(limit_area="inside")
+        )
 
     """
 
@@ -419,6 +423,22 @@ class FilterConsistency(FilterBase):
                 return mask
 
     def apply(self, data: pd.DataFrame) -> pd.DataFrame:
+        columns = [
+            "latitude",
+            "longitude",
+            "altitude",
+            "vertical_rate",
+            "groundspeed",
+            "track",
+        ]
+        # pyarrow-backed columns are cast to writable numpy arrays
+        data = data.assign(
+            **{
+                column: data[column].to_numpy(dtype="float64", copy=True)
+                for column in columns
+                if column in data
+            }
+        )
         n = data.shape[0]
         if n == 1:
             data["keep_verti"] = 1

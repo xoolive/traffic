@@ -1811,6 +1811,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
               projection is created on the fly, centred on the trajectory. This
               approach is helpful to fill gaps along a great circle.
 
+        Track and heading angles are unwrapped before the interpolation. The
+        unwrapped values are kept in the ``track_unwrapped`` and
+        ``heading_unwrapped`` columns, which have no jump between 359° and 0°.
+
+        With an integer rule, each new point copies the nearest line. If some
+        features are missing on some lines, or if timestamps are repeated, the
+        trajectory is first resampled at 1s, with a warning.
+
         """
         if projection is not None:
             if isinstance(projection, str):
@@ -1852,9 +1860,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                     interpolable = data.select_dtypes(["float", "int"])
                     how = {
                         "interpolate": set(interpolable),
+                        # booleans (e.g. onground) take the last value
                         "ffill": set(
                             data.select_dtypes(
-                                exclude=["float", "int", "bool", "datetime"]
+                                exclude=["float", "int", "datetime"]
                             )
                         ),
                     }
@@ -1863,17 +1872,37 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
             for meth, columns in how.items():
                 if meth is not None:
-                    idx = data.columns.get_indexer(columns)
-                    kwargs = interpolate_kw if meth == "interpolate" else {}
-                    value = getattr(data[list(columns)], meth)(**kwargs)
-                    data[data.columns[idx]] = value
+                    columns = [c for c in columns if c in data.columns]
+                    subset = data[columns]
+                    kwargs = {}
+                    if meth == "interpolate":
+                        kwargs = interpolate_kw
+                        # pandas does not interpolate missing values in
+                        # pyarrow-backed columns
+                        subset = subset.astype("float64")
+                    data[columns] = getattr(subset, meth)(**kwargs)
 
         elif isinstance(rule, int):
+            flight = self.handle_last_position()
+            # Each new point copies the nearest line: if features are missing
+            # on some lines (raw ADS-B data, one feature per message) or if
+            # timestamps are repeated, resample at 1s first.
+            isna = flight.data.isna()
+            partial = isna.any() & ~isna.all()
+            if partial.any() or flight.data.timestamp.duplicated().any():
+                warnings.warn(
+                    "Some features are missing on some lines, or timestamps "
+                    "are repeated: resampling at 1s before keeping "
+                    f"{rule} points.",
+                    stacklevel=2,
+                )
+                flight = flight.resample(
+                    "1s", how=how, interpolate_kw=interpolate_kw
+                )
             # use pd.date_range to compute the best freq
-            new_index = pd.date_range(self.start, self.stop, periods=rule)
+            new_index = pd.date_range(flight.start, flight.stop, periods=rule)
             data = (
-                self.handle_last_position()
-                .unwrap()  # avoid filled gaps in track and heading
+                flight.unwrap()  # avoid filled gaps in track and heading
                 .data.set_index("timestamp")
                 .reindex(new_index, method="nearest")
                 .reset_index(names="timestamp")
@@ -1915,7 +1944,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             is applied after the filter to deal with resulting NaN values.
 
             - Explicitely specify to `None` if NaN values should be left as is.
-            - ``lambda x: x.interpolate()`` may be a smart strategy
+            - interpolation may be a smart strategy (pandas only fills the
+              first missing value of each run in pyarrow-backed columns,
+              hence the conversion to float64)::
+
+                lambda df: df.assign(
+                    **df.select_dtypes("number")
+                    .astype("float64")
+                    .interpolate(limit_direction="both")
+                )
 
         More filters are available on the :ref:`traffic.algorithms.filters` page
 
@@ -3422,10 +3459,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         - You may scale the z-axis for more relevance (``z_factor``). The
           default value works well in most situations.
 
-        The method returns a :class:`~traffic.core.Flight` or a 1D mask if you
-        specify ``return_mask=True``.
+        Lines without a position (or without an altitude, in 3D) are
+        dropped.
 
-        **See also**: :ref:`How to simplify or resample a trajectory?`
+        The method returns a :class:`~traffic.core.Flight`.
 
         """
 
@@ -3434,15 +3471,18 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         else:
             kwargs = dict(lat="latitude", lon="longitude")
 
+        columns = [*kwargs.values(), *([altitude] if altitude else [])]
+        data = self.data.dropna(subset=columns)
+
         mask = douglas_peucker(
-            df=self.data,
+            df=data,
             tolerance=tolerance,
             z=altitude,
             z_factor=z_factor,
             **kwargs,
         )
 
-        return self.__class__(self.data.loc[mask])
+        return self.__class__(data.loc[mask])
 
     def intersects(  # type: ignore
         self,

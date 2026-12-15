@@ -6,8 +6,6 @@ import pandas as pd
 from traffic.data import aircraft
 from traffic.data.basic.aircraft import Aircraft
 
-aircraft.download_junzis()  # make tests based on Junzi's (light) database
-
 
 def test_getter() -> None:
     a = aircraft["PH-BHA"]
@@ -45,10 +43,14 @@ def test_stats() -> None:
 
 
 def test_query() -> None:
+    # KLM only appears in the operatoricao and owner columns
     df = aircraft.query(operator="KLM", model="b789")
     assert df is not None
     assert (df.data.typecode == "B789").all()
     assert df.data.registration.str.startswith("PH-").all()
+
+    # a criterion matching no aircraft gives no result
+    assert aircraft.query(operator="No such operator", model="b789") is None
 
 
 def test_country() -> None:
