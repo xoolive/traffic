@@ -3431,6 +3431,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         - You may scale the z-axis for more relevance (``z_factor``). The
           default value works well in most situations.
 
+        Lines without a position (or without an altitude, in 3D) are
+        dropped.
+
         The method returns a :class:`~traffic.core.Flight`.
 
         """
@@ -3440,15 +3443,18 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         else:
             kwargs = dict(lat="latitude", lon="longitude")
 
+        columns = [*kwargs.values(), *([altitude] if altitude else [])]
+        data = self.data.dropna(subset=columns)
+
         mask = douglas_peucker(
-            df=self.data,
+            df=data,
             tolerance=tolerance,
             z=altitude,
             z_factor=z_factor,
             **kwargs,
         )
 
-        return self.__class__(self.data.loc[mask])
+        return self.__class__(data.loc[mask])
 
     def intersects(  # type: ignore
         self,

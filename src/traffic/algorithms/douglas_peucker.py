@@ -31,12 +31,14 @@ def _douglas_peucker_iter(
         mask_seg = mask[start:end]
 
         v = np.array([[y_seg[-1] - y_seg[0]], [x_seg[0] - x_seg[-1]]])
-        d = np.abs(
-            np.dot(
-                np.dstack([x_seg[1:-1] - x_seg[0], y_seg[1:-1] - y_seg[0]])[0],
-                v / np.sqrt(np.sum(v * v)),
-            )
-        )
+        dx, dy = x_seg[1:-1] - x_seg[0], y_seg[1:-1] - y_seg[0]
+        norm = np.sqrt(np.sum(v * v))
+        if norm > 0:
+            d = np.abs(np.dot(np.dstack([dx, dy])[0], v / norm)).ravel()
+        else:
+            # closed loop: both ends are the same point, so the distance to
+            # the line becomes the distance to this point
+            d = np.hypot(dx, dy)
 
         if np.max(d) < tolerance:
             mask_seg[np.s_[1 : len_seg - 1]] = 0
@@ -76,10 +78,13 @@ def _douglas_peucker_iter_3d(
         start_pt = np.array([x_seg[0], y_seg[0], z_seg[0]])
         end_pt = np.array([x_seg[-1], y_seg[-1], z_seg[-1]])
         point = np.dstack([x_seg[1:], y_seg[1:], z_seg[1:]])[0] - start_pt
-        d = np.cross(
-            point, (start_pt - end_pt) / np.linalg.norm(start_pt - end_pt)
-        )
-        d = np.sqrt(np.sum(d * d, axis=1))
+        norm = np.linalg.norm(start_pt - end_pt)
+        if norm > 0:
+            d = np.cross(point, (start_pt - end_pt) / norm)
+            d = np.sqrt(np.sum(d * d, axis=1))
+        else:
+            # closed loop: distance to the common end point
+            d = np.sqrt(np.sum(point * point, axis=1))
 
         if np.max(d) < tolerance:
             mask_seg[np.s_[1 : len_seg - 1]] = 0

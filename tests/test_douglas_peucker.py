@@ -168,3 +168,39 @@ def test_flight_simplify_long_trajectory() -> None:
     simplified = flight.simplify(0.2)
     assert isinstance(simplified, Flight)
     assert 2 <= len(simplified) < n
+
+
+def test_douglas_peucker_closed_loop() -> None:
+    # a square, back to its first point: the corners are kept, with no
+    # division by zero on the first (closed) segment
+    side = np.linspace(0, 100, 11)
+    zeros, hundreds = np.zeros(11), np.full(11, 100.0)
+    x = np.concatenate([side, hundreds, side[::-1], zeros])
+    y = np.concatenate([zeros, side, hundreds, side[::-1]])
+    df = pd.DataFrame({"x": x, "y": y, "z": np.zeros(len(x))})
+    with np.errstate(all="raise"):
+        mask = douglas_peucker(df=df, tolerance=1.0, x="x", y="y")
+        mask_3d = douglas_peucker(df=df, tolerance=1.0, x="x", y="y", z="z")
+    corners = {(0, 0), (100, 0), (100, 100), (0, 100)}
+    assert set(zip(x[mask], y[mask])) == corners
+    assert set(zip(x[mask_3d], y[mask_3d])) == corners
+
+
+def test_flight_simplify_missing_positions() -> None:
+    n = 200
+    x = np.arange(n, dtype=float)
+    data = pd.DataFrame(
+        {
+            "timestamp": pd.date_range(
+                "2025-01-01", periods=n, freq="1s", tz="UTC"
+            ),
+            "x": x,
+            "y": np.zeros(n),
+            "altitude": np.zeros(n),
+        }
+    )
+    # one line out of ten without a position, as with raw ADS-B data
+    data.loc[data.index % 10 == 5, ["x", "y"]] = np.nan
+    simplified = Flight(data).simplify(1.0)
+    assert len(simplified) == 2
+    assert simplified.data.x.notna().all()

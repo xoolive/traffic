@@ -12,7 +12,17 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
-from chart_style import BLUE, GREY, ORANGE, WIDTH, code, code_legend, save
+from chart_style import (
+    BLUE,
+    GREY,
+    ORANGE,
+    RED,
+    TEAL,
+    WIDTH,
+    code,
+    code_legend,
+    save,
+)
 
 import pandas as pd
 from traffic.core import Flight
@@ -89,11 +99,18 @@ def simplification_map() -> alt.LayerChart:
     )
 
 
+SIMPLE_2D = "simplify(1e4)"
+SIMPLE_3D = 'simplify(1e4, altitude="altitude", z_factor=30.48)'
+
+
 def simplification_altitude() -> alt.VConcatChart:
     original = frame(texas_longhorn, "original", "altitude")
     color = alt.Color(
         "name:N",
-        scale=alt.Scale(domain=["original", "simplify (2D)", "simplify (3D)"]),
+        # same colours as the map for the original and simplify(1e4)
+        scale=alt.Scale(
+            domain=["original", SIMPLE_2D, SIMPLE_3D], range=[BLUE, RED, TEAL]
+        ),
         legend=code_legend(),
     )
     y = alt.Y("altitude:Q", title="altitude (in ft)")
@@ -108,10 +125,10 @@ def simplification_altitude() -> alt.VConcatChart:
         )
 
     return alt.vconcat(
-        panel(texas_longhorn.simplify(1e4), "simplify (2D)"),
+        panel(texas_longhorn.simplify(1e4), SIMPLE_2D),
         panel(
             texas_longhorn.simplify(1e4, altitude="altitude", z_factor=30.48),
-            "simplify (3D)",
+            SIMPLE_3D,
         ),
     )
 
