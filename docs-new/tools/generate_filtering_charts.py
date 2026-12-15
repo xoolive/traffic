@@ -449,7 +449,7 @@ def time_issue_map() -> None:
         ("measured positions", BLUE, True, masked),
         (
             "KalmanSmoother6D(), centred projection",
-            GREEN,
+            ORANGE,
             False,
             masked.compute_xy(projection)
             .filter(KalmanSmoother6D())
@@ -513,7 +513,7 @@ def time_issue_distance() -> alt.Chart:
             ),
             alt.Color(
                 "name:N",
-                scale=alt.Scale(domain=list(cases), range=[RED, ORANGE, GREEN]),
+                scale=alt.Scale(domain=list(cases), range=[RED, TEAL, ORANGE]),
             ),
         )
         .properties(width=WIDTH, height=200)
