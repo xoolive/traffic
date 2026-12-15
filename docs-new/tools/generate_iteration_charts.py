@@ -14,7 +14,8 @@ import altair as alt
 from chart_style import BLUE, GREEN, GREY, ORANGE, RED, WIDTH, save, save_tracks
 
 import pandas as pd
-from traffic.core import Traffic
+from traffic.core import Flight, Traffic
+from traffic.data import airports
 from traffic.data.samples import belevingsvlucht, quickstart
 
 OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
@@ -24,15 +25,36 @@ def runway_change() -> None:
     """One flight, two landing segments: a runway change at LFPG."""
     flight = quickstart["AFR17YC"]
     first, second = list(flight.landing("LFPG"))
+    # the end of the first alignment, extended to the threshold of 08R
+    runways = airports["LFPG"].runways.data.set_index("name")
+    threshold = runways.loc[first.ILS_max]
+    end = first.data.iloc[-1]
+    extended = Flight(
+        pd.DataFrame(
+            {
+                "timestamp": [end.timestamp, end.timestamp],
+                "latitude": [end.latitude, threshold.latitude],
+                "longitude": [end.longitude, threshold.longitude],
+                "icao24": flight.icao24,
+                "callsign": flight.callsign,
+            }
+        )
+    )
     save_tracks(
         "iteration-runway-change",
         [
-            {"name": "AFR17YC", "color": GREY, "flight": flight},
-            {"name": "0: runway 08R", "color": BLUE, "flight": first},
-            {"name": "1: runway 08L", "color": ORANGE, "flight": second},
+            {"name": "AFR17YC", "color": BLUE, "flight": flight},
+            {"name": "0: runway 08R", "color": ORANGE, "flight": first},
+            {
+                "name": "towards runway 08R",
+                "color": ORANGE,
+                "dashed": True,
+                "flight": extended,
+            },
+            {"name": "1: runway 08L", "color": GREEN, "flight": second},
         ],
-        # the final approach, where the aircraft sidesteps
-        view={"center": [48.984, 2.36], "zoom": 12},
+        # the final approach, down to the runways
+        view={"center": [48.985, 2.40], "zoom": 11},
     )
 
 

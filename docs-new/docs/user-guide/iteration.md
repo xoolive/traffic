@@ -212,14 +212,6 @@ quickstart.iterate_lazy().pipe(summary).eval()  # a DataFrame with 238 rows
 quickstart.resample("1s").eval(max_workers=4, desc="resampling")
 ```
 
-!!! warning "Multiprocessing in scripts"
-
-    With `max_workers` above 1, Python starts new processes that import your
-    script. On macOS and Windows, protect the code of a script with
-    `if __name__ == "__main__":`. Functions passed to `pipe()` must be defined
-    at the top level of a module, not inside another function, and cannot be
-    a `lambda`. In a notebook, define them in a Python file and import them.
-
 ## Iterating over the segments of a flight
 
 ### The `FlightIterator`
