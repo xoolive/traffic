@@ -18,8 +18,10 @@ from chart_style import (
     GREY,
     ORANGE,
     RED,
+    TEAL,
     WIDTH,
     YELLOW,
+    code,
     code_legend,
     save,
 )
@@ -38,7 +40,12 @@ from traffic.algorithms.filters.kalman import (
     grid_convergence,
 )
 from traffic.core import Flight
-from traffic.data.samples import full_flight_short, noisy_landing
+from traffic.data.samples import (
+    full_flight_short,
+    noisy_landing,
+    noisy_takeoff,
+    noisy_time_issue,
+)
 
 OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
 
@@ -335,6 +342,138 @@ def clustering() -> alt.VConcatChart:
     )
 
 
+# The noisy samples of the cleaning page
+
+NOISY_FILTERS = {
+    "unfiltered": BLUE,
+    '"default"': ORANGE,
+    '"aggressive"': RED,
+    "FilterConsistency()": TEAL,
+    "KalmanSmoother6D()": GREEN,
+}
+
+
+def takeoff_filtered() -> dict[str, pd.DataFrame]:
+    """noisy_takeoff as it comes, before any cleaning."""
+    flight = noisy_takeoff.compute_xy()
+    return {
+        "unfiltered": flight.data,
+        '"default"': flight.filter().data,
+        '"aggressive"': flight.filter("aggressive").data,
+        "FilterConsistency()": flight.filter(FilterConsistency()).data,
+        "KalmanSmoother6D()": flight.filter(KalmanSmoother6D()).data,
+    }
+
+
+def takeoff_panels(
+    filtered: dict[str, pd.DataFrame], feature: str, title: str, top: int
+) -> alt.VConcatChart:
+    """One small panel per filter, with the taxi shaded."""
+    ground = noisy_takeoff.data.query("onground").timestamp
+    band = pd.DataFrame({"start": [ground.min()], "stop": [ground.max()]})
+    x = alt.X(
+        "timestamp:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M", title=None),
+    )
+    panels = []
+    for name, data in filtered.items():
+        frame = data[["timestamp", feature]].assign(
+            value=lambda df: df[feature].astype(float).clip(upper=top)
+        )
+        y = alt.Y(
+            "value:Q",
+            title=title if not panels else None,
+            scale=alt.Scale(domain=[0, top]),
+            axis=alt.Axis(tickCount=3),
+        )
+        mark = (
+            alt.Chart(frame).mark_circle(size=6, color=NOISY_FILTERS[name])
+            if name == "unfiltered"
+            else alt.Chart(frame).mark_line(
+                strokeWidth=1.5, color=NOISY_FILTERS[name]
+            )
+        )
+        panels.append(
+            alt.layer(
+                alt.Chart(band)
+                .mark_rect(opacity=0.12, color="#888")
+                .encode(
+                    alt.X("start:T", scale=alt.Scale(type="utc")),
+                    alt.X2("stop:T"),
+                ),
+                mark.encode(x, y),
+            ).properties(width=WIDTH, height=70, title=code(name, fontSize=15))
+        )
+    return alt.vconcat(*panels, spacing=8)
+
+
+def mask_after_landing(flight: Flight) -> Flight:
+    """The velocity is not updated anymore after the last change of
+    groundspeed (on the ground in Zurich)."""
+    data = flight.data
+    last = data.timestamp[data.groundspeed.diff() != 0].max()
+    return flight.assign(
+        **{
+            column: data[column].where(data.timestamp < last)
+            for column in ["groundspeed", "track", "vertical_rate"]
+        }
+    )
+
+
+def distance_to_positions(flight: Flight) -> pd.DataFrame:
+    smoothed = flight.filter(KalmanSmoother6D()).data.reset_index(drop=True)
+    data = flight.data.reset_index(drop=True)
+    distance = np.hypot(
+        smoothed.x.astype(float) - data.x.astype(float),
+        smoothed.y.astype(float) - data.y.astype(float),
+    )
+    return (
+        pd.DataFrame({"timestamp": data.timestamp, "distance": distance})
+        .set_index("timestamp")
+        .resample("30s")
+        .max()
+        .dropna()
+        .reset_index()
+    )
+
+
+def time_issue_distance() -> alt.Chart:
+    """Distance between the smoothed and the measured positions."""
+    deduplicated = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    masked = mask_after_landing(deduplicated)
+    cases = {
+        "EuroPP()": masked.compute_xy(EuroPP()),
+        "centred projection": deduplicated.compute_xy(),
+        "centred projection, stale velocity removed": masked.compute_xy(),
+    }
+    data = pd.concat(
+        distance_to_positions(flight).assign(name=name)
+        for name, flight in cases.items()
+    )
+    return (
+        alt.Chart(data)
+        .mark_line(strokeWidth=1.5)
+        .encode(
+            alt.X(
+                "timestamp:T",
+                scale=alt.Scale(type="utc"),
+                axis=alt.Axis(format="%H:%M", title=None),
+            ),
+            alt.Y(
+                "distance:Q",
+                title="distance to the measured positions (in m, log scale)",
+                scale=alt.Scale(type="log", domain=[10, 10000]),
+            ),
+            alt.Color(
+                "name:N",
+                scale=alt.Scale(domain=list(cases), range=[RED, ORANGE, GREEN]),
+            ),
+        )
+        .properties(width=WIDTH, height=200)
+    )
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     flight = noisy_landing
@@ -359,6 +498,16 @@ def main() -> None:
     save(clustering(), "filtering-clustering")
     save(outliers(), "filtering-outliers")
     save(convergence(), "filtering-convergence")
+    takeoff = takeoff_filtered()
+    save(
+        takeoff_panels(takeoff, "altitude", "altitude (in ft)", 40000),
+        "filtering-noisy-takeoff-altitude",
+    )
+    save(
+        takeoff_panels(takeoff, "groundspeed", "groundspeed (in kts)", 400),
+        "filtering-noisy-takeoff-groundspeed",
+    )
+    save(time_issue_distance(), "filtering-noisy-time-issue")
 
 
 if __name__ == "__main__":

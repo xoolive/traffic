@@ -297,6 +297,14 @@ The filters need the `x`, `y`, `altitude`, `groundspeed`, `track` and
 `vertical_rate` columns. They return the same flight with these columns
 replaced by their estimates.
 
+The `latitude` and `longitude` columns are not changed: a map of the filtered
+flight still shows the measured positions. Compute them again from `x` and
+`y`, with the same projection:
+
+```python
+filtered = filtered.compute_latlon_from_xy(EuroPP())
+```
+
 The time step between two points follows the timestamps, so the trajectory does
 not need to be resampled. Missing values are not used. A flight decoded from raw
 messages can therefore be filtered directly, with positions and velocities on
@@ -333,6 +341,15 @@ the angle between the motion of the projected positions and the ADS-B track
 (points), and the angle estimated by the filters (line).
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-convergence.json"></div>
+
+Projections also distort distances: one kilometre on the ground is a little
+more or a little less than one kilometre on the plane, depending on where you
+are. This is not corrected. `EuroPP` is fine over Central Europe, but around
+Porto, distances on the plane are 2.5% too long: the projected positions then
+move faster than the groundspeed says. With no argument, `compute_xy()` uses a
+projection centred on the flight, where distances are almost exact; this is
+the safest choice for long flights (see
+[below](#positions-received-in-batches)).
 
 ### Outliers
 
@@ -397,6 +414,107 @@ The constraints are pseudo-measurements: a function receives the index of the
 measurement and the predicted state, and returns linear measurements
 `(H, z, R)` that the state must satisfy, or `None`. They are meant to
 keep surface trajectories on the taxiways.
+
+## Filtering the noisy samples
+
+The [cleaning](cleaning.md) page shows two samples with wrong data. Filters do
+not replace cleaning: remove first the data you know is wrong, then filter.
+
+### Wrong altitudes on the ground
+
+Applied to `noisy_takeoff` as it comes, before any cleaning:
+
+```python
+from traffic.data.samples import noisy_takeoff
+
+flight = noisy_takeoff.compute_xy()
+```
+
+During the taxi (shaded), most decoded altitudes are about 36000 ft, and the
+others are missing:
+
+- `"default"` and `"aggressive"` keep them: the wrong values are the majority
+  in their windows, so they look normal; the strategy then fills the missing
+  values with them;
+- `FilterConsistency()` and `KalmanSmoother6D()` remove them: they do not
+  match the vertical rate.
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
+
+Cleaning first solves the problem for all filters: after keeping one line per
+received position, as on the [cleaning](cleaning.md#cleaning) page, no altitude
+above 30000 ft is left during the taxi.
+
+```python
+cleaned = noisy_takeoff.drop_duplicates("last_position").assign(
+    timestamp=lambda df: df.last_position
+)
+```
+
+The groundspeed is missing during the taxi (see
+[cleaning](cleaning.md#groundspeed)). The default `strategy` fills all missing
+values, not only those removed by the filter: `"default"`, `"aggressive"` and
+`FilterConsistency()` give the whole taxi the first groundspeed in the air,
+157 kts. The Kalman smoother estimates the speed from the positions instead,
+around 15 kts, with a few peaks.
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
+
+Pass `strategy=None` when a filter is followed by another one. For example,
+after `flight.filter(FilterPosition())` (see [cleaning](cleaning.md#removing-wrong-positions)) with the default strategy, a Kalman
+smoother trusts the filled groundspeed of 157 kts during the taxi, and ends up
+18 km away from the airport.
+
+### Positions received in batches
+
+In `noisy_time_issue`, the same position is repeated over several lines
+(see [cleaning](cleaning.md#positions-received-in-batches)). The Kalman
+smoother takes these repeated positions as measurements: the aircraft seems to
+stop, then to jump forward. Remove them first:
+
+```python
+from traffic.data.samples import noisy_time_issue
+
+flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+```
+
+After landing in Zurich, the groundspeed stays at 102 kts, the track and the
+vertical rate do not change anymore: like on the ground at takeoff, the
+velocity is not updated, and the last values are repeated. Remove them as
+well, from their last change:
+
+```python
+last = flight.data.timestamp[flight.data.groundspeed.diff() != 0].max()
+flight = flight.assign(
+    groundspeed=lambda df: df.groundspeed.where(df.timestamp < last),
+    track=lambda df: df.track.where(df.timestamp < last),
+    vertical_rate=lambda df: df.vertical_rate.where(df.timestamp < last),
+)
+```
+
+The flight goes from Porto to Zurich: project it with a projection centred on
+the flight (see [Positions in metres](#positions-in-metres)), then compute the
+latitude and longitude again:
+
+```python
+projection = flight.projection()  # the default of compute_xy()
+smoothed = (
+    flight.compute_xy(projection)
+    .filter(KalmanSmoother6D())
+    .compute_latlon_from_xy(projection)
+)
+```
+
+The chart shows how far the smoothed positions are from the measured ones
+(the maximum over 30 seconds):
+
+- with `EuroPP`, the smoothed positions are up to 5 km behind over Spain and
+  France, where distances on the plane are too long;
+- with the centred projection, they stay within a few hundred metres, except
+  after landing, where the smoother follows the repeated groundspeed;
+- once the repeated velocity is removed, they stay within 340 m.
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-time-issue.json"></div>
 
 ## Writing your own filter
 

@@ -212,7 +212,8 @@ noisy_time_issue.drop_duplicates(["latitude", "longitude"]).cumulative_distance(
 In such cases, the positions are right but their timestamps are not. Resampling
 or a [Kalman filter](filtering.md#kalman-filters), which weights positions
 against the decoded velocities, gives a more consistent trajectory than
-removing points.
+removing points. The [filtering](filtering.md#positions-received-in-batches)
+page shows how to prepare this flight for a Kalman smoother.
 
 ## Invalid callsigns
 

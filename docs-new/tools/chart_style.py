@@ -31,7 +31,7 @@ YELLOW = "#eeca3b"
 
 def code(text: str, **kwargs: Any) -> alt.Title:
     """A chart title set in the code font."""
-    return alt.Title(text, font=CODE_FONT, fontSize=18, **kwargs)
+    return alt.Title(text, **{"font": CODE_FONT, "fontSize": 18, **kwargs})
 
 
 def code_legend(**kwargs: Any) -> alt.Legend:
