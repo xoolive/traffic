@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
-from chart_style import ORANGE, save_tracks
+from chart_style import FONT, ORANGE, save_tracks
 
 matplotlib.use("Agg")
 
@@ -56,7 +56,10 @@ def main() -> None:
             print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
         if "chart" in ns and "alt.layer" in block:
             path = CHARTS / "declarative-runway-change.json"
-            path.write_text(ns["chart"].to_json(indent=None) + "\n")
+            # the font of the documentation (the default is a serif font)
+            chart = ns["chart"]
+            chart.config.font = FONT
+            path.write_text(chart.to_json(indent=None) + "\n")
             print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 

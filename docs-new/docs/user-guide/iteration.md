@@ -170,13 +170,15 @@ quickstart.pipe(climbs_high).eval()
 quickstart.feature_gt("altitude_max", 30000).eval()  # the same 53 flights
 ```
 
-A `lambda` works too, as long as the flights are processed in a single
-process: `quickstart.pipe(lambda f: f.altitude_max > 30000).eval()`. With
-several processes (`max_workers` above 1, see
-[evaluation options](#evaluation-options)), the function is sent to each
-process with `pickle`, which cannot serialise a `lambda`: `eval()` fails with
-a `PicklingError`. Define a named function at the top level of a module
-instead.
+!!! danger "Lambda functions and multiprocessing"
+
+    A `lambda` works too, as long as the flights are processed in a single
+    process: `quickstart.pipe(lambda f: f.altitude_max > 30000).eval()`. With
+    several processes (`max_workers` above 1, see
+    [evaluation options](#evaluation-options)), the function is sent to each
+    process with `pickle`, which cannot serialise a `lambda`: `eval()` fails
+    with a `PicklingError`. Define a named function at the top level of a
+    module instead.
 
 The result of `eval()` depends on what the last operation returns. Flights
 give a `Traffic`. Dictionaries give a `pandas.DataFrame`, with one row per

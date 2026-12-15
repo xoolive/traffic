@@ -194,7 +194,7 @@ chart = (
     )
     .configure_view(stroke=None)
     .configure_legend(orient="bottom")
-    .configure_title(font="Lato", fontSize=16, anchor="start")
+    .configure_title(fontSize=16, anchor="start")
 )
 chart
 ```
