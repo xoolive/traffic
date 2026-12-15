@@ -1,8 +1,8 @@
 // Render the Leaflet maps of a page:
 // <div class="leaflet-map" data-src="path/to/points.json"></div>
-// The file is a GeoJSON FeatureCollection of points with a "count" property
-// (the number of lines sharing this position) and an optional "bounds" for
-// the initial view.
+// The file holds {"columns": [...], "points": [[...], ...]}: one row per
+// position, with longitude, latitude, count (the number of lines sharing this
+// position), first and last timestamps, and the reception time if known.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -16,13 +16,15 @@ function tileLayer() {
 
 function pointTooltip(properties) {
   const { count, first, last, received } = properties;
+  const lastPosition = received
+    ? `<br><code>last_position</code> ${received}`
+    : "";
   if (count === 1) {
-    return `<code>timestamp</code> ${first}<br><code>last_position</code> ${received}`;
+    return `<code>timestamp</code> ${first}${lastPosition}`;
   }
   return (
     `<b>${count} lines with this position</b><br>` +
-    `<code>timestamp</code> ${first} to ${last}<br>` +
-    `<code>last_position</code> ${received}`
+    `<code>timestamp</code> ${first} to ${last}${lastPosition}`
   );
 }
 
@@ -42,38 +44,32 @@ async function renderLeafletMap(element) {
   leafletMaps.get(element)?.map.remove();
   const response = await fetch(element.dataset.src);
   const data = await response.json();
-  const map = L.map(element);
+  const map = L.map(element, { preferCanvas: true });
   tileLayer().addTo(map);
 
-  const coordinates = data.features.map((f) => [
-    f.geometry.coordinates[1],
-    f.geometry.coordinates[0],
-  ]);
-  L.polyline(coordinates, {
-    color: "#888",
-    weight: 1,
-    opacity: 0.7,
-  }).addTo(map);
-  L.geoJSON(data, {
-    pointToLayer: (feature, latlng) => {
-      const count = feature.properties.count;
-      return L.circleMarker(latlng, {
-        radius: count === 1 ? 3 : 3 + 1.5 * Math.sqrt(Math.min(count, 25)),
-        color: count === 1 ? "#4c78a8" : "#e45756",
-        weight: 1,
-        fillOpacity: count === 1 ? 0.9 : 0.5,
-      });
-    },
-    onEachFeature: (feature, layer) =>
-      layer.bindTooltip(pointTooltip(feature.properties)),
-  }).addTo(map);
+  const rows = data.points.map((point) =>
+    Object.fromEntries(data.columns.map((column, i) => [column, point[i]])),
+  );
+  const coordinates = rows.map((row) => [row.latitude, row.longitude]);
+  L.polyline(coordinates, { color: "#888", weight: 1, opacity: 0.7 }).addTo(
+    map,
+  );
+  // repeated positions on top
+  const sorted = [...rows].sort((a, b) => (a.count > 1) - (b.count > 1));
+  for (const row of sorted) {
+    const count = row.count;
+    L.circleMarker([row.latitude, row.longitude], {
+      radius: count === 1 ? 2.5 : 2.5 + Math.sqrt(Math.min(count, 36)),
+      color: count === 1 ? "#4c78a8" : "#e45756",
+      weight: 1,
+      fillOpacity: count === 1 ? 0.9 : 0.5,
+    })
+      .bindTooltip(pointTooltip(row))
+      .addTo(map);
+  }
   legendControl().addTo(map);
 
-  if (data.bounds) {
-    map.fitBounds(data.bounds, { padding: [20, 20] });
-  } else {
-    map.fitBounds(L.latLngBounds(coordinates));
-  }
+  map.fitBounds(L.latLngBounds(coordinates), { padding: [10, 10] });
   leafletMaps.set(element, { map });
 }
 

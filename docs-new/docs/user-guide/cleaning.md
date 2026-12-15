@@ -4,7 +4,7 @@ Raw trajectories often need some cleaning before any analysis. Typical problems
 are:
 
 - positions repeated at every timestamp until a new one is received;
-- positions inconsistent with the decoded speed and track;
+- positions received in batches, inconsistent with the decoded speed;
 - invalid callsigns, from wrongly decoded messages;
 - noise and outliers on every feature.
 
@@ -24,18 +24,22 @@ and a groundspeed. A few seconds of data show where the problem is:
 ```python
 from traffic.data.samples import noisy_takeoff
 
-columns = ["timestamp", "icao24", "last_position", "latitude", "longitude"]
+columns = ["icao24", "timestamp", "last_position", "latitude", "longitude"]
 noisy_takeoff.data[[*columns, "altitude", "groundspeed", "track"]]
 ```
 
-| timestamp | icao24 | last_position | latitude  | longitude | altitude | groundspeed | track |
-| --------- | ------ | ------------- | --------- | --------- | -------: | ----------: | ----: |
-| 17:45:41  | 3946e4 | 17:45:40.447  | 47.388828 | 8.038260  |   17,450 |         294 | 270.8 |
-| 17:45:42  | 3946e4 | 17:45:41.937  | 47.388840 | 8.035057  |   17,450 |         316 | 270.9 |
-| 17:45:43  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,100 |         317 | 270.9 |
-| 17:45:44  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,200 |         318 | 270.9 |
-| 17:45:45  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,275 |         319 | 270.9 |
-| 17:45:46  | 3946e4 | 17:45:45.948  | 47.388931 | 8.026405  |   17,525 |         320 | 270.9 |
+<div class="dataframe" markdown>
+
+| icao24   | timestamp  | last_position  |  latitude | longitude | altitude | groundspeed | track |
+| -------- | ---------- | -------------- | --------: | --------: | -------: | ----------: | ----: |
+| `3946e4` | `17:45:41` | `17:45:40.447` | 47.388828 |  8.038260 |    17450 |         294 | 270.8 |
+| `3946e4` | `17:45:42` | `17:45:41.937` | 47.388840 |  8.035057 |    17450 |         316 | 270.9 |
+| `3946e4` | `17:45:43` | `17:45:42.361` | 47.388840 |  8.034233 |    17100 |         317 | 270.9 |
+| `3946e4` | `17:45:44` | `17:45:42.361` | 47.388840 |  8.034233 |    17200 |         318 | 270.9 |
+| `3946e4` | `17:45:45` | `17:45:42.361` | 47.388840 |  8.034233 |    17275 |         319 | 270.9 |
+| `3946e4` | `17:45:46` | `17:45:45.948` | 47.388931 |  8.026405 |    17525 |         320 | 270.9 |
+
+</div>
 
 The aircraft climbs at about 300 kts, but the lines of 17:45:43, 17:45:44 and
 17:45:45 have the same position, while the altitude and the groundspeed keep
@@ -51,56 +55,31 @@ more than 30 seconds.
 
 <div class="leaflet-map" data-src="../../assets/maps/cleaning-takeoff.json"></div>
 
-### Comparing with the groundspeed
-
-A table or a map shows the problem over a few seconds. To check the whole
-flight, positions can be compared with a measurement that does not depend on
-them: the groundspeed. Positions and velocities are broadcast in different
-ADS-B messages, and the groundspeed is measured by the navigation system of
-the aircraft, not computed from the positions.
-
-If positions and their timestamps are right, the distance between two
-consecutive positions divided by the time between them should be close to the
-groundspeed. `Flight.cumulative_distance()` computes this: it adds a
-`cumdist` column (the distance flown, in nautical miles) and two columns
-computed from consecutive positions, `compute_gs` (in kts) and
-`compute_track` (in degrees). The point is not to get a speed, since there is
-one already, but to check the positions:
-
-```python
-noisy_takeoff.cumulative_distance()
-```
-
-<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
-
-The groundspeed (dashed) is smooth, but the computed speed is not. During the
-taxi, it stays at zero for long periods, then jumps to a few hundred knots.
-There is no groundspeed before the takeoff: on the ground, aircraft broadcast
-surface position messages, which include a speed and a track, but OpenSky
-state vectors do not fill the `groundspeed` and `track` columns with them.
-The [OpenSky Network](opensky.md) page explains how to get them from the raw
-messages.
-After the takeoff, it oscillates around the groundspeed, and peaks above 800
-kts. This matters beyond this check: resampling, interpolation, distances or
-[Kalman filters](filtering.md#kalman-filters) all use positions together with
-their timestamps.
+### Altitude
 
 The altitude is not clean either, but its problems are different:
 
 - during the taxi, it is mostly missing, and for about a minute in total it
-  reads around 36,000 ft;
-- during the climb, two isolated values reach 38,000 ft;
-- from one second to the next, it moves by 175 ft (median), up to
-  almost 1,000 ft, when the aircraft climbs at less than 50 ft per second.
+  reads around 36000 ft;
+- during the climb, two isolated values reach 38000 ft;
+- from one second to the next, it moves by 175 ft (median), up to almost
+  1000 ft, when the aircraft climbs at less than 50 ft per second.
 
 These are outliers and noise, not repeated values: they are handled by
 [trajectory filtering](filtering.md).
 
-```python
-noisy_takeoff.data[["timestamp", "altitude"]]
-```
-
 <div class="vega-chart" data-src="../../assets/charts/cleaning-altitude.json"></div>
+
+### Groundspeed
+
+The groundspeed is smooth, but it is missing until the aircraft leaves the
+ground (shaded area). On the ground, aircraft broadcast surface position
+messages, which include a speed and a track, but OpenSky state vectors do not
+fill the `groundspeed` and `track` columns with them. The
+[OpenSky Network](opensky.md) page explains how to get them from the raw
+messages.
+
+<div class="vega-chart" data-src="../../assets/charts/cleaning-groundspeed.json"></div>
 
 ### Where it comes from
 
@@ -114,19 +93,48 @@ received.
 This produces two effects:
 
 - **Repeated positions.** Between 17:45:43 and 17:45:45, the aircraft does not
-  move: the computed speed is zero. At 17:45:46, it covers in one second the
-  distance of more than three seconds: the computed speed is above 1,000 kts.
+  move. At 17:45:46, it covers in one second the distance of more than three
+  seconds.
 - **Rounded timestamps.** Even when positions are not repeated, they are
   received at irregular times, between 0.5 and 1.5 seconds apart, but are
   timestamped at the next full second. The distance between two positions does
-  not match the one-second interval between their timestamps, hence the
-  oscillations.
+  not match the one-second interval between their timestamps.
 
 Plotting the distance flown over 30 seconds shows both effects. With
 `timestamp`, the aircraft moves by steps; with `last_position`, it moves at a
 constant speed:
 
 <div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-zoom.json"></div>
+
+### Recomputing the speed from the positions
+
+The groundspeed is not computed from the positions. It is broadcast in
+velocity messages, different from the position messages, and estimated by the
+navigation system of the aircraft. The two are independent measurements of
+the same motion: if positions and their timestamps are right, the distance
+between two consecutive positions divided by the time between them should be
+close to the groundspeed.
+
+`Flight.cumulative_distance()` computes this. It adds a `cumdist` column (the
+distance flown, in nautical miles) and two columns computed from consecutive
+positions, `compute_gs` (in kts) and `compute_track` (in degrees):
+
+```python
+noisy_takeoff.cumulative_distance()
+```
+
+<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
+
+Recomputed from the state vectors, the speed inherits both effects above.
+During the taxi, it stays at zero for long periods, then jumps to a few
+hundred knots. After the takeoff, it oscillates around the groundspeed, and
+peaks above 800 kts. The point is not to get a speed, since there is one
+already, but to check the positions: the same comparison finds wrong
+positions, [below](#removing-wrong-positions).
+
+This matters beyond this check: resampling, interpolation, distances or
+[Kalman filters](filtering.md#kalman-filters) all use positions together with
+their timestamps.
 
 ### Cleaning
 
@@ -145,30 +153,7 @@ cleaned.cumulative_distance()
 The other features (altitude, speeds) keep their own update rates: removing
 rows also removes their values at these timestamps.
 
-## Positions inconsistent with the speed
-
-The `noisy_time_issue` sample has no `last_position` column. Here, the same
-position is sometimes repeated for several seconds, up to a minute, then the
-aircraft jumps to a new one: the computed speed (top) alternates between zero
-and very large values.
-
-Repeated positions can still be removed with
-`drop_duplicates(["latitude", "longitude"])`. This is not always enough: when
-positions are received in batches and timestamped at reception, the computed
-speed remains scattered around the groundspeed (bottom).
-
-```python
-from traffic.data.samples import noisy_time_issue
-
-noisy_time_issue.drop_duplicates(["latitude", "longitude"]).cumulative_distance()
-```
-
-<div class="vega-chart" data-src="../../assets/charts/cleaning-time-issue.json"></div>
-
-In such cases, the positions are right but their timestamps are not. Resampling
-or a [Kalman filter](filtering.md#kalman-filters), which weights positions
-against the decoded velocities, gives a more consistent trajectory than
-removing points.
+### Removing wrong positions
 
 Positions that are really wrong produce isolated peaks in `compute_gs`, on the
 segments before and after the wrong point. Once repeated positions are removed,
@@ -182,7 +167,7 @@ cleaned.cumulative_distance().query(
 ```
 
 Without the `groundspeed.isna()` condition, the points with no decoded
-groundspeed (here the beginning of the taxi) would be removed as well.
+groundspeed (here the whole taxi) would be removed as well.
 
 `FilterPosition` removes, twice by default, the points whose `compute_gs` is
 more than three standard deviations above its mean:
@@ -192,6 +177,41 @@ from traffic.algorithms.filters import FilterPosition
 
 cleaned.filter(FilterPosition())
 ```
+
+## Positions received in batches
+
+### Looking at the data
+
+The `noisy_time_issue` sample is a flight of more than two hours, from Porto
+to Zurich, with one line per second and no `last_position` column.
+On the map, the red circles mark positions repeated on several lines: from
+time to time, the same position is repeated for several seconds, up to a
+minute.
+
+```python
+from traffic.data.samples import noisy_time_issue
+```
+
+<div class="leaflet-map" data-src="../../assets/maps/cleaning-batches.json"></div>
+
+### Recomputing the speed
+
+Between 12:30 and 12:45, the speed computed from the positions (top)
+alternates between zero and very large values. Repeated positions can be
+removed with `drop_duplicates(["latitude", "longitude"])`, but this is not
+enough: positions are received in batches and timestamped at reception, so the
+computed speed remains scattered around the groundspeed (bottom).
+
+```python
+noisy_time_issue.drop_duplicates(["latitude", "longitude"]).cumulative_distance()
+```
+
+<div class="vega-chart" data-src="../../assets/charts/cleaning-time-issue.json"></div>
+
+In such cases, the positions are right but their timestamps are not. Resampling
+or a [Kalman filter](filtering.md#kalman-filters), which weights positions
+against the decoded velocities, gives a more consistent trajectory than
+removing points.
 
 ## Invalid callsigns
 

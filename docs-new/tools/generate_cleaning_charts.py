@@ -12,6 +12,7 @@ import json
 import altair as alt
 from chart_style import (
     BLUE,
+    CODE_FONT,
     ORANGE,
     OUTPUT_DIR,
     RED,
@@ -154,76 +155,106 @@ def time_issue() -> alt.VConcatChart:
     )
 
 
-def takeoff_map() -> None:
-    """A GeoJSON file for the Leaflet map of noisy_takeoff.
+def position_map(flight: Flight, name: str) -> None:
+    """A JSON file for a Leaflet map of the positions of a flight.
 
-    Consecutive lines with the same position are grouped in one point.
+    Consecutive lines with the same position are grouped in one point, a
+    row of `points`, with the fields listed in `columns`.
     """
-    data = noisy_takeoff.data
+    data = flight.data
     position = data[["latitude", "longitude"]].astype(float)
     run = position.diff().abs().sum(axis=1).ne(0).astype(int).cumsum()
-    features = []
+    has_received = "last_position" in data.columns
+    points = []
     for _, group in data.groupby(run.values, sort=True):
         first, last = group.iloc[0], group.iloc[-1]
-        received = pd.Timestamp(first.last_position)
-        features.append(
-            {
-                "type": "Feature",
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [
-                        round(float(first.longitude), 6),
-                        round(float(first.latitude), 6),
-                    ],
-                },
-                "properties": {
-                    "count": len(group),
-                    "first": f"{first.timestamp:%H:%M:%S}",
-                    "last": f"{last.timestamp:%H:%M:%S}",
-                    "received": f"{received:%H:%M:%S.%f}"[:-3],
-                },
-            }
-        )
-    collection = {"type": "FeatureCollection", "features": features}
-    path = OUTPUT_DIR.parent / "maps" / "cleaning-takeoff.json"
+        point = [
+            round(float(first.longitude), 5),
+            round(float(first.latitude), 5),
+            len(group),
+            f"{first.timestamp:%H:%M:%S}",
+            f"{last.timestamp:%H:%M:%S}",
+        ]
+        if has_received:
+            received = pd.Timestamp(first.last_position)
+            point.append(f"{received:%H:%M:%S.%f}"[:-3])
+        points.append(point)
+    columns = ["longitude", "latitude", "count", "first", "last"]
+    if has_received:
+        columns.append("received")
+    collection = {"columns": columns, "points": points}
+    path = OUTPUT_DIR.parent / "maps" / f"{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(collection, separators=(",", ":")) + "\n")
     print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 
-def altitude() -> alt.VConcatChart:
-    """The altitude of noisy_takeoff, and a zoom on 90 seconds of climb."""
+def altitude() -> alt.Chart:
+    """The altitude of noisy_takeoff."""
     data = noisy_takeoff.data[["timestamp", "altitude"]].dropna()
     data = data.assign(
         timestamp=iso(data.timestamp), altitude=data.altitude.astype(float)
     )
-    y = alt.Y(
-        "altitude:Q", title="altitude (in ft)", scale=alt.Scale(zero=False)
-    )
-    full = (
+    return (
         alt.Chart(data)
         .mark_line(color=BLUE, strokeWidth=1)
-        .encode(TIME, y)
-        .properties(width=WIDTH, height=180, title=code("noisy_takeoff"))
+        .encode(TIME, alt.Y("altitude:Q", title="altitude (in ft)"))
+        .properties(width=WIDTH, height=200)
     )
-    start, stop = "2019-11-11T17:44:00", "2019-11-11T17:45:30"
-    zoomed = data[(data.timestamp >= start) & (data.timestamp <= stop)]
-    x = alt.X(
-        "timestamp:T",
-        scale=alt.Scale(type="utc"),
-        axis=alt.Axis(format="%H:%M:%S", title=None),
+
+
+def on_ground_band(flight: Flight) -> alt.Chart:
+    """A grey band over the period with onground == True."""
+    ground = flight.data.query("onground")
+    band = pd.DataFrame(
+        {
+            "start": [iso(ground.timestamp).iloc[0]],
+            "stop": [iso(ground.timestamp).iloc[-1]],
+            "label": ["on ground"],
+        }
     )
-    zoom = (
-        alt.Chart(zoomed)
-        .mark_line(color=BLUE, strokeWidth=1, point=alt.OverlayMarkDef(size=20))
-        .encode(x, y)
-        .properties(width=WIDTH, height=180, title="from 17:44:00 to 17:45:30")
+    return (
+        alt.Chart(band)
+        .mark_rect(opacity=0.12, color="#888")
+        .encode(
+            alt.X("start:T", scale=alt.Scale(type="utc")),
+            alt.X2("stop:T"),
+        )
     )
-    return alt.vconcat(full, zoom)
+
+
+def groundspeed() -> alt.LayerChart:
+    """The decoded groundspeed of noisy_takeoff, missing on the ground."""
+    data = noisy_takeoff.data[["timestamp", "groundspeed"]].dropna()
+    data = data.assign(
+        timestamp=iso(data.timestamp),
+        groundspeed=data.groundspeed.astype(float),
+    )
+    full = noisy_takeoff.data[["timestamp"]].assign(
+        timestamp=lambda df: iso(df.timestamp)
+    )
+    line = (
+        alt.Chart(data)
+        .mark_line(color=ORANGE, strokeWidth=1.5)
+        .encode(TIME, alt.Y("groundspeed:Q", title="groundspeed (in kts)"))
+    )
+    # an invisible layer, so that the time axis covers the whole flight
+    domain = alt.Chart(full).mark_tick(opacity=0).encode(TIME)
+    band = on_ground_band(noisy_takeoff)
+    label = (
+        alt.Chart(pd.DataFrame({"t": ["2019-11-11T17:37:30Z"], "y": [300]}))
+        .mark_text(text="onground", font=CODE_FONT, fontSize=14, color="#888")
+        .encode(alt.X("t:T", scale=alt.Scale(type="utc")), alt.Y("y:Q"))
+    )
+    return alt.layer(band, domain, line, label).properties(
+        width=WIDTH, height=200
+    )
 
 
 def main() -> None:
-    takeoff_map()
+    position_map(noisy_takeoff, "cleaning-takeoff")
+    position_map(noisy_time_issue, "cleaning-batches")
+    save(groundspeed(), "cleaning-groundspeed")
     save(altitude(), "cleaning-altitude")
     save(repeated_raw(), "cleaning-repeated-raw")
     save(repeated_zoom(), "cleaning-repeated-zoom")

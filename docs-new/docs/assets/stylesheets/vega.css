@@ -58,3 +58,42 @@
   background: rgba(228, 87, 86, 0.6);
   border: 1px solid #e45756;
 }
+
+/* DataFrame excerpts: <div class="dataframe" markdown> table </div> */
+.md-typeset .dataframe table:not([class]) {
+  border: none;
+  border-radius: 0;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .dataframe table:not([class]) th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .dataframe table:not([class]) th,
+.md-typeset .dataframe table:not([class]) td {
+  padding: 0.3em 0.9em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.md-typeset .dataframe table:not([class]) td {
+  border-top: 0.5px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .dataframe table:not([class]) tbody tr:hover {
+  background-color: var(--md-default-fg-color--lightest);
+  box-shadow: none;
+}
+
+.md-typeset .dataframe code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.2em;
+  vertical-align: baseline;
+  word-break: normal;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
