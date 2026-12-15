@@ -8,6 +8,7 @@ Charts are saved as Vega-Lite specifications, rendered in the page by
 vega-embed.
 """
 
+import json
 from pathlib import Path
 
 import altair as alt
@@ -438,6 +439,51 @@ def distance_to_positions(flight: Flight) -> pd.DataFrame:
     )
 
 
+def time_issue_map() -> None:
+    """Measured and smoothed positions of noisy_time_issue, for Leaflet."""
+    deduplicated = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    masked = mask_after_landing(deduplicated)
+    projection = masked.projection()
+    euro = EuroPP()
+    cases = [
+        ("measured positions", BLUE, True, masked),
+        (
+            "KalmanSmoother6D(), centred projection",
+            GREEN,
+            False,
+            masked.compute_xy(projection)
+            .filter(KalmanSmoother6D())
+            .compute_latlon_from_xy(projection),
+        ),
+        (
+            "KalmanSmoother6D(), EuroPP()",
+            RED,
+            False,
+            masked.compute_xy(euro)
+            .filter(KalmanSmoother6D())
+            .compute_latlon_from_xy(euro),
+        ),
+    ]
+    tracks = []
+    for name, color, markers, flight in cases:
+        data = flight.data
+        points = [
+            [round(float(lon), 5), round(float(lat), 5), f"{t:%H:%M:%S}"]
+            for lon, lat, t in zip(
+                data.longitude, data.latitude, data.timestamp
+            )
+        ]
+        tracks.append(
+            {"name": name, "color": color, "markers": markers, "points": points}
+        )
+    path = OUTPUT_DIR.parent / "maps" / "filtering-noisy-time-issue.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"tracks": tracks}, separators=(",", ":")) + "\n"
+    )
+    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
+
+
 def time_issue_distance() -> alt.Chart:
     """Distance between the smoothed and the measured positions."""
     deduplicated = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
@@ -508,6 +554,7 @@ def main() -> None:
         "filtering-noisy-takeoff-groundspeed",
     )
     save(time_issue_distance(), "filtering-noisy-time-issue")
+    time_issue_map()
 
 
 if __name__ == "__main__":

@@ -41,6 +41,19 @@
   line-height: 1.6;
 }
 
+.leaflet-control-layers .dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  margin: 0 0.2em;
+  vertical-align: middle;
+}
+
+.leaflet-control-layers {
+  font-size: 0.75rem;
+}
+
 .leaflet-map-legend .dot {
   display: inline-block;
   width: 0.7em;

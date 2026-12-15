@@ -3,6 +3,9 @@
 // The file holds {"columns": [...], "points": [[...], ...]}: one row per
 // position, with longitude, latitude, count (the number of lines sharing this
 // position), first and last timestamps, and the reception time if known.
+// Alternatively, it holds {"tracks": [{name, color, markers, points}, ...]}:
+// several trajectories to compare, with points as [longitude, latitude,
+// timestamp]; each track can be shown or hidden from the layer control.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -29,7 +32,7 @@ function pointTooltip(properties) {
 }
 
 function legendControl() {
-  const legend = L.control({ position: "bottomleft" });
+  const legend = L.control({ position: "bottomright" });
   legend.onAdd = () => {
     const div = L.DomUtil.create("div", "leaflet-map-legend");
     div.innerHTML =
@@ -40,12 +43,54 @@ function legendControl() {
   return legend;
 }
 
+function renderTracks(map, tracks) {
+  const overlays = {};
+  const bounds = L.latLngBounds([]);
+  for (const track of tracks) {
+    const coordinates = track.points.map(([lon, lat]) => [lat, lon]);
+    const layer = L.layerGroup([
+      L.polyline(coordinates, {
+        color: track.color,
+        weight: track.markers ? 1 : 2,
+        opacity: track.markers ? 0.5 : 0.9,
+      }),
+    ]);
+    if (track.markers) {
+      for (const [lon, lat, timestamp] of track.points) {
+        L.circleMarker([lat, lon], {
+          radius: 2.5,
+          color: track.color,
+          weight: 1,
+          fillOpacity: 0.9,
+        })
+          .bindTooltip(`<code>timestamp</code> ${timestamp}`)
+          .addTo(layer);
+      }
+    }
+    layer.addTo(map);
+    const swatch = `<span class="dot" style="background:${track.color}"></span>`;
+    overlays[`${swatch} ${track.name}`] = layer;
+    coordinates.forEach((c) => bounds.extend(c));
+  }
+  L.control
+    .layers(null, overlays, { collapsed: false, position: "bottomright" })
+    .addTo(map);
+  return bounds;
+}
+
 async function renderLeafletMap(element) {
   leafletMaps.get(element)?.map.remove();
   const response = await fetch(element.dataset.src);
   const data = await response.json();
   const map = L.map(element, { preferCanvas: true });
   tileLayer().addTo(map);
+
+  if (data.tracks) {
+    const bounds = renderTracks(map, data.tracks);
+    map.fitBounds(bounds, { padding: [10, 10] });
+    leafletMaps.set(element, { map });
+    return;
+  }
 
   const rows = data.points.map((point) =>
     Object.fromEntries(data.columns.map((column, i) => [column, point[i]])),

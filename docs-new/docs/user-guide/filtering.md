@@ -516,6 +516,14 @@ The chart shows how far the smoothed positions are from the measured ones
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-noisy-time-issue.json"></div>
 
+On the map, zoom in to compare the measured positions (blue, one point per
+position) with the smoothed trajectory in the centred projection (green) and
+in `EuroPP` (red). Over northern Spain, the red line is several kilometres
+behind the measured positions. Each trajectory can be hidden from the control
+at the bottom right.
+
+<div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue.json"></div>
+
 ## Writing your own filter
 
 Any object with an `apply()` method taking and returning a `pandas.DataFrame`
