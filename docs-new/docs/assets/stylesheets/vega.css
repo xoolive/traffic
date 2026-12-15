@@ -50,6 +50,13 @@
   vertical-align: middle;
 }
 
+.leaflet-control-layers .line {
+  display: inline-block;
+  width: 1.6em;
+  margin: 0 0.2em;
+  vertical-align: middle;
+}
+
 .leaflet-control-layers {
   font-size: 0.75rem;
 }

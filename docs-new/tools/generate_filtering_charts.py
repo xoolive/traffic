@@ -350,7 +350,7 @@ NOISY_FILTERS = {
     '"default"': ORANGE,
     '"aggressive"': RED,
     "FilterConsistency()": TEAL,
-    "KalmanSmoother6D()": GREEN,
+    "KalmanSmoother6D()": YELLOW,
 }
 
 
@@ -449,7 +449,7 @@ def time_issue_map() -> None:
         ("measured positions", BLUE, True, masked),
         (
             "KalmanSmoother6D(), centred projection",
-            ORANGE,
+            YELLOW,
             False,
             masked.compute_xy(projection)
             .filter(KalmanSmoother6D())
@@ -457,7 +457,7 @@ def time_issue_map() -> None:
         ),
         (
             "KalmanSmoother6D(), EuroPP()",
-            RED,
+            YELLOW,
             False,
             masked.compute_xy(euro)
             .filter(KalmanSmoother6D())
@@ -466,6 +466,7 @@ def time_issue_map() -> None:
     ]
     tracks = []
     for name, color, markers, flight in cases:
+        dashed = "EuroPP" in name
         data = flight.data
         points = [
             [round(float(lon), 5), round(float(lat), 5), f"{t:%H:%M:%S}"]
@@ -474,7 +475,13 @@ def time_issue_map() -> None:
             )
         ]
         tracks.append(
-            {"name": name, "color": color, "markers": markers, "points": points}
+            {
+                "name": name,
+                "color": color,
+                "markers": markers,
+                "dashed": dashed,
+                "points": points,
+            }
         )
     path = OUTPUT_DIR.parent / "maps" / "filtering-noisy-time-issue.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -499,7 +506,7 @@ def time_issue_distance() -> alt.Chart:
     )
     return (
         alt.Chart(data)
-        .mark_line(strokeWidth=1.5)
+        .mark_line(strokeWidth=2)
         .encode(
             alt.X(
                 "timestamp:T",
@@ -513,7 +520,15 @@ def time_issue_distance() -> alt.Chart:
             ),
             alt.Color(
                 "name:N",
-                scale=alt.Scale(domain=list(cases), range=[RED, TEAL, ORANGE]),
+                scale=alt.Scale(
+                    domain=list(cases), range=[YELLOW, GREY, YELLOW]
+                ),
+            ),
+            alt.StrokeDash(
+                "name:N",
+                scale=alt.Scale(
+                    domain=list(cases), range=[[6, 4], [2, 2], [1, 0]]
+                ),
             ),
         )
         .properties(width=WIDTH, height=200)

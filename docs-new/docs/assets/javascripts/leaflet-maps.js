@@ -5,7 +5,7 @@
 // position), first and last timestamps, and the reception time if known.
 // Alternatively, it holds {"tracks": [{name, color, markers, points}, ...]}:
 // several trajectories to compare, with points as [longitude, latitude,
-// timestamp]; each track can be shown or hidden from the layer control.
+// timestamp], optionally dashed; each track can be shown or hidden from the layer control.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -51,8 +51,9 @@ function renderTracks(map, tracks) {
     const layer = L.layerGroup([
       L.polyline(coordinates, {
         color: track.color,
-        weight: track.markers ? 1 : 2,
+        weight: track.markers ? 1 : 2.5,
         opacity: track.markers ? 0.5 : 0.9,
+        dashArray: track.dashed ? "8 6" : null,
       }),
     ]);
     if (track.markers) {
@@ -68,7 +69,11 @@ function renderTracks(map, tracks) {
       }
     }
     layer.addTo(map);
-    const swatch = `<span class="dot" style="background:${track.color}"></span>`;
+    const swatch = track.markers
+      ? `<span class="dot" style="background:${track.color}"></span>`
+      : `<span class="line" style="border-top: 3px ${
+          track.dashed ? "dashed" : "solid"
+        } ${track.color}"></span>`;
     overlays[`${swatch} ${track.name}`] = layer;
     coordinates.forEach((c) => bounds.extend(c));
   }
