@@ -1944,10 +1944,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             is applied after the filter to deal with resulting NaN values.
 
             - Explicitely specify to `None` if NaN values should be left as is.
-            - interpolation may be a smart strategy::
+            - interpolation may be a smart strategy (pandas only fills the
+              first missing value of each run in pyarrow-backed columns,
+              hence the conversion to float64)::
 
                 lambda df: df.assign(
-                    **df.select_dtypes("number").interpolate()
+                    **df.select_dtypes("number")
+                    .astype("float64")
+                    .interpolate(limit_direction="both")
                 )
 
         More filters are available on the :ref:`traffic.algorithms.filters` page

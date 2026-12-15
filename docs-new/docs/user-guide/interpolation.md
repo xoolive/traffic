@@ -124,10 +124,17 @@ and interpolation is often a good choice:
 ```python
 from traffic.data.samples import noisy_landing
 
-noisy_landing.filter(
-    strategy=lambda df: df.assign(**df.select_dtypes("number").interpolate())
-)
+
+def interpolate(df):
+    numbers = df.select_dtypes("number").astype("float64")
+    return df.assign(**numbers.interpolate(limit_direction="both"))
+
+
+noisy_landing.filter(strategy=interpolate)
 ```
+
+See [filtering](filtering.md#filtering-a-flight) for an explanation of each
+step.
 
 The same limits apply: an interpolated value is only an estimate, and it is
 less reliable when the gap is long.

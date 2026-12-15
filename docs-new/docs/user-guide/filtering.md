@@ -96,10 +96,31 @@ by a forward fill. Filling with the previous value creates steps;
 interpolation is often a better choice:
 
 ```python
-noisy_landing.filter(
-    strategy=lambda df: df.assign(**df.select_dtypes("number").interpolate())
-)
+def interpolate(df):
+    numbers = df.select_dtypes("number").astype("float64")
+    return df.assign(**numbers.interpolate(limit_direction="both"))
+
+
+noisy_landing.filter(strategy=interpolate)
 ```
+
+The strategy is a function: it receives the table of the trajectory after
+filtering, and returns it with the missing values filled.
+
+- `select_dtypes("number")` keeps the numerical columns: altitude, speeds,
+  positions, etc. Text (the callsign), booleans and timestamps cannot be
+  interpolated.
+- `astype("float64")` converts these columns to NumPy floats. On the
+  pyarrow-backed columns used by traffic, pandas only fills the first missing
+  value of each run: `[1, NA, NA, 4]` becomes `[1, 2, NA, 4]`.
+- `interpolate()` draws a straight line between the values on each side of the
+  missing values. It counts lines, not seconds: the result is right when the
+  lines are regularly spaced in time.
+- `limit_direction="both"` also fills the missing values at the start and at the
+  end, with the first or the last value.
+- `df.assign(**numbers)` puts the columns back in the table. `**` passes each
+  column as a keyword argument, as in `df.assign(altitude=..., track=...)`.
+  The other columns are left as they are.
 
 Use `strategy=None` to keep the NaN values.
 
