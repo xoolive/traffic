@@ -56,6 +56,13 @@ compute a rate of turn with a difference between two points.
 At 1 minute, the altitude profile is preserved. At 5 minutes, only the general
 trend remains: the variations shorter than 5 minutes are lost.
 
+<div class="leaflet-map" data-src="../../assets/maps/resampling-map.json"></div>
+
+On the map, the flight draws the outline of Texas. At 1 minute (dashed), the
+resampled trajectory follows the drawing. At 5 minutes, the straight lines
+between the points cut its corners. In the 8-minute gap east of Columbus, where
+the original line is cut, both resampled trajectories draw a straight line.
+
 Resampling and [simplification](simplification.md) solve different problems:
 
 - simplification keeps the shape of the trajectory, with irregular times;

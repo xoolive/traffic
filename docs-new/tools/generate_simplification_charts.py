@@ -179,6 +179,33 @@ def resampling_altitude() -> alt.VConcatChart:
     return alt.vconcat(panel("1 min"), panel("5 min"))
 
 
+def resampling_map() -> None:
+    flight = texas_longhorn
+    save_tracks(
+        "resampling-map",
+        [
+            {
+                "name": "original",
+                "color": BLUE,
+                "flight": flight,
+                "gap": "2 min",  # show the 8 min gap
+            },
+            {
+                "name": "resample('1 min')",
+                "color": ORANGE,
+                "dashed": True,  # the original shows through
+                "flight": flight.resample("1 min"),
+            },
+            {
+                "name": "resample('5 min')",
+                "color": RED,
+                "markers": True,
+                "flight": flight.resample("5 min"),
+            },
+        ],
+    )
+
+
 def resampling_landing() -> alt.LayerChart:
     landing = (
         quickstart.assign_id()
@@ -348,6 +375,7 @@ def main() -> None:
     simplification_bands()
     save(simplification_altitude(), "simplification-altitude")
     save(resampling_altitude(), "resampling-altitude")
+    resampling_map()
     save(resampling_landing(), "iteration-landing")
     save(resampling_gap(), "resampling-gap")
     interpolation_gap()
