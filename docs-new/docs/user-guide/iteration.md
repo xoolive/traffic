@@ -42,17 +42,15 @@ more than 10 minutes between their two trajectories. The heuristic fails when th
 [Splitting at gaps](#splitting-at-gaps) explains how to split
 trajectories with other rules.
 
-`Traffic.iterate()` exposes the parameters of this heuristic:
-
-```python
-quickstart.iterate(by="1h")  # split after one hour without data
-quickstart.iterate(on=["icao24"])  # ignore the callsign
-```
+The parameters of this heuristic (the duration of the gaps, the columns
+identifying a flight) can be changed with
+[`Traffic.iterate()`](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.iterate), but this is rarely needed: assigning an
+identifier, below, is usually simpler.
 
 ### Assigning an identifier
 
 Once flights are separated as you want, store the separation in a
-`flight_id` column with `assign_id()`. Later iterations, and the indexing of
+`flight_id` column with [`assign_id()`](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.assign_id). Later iterations, and the indexing of
 the collection, use that column and no longer depend on the heuristic:
 
 ```python
@@ -67,7 +65,7 @@ flight in the iteration. Another template can be passed, for instance
 
 ### Indexing
 
-A `Traffic` can also be indexed without iterating explicitly:
+A `Traffic` can also be [indexed](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.__getitem__) without iterating explicitly:
 
 ```python
 quickstart["TAR722"]  # a Flight, selected by callsign (or icao24, or flight_id)
@@ -79,7 +77,8 @@ quickstart[["AFR83HQ", "AFR83PX"]]  # a Traffic with these flights
 ### Collecting the results
 
 A `for` loop is the most explicit way to process flights. To build a new
-`Traffic` from the results, pass a generator to `Traffic.from_flights()`, which
+`Traffic` from the results, pass a generator to
+[`Traffic.from_flights()`](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.from_flights), which
 ignores `None` values:
 
 ```python
@@ -108,8 +107,8 @@ result = lazy.eval()  # a Traffic with 48 flights
 ### What gets stacked
 
 A `Flight` method called on a `Traffic` is **stacked** when it returns a
-`Flight`, `None` or a boolean. The `LazyTraffic` object only stores the list
-of operations. `eval()` iterates once over the flights and applies all
+`Flight`, `None` or a boolean. The [`LazyTraffic`](../reference/api/traffic.core.lazy.md#traffic.core.lazy.LazyTraffic) object only stores
+the list of operations. [`eval()`](../reference/api/traffic.core.lazy.md#traffic.core.lazy.LazyTraffic.eval) iterates once over the flights and applies all
 operations to each of them:
 
 - a `Flight` result is passed to the next operation;
@@ -158,8 +157,8 @@ in time, but not in distance, because the aircraft fly at different speeds.
 
 ### Your own functions
 
-`pipe()` stacks any function taking a `Flight`. For simple conditions,
-`feature_gt()` and `feature_lt()` compare an aggregated feature, such as
+[`pipe()`](../reference/api/traffic.core.flight.md#traffic.core.flight.Flight.pipe) stacks any function taking a `Flight`. For simple
+conditions, [`feature_gt()`](../reference/api/traffic.core.flight.md#traffic.core.flight.Flight.feature_gt) and `feature_lt()` compare an aggregated feature, such as
 `altitude_max`, to a value:
 
 ```python
@@ -170,6 +169,14 @@ def climbs_high(flight):
 quickstart.pipe(climbs_high).eval()
 quickstart.feature_gt("altitude_max", 30000).eval()  # the same 53 flights
 ```
+
+A `lambda` works too, as long as the flights are processed in a single
+process: `quickstart.pipe(lambda f: f.altitude_max > 30000).eval()`. With
+several processes (`max_workers` above 1, see
+[evaluation options](#evaluation-options)), the function is sent to each
+process with `pickle`, which cannot serialise a `lambda`: `eval()` fails with
+a `PicklingError`. Define a named function at the top level of a module
+instead.
 
 The result of `eval()` depends on what the last operation returns. Flights
 give a `Traffic`. Dictionaries give a `pandas.DataFrame`, with one row per
@@ -187,8 +194,8 @@ def summary(flight):
 quickstart.iterate_lazy().pipe(summary).eval()  # a DataFrame with 238 rows
 ```
 
-`iterate_lazy()` starts a lazy iteration explicitly. Its `iterate_kw`
-argument is passed to `Traffic.iterate()`, for instance
+[`iterate_lazy()`](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.iterate_lazy) starts a lazy iteration explicitly. Its
+`iterate_kw` argument is passed to [`Traffic.iterate()`](../reference/api/traffic.core.traffic.md#traffic.core.traffic.Traffic.iterate), for instance
 `iterate_lazy(iterate_kw=dict(by="1h"))`.
 
 ### Evaluation options
@@ -210,7 +217,8 @@ quickstart.resample("1s").eval(max_workers=4, desc="resampling")
     With `max_workers` above 1, Python starts new processes that import your
     script. On macOS and Windows, protect the code of a script with
     `if __name__ == "__main__":`. Functions passed to `pipe()` must be defined
-    at the top level of a module, not inside another function.
+    at the top level of a module, not inside another function, and cannot be
+    a `lambda`. In a notebook, define them in a Python file and import them.
 
 ## Iterating over the segments of a flight
 
@@ -219,7 +227,7 @@ quickstart.resample("1s").eval(max_workers=4, desc="resampling")
 Many methods look for events inside one trajectory: `landing()`, `takeoff()`,
 `go_around()`, `holding_pattern()`, `split()`, `emergency()`, etc. An event
 may happen zero, one or several times, so these methods return a
-`FlightIterator`: a sequence of pieces of the trajectory.
+[`FlightIterator`](../reference/api/traffic.core.iterator.md): a sequence of pieces of the trajectory.
 
 In `quickstart`, `AFR17YC` lines up for runway 08R at Paris-Charles de Gaulle,
 then sidesteps to runway 08L:
@@ -233,22 +241,22 @@ for segment in flight.landing("LFPG"):
 # 2021-10-07 13:36:35+00:00 0 days 00:03:24 08L
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/iteration-runway-change.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/iteration-runway-change.json"></div>
 
 ### Getting results out of a `FlightIterator`
 
 A `FlightIterator` is not a `Flight`. Its methods answer the usual questions:
 
-| Method           | Returns                                     | On `AFR17YC`       |
-| ---------------- | ------------------------------------------- | ------------------ |
-| `has()`          | whether there is at least one segment       | `True`             |
-| `sum()`          | the number of segments                      | `2`                |
-| `next()`         | the first segment, or `None`                | the 08R segment    |
-| `final()`        | the last segment, or `None`                 | the 08L segment    |
-| `max()`, `min()` | the longest or shortest segment             | 08L, 08R           |
-| `all()`          | all segments concatenated in one `Flight`   | 5 min 42 s of data |
-| `[0]`, `[1:]`    | a segment, or a `FlightIterator` (slice)    | 08R, then 08L      |
-| `map(f)`         | a `FlightIterator` with `f` applied to each | –                  |
+| Method                                                                                                                                                                     | Returns                                     | On `AFR17YC`       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------ |
+| [`has()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.has)                                                                                       | whether there is at least one segment       | `True`             |
+| [`sum()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.sum)                                                                                       | the number of segments                      | `2`                |
+| [`next()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.next)                                                                                     | the first segment, or `None`                | the 08R segment    |
+| [`final()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.final)                                                                                   | the last segment, or `None`                 | the 08L segment    |
+| [`max()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.max), [`min()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.min) | the longest or shortest segment             | 08L, 08R           |
+| [`all()`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.all)                                                                                       | all segments concatenated in one `Flight`   | 5 min 42 s of data |
+| `[0]`, `[1:]`                                                                                                                                                              | a segment, or a `FlightIterator` (slice)    | 08R, then 08L      |
+| [`map(f)`](../reference/api/traffic.core.iterator.md#traffic.core.FlightIterator.map)                                                                                      | a `FlightIterator` with `f` applied to each | –                  |
 
 ```python
 flight.landing("LFPG").sum()  # 2
@@ -261,7 +269,8 @@ flight.landing("LFPG").map(lambda s: s.resample("10s")).all()
 them apart, for instance `all(flight_id="{self.callsign}_{i}")` gives
 `AFR17YC_0` and `AFR17YC_1`.
 
-To keep the whole trajectory and mark the segments instead, use `label()`. It
+To keep the whole trajectory and mark the segments instead, use
+[`label()`](../reference/api/traffic.core.flight.md#traffic.core.flight.Flight.label). It
 adds columns filled on the segments only:
 
 ```python
@@ -270,7 +279,7 @@ flight.label('landing("LFPG")', landing=True, runway=lambda s: s.ILS_max)
 
 ### Splitting at gaps
 
-`Flight.split()` cuts a trajectory where no data is received for some time, 10
+[`Flight.split()`](../reference/api/traffic.core.flight.md#traffic.core.flight.Flight.split) cuts a trajectory where no data is received for some time, 10
 minutes by default. It is the method behind the iteration over a `Traffic`
 collection, and it helps when one identifier covers several flights, or when
 only some parts of a trajectory are kept.
@@ -329,7 +338,7 @@ quickstart.has('landing("LFPG")').eval()  # the 48 flights landing at LFPG
 quickstart.next('landing("LFPG")').eval()  # their first landing segment
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/iteration-landings.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/iteration-landings.json"></div>
 
 ### Pitfalls
 

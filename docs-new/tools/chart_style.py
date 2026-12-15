@@ -83,23 +83,37 @@ def save_tracks(
 
     Each track is a dict with a name, a color, markers (True to draw a circle
     per point), optionally the radius of the circles (in pixels), optionally
-    dashed, a flight (with latitude, longitude and timestamp), and optionally
+    dashed, a flight (with latitude, longitude and timestamp; a Traffic with
+    a flight_id gives one line per flight), and optionally
     a gap (e.g. "10 min"): the line is cut where no point was received for
     longer. The view is an optional initial {center, zoom}.
     """
     content: dict[str, Any] = {"tracks": []}
     for track in tracks:
-        data = track["flight"].data.dropna(subset=["latitude", "longitude"])
         gap = pd.Timedelta(track.get("gap", "1000D"))
         points: list[Any] = []
-        previous = None
-        for lon, lat, t in zip(data.longitude, data.latitude, data.timestamp):
-            if previous is not None and t - previous > gap:
-                points.append(None)  # cut the line
-            points.append(
-                [round(float(lon), 5), round(float(lat), 5), f"{t:%H:%M:%S}"]
-            )
-            previous = t
+        # a Traffic gives one line per flight, under the same name
+        flights = getattr(track["flight"], "flight_ids", None)
+        for flight in (
+            track["flight"] if flights is not None else [track["flight"]]
+        ):
+            if points:
+                points.append(None)
+            data = flight.data.dropna(subset=["latitude", "longitude"])
+            previous = None
+            for lon, lat, t in zip(
+                data.longitude, data.latitude, data.timestamp
+            ):
+                if previous is not None and t - previous > gap:
+                    points.append(None)  # cut the line
+                points.append(
+                    [
+                        round(float(lon), 5),
+                        round(float(lat), 5),
+                        f"{t:%H:%M:%S}",
+                    ]
+                )
+                previous = t
         content["tracks"].append(
             {
                 "name": track["name"],

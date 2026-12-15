@@ -36,6 +36,11 @@ processing step:
 belevingsvlucht | belevingsvlucht.next("landing('EHAM')")
 ```
 
+In a notebook, the whole flight and its landing segment appear next to each
+other, each with its summary and its shape:
+
+![The output of the | operator in a notebook: two flights side by side](../assets/images/arithmetic-hbox.png){ width="600" }
+
 The result is only meant to be displayed. It is not a `Flight` and should not
 be stored in a variable.
 
