@@ -14,6 +14,7 @@ from pathlib import Path
 import altair as alt
 from chart_style import (
     BLUE,
+    GREEN,
     GREY,
     ORANGE,
     RED,
@@ -157,7 +158,8 @@ def resampling_altitude() -> alt.VConcatChart:
     color = alt.Color(
         "name:N",
         scale=alt.Scale(
-            domain=["original", "resample('1 min')", "resample('5 min')"]
+            domain=["original", "resample('1 min')", "resample('5 min')"],
+            range=[BLUE, ORANGE, GREEN],
         ),
         legend=code_legend(),
     )
@@ -185,20 +187,20 @@ def resampling_map() -> None:
         "resampling-map",
         [
             {
+                "name": "resample('1 min')",
+                "color": ORANGE,
+                "flight": flight.resample("1 min"),
+            },
+            # the original on top of the 1 min line
+            {
                 "name": "original",
                 "color": BLUE,
                 "flight": flight,
                 "gap": "2 min",  # show the 8 min gap
             },
             {
-                "name": "resample('1 min')",
-                "color": ORANGE,
-                "dashed": True,  # the original shows through
-                "flight": flight.resample("1 min"),
-            },
-            {
                 "name": "resample('5 min')",
-                "color": RED,
+                "color": GREEN,
                 "markers": True,
                 "flight": flight.resample("5 min"),
             },
