@@ -196,7 +196,8 @@ from traffic.data.samples import noisy_time_issue
 
 ### Recomputing the speed
 
-Between 12:30 and 12:45, the speed computed from the positions (top)
+Between 12:30 and 12:45, the speed computed from the positions (top, on a
+logarithmic scale)
 alternates between zero and very large values. Repeated positions can be
 removed with `drop_duplicates(["latitude", "longitude"])`, but this is not
 enough: positions are received in batches and timestamped at reception, so the

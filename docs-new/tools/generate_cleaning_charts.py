@@ -57,13 +57,33 @@ def speeds(flight: Flight) -> pd.DataFrame:
 
 
 def speed_panel(
-    flight: Flight, title: str | alt.Title, top: float
+    flight: Flight,
+    title: str | alt.Title,
+    top: float,
+    log: bool = False,
 ) -> alt.LayerChart:
+    """The computed speed against the groundspeed.
+
+    With `log`, the y-axis has a symmetric log scale, which shows both the
+    zeros and the very large values.
+    """
     data = speeds(flight)
     data = data.assign(speed=data.speed.clip(upper=top))
-    y = alt.Y(
-        "speed:Q", scale=alt.Scale(domain=[0, top]), title="speed (in kts)"
-    )
+    if log:
+        scale = alt.Scale(type="symlog", constant=30, domain=[0, top])
+        axis = alt.Axis(values=[0, 30, 100, 300, 1000, 3000, 10000, 30000])
+        y = alt.Y(
+            "speed:Q",
+            scale=scale,
+            axis=axis,
+            title="speed (in kts, log scale)",
+        )
+    else:
+        y = alt.Y(
+            "speed:Q",
+            scale=alt.Scale(domain=[0, top]),
+            title="speed (in kts)",
+        )
     color = alt.Color(
         "source:N",
         title=None,
@@ -71,14 +91,17 @@ def speed_panel(
         legend=code_legend(),
     )
     base = alt.Chart(data).encode(TIME, y, color)
-    return alt.layer(
+    layers = [
         base.transform_filter("datum.source == 'compute_gs'").mark_line(
             strokeWidth=1, clip=True
         ),
         base.transform_filter("datum.source == 'groundspeed'").mark_line(
             strokeWidth=2, strokeDash=[4, 2]
         ),
-    ).properties(width=WIDTH, height=180, title=title)
+    ]
+    if "onground" in flight.data.columns and flight.data.onground.any():
+        layers.insert(0, on_ground_band(flight))
+    return alt.layer(*layers).properties(width=WIDTH, height=180, title=title)
 
 
 def received() -> Flight:
@@ -146,7 +169,7 @@ def repeated_zoom() -> alt.LayerChart:
 def time_issue() -> alt.VConcatChart:
     flight = noisy_time_issue.between("2022-07-13 12:30", "2022-07-13 12:45")
     return alt.vconcat(
-        speed_panel(flight, code("noisy_time_issue"), 1500),
+        speed_panel(flight, code("noisy_time_issue"), 32000, log=True),
         speed_panel(
             flight.drop_duplicates(["latitude", "longitude"]),
             code('drop_duplicates(["latitude", "longitude"])'),
