@@ -6,7 +6,9 @@ found with a hidden Markov model and the Viterbi algorithm (Newson and Krumm,
 
 - the hidden states are positions on the segments near each measured position;
 - the emission probability decreases with the distance between the measured
-  position and the segment;
+  position and the segment, and with the angle between the segment and the
+  direction of motion (so that a straight trajectory is not matched on the
+  curves of an intersection);
 - the transition probability decreases with the difference between the
   distance along the network and the straight-line distance between two
   consecutive measured positions.
@@ -125,6 +127,7 @@ class TaxiwayNetwork:
         sigma: float = 10.0,
         beta: float = 15.0,
         radius: float = 40.0,
+        heading: None | float = 30.0,
     ) -> MatchedRoute:
         """The most likely route for projected positions (NaN are ignored).
 
@@ -136,6 +139,9 @@ class TaxiwayNetwork:
             along the network and the straight-line distance
         :param radius: the lines farther than this (in m) from a measured
             position are not candidates
+        :param heading: the standard deviation (in degrees) of the angle
+            between a line and the direction of motion; None to ignore the
+            direction
         """
         valid = np.flatnonzero(~(np.isnan(x) | np.isnan(y)))
         observations: list[int] = []
@@ -151,23 +157,43 @@ class TaxiwayNetwork:
             observations.append(int(valid[-1]))
 
         positions, candidates, indices = [], [], []
-        for i in observations:
+        emissions: list[list[float]] = []
+        for k, i in enumerate(observations):
             point = Point(x[i], y[i])
+            # direction of motion, from the previous to the next observation
+            a = observations[max(k - 1, 0)]
+            b = observations[min(k + 1, len(observations) - 1)]
+            motion = np.array([x[b] - x[a], y[b] - y[a]])
+            norm = float(np.hypot(*motion))
             c: list[Candidate] = []
+            e_log: list[float] = []
             for e in self.tree.query(point.buffer(radius)):
                 line = self.lines[int(e)]
                 d = line.distance(point)
                 if d < radius:
-                    c.append((int(e), line.project(point), d))
+                    along = line.project(point)
+                    c.append((int(e), along, d))
+                    log = -((d / sigma) ** 2) / 2
+                    if heading is not None and norm > 1:
+                        p1 = line.interpolate(max(along - 2, 0))
+                        p2 = line.interpolate(min(along + 2, line.length))
+                        tangent = np.array([p2.x - p1.x, p2.y - p1.y])
+                        t_norm = float(np.hypot(*tangent))
+                        if t_norm > 0:
+                            cos = abs(float(tangent @ motion)) / t_norm / norm
+                            angle = np.degrees(np.arccos(min(cos, 1.0)))
+                            log -= (angle / heading) ** 2 / 2
+                    e_log.append(log)
             if c:
                 positions.append((x[i], y[i]))
                 candidates.append(c)
+                emissions.append(e_log)
                 indices.append(i)
         if not candidates:
             return MatchedRoute(set(), [])
 
         # Viterbi, with log probabilities
-        score = [-((d / sigma) ** 2) / 2 for *_, d in candidates[0]]
+        score = list(emissions[0])
         backpointers = []
         for k in range(1, len(candidates)):
             straight = math.dist(positions[k - 1], positions[k])
@@ -179,7 +205,7 @@ class TaxiwayNetwork:
                     value = score[j] - abs(r - straight) / beta
                     if r < math.inf and value > best:
                         best, arg = value, j
-                new_score.append(best - (c2[2] / sigma) ** 2 / 2)
+                new_score.append(best + emissions[k][len(new_score)])
                 back.append(arg)
             score = new_score
             backpointers.append(back)

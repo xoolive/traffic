@@ -197,7 +197,7 @@ change every day with the winds.
   (see [above](#resampling-across-gaps)). Split the trajectory at the gaps first
   (see [splitting at gaps](iteration.md#splitting-at-gaps)), keep the missing
   values with `how=None`, or read
-  [trajectory interpolation](interpolation.md#gaps-in-the-data).
+  [trajectory interpolation](interpolation.md).
 - **Noise.** Resampling does not remove noise or outliers: a wrong value is
   interpolated like any other. [Filter](filtering.md) the trajectory before
   resampling it.

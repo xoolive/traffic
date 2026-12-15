@@ -154,6 +154,7 @@ nav:
           - Go-around: user-guide/go-around.md
           - Runway detection: user-guide/runway-detection.md
           - Holding patterns: user-guide/holding-patterns.md
+          - Following the taxiways: user-guide/taxiways.md
           - Point merge: user-guide/point-merge.md
           - Top of climb: user-guide/top-of-climb.md
           - Top of descent: user-guide/top-of-descent.md

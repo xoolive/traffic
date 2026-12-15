@@ -435,7 +435,7 @@ The constraints are pseudo-measurements: a function receives the index of the
 measurement and the predicted state, and returns linear measurements
 `(H, z, R)` that the state must satisfy, or `None`. They are meant to
 keep surface trajectories on the taxiways (see
-[following the taxiways](interpolation.md#following-the-taxiways)).
+[following the taxiways](taxiways.md)).
 
 ## Filtering the noisy samples
 
@@ -548,7 +548,7 @@ at the bottom right.
 
 On the ground in Zurich, the smoother cuts the corners of the taxiways, and
 fills a 16-second gap with a straight line. See
-[following the taxiways](interpolation.md#following-the-taxiways) to keep the
+[following the taxiways](taxiways.md) to keep the
 ground part on the runways and taxiways of the airport.
 
 ## Writing your own filter

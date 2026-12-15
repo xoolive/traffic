@@ -119,8 +119,16 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         candidates = self.allowed[idx] if self.allowed is not None else None
         if candidates:
-            # only the lines of the route around this point
-            closest_line = min(candidates, key=point.distance)
+            # only the lines of the route around this point; two lines may be
+            # at the same distance (from their common end): then keep the
+            # line closest to the prediction, to avoid flipping between them
+            closest_line = min(
+                candidates,
+                key=lambda line: (
+                    round(point.distance(line)),
+                    point_pre.distance(line),
+                ),
+            )
             self.closest_line = -1
         else:
             idx = self.closest_line = self.taxiways.distance(point).argmin()
