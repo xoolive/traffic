@@ -43,7 +43,7 @@ def ground_tracks(
         },
         {
             "name": "KalmanTaxiway()",
-            "color": RED,
+            "color": GREEN,
             "flight": latlon(
                 resampled.filter(
                     KalmanTaxiway(airport=airport, projection=local),
@@ -56,7 +56,7 @@ def ground_tracks(
         tracks.append(
             {
                 "name": "KalmanTaxiway(route=True)",
-                "color": GREEN,
+                "color": RED,
                 "flight": latlon(
                     resampled.filter(
                         KalmanTaxiway(
@@ -72,6 +72,7 @@ def ground_tracks(
             "name": "measured positions",
             "color": BLUE,
             "markers": True,
+            "radius": 1.5,
             "flight": flight,
         }
     )

@@ -3,7 +3,7 @@
 // The file holds {"columns": [...], "points": [[...], ...]}: one row per
 // position, with longitude, latitude, count (the number of lines sharing this
 // position), first and last timestamps, and the reception time if known.
-// Alternatively, it holds {"tracks": [{name, color, markers, points}, ...]}:
+// Alternatively, it holds {"tracks": [{name, color, markers, radius, points}, ...]}:
 // several trajectories to compare, with points as [longitude, latitude,
 // timestamp], optionally dashed, and an optional initial view
 // ({center: [latitude, longitude], zoom}); each track can be shown or hidden from the layer control.
@@ -66,7 +66,7 @@ function renderTracks(map, tracks) {
     if (track.markers) {
       for (const [lon, lat, timestamp] of track.points.filter(Boolean)) {
         L.circleMarker([lat, lon], {
-          radius: 2.5,
+          radius: track.radius ?? 2.5,
           color: track.color,
           weight: 1,
           fillOpacity: 0.9,

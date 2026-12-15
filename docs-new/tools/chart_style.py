@@ -82,10 +82,10 @@ def save_tracks(
     """Save trajectories for a Leaflet map (see leaflet-maps.js).
 
     Each track is a dict with a name, a color, markers (True to draw a circle
-    per point), optionally dashed, a flight (with latitude, longitude and
-    timestamp), and optionally a gap (e.g. "10 min"): the line is cut where no
-    point was received for longer. The view is an optional initial
-    {center, zoom}.
+    per point), optionally the radius of the circles (in pixels), optionally
+    dashed, a flight (with latitude, longitude and timestamp), and optionally
+    a gap (e.g. "10 min"): the line is cut where no point was received for
+    longer. The view is an optional initial {center, zoom}.
     """
     content: dict[str, Any] = {"tracks": []}
     for track in tracks:
@@ -106,6 +106,7 @@ def save_tracks(
                 "color": track["color"],
                 "markers": track.get("markers", False),
                 "dashed": track.get("dashed", False),
+                **({"radius": track["radius"]} if "radius" in track else {}),
                 "points": points,
             }
         )

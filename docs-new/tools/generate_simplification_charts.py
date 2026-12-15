@@ -333,7 +333,7 @@ def interpolation_methods() -> None:
         [
             {
                 "name": 'interpolate_kw={"method": "polynomial", "order": 3}',
-                "color": RED,
+                "color": GREEN,
                 "flight": every5(
                     flight.resample(
                         "1s",
@@ -350,6 +350,7 @@ def interpolation_methods() -> None:
                 "name": "measured positions",
                 "color": BLUE,
                 "markers": True,
+                "radius": 1.5,
                 "flight": flight,
             },
         ],

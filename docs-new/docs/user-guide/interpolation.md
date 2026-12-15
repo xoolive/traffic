@@ -73,7 +73,7 @@ computes back the latitudes and longitudes. See
 [following great circles](resampling.md#following-great-circles) for an example
 on a flight across the Atlantic.
 
-## Filling the values removed by a filter
+## Filling values after filtering
 
 [Filters](filtering.md) remove wrong values and leave missing values in their
 place. The `strategy` parameter of `Flight.filter()` decides how to fill them.
