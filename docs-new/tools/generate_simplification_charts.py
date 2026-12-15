@@ -25,6 +25,7 @@ from chart_style import (
     save_tracks,
 )
 
+import numpy as np
 import pandas as pd
 from traffic.core import Flight
 from traffic.data.samples import elal747, quickstart, texas_longhorn
@@ -75,6 +76,54 @@ def track_map(
 
 
 # -- Simplification --
+
+
+DATA_DIR = Path(__file__).parent / "data"
+
+
+def simplify_by_altitude(
+    flight: Flight, tolerances: tuple[float, ...] = (50, 150, 500)
+) -> Flight:
+    """As in the simplification guide."""
+    data = flight.data.dropna(subset=["altitude"]).reset_index(drop=True)
+    band = np.digitize(data.altitude, [10_000, 25_000])
+    start = np.flatnonzero(np.diff(band, prepend=-1))
+    stop = np.r_[start[1:], len(data)]
+    parts = [
+        Flight(data.iloc[max(a - 1, 0) : b]).simplify(tolerances[band[a]]).data
+        for a, b in zip(start, stop)
+    ]
+    return Flight(pd.concat(parts).drop_duplicates("timestamp"))
+
+
+def simplification_bands() -> None:
+    """EZY92QC, Amsterdam to Manchester with a holding pattern (OpenSky,
+    15 July 2026, resampled to 1 s; extracted from the 30 day map data)."""
+    flight = Flight(pd.read_parquet(DATA_DIR / "ezy92qc.parquet"))
+    uniform, bands = flight.simplify(500), simplify_by_altitude(flight)
+    save_tracks(
+        "simplification-bands",
+        [
+            {
+                "name": f"original ({len(flight)} points)",
+                "color": BLUE,
+                "flight": flight,
+            },
+            {
+                "name": f"simplify_by_altitude() ({len(bands)} points)",
+                "color": ORANGE,
+                "markers": True,
+                "flight": bands,
+            },
+            {
+                "name": f"simplify(500) ({len(uniform)} points)",
+                "color": RED,
+                "markers": True,
+                "flight": uniform,
+            },
+        ],
+        view={"center": [53.68, -2.45], "zoom": 10},
+    )
 
 
 def simplification_map() -> None:
@@ -369,6 +418,7 @@ def interpolation_great_circle() -> alt.LayerChart:
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     simplification_map()
+    simplification_bands()
     save(simplification_altitude(), "simplification-altitude")
     save(resampling_altitude(), "resampling-altitude")
     save(resampling_landing(), "resampling-landing")

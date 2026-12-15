@@ -78,6 +78,49 @@ altitude of this flight (at most 2800 ft, so about 8.5 km once multiplied by
 3.048) weighs less than the 10 km tolerance, and the 3D simplification keeps
 10 points, like the 2D one.
 
+## A tolerance per altitude band
+
+A single tolerance is a compromise: 500 m is plenty in cruise, where the
+trajectory is seen on a map of a whole country, but too coarse for an approach
+or a holding pattern, seen on a map of an airport. The tolerance can change
+along the flight: cut the flight where its altitude band changes, simplify each
+part with its own tolerance, then put the parts back together.
+
+```python
+import numpy as np
+import pandas as pd
+from traffic.core import Flight
+
+
+def simplify_by_altitude(
+    flight: Flight, tolerances: tuple[float, ...] = (50, 150, 500)
+) -> Flight:
+    """One tolerance below FL100, between FL100 and FL250, above FL250."""
+    data = flight.data.dropna(subset=["altitude"]).reset_index(drop=True)
+    band = np.digitize(data.altitude, [10_000, 25_000])  # 0, 1 or 2
+    start = np.flatnonzero(np.diff(band, prepend=-1))  # first point of each part
+    stop = np.r_[start[1:], len(data)]
+    parts = [
+        # each part starts at the last point of the previous one
+        Flight(data.iloc[max(a - 1, 0) : b]).simplify(tolerances[band[a]]).data
+        for a, b in zip(start, stop)
+    ]
+    return Flight(pd.concat(parts).drop_duplicates("timestamp"))
+```
+
+The example is an Amsterdam to Manchester flight on 15 July 2026, from OpenSky
+state vectors resampled to one point per second (4357 points). Before landing,
+it flies two loops of a holding pattern between 8000 and 10000 ft. With a 500 m
+tolerance everywhere, 50 points are kept and the loops become polygons. With
+50, 150 and 500 m per band, 133 points are kept: nearly all of them below
+FL100, where the loops keep their shape.
+
+<div class="leaflet-map" data-src="../../assets/maps/simplification-bands.json"></div>
+
+On a whole day of traffic, the gain adds up: over Europe, on 15 July 2026
+between 12:00 and 14:00 UTC, these tolerances kept 318,586 points out of
+29,184,940 (1.1%), for 9222 flights. Most of the points kept were below FL100.
+
 ## When not to simplify
 
 The simplified trajectory keeps the original points, at their original
@@ -85,17 +128,8 @@ timestamps, but the time between two points becomes irregular: a few seconds in
 turns, several minutes along straight lines. Other features, like the speed or
 the vertical rate, are not considered at all.
 
+- Detect holding patterns, go-arounds or other manoeuvres before simplifying:
+  most methods expect regular time series, and loops lose their shape.
 - To draw a trajectory or compute its intersection with an airspace, simplify.
 - To compare trajectories with each other, or to feed them to a model expecting
   regular time series, [resample](resampling.md) instead.
-
-## Many trajectories
-
-`Traffic.simplify()` applies the same simplification to every flight. Like other
-methods on collections, it is evaluated lazily:
-
-```python
-from traffic.data.samples import quickstart
-
-quickstart.simplify(1e3).eval()
-```

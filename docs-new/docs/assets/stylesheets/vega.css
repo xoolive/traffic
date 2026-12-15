@@ -37,8 +37,8 @@
   color: #333;
   padding: 0.4em 0.6em;
   border-radius: 0.3em;
-  font-size: 0.75rem;
-  line-height: 1.6;
+  font-size: 0.6rem;
+  line-height: 1.5;
 }
 
 .leaflet-control-layers .dot {
@@ -57,8 +57,10 @@
   vertical-align: middle;
 }
 
+.md-typeset .leaflet-control-layers,
 .leaflet-control-layers {
-  font-size: 0.75rem;
+  font-size: 0.6rem;
+  line-height: 1.4;
 }
 
 .leaflet-map-legend .dot {
