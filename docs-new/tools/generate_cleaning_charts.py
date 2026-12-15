@@ -184,28 +184,47 @@ def takeoff_map() -> None:
                 },
             }
         )
-    window = data[
-        data.timestamp.between(
-            pd.Timestamp("2019-11-11 17:45:30Z"),
-            pd.Timestamp("2019-11-11 17:46:00Z"),
-        )
-    ]
-    collection = {
-        "type": "FeatureCollection",
-        "bounds": [
-            [float(window.latitude.min()), float(window.longitude.min())],
-            [float(window.latitude.max()), float(window.longitude.max())],
-        ],
-        "features": features,
-    }
+    collection = {"type": "FeatureCollection", "features": features}
     path = OUTPUT_DIR.parent / "maps" / "cleaning-takeoff.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(collection, separators=(",", ":")) + "\n")
     print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 
+def altitude() -> alt.VConcatChart:
+    """The altitude of noisy_takeoff, and a zoom on 90 seconds of climb."""
+    data = noisy_takeoff.data[["timestamp", "altitude"]].dropna()
+    data = data.assign(
+        timestamp=iso(data.timestamp), altitude=data.altitude.astype(float)
+    )
+    y = alt.Y(
+        "altitude:Q", title="altitude (in ft)", scale=alt.Scale(zero=False)
+    )
+    full = (
+        alt.Chart(data)
+        .mark_line(color=BLUE, strokeWidth=1)
+        .encode(TIME, y)
+        .properties(width=WIDTH, height=180, title=code("noisy_takeoff"))
+    )
+    start, stop = "2019-11-11T17:44:00", "2019-11-11T17:45:30"
+    zoomed = data[(data.timestamp >= start) & (data.timestamp <= stop)]
+    x = alt.X(
+        "timestamp:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M:%S", title=None),
+    )
+    zoom = (
+        alt.Chart(zoomed)
+        .mark_line(color=BLUE, strokeWidth=1, point=alt.OverlayMarkDef(size=20))
+        .encode(x, y)
+        .properties(width=WIDTH, height=180, title="from 17:44:00 to 17:45:30")
+    )
+    return alt.vconcat(full, zoom)
+
+
 def main() -> None:
     takeoff_map()
+    save(altitude(), "cleaning-altitude")
     save(repeated_raw(), "cleaning-repeated-raw")
     save(repeated_zoom(), "cleaning-repeated-zoom")
     save(repeated_cleaned(), "cleaning-repeated-cleaned")

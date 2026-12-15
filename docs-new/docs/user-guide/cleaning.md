@@ -24,28 +24,30 @@ and a groundspeed. A few seconds of data show where the problem is:
 ```python
 from traffic.data.samples import noisy_takeoff
 
-noisy_takeoff.data[["timestamp", "last_position", "latitude", "longitude"]]
+columns = ["timestamp", "icao24", "last_position", "latitude", "longitude"]
+noisy_takeoff.data[[*columns, "altitude", "groundspeed", "track"]]
 ```
 
-| timestamp | last_position | latitude  | longitude |
-| --------- | ------------- | --------- | --------- |
-| 17:45:41  | 17:45:40.447  | 47.388828 | 8.038260  |
-| 17:45:42  | 17:45:41.937  | 47.388840 | 8.035057  |
-| 17:45:43  | 17:45:42.361  | 47.388840 | 8.034233  |
-| 17:45:44  | 17:45:42.361  | 47.388840 | 8.034233  |
-| 17:45:45  | 17:45:42.361  | 47.388840 | 8.034233  |
-| 17:45:46  | 17:45:45.948  | 47.388931 | 8.026405  |
+| timestamp | icao24 | last_position | latitude  | longitude | altitude | groundspeed | track |
+| --------- | ------ | ------------- | --------- | --------- | -------: | ----------: | ----: |
+| 17:45:41  | 3946e4 | 17:45:40.447  | 47.388828 | 8.038260  |   17,450 |         294 | 270.8 |
+| 17:45:42  | 3946e4 | 17:45:41.937  | 47.388840 | 8.035057  |   17,450 |         316 | 270.9 |
+| 17:45:43  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,100 |         317 | 270.9 |
+| 17:45:44  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,200 |         318 | 270.9 |
+| 17:45:45  | 3946e4 | 17:45:42.361  | 47.388840 | 8.034233  |   17,275 |         319 | 270.9 |
+| 17:45:46  | 3946e4 | 17:45:45.948  | 47.388931 | 8.026405  |   17,525 |         320 | 270.9 |
 
 The aircraft climbs at about 300 kts, but the lines of 17:45:43, 17:45:44 and
-17:45:45 have the same position. Then, between 17:45:45 and 17:45:46, the
-longitude changes by 0.008°, about three times more than between the previous
-lines.
+17:45:45 have the same position, while the altitude and the groundspeed keep
+changing. Then, between 17:45:45 and 17:45:46, the longitude changes by
+0.008°, about three times more than between the previous lines.
 
 On the map, each dot is a position. At a constant speed and with one line per
 second, dots should be evenly spaced. Instead, the red circles mark positions
 repeated on several lines (the larger, the more lines), and each one is
-followed by a larger step. Hover the dots to read the timestamps; zoom out to
-see the whole takeoff, and the long repetitions during the taxi.
+followed by a larger step. Zoom in to see the dots, and hover them to read
+the timestamps. During the taxi, the same position is sometimes repeated for
+more than 30 seconds.
 
 <div class="leaflet-map" data-src="../../assets/maps/cleaning-takeoff.json"></div>
 
@@ -73,10 +75,32 @@ noisy_takeoff.cumulative_distance()
 
 The groundspeed (dashed) is smooth, but the computed speed is not. During the
 taxi, it stays at zero for long periods, then jumps to a few hundred knots.
+There is no groundspeed before the takeoff: on the ground, aircraft broadcast
+surface position messages, which include a speed and a track, but OpenSky
+state vectors do not fill the `groundspeed` and `track` columns with them.
+The [OpenSky Network](opensky.md) page explains how to get them from the raw
+messages.
 After the takeoff, it oscillates around the groundspeed, and peaks above 800
 kts. This matters beyond this check: resampling, interpolation, distances or
 [Kalman filters](filtering.md#kalman-filters) all use positions together with
 their timestamps.
+
+The altitude is not clean either, but its problems are different:
+
+- during the taxi, it is mostly missing, and for about a minute in total it
+  reads around 36,000 ft;
+- during the climb, two isolated values reach 38,000 ft;
+- from one second to the next, it moves by 175 ft (median), up to
+  almost 1,000 ft, when the aircraft climbs at less than 50 ft per second.
+
+These are outliers and noise, not repeated values: they are handled by
+[trajectory filtering](filtering.md).
+
+```python
+noisy_takeoff.data[["timestamp", "altitude"]]
+```
+
+<div class="vega-chart" data-src="../../assets/charts/cleaning-altitude.json"></div>
 
 ### Where it comes from
 

@@ -42,7 +42,7 @@ async function renderLeafletMap(element) {
   leafletMaps.get(element)?.map.remove();
   const response = await fetch(element.dataset.src);
   const data = await response.json();
-  const map = L.map(element, { scrollWheelZoom: false });
+  const map = L.map(element);
   tileLayer().addTo(map);
 
   const coordinates = data.features.map((f) => [
@@ -58,7 +58,7 @@ async function renderLeafletMap(element) {
     pointToLayer: (feature, latlng) => {
       const count = feature.properties.count;
       return L.circleMarker(latlng, {
-        radius: count === 1 ? 3 : 3 + 1.5 * Math.min(count, 12),
+        radius: count === 1 ? 3 : 3 + 1.5 * Math.sqrt(Math.min(count, 25)),
         color: count === 1 ? "#4c78a8" : "#e45756",
         weight: 1,
         fillOpacity: count === 1 ? 0.9 : 0.5,
