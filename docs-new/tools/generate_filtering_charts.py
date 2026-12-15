@@ -12,10 +12,25 @@ from pathlib import Path
 
 import altair as alt
 from cartes.crs import EuroPP
-from chart_style import BLUE, GREEN, GREY, WIDTH, YELLOW, save
+from chart_style import (
+    BLUE,
+    GREEN,
+    GREY,
+    ORANGE,
+    RED,
+    WIDTH,
+    YELLOW,
+    code_legend,
+    save,
+)
 
 import numpy as np
 import pandas as pd
+from traffic.algorithms.filters import FilterBase, FilterMean, FilterMedian
+from traffic.algorithms.filters.aggressive import (
+    FilterClustering,
+    FilterDerivative,
+)
 from traffic.algorithms.filters.consistency import FilterConsistency
 from traffic.algorithms.filters.kalman import (
     KalmanFilter6D,
@@ -173,6 +188,153 @@ def convergence() -> alt.LayerChart:
     ).properties(width=WIDTH, height=200)
 
 
+# -- Rolling windows, derivative and clustering filters --
+
+UNFILTERED = "unfiltered"
+
+
+def altitude_frame(data: pd.DataFrame, name: str) -> pd.DataFrame:
+    return data[["timestamp", "altitude"]].assign(
+        altitude=lambda df: df.altitude.astype(float), name=name
+    )
+
+
+FILTER_COLORS = {
+    UNFILTERED: BLUE,
+    "FilterMean(altitude=11)": ORANGE,
+    "FilterMedian(altitude=11)": GREEN,
+    "FilterDerivative()": ORANGE,
+    "FilterClustering()": RED,
+}
+
+
+def filter_chart(
+    raw: pd.DataFrame,
+    filtered: dict[str, pd.DataFrame],
+    domain: list[str],
+    height: int = 220,
+) -> alt.LayerChart:
+    """Raw altitude as points, filtered altitudes as lines.
+
+    `domain` lists all the names of the chart, so that panels of the same
+    chart share their colours.
+    """
+    color = alt.Color(
+        "name:N",
+        title=None,
+        scale=alt.Scale(
+            domain=domain, range=[FILTER_COLORS[name] for name in domain]
+        ),
+        legend=code_legend(),
+    )
+    x = alt.X(
+        "timestamp:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M:%S", title=None),
+    )
+    y = alt.Y("altitude:Q", title="altitude (in ft)")
+    lines = pd.concat(
+        altitude_frame(data, name) for name, data in filtered.items()
+    )
+    return alt.layer(
+        alt.Chart(altitude_frame(raw, UNFILTERED))
+        .mark_circle(size=25, opacity=0.8)
+        .encode(x, y, color),
+        alt.Chart(lines).mark_line(strokeWidth=2).encode(x, y, color),
+    ).properties(width=WIDTH, height=height)
+
+
+def apply(filter_: FilterBase, data: pd.DataFrame) -> pd.DataFrame:
+    return filter_.apply(data.copy())
+
+
+def landing_altitude() -> alt.LayerChart:
+    """The raw altitude of noisy_landing."""
+    data = altitude_frame(noisy_landing.data, UNFILTERED)
+    return (
+        alt.Chart(data)
+        .mark_circle(size=12, color=BLUE)
+        .encode(
+            alt.X(
+                "timestamp:T",
+                scale=alt.Scale(type="utc"),
+                axis=alt.Axis(format="%H:%M", title=None),
+            ),
+            alt.Y("altitude:Q", title="altitude (in ft)"),
+        )
+        .properties(width=WIDTH, height=220)
+    )
+
+
+def rolling() -> alt.LayerChart:
+    """Moving mean and moving median, kernel 11, on noisy_landing."""
+    data = noisy_landing.data[["timestamp", "altitude"]]
+    data = data.assign(altitude=data.altitude.astype(float))
+    start = pd.Timestamp("2019-11-11 17:56:30Z")
+    stop = pd.Timestamp("2019-11-11 17:58:30Z")
+
+    def cut(df: pd.DataFrame) -> pd.DataFrame:
+        return df[df.timestamp.between(start, stop)]
+
+    return filter_chart(
+        cut(data),
+        {
+            "FilterMean(altitude=11)": cut(
+                apply(FilterMean(altitude=11), data)
+            ),
+            "FilterMedian(altitude=11)": cut(
+                apply(FilterMedian(altitude=11), data)
+            ),
+        },
+        [UNFILTERED, "FilterMean(altitude=11)", "FilterMedian(altitude=11)"],
+    )
+
+
+def clean_altitude() -> pd.DataFrame:
+    """The altitude of full_flight_short, a clean signal, every second."""
+    flight = full_flight_short.query('bds in ["05", "09"]').resample("1s")
+    data = flight.data[["timestamp", "altitude"]]
+    return data.assign(altitude=data.altitude.astype(float)).reset_index(
+        drop=True
+    )
+
+
+def inject(data: pd.DataFrame, groups: list[tuple[int, int]]) -> pd.DataFrame:
+    """Add 20,000 ft to groups of consecutive altitudes (start, length)."""
+    altitude = data.altitude.to_numpy().copy()
+    for start, length in groups:
+        altitude[start : start + length] += 20000
+    return data.assign(altitude=altitude)
+
+
+def derivative() -> alt.VConcatChart:
+    """Groups of 4 and 10 consecutive outliers: median vs derivative."""
+    data = inject(clean_altitude(), [(600, 4), (640, 10)])
+    window = slice(580, 670)
+    raw = data.iloc[window]
+    median = apply(FilterMedian(altitude=11), data).iloc[window]
+    deriv = apply(FilterDerivative(), data).iloc[window]
+    domain = [UNFILTERED, "FilterMedian(altitude=11)", "FilterDerivative()"]
+    return alt.vconcat(
+        filter_chart(raw, {"FilterMedian(altitude=11)": median}, domain, 160),
+        filter_chart(raw, {"FilterDerivative()": deriv}, domain, 160),
+    )
+
+
+def clustering() -> alt.VConcatChart:
+    """15 outliers at the start: derivative vs clustering."""
+    data = inject(clean_altitude(), [(0, 15)])
+    window = slice(0, 60)
+    raw = data.iloc[window]
+    deriv = apply(FilterDerivative(), data).iloc[window]
+    clusters = apply(FilterClustering(), data).iloc[window]
+    domain = [UNFILTERED, "FilterDerivative()", "FilterClustering()"]
+    return alt.vconcat(
+        filter_chart(raw, {"FilterDerivative()": deriv}, domain, 160),
+        filter_chart(raw, {"FilterClustering()": clusters}, domain, 160),
+    )
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     flight = noisy_landing
@@ -191,6 +353,10 @@ def main() -> None:
     for name, filtered in filters.items():
         chart = comparison(flight, filtered, types.get(name, name))
         save(chart, f"filtering-{name}")
+    save(landing_altitude(), "filtering-landing-altitude")
+    save(rolling(), "filtering-rolling")
+    save(derivative(), "filtering-derivative")
+    save(clustering(), "filtering-clustering")
     save(outliers(), "filtering-outliers")
     save(convergence(), "filtering-convergence")
 

@@ -1,10 +1,68 @@
 # Trajectory filtering
 
 ADS-B trajectories are noisy. Positions, altitudes and velocities are broadcast
-in different messages, at different rates, and are decoded independently: some
-values are wrong (decoding errors, glitches in the source), some are missing,
-and all of them carry measurement noise. Filtering replaces these values with
-plausible estimates before further analysis.
+in different messages, at different rates, decoded independently and collected
+by receivers of various quality: some values are wrong, some are missing, and
+all of them carry measurement noise. Filtering detects the wrong values and
+replaces them with plausible estimates before further analysis.
+
+!!! quote "Reference"
+
+    This page follows the paper that describes the filters of `traffic`:
+
+    Xavier Olive, Jan Krummen, Benoit Figuet and Richard Alligier.
+    **Filtering Techniques for ADS-B Trajectory Preprocessing.**
+    _Journal of Open Aviation Science_, 2(2), 2025.
+    [doi:10.59490/joas.2024.7882](https://doi.org/10.59490/joas.2024.7882)
+
+    Please cite it if you use these filters in your research.
+
+## Where the noise comes from
+
+Before choosing a filter, it helps to know which kind of error to expect.
+
+- **Wrong timestamps.** Mode S messages carry no time: receivers timestamp
+  them at reception, with clocks of various quality. Data merged from many
+  receivers may contain messages at the wrong time (see
+  [trajectory cleaning](cleaning.md#positions-received-in-batches)).
+- **Wrong altitudes.** The altitude is sent in several downlink formats
+  (DF 4, DF 17, DF 20). Merged into state vectors, the altitudes from DF 4 and
+  DF 20 replies are prone to erratic values.
+- **Quantization.** Altitudes are encoded in steps of 25 ft (or 100 ft with
+  Gillham code). A level flight may look noisy because the value hesitates
+  between two steps.
+- **Wrongly decoded Comm-B messages.** DF 20 and DF 21 replies do not say what
+  they contain: BDS 5,0 (track and turn) and BDS 6,0 (heading and speed) are
+  easily confused, which gives wrong airspeeds.
+- **Noisy derived quantities.** The barometric altitude rate is a derivative
+  of the static pressure, and amplifies its noise. The inertial vertical
+  velocity, also sent in ADS-B, is much smoother.
+- **Wrong positions.** On the ground, GNSS positions suffer from multipath;
+  in the air, from jamming and spoofing (see
+  [GNSS interference](gnss-interference.md)). Positions are also encoded in
+  CPR format, from pairs of messages: decoding them with outdated messages
+  gives positions far from the trajectory.
+- **Post-processing.** OpenSky state vectors repeat the last known value of
+  each field (see [trajectory cleaning](cleaning.md#repeated-positions)).
+  Other providers deliver trajectories already filtered, which hides the
+  original errors.
+
+The altitude of `noisy_landing` shows several of these errors at once: values
+above 25000 ft during a descent below 15000 ft, and spikes of a few hundred
+feet all along. All values are multiples of 25 ft.
+
+```python
+from traffic.data.samples import noisy_landing
+
+noisy_landing.data[["timestamp", "altitude"]]
+```
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-landing-altitude.json"></div>
+
+There are two families of filters. The first one detects wrong values and
+removes them: rolling windows, derivative, clustering and consistency filters.
+The second one, Kalman filters, combines all measurements with a model of the
+motion of the aircraft.
 
 ## Filtering a flight
 
@@ -14,29 +72,28 @@ object:
 ```python
 from cartes.crs import EuroPP
 from traffic.algorithms.filters.kalman import KalmanSmoother6D
-from traffic.data.samples import noisy_landing
 
 noisy_landing.filter()  # same as filter("default")
 noisy_landing.filter("aggressive")
 noisy_landing.compute_xy(EuroPP()).filter(KalmanSmoother6D())
 ```
 
-Each filter below is illustrated on `noisy_landing`, together with the raw
-data.
+<div class="filter-table" markdown>
 
-| Filter                                      | How it works                                         | Best for                                    |
-| ------------------------------------------- | ---------------------------------------------------- | ------------------------------------------- |
-| `"default"` (`FilterAboveSigmaMedian`)      | removes values far from a rolling median             | a quick clean-up of each feature on its own |
-| `"aggressive"`                              | median, derivative and clustering filters, then mean | smooth curves                               |
-| `FilterConsistency`                         | keeps the longest sequence of consistent points      | trajectories with many wrong values         |
-| `KalmanFilter6D`, `KalmanSmoother6D`, `EKF` | a motion model combines all the features             | consistent positions, speeds and altitudes  |
+| Filter                                      | How it works                                                                                        |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `"default"` (`FilterAboveSigmaMedian`)      | removes values far from a rolling median<br>**Best for** a quick clean-up of each feature           |
+| `"aggressive"`                              | median, derivative and clustering filters<br>**Best for** groups of wrong values                    |
+| `FilterConsistency`                         | keeps the longest sequence of consistent points<br>**Best for** many wrong values                   |
+| `KalmanFilter6D`, `KalmanSmoother6D`, `EKF` | a motion model combines all the features<br>**Best for** consistent positions, speeds and altitudes |
 
-The statistical filters (the first three) process each feature on its own and
-remove the values they consider wrong. The removed values become NaN and are
-then filled by the `strategy` parameter of `Flight.filter()`, by default a
-backward fill followed by a forward fill. Filling with the previous value
-creates steps, visible on the altitude with the default filter; interpolation is often a
-better choice:
+</div>
+
+The first filters process each feature on its own and remove the values they
+consider wrong. The removed values become NaN and are then filled by the
+`strategy` parameter of `Flight.filter()`, by default a backward fill followed
+by a forward fill. Filling with the previous value creates steps;
+interpolation is often a better choice:
 
 ```python
 noisy_landing.filter(
@@ -46,18 +103,33 @@ noisy_landing.filter(
 
 Use `strategy=None` to keep the NaN values.
 
-The Kalman filters estimate every feature at every point from a motion model,
-so they leave no gap to fill. Since positions and velocities are estimated
-together, the speed, the track and the positions remain consistent with each
-other.
+Filters are composed with the `|` operator: each filter is applied to the
+output of the previous one, and the strategy is applied once at the end.
 
-## Statistical filters
+## Rolling windows
 
-### Default filter
+A rolling window filter moves a window (the kernel) along the signal, and
+replaces each value with the mean or the median of the values in the window.
+Both smooth the noise. The median is robust to large outliers, while the mean
+is pulled towards them: around 17:57, a single wrong value lifts the moving
+mean over the whole window. The size of the kernel is the main parameter:
+larger kernels smooth more.
 
-`FilterAboveSigmaMedian` applies a median filter to each feature, then computes
-how far each value is from the median compared with the typical spread on a
-sliding window. Values that are too far are removed.
+```python
+from traffic.algorithms.filters import FilterMean, FilterMedian
+
+noisy_landing.filter(FilterMean(altitude=11))
+noisy_landing.filter(FilterMedian(altitude=11))
+```
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-rolling.json"></div>
+
+### The default filter
+
+The default filter, `FilterAboveSigmaMedian`, does not replace values with an
+average. It applies a median filter, compares each value with the median, and
+removes the values whose squared difference exceeds the typical spread
+computed on a sliding window. The values it keeps are untouched.
 
 Default kernel sizes are provided for the most common features (altitude,
 track, groundspeed, vertical rate, airspeeds, etc.). Other values may be passed
@@ -65,49 +137,103 @@ as keyword arguments, for one kernel or for a cascade of kernels:
 
 ```python
 # this cascade of filters appears to work well on altitude
-flight.filter(altitude=17).filter(altitude=53)
+noisy_landing.filter(altitude=17).filter(altitude=53)
 
 # this is equivalent to the default value
-flight.filter(altitude=(17, 53))
+noisy_landing.filter(altitude=(17, 53))
 ```
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-default.json"></div>
 
-### Aggressive filter
+## Derivative filter
 
-`"aggressive"` is a composition of four filters:
+A median filter only removes a group of consecutive wrong values if the group
+is shorter than half the kernel. In the following example, 20000 ft are
+added to a group of 4 and a group of 10 consecutive altitudes of a clean
+flight. With a kernel of 11, the median removes the first group, but follows
+the second one.
+
+`FilterDerivative` computes the absolute first and second derivatives of each
+feature: for the altitude, the vertical speed and the vertical acceleration.
+Points where one of them exceeds a threshold are wrong, and so are all the
+points between two wrong points closer than the kernel (in seconds). Since the
+thresholds are physical quantities, they are easy to set: no aircraft climbs
+at 200 ft per second.
 
 ```python
-from traffic.algorithms.filters import FilterMean, FilterMedian
+from traffic.algorithms.filters.aggressive import FilterDerivative
+
+# default values for the altitude
+FilterDerivative(altitude=dict(first=200, second=150, kernel=10))
+```
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-derivative.json"></div>
+
+The derivative filter removes both groups, together with a few correct points
+just after each group, where the second derivative is still large.
+
+## Clustering filter
+
+When the wrong values are at the beginning or at the end of the trajectory,
+there is only one jump in the derivatives, and the derivative filter keeps
+them. Here, 20000 ft are added to the first 15 altitudes.
+
+`FilterClustering` cuts the signal where two consecutive points are far apart,
+in time (`time_threshold`, 60 s by default) or in value (`value_threshold`),
+and removes the clusters with at most `group_size` points:
+
+```python
+from traffic.algorithms.filters.aggressive import FilterClustering
+
+# default values for the altitude
+FilterClustering(altitude=dict(group_size=15, value_threshold=500))
+```
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-clustering.json"></div>
+
+The derivative filter (top) keeps the 15 wrong values, and removes the correct
+points just after the jump instead. The clustering filter (bottom) removes the
+whole group.
+
+### The aggressive filter
+
+`"aggressive"` chains the rolling median, the derivative and the clustering
+filters:
+
+```python
+from traffic.algorithms.filters import FilterMedian
 from traffic.algorithms.filters.aggressive import (
     FilterClustering,
     FilterDerivative,
 )
 
-aggressive = (
-    FilterMedian() | FilterDerivative() | FilterClustering() | FilterMean()
-)
-noisy_landing.filter(aggressive)
+aggressive = FilterMedian() | FilterDerivative() | FilterClustering()
+noisy_landing.filter(aggressive)  # same as filter("aggressive")
 ```
-
-- `FilterMedian` and `FilterMean` are rolling median and mean filters.
-- `FilterDerivative` removes points where the first or second derivative of a
-  feature exceeds a threshold.
-- `FilterClustering` groups points close in time and value, and removes small
-  groups.
-
-The `|` operator composes any filters deriving from `FilterBase`: each filter is
-applied to the output of the previous one.
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-aggressive.json"></div>
 
-### Consistency filter
+## Consistency filter
 
-`FilterConsistency` checks pairs of nearby points against each other: the
-altitude change must match the vertical rate, the distance must match the
-groundspeed and the direction must match the track. It keeps the longest
-sequence of points consistent with each other. It suits trajectories with many
-wrong values, where a median is not robust enough.
+The previous filters look at one feature at a time. Two features may each look
+plausible but contradict each other: an altitude that drops while the vertical
+rate is positive.
+
+`FilterConsistency` checks pairs of points. Between times $t_i$ and $t_j$, the
+change of a value $v$ must match its derivative:
+
+$$
+\left| v_j - v_i - \frac{t_j - t_i}{2} \left( \dot v_i + \dot v_j \right) \right|
+\leq \varepsilon \, (t_j - t_i)
+$$
+
+The altitude is checked against the vertical rate, and the positions against
+the groundspeed and the track. When two points are inconsistent, one of them
+is wrong, but which one? Starting from the first point and moving forward
+fails if the first point is wrong. Instead, the filter builds a graph: each
+point is a node, with an edge from $i$ to $j$ ($t_i < t_j$) when they are
+consistent. Every path in this graph is a consistent sequence of points, and
+the filter keeps the longest one. It removes as few points as possible.
 
 ```python
 from traffic.algorithms.filters.consistency import FilterConsistency
@@ -134,9 +260,25 @@ from traffic.algorithms.filters.kalman import KalmanFilter6D, KalmanSmoother6D
 | `KalmanSmoother6D` | x, y, altitude and their derivatives              | yes                |
 | `EKF`              | x, y, altitude, track angle, speed, vertical rate | yes, by default    |
 
+### How it works
+
+The state of the aircraft is its position in metres and its velocity:
+$X = [x, y, z, \dot x, \dot y, \dot z]$. Between two measurements, separated
+by $\Delta t$, the model assumes a constant velocity: $x_{k+1} = x_k + \dot x_k
+\Delta t$. The aircraft may still accelerate: the process noise $Q$ describes
+how much, from the standard deviation of the accelerations.
+
+At each measurement, the filter predicts the state, compares the prediction
+with the measurement, and corrects the state. The correction weighs the
+uncertainty of the prediction against the uncertainty of the measurement
+(the measurement noise $R$). Latitude, longitude, groundspeed, track, altitude
+and vertical rate are all measurements of this state, so each one improves the
+estimate of the others.
+
 `KalmanFilter6D` only uses past measurements, so it can run on a live feed, but
-it lags behind the aircraft in turns and accelerations. The smoothers estimate
-each point from all measurements, before and after. Prefer them for analysis.
+it lags behind the aircraft in turns and accelerations. The smoothers add a
+backward pass (Rauch-Tung-Striebel): each point is estimated from all
+measurements, before and after. Prefer them for analysis.
 
 ### Usage
 
@@ -169,6 +311,28 @@ With `KalmanSmoother6D`, the estimates follow the speed changes and the turns,
 and isolated wrong measurements are ignored:
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-smoother.json"></div>
+
+### Positions in metres
+
+The motion model needs positions in metres, so the latitude and longitude are
+first projected on a plane with `compute_xy()`. On this plane, the velocity
+is obtained from the groundspeed and the track: $\dot x = v \sin(\text{track})$
+and $\dot y = v \cos(\text{track})$.
+
+There is a catch: the track angle is measured from true north (the direction
+of the North Pole), while the $y$ axis of the projection points to the north of
+the grid. The two only coincide on the central meridian of the projection.
+Elsewhere, they differ by an angle called the grid convergence. Over France,
+it is about 1° with Lambert 93, and about 5° with `EuroPP`. Left as is, a 5°
+difference at 450 kts gives a velocity 20 m/s off, sideways.
+
+You do not need to do anything about it: the filters estimate this angle at
+each point, from the latitude, longitude, x and y columns, and rotate the
+velocities accordingly. The chart shows, for a flight over France in `EuroPP`,
+the angle between the motion of the projected positions and the ADS-B track
+(points), and the angle estimated by the filters (line).
+
+<div class="vega-chart" data-src="../../assets/charts/filtering-convergence.json"></div>
 
 ### Outliers
 
@@ -213,25 +377,6 @@ KalmanSmoother6D(measurement_std=(15, 8, 1.5, 0.5))
 
 These are the standard deviations on the horizontal position (m), the altitude
 (m), the horizontal velocity (m/s) and the vertical rate (m/s).
-
-### Projections and north
-
-The ADS-B track angle is measured from true north. Projected coordinates follow
-the north of the projection grid, which differs by an angle called grid (or
-meridian) convergence. This angle depends on the projection and on the
-position. Over France, it is about 1° in Lambert 93 but about 5° in `EuroPP`.
-Left uncorrected, a 5° difference at 450 kts is a velocity error of 20 m/s.
-
-The filters estimate this angle from the latitude, longitude, x and y columns,
-so no projection needs to be given. The velocities are rotated before
-filtering, and the estimated track is rotated back to true north.
-
-<div class="vega-chart" data-src="../../assets/charts/filtering-convergence.json"></div>
-
-The `positions` points are the angle between the motion of the projected
-positions and the ADS-B track. They stay close to the `estimated` convergence
-along the flight. The gaps are in
-turns, where differences of positions lag behind the track.
 
 ### Building blocks
 

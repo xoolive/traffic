@@ -98,3 +98,8 @@
   padding: 0;
   color: inherit;
 }
+
+/* Two-column table of filters, "Best for" on a second line */
+.md-typeset .filter-table td:first-child {
+  white-space: nowrap;
+}

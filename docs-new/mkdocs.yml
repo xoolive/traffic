@@ -59,6 +59,8 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/vega-embed@7
   - assets/javascripts/vega-charts.js
   - assets/javascripts/leaflet-maps.js
+  - assets/javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 markdown_extensions:
   - admonition
@@ -78,6 +80,8 @@ markdown_extensions:
         - ..
   - pymdownx.tabbed:
       alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
 
 plugins:
   - search
