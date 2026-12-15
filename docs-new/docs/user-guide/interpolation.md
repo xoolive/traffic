@@ -72,7 +72,7 @@ crosses the gap in a straight line, and the drawing is lost.
 Over a few seconds, a straight line is a good estimate. Over several minutes, it
 may be very wrong, and nothing in the result tells the interpolated points from
 the measured ones. Before resampling, split the trajectory where data is missing
-for too long (see [trajectory cleaning](cleaning.md#gaps-and-legs)), and
+for too long (see [splitting at gaps](iteration.md#splitting-at-gaps)), and
 resample each part separately:
 
 ```python

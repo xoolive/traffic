@@ -137,7 +137,7 @@ evidence in the gap instead of a made-up descent.
 
 This also requires the analysis to treat missing values as missing. For
 instance, `Flight.phases()` labels the points with a missing altitude as
-`LEVEL`: check the result, or [split](cleaning.md#gaps-and-legs) the
+`LEVEL`: check the result, or [split](iteration.md#splitting-at-gaps) the
 trajectory at the gaps before resampling each part.
 
 `how=None` leaves all missing values, including the callsign or the
@@ -148,7 +148,7 @@ measured around each point, see [trajectory interpolation](interpolation.md).
 
 - **Gaps.** Resampling fills every interval, including long gaps in the data
   (see [above](#resampling-across-gaps)). Split the trajectory at the gaps first
-  (see [trajectory cleaning](cleaning.md#gaps-and-legs)), keep the missing
+  (see [splitting at gaps](iteration.md#splitting-at-gaps)), keep the missing
   values with `how=None`, or read
   [trajectory interpolation](interpolation.md#gaps-in-the-data).
 - **Noise.** Resampling does not remove noise or outliers: a wrong value is

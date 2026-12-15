@@ -7,8 +7,6 @@ Run from the repository root with:
 Each chart is saved as a Vega-Lite specification with inlined data.
 """
 
-from pathlib import Path
-
 import altair as alt
 from chart_style import save
 
@@ -16,98 +14,135 @@ import pandas as pd
 from traffic.core import Flight
 from traffic.data.samples import noisy_takeoff, noisy_time_issue
 
-OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
 WIDTH = 640
-DOMAIN = ["groundspeed", "compute_gs (raw)", "compute_gs (cleaned)"]
-RANGE = ["#9e9e9e", "#e8710a", "#1a73e8"]
+DOMAIN = ["groundspeed", "compute_gs"]
+RANGE = ["#f58518", "#4c78a8"]
+
+TIME = alt.X(
+    "timestamp:T",
+    scale=alt.Scale(type="utc"),
+    axis=alt.Axis(format="%H:%M", title=None),
+)
 
 
-def speeds(flight: Flight, label: str, with_groundspeed: bool) -> pd.DataFrame:
+def iso(timestamp: pd.Series) -> pd.Series:
+    return pd.to_datetime(timestamp, utc=True).dt.strftime(
+        "%Y-%m-%dT%H:%M:%S.%fZ"
+    )
+
+
+def speeds(flight: Flight) -> pd.DataFrame:
     data = flight.cumulative_distance().data
-    frames = [
+    return pd.concat(
         pd.DataFrame(
             {
-                "timestamp": data.timestamp,
-                "speed": data.compute_gs.astype(float),
-                "source": label,
+                "timestamp": iso(data.timestamp),
+                "speed": data[column].astype(float),
+                "source": column,
             }
         )
-    ]
-    if with_groundspeed:
-        frames.append(
-            pd.DataFrame(
-                {
-                    "timestamp": data.timestamp,
-                    "speed": data.groundspeed.astype(float),
-                    "source": "groundspeed",
-                }
-            )
-        )
-    return pd.concat(frames).dropna()
+        for column in DOMAIN
+    ).dropna()
 
 
-def chart(data: pd.DataFrame, title: str, top: float) -> alt.Chart:
-    data = data.assign(
-        timestamp=pd.to_datetime(data.timestamp, utc=True).dt.strftime(
-            "%Y-%m-%dT%H:%M:%S.%fZ"
-        ),
-        speed=data.speed.clip(upper=top),
-    )
-    x = alt.X(
-        "timestamp:T",
-        scale=alt.Scale(type="utc"),
-        axis=alt.Axis(format="%H:%M", title=None),
-    )
+def speed_panel(flight: Flight, title: str, top: float) -> alt.LayerChart:
+    data = speeds(flight)
+    data = data.assign(speed=data.speed.clip(upper=top))
     y = alt.Y(
         "speed:Q", scale=alt.Scale(domain=[0, top]), title="speed (in kts)"
     )
     color = alt.Color(
-        "source:N",
-        scale=alt.Scale(domain=DOMAIN, range=RANGE),
-        legend=alt.Legend(title=None, orient="bottom"),
+        "source:N", title=None, scale=alt.Scale(domain=DOMAIN, range=RANGE)
     )
-    base = alt.Chart(data).encode(x, y, color)
-    computed = base.transform_filter("datum.source != 'groundspeed'")
-    reference = base.transform_filter("datum.source == 'groundspeed'")
+    base = alt.Chart(data).encode(TIME, y, color)
     return alt.layer(
-        computed.mark_line(strokeWidth=1, clip=True, opacity=0.8),
-        reference.mark_line(strokeWidth=2, strokeDash=[4, 2]),
-        title=title,
-    ).properties(width=WIDTH, height=220)
+        base.transform_filter("datum.source == 'compute_gs'").mark_line(
+            strokeWidth=1, clip=True
+        ),
+        base.transform_filter("datum.source == 'groundspeed'").mark_line(
+            strokeWidth=2, strokeDash=[4, 2]
+        ),
+    ).properties(width=WIDTH, height=180, title=title)
 
 
-def repeated_positions() -> alt.Chart:
-    cleaned = noisy_takeoff.drop_duplicates("last_position").assign(
+def received() -> Flight:
+    """noisy_takeoff, with one point per received position."""
+    return noisy_takeoff.drop_duplicates("last_position").assign(
         timestamp=lambda df: df.last_position
     )
-    data = pd.concat(
+
+
+def repeated_raw() -> alt.LayerChart:
+    """The computed speed of the raw data."""
+    return speed_panel(noisy_takeoff, "noisy_takeoff", 800)
+
+
+def repeated_cleaned() -> alt.LayerChart:
+    """The computed speed, with one point per received position."""
+    return speed_panel(received(), "one point per received position", 800)
+
+
+def repeated_zoom() -> alt.LayerChart:
+    """The distance flown over 30 seconds: stairs vs a straight line."""
+    start = pd.Timestamp("2019-11-11 17:45:30Z")
+    stop = pd.Timestamp("2019-11-11 17:46:00Z")
+    data = noisy_takeoff.cumulative_distance(compute_gs=False).data
+    data = data[data.timestamp.between(start, stop)]
+    distance = (data.cumdist - data.cumdist.iloc[0]).astype(float).values
+    names = ["timestamp (every second)", "last_position (when received)"]
+    frame = pd.concat(
         [
-            speeds(noisy_takeoff, "compute_gs (raw)", True),
-            speeds(cleaned, "compute_gs (cleaned)", False),
+            pd.DataFrame(
+                {
+                    "time": iso(data.timestamp).values,
+                    "distance": distance,
+                    "name": names[0],
+                }
+            ),
+            pd.DataFrame(
+                {
+                    "time": iso(data.last_position).values,
+                    "distance": distance,
+                    "name": names[1],
+                }
+            ).drop_duplicates("time"),
         ]
     )
-    return chart(data, "noisy_takeoff", 800)
+    x = alt.X(
+        "time:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M:%S", title=None),
+    )
+    y = alt.Y("distance:Q", title="distance flown (in nm)")
+    color = alt.Color(
+        "name:N",
+        title=None,
+        scale=alt.Scale(domain=names, range=["#e45756", "#4c78a8"]),
+    )
+    base = alt.Chart(frame).encode(x, y, color)
+    return alt.layer(
+        base.mark_line(strokeWidth=1, opacity=0.6),
+        base.mark_circle(size=40, opacity=0.9),
+    ).properties(width=WIDTH, height=260)
 
 
-def time_issue() -> alt.Chart:
+def time_issue() -> alt.VConcatChart:
     flight = noisy_time_issue.between("2022-07-13 12:30", "2022-07-13 12:45")
-    cleaned = flight.drop_duplicates(["latitude", "longitude"])
-    data = pd.concat(
-        [
-            speeds(flight, "compute_gs (raw)", True),
-            speeds(cleaned, "compute_gs (cleaned)", False),
-        ]
+    return alt.vconcat(
+        speed_panel(flight, "noisy_time_issue", 1500),
+        speed_panel(
+            flight.drop_duplicates(["latitude", "longitude"]),
+            'drop_duplicates(["latitude", "longitude"])',
+            1500,
+        ),
     )
-    return chart(data, "noisy_time_issue", 1500)
 
 
 def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, build in [
-        ("repeated-positions", repeated_positions),
-        ("time-issue", time_issue),
-    ]:
-        save(build(), f"cleaning-{name}")
+    save(repeated_raw(), "cleaning-repeated-raw")
+    save(repeated_zoom(), "cleaning-repeated-zoom")
+    save(repeated_cleaned(), "cleaning-repeated-cleaned")
+    save(time_issue(), "cleaning-time-issue")
 
 
 if __name__ == "__main__":

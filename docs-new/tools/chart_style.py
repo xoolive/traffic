@@ -24,7 +24,9 @@ def style(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
             titleY=-8,
             titleFontSize=14,
         )
-        .configure_legend(orient="bottom", labelFontSize=14, titleFontSize=14)
+        .configure_legend(
+            orient="bottom", labelFontSize=14, titleFontSize=14, labelLimit=0
+        )
         .configure_title(anchor="start", fontSize=16, offset=12)
     )
 

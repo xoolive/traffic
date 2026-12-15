@@ -15,7 +15,7 @@ from chart_style import save
 
 import pandas as pd
 from traffic.core import Traffic
-from traffic.data.samples import quickstart
+from traffic.data.samples import belevingsvlucht, quickstart
 
 OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
 
@@ -82,10 +82,48 @@ def landings() -> alt.Chart:
     )
 
 
+def split() -> alt.LayerChart:
+    """belevingsvlucht above 2,000 ft, split into parts at each gap."""
+    flight = belevingsvlucht.resample("10s")
+    above = belevingsvlucht.query("altitude > 2000")
+    parts = pd.concat(
+        part.data[["timestamp", "altitude"]].iloc[::10].assign(part=f"part {i}")
+        for i, part in enumerate(above.split("1 min"))
+    )
+    x = alt.X(
+        "timestamp:T",
+        scale=alt.Scale(type="utc"),
+        axis=alt.Axis(format="%H:%M", title=None),
+    )
+    y = alt.Y("altitude:Q", title="altitude (in ft)")
+    full = (
+        alt.Chart(flight.data[["timestamp", "altitude"]])
+        .mark_line(color="#bab0ac", strokeWidth=1)
+        .encode(x, y)
+    )
+    rule = (
+        alt.Chart(pd.DataFrame({"altitude": [2000]}))
+        .mark_rule(strokeDash=[4, 2], color="#888")
+        .encode(y="altitude:Q")
+    )
+    colored = (
+        alt.Chart(parts)
+        .mark_line(strokeWidth=2)
+        .encode(
+            x,
+            y,
+            alt.Color("part:N", title=None, legend=alt.Legend(columns=7)),
+            detail="part:N",
+        )
+    )
+    return alt.layer(full, rule, colored).properties(width=640, height=240)
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     save(runway_change(), "iteration-runway-change")
     save(landings(), "iteration-landings")
+    save(split(), "iteration-split")
 
 
 if __name__ == "__main__":
