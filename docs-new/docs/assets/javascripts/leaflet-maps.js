@@ -5,7 +5,8 @@
 // position), first and last timestamps, and the reception time if known.
 // Alternatively, it holds {"tracks": [{name, color, markers, points}, ...]}:
 // several trajectories to compare, with points as [longitude, latitude,
-// timestamp], optionally dashed; each track can be shown or hidden from the layer control.
+// timestamp], optionally dashed, and an optional initial view
+// ({center: [latitude, longitude], zoom}); each track can be shown or hidden from the layer control.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -92,7 +93,11 @@ async function renderLeafletMap(element) {
 
   if (data.tracks) {
     const bounds = renderTracks(map, data.tracks);
-    map.fitBounds(bounds, { padding: [10, 10] });
+    if (data.view) {
+      map.setView(data.view.center, data.view.zoom);
+    } else {
+      map.fitBounds(bounds, { padding: [10, 10] });
+    }
     leafletMaps.set(element, { map });
     return;
   }

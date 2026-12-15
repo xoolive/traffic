@@ -516,7 +516,7 @@ The chart shows how far the smoothed positions are from the measured ones
 
 <div class="vega-chart" data-src="../../assets/charts/filtering-noisy-time-issue.json"></div>
 
-On the map, zoom in to compare the measured positions (blue, one point per
+On the map, compare the measured positions (blue, one point per
 position) with the smoothed trajectory in the centred projection (solid line)
 and in `EuroPP` (dashed line). Over northern Spain, the dashed line is several kilometres
 behind the measured positions. Each trajectory can be hidden from the control

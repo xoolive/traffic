@@ -449,7 +449,7 @@ def time_issue_map() -> None:
         ("measured positions", BLUE, True, masked),
         (
             "KalmanSmoother6D(), centred projection",
-            YELLOW,
+            ORANGE,
             False,
             masked.compute_xy(projection)
             .filter(KalmanSmoother6D())
@@ -457,7 +457,7 @@ def time_issue_map() -> None:
         ),
         (
             "KalmanSmoother6D(), EuroPP()",
-            YELLOW,
+            ORANGE,
             False,
             masked.compute_xy(euro)
             .filter(KalmanSmoother6D())
@@ -486,7 +486,11 @@ def time_issue_map() -> None:
     path = OUTPUT_DIR.parent / "maps" / "filtering-noisy-time-issue.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps({"tracks": tracks}, separators=(",", ":")) + "\n"
+        json.dumps(
+            {"tracks": tracks, "view": {"center": [41.95, -5.45], "zoom": 9}},
+            separators=(",", ":"),
+        )
+        + "\n"
     )
     print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
