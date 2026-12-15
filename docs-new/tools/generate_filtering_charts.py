@@ -40,6 +40,7 @@ from traffic.algorithms.filters.kalman import (
     KalmanSmoother6D,
     grid_convergence,
 )
+from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
 from traffic.core import Flight
 from traffic.data.samples import (
     full_flight_short,
@@ -474,6 +475,52 @@ def time_issue_map() -> None:
     )
 
 
+def time_issue_zurich() -> None:
+    """On the ground in Zurich: KalmanTaxiway on the landing roll only."""
+    deduplicated = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    masked = mask_after_landing(deduplicated)
+    data = deduplicated.data
+    last = data.timestamp[data.groundspeed.diff() != 0].max()
+    projection = masked.projection()
+    smoothed = (
+        masked.compute_xy(projection)
+        .filter(KalmanSmoother6D())
+        .compute_latlon_from_xy(projection)
+    )
+    ground = masked.after(last, strict=False)
+    local = ground.projection()  # centred on Zurich
+    snapped = (
+        ground.resample("1s", how=None)
+        .compute_xy(local)
+        .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
+        .compute_latlon_from_xy(local)
+    )
+    window = masked.data.timestamp >= last
+    save_tracks(
+        "filtering-noisy-time-issue-zurich",
+        [
+            {
+                "name": "KalmanSmoother6D(), centred projection",
+                "color": ORANGE,
+                "flight": Flight(smoothed.data[window.to_numpy()]),
+            },
+            {
+                "name": "KalmanTaxiway(), on the ground",
+                "color": RED,
+                "flight": snapped,
+            },
+            {
+                "name": "measured positions",
+                "color": BLUE,
+                "markers": True,
+                "flight": Flight(masked.data[window]),
+            },
+        ],
+        # the track on the left, away from the control
+        view={"center": [47.4655, 8.5620], "zoom": 15},
+    )
+
+
 def time_issue_distance() -> alt.Chart:
     """Distance between the smoothed and the measured positions."""
     deduplicated = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
@@ -553,6 +600,7 @@ def main() -> None:
     )
     save(time_issue_distance(), "filtering-noisy-time-issue")
     time_issue_map()
+    time_issue_zurich()
 
 
 if __name__ == "__main__":

@@ -545,6 +545,34 @@ at the bottom right.
 
 <div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue.json"></div>
 
+On the ground in Zurich, the velocity is removed, and the smoother only follows
+the positions. With 30 positions in 93 seconds, and no position at all for 16
+seconds, it cuts the corner where the aircraft leaves the runway: half of its
+positions are more than 15 m away from the centrelines. `KalmanTaxiway` adds a
+constraint to the filter: the position must lie on a runway or a taxiway of the
+airport, as described in [OpenStreetMap](https://www.openstreetmap.org/).
+Apply it to the ground part only, from the last change of the velocity:
+
+```python
+from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
+
+ground = flight.after(last, strict=False)
+local = ground.projection()  # centred on Zurich
+snapped = (
+    ground.resample("1s", how=None)  # one line per second, as expected
+    .compute_xy(local)
+    .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
+    .compute_latlon_from_xy(local)
+)
+```
+
+Half of the constrained positions are within 0.5 m of the centrelines (0.8 m
+for the measured positions), and the gap is filled along the taxiway. Where
+the taxiway leaves the runway, the constraint hesitates between the two lines
+for a few seconds.
+
+<div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue-zurich.json"></div>
+
 ## Writing your own filter
 
 Any object with an `apply()` method taking and returning a `pandas.DataFrame`

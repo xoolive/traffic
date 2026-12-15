@@ -228,3 +228,20 @@ def test_kalman_taxiway_float64() -> None:
     g = ground_movement()
     h = g.filter(KalmanTaxiway(airport="LFBO", projection=Lambert93()))
     assert h.data.x.notna().all()
+
+
+def test_kalman_taxiway_missing_positions() -> None:
+    # missing positions (resample with how=None) and a pyproj projection
+    from traffic.data.samples import noisy_time_issue
+
+    flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    ground = flight.last("90s").assign(
+        groundspeed=np.nan, track=np.nan, vertical_rate=np.nan
+    )
+    projection = ground.projection()
+    resampled = ground.resample("1s", how=None).compute_xy(projection)
+    assert resampled.data.x.isna().any()
+    snapped = resampled.filter(
+        KalmanTaxiway(airport="LSZH", projection=projection), strategy=None
+    )
+    assert snapped.data.x.notna().all()

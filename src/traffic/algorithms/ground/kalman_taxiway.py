@@ -7,6 +7,7 @@ from cartopy.crs import Projection
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import pyproj
 from shapely import shortest_line
 from shapely.geometry import Point
 from shapely.geometry.base import BaseGeometry
@@ -20,7 +21,8 @@ class KalmanTaxiway(ProcessXYFilterBase):
     to documented taxiways of an airport.
 
     :param airport: The airport ICAO code to be considered.
-    :param projection: A local projection used to compute x and y.
+    :param projection: A local projection used to compute x and y (a cartopy
+        projection or a ``pyproj.Proj``, e.g. ``Flight.projection()``).
     """
 
     # Descriptors are convenient to store the evolution of the process
@@ -42,7 +44,7 @@ class KalmanTaxiway(ProcessXYFilterBase):
     def __init__(
         self,
         airport: str,
-        projection: Projection,
+        projection: Projection | pyproj.Proj,
         closest: None | list[BaseGeometry] = None,
         option: str = "xs",
     ) -> None:
@@ -77,7 +79,8 @@ class KalmanTaxiway(ProcessXYFilterBase):
             .assign(geom_type=lambda df: df.geom_type)
             .query('geom_type == "LineString"')
             .data.set_crs(epsg=4326)
-            .to_crs(self.projection.proj4_init)  # type: ignore
+            # a cartopy projection or a pyproj.Proj (e.g. Flight.projection())
+            .to_crs(getattr(projection, "proj4_init", None) or projection.srs)
         )
         self.closest = closest
         if closest is not None:
@@ -116,7 +119,8 @@ class KalmanTaxiway(ProcessXYFilterBase):
         return distance, dx, dy
 
     def apply(self, data: pd.DataFrame) -> pd.DataFrame:
-        df = self.preprocess(data)[["x", "y", "dx", "dy"]]
+        # float64: missing values are NaN (not pd.NA), as expected below
+        df = self.preprocess(data)[["x", "y", "dx", "dy"]].astype("float64")
 
         for cumul in self.tracked_variables.values():
             cumul.clear()
