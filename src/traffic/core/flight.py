@@ -1811,6 +1811,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
               projection is created on the fly, centred on the trajectory. This
               approach is helpful to fill gaps along a great circle.
 
+        Track and heading angles are unwrapped before the interpolation. The
+        unwrapped values are kept in the ``track_unwrapped`` and
+        ``heading_unwrapped`` columns, which have no jump between 359° and 0°.
+
+        With an integer rule, each new point copies the nearest line. If some
+        features are missing on some lines, or if timestamps are repeated, the
+        trajectory is first resampled at 1s, with a warning.
+
         """
         if projection is not None:
             if isinstance(projection, str):
@@ -1852,9 +1860,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                     interpolable = data.select_dtypes(["float", "int"])
                     how = {
                         "interpolate": set(interpolable),
+                        # booleans (e.g. onground) take the last value
                         "ffill": set(
                             data.select_dtypes(
-                                exclude=["float", "int", "bool", "datetime"]
+                                exclude=["float", "int", "datetime"]
                             )
                         ),
                     }
@@ -1874,11 +1883,26 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                     data[columns] = getattr(subset, meth)(**kwargs)
 
         elif isinstance(rule, int):
+            flight = self.handle_last_position()
+            # Each new point copies the nearest line: if features are missing
+            # on some lines (raw ADS-B data, one feature per message) or if
+            # timestamps are repeated, resample at 1s first.
+            isna = flight.data.isna()
+            partial = isna.any() & ~isna.all()
+            if partial.any() or flight.data.timestamp.duplicated().any():
+                warnings.warn(
+                    "Some features are missing on some lines, or timestamps "
+                    "are repeated: resampling at 1s before keeping "
+                    f"{rule} points.",
+                    stacklevel=2,
+                )
+                flight = flight.resample(
+                    "1s", how=how, interpolate_kw=interpolate_kw
+                )
             # use pd.date_range to compute the best freq
-            new_index = pd.date_range(self.start, self.stop, periods=rule)
+            new_index = pd.date_range(flight.start, flight.stop, periods=rule)
             data = (
-                self.handle_last_position()
-                .unwrap()  # avoid filled gaps in track and heading
+                flight.unwrap()  # avoid filled gaps in track and heading
                 .data.set_index("timestamp")
                 .reindex(new_index, method="nearest")
                 .reset_index(names="timestamp")

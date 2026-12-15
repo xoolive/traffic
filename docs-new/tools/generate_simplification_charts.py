@@ -42,39 +42,6 @@ def frame(flight: Flight, name: str, *columns: str) -> pd.DataFrame:
     return flight.data[["timestamp", *columns]].assign(name=name)
 
 
-def track_map(
-    data: pd.DataFrame,
-    title: str,
-    domain: list[str],
-    points: bool = True,
-) -> alt.LayerChart:
-    """Lines of longitude/latitude on a Mercator projection."""
-    color = alt.Color(
-        "name:N",
-        scale=alt.Scale(domain=domain),
-        legend=code_legend(),
-    )
-    base = alt.Chart(data).encode(
-        alt.Longitude("longitude:Q"),
-        alt.Latitude("latitude:Q"),
-        alt.Order("timestamp:T"),
-        color,
-        detail="name:N",
-    )
-    layers = [base.mark_line(strokeWidth=1.5)]
-    if points:
-        layers.append(
-            base.transform_filter(f"datum.name != '{domain[0]}'").mark_circle(
-                size=25
-            )
-        )
-    return (
-        alt.layer(*layers)
-        .project("mercator")
-        .properties(width=WIDTH, height=400)
-    )
-
-
 # -- Simplification --
 
 
@@ -330,88 +297,48 @@ def gap() -> tuple[Flight, Flight]:
     return flight, with_gap
 
 
-def interpolation_gap() -> alt.LayerChart:
+def interpolation_gap() -> None:
     flight, with_gap = gap()
-    data = pd.concat(
+    save_tracks(
+        "interpolation-gap",
         [
-            frame(flight, "actual trajectory", "latitude", "longitude"),
-            frame(
-                with_gap.resample("1 min"),
-                "resample('1 min')",
-                "latitude",
-                "longitude",
-            ),
-        ]
-    )
-    return track_map(
-        data,
-        "Trajectory",
-        ["actual trajectory", "resample('1 min')"],
-        points=False,
-    )
-
-
-def interpolation_great_circle() -> alt.LayerChart:
-    paris_new_york = Flight(
-        pd.DataFrame(
             {
-                "timestamp": pd.to_datetime(
-                    ["2024-06-01 10:00Z", "2024-06-01 18:00Z"]
-                ),
-                "icao24": "000000",
-                "callsign": "EXAMPLE",
-                "latitude": [49.0097, 40.6413],
-                "longitude": [2.5479, -73.7781],
-                "altitude": [35000.0, 35000.0],
-            }
-        )
+                "name": "resample('1 min')",
+                "color": ORANGE,
+                "flight": with_gap.resample("1 min"),
+            },
+            # drawn last, on top
+            {"name": "actual trajectory", "color": BLUE, "flight": flight},
+        ],
     )
-    data = pd.concat(
+
+
+def resampling_great_circle() -> None:
+    """AFR006, Paris to New York (OpenSky, 15 July 2026): no position was
+    received for four hours over the Atlantic."""
+    flight = Flight(pd.read_parquet(DATA_DIR / "afr006.parquet"))
+    save_tracks(
+        "resampling-great-circle",
         [
-            frame(
-                paris_new_york.resample("5 min"),
-                "linear (latitude, longitude)",
-                "latitude",
-                "longitude",
-            ),
-            frame(
-                paris_new_york.resample("5 min", projection="lcc"),
-                "projection='lcc'",
-                "latitude",
-                "longitude",
-            ),
-        ]
-    )
-    color = alt.Color(
-        "name:N",
-        legend=code_legend(),
-    )
-    lines = (
-        alt.Chart(data)
-        .mark_line(strokeWidth=2)
-        .encode(
-            alt.Longitude("longitude:Q"),
-            alt.Latitude("latitude:Q"),
-            alt.Order("timestamp:T"),
-            color,
-            detail="name:N",
-        )
-    )
-    countries = alt.topo_feature(
-        "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/world-110m.json",
-        "countries",
-    )
-    land = alt.Chart(countries).mark_geoshape(
-        fill="#e0e0e0", stroke="#bdbdbd", strokeWidth=0.5
-    )
-    graticule = alt.Chart(alt.graticule(step=[10, 10])).mark_geoshape(
-        stroke="#9e9e9e", strokeWidth=0.5, opacity=0.5, filled=False
-    )
-    # great circles are straight lines on a gnomonic projection
-    return (
-        alt.layer(land, graticule, lines)
-        .project("gnomonic", rotate=[35, -50, 0], scale=600)
-        .properties(width=WIDTH, height=350)
+            {
+                "name": 'resample("1 min")',
+                "color": ORANGE,
+                "dashed": True,
+                "flight": flight.resample("1 min"),
+            },
+            {
+                "name": 'resample("1 min", projection="lcc")',
+                "color": ORANGE,
+                "flight": flight.resample("1 min", projection="lcc"),
+            },
+            # drawn last, on top
+            {
+                "name": "positions received",
+                "color": BLUE,
+                "flight": flight.resample("15s", how=None),
+                "gap": "10 min",
+            },
+        ],
     )
 
 
@@ -421,10 +348,10 @@ def main() -> None:
     simplification_bands()
     save(simplification_altitude(), "simplification-altitude")
     save(resampling_altitude(), "resampling-altitude")
-    save(resampling_landing(), "resampling-landing")
+    save(resampling_landing(), "iteration-landing")
     save(resampling_gap(), "resampling-gap")
-    save(interpolation_gap(), "interpolation-gap")
-    save(interpolation_great_circle(), "interpolation-great-circle")
+    interpolation_gap()
+    resampling_great_circle()
 
 
 if __name__ == "__main__":

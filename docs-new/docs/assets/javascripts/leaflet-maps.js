@@ -48,9 +48,15 @@ function renderTracks(map, tracks) {
   const overlays = {};
   const bounds = L.latLngBounds([]);
   for (const track of tracks) {
-    const coordinates = track.points.map(([lon, lat]) => [lat, lon]);
+    // null points cut the line (gaps in the data)
+    const segments = [[]];
+    for (const point of track.points) {
+      if (point === null) segments.push([]);
+      else segments[segments.length - 1].push([point[1], point[0]]);
+    }
+    const coordinates = segments.flat();
     const layer = L.layerGroup([
-      L.polyline(coordinates, {
+      L.polyline(segments, {
         color: track.color,
         weight: track.markers ? 1.5 : 2.5,
         opacity: track.markers ? 0.8 : 0.9,
@@ -58,7 +64,7 @@ function renderTracks(map, tracks) {
       }),
     ]);
     if (track.markers) {
-      for (const [lon, lat, timestamp] of track.points) {
+      for (const [lon, lat, timestamp] of track.points.filter(Boolean)) {
         L.circleMarker([lat, lon], {
           radius: 2.5,
           color: track.color,

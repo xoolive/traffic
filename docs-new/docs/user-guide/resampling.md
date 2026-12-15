@@ -41,10 +41,15 @@ Resampling happens in two steps:
    if nothing was recorded. The new point is timestamped at the start of the
    interval: with 5 minutes, a value recorded at 21:38 is placed at 21:35.
 2. The missing values are then filled. Numerical features are interpolated
-   linearly; other features, like the callsign, take the last known value.
+   linearly; other features, like the callsign or `onground`, take the last
+   known value.
 
 Track and heading angles are unwrapped before the interpolation, so that the
-interpolation between 359° and 1° goes through 0°, not through 180°.
+interpolation between 359° and 1° goes through 0°, not through 180°. The
+unwrapped angles are kept in the result, in the `track_unwrapped` and
+`heading_unwrapped` columns: they grow or decrease continuously, beyond 360° or
+below 0°, without the jump from 359° to 0°. Use them to plot a turn, or to
+compute a rate of turn with a difference between two points.
 
 <div class="vega-chart" data-src="../../assets/charts/resampling-altitude.json"></div>
 
@@ -74,31 +79,25 @@ the first and the last timestamp:
 texas_longhorn.resample(50)  # 50 points, whatever the duration
 ```
 
-With an integer, values are not interpolated: each new point takes the values of
-the nearest recorded point in time.
+With an integer, values are not interpolated: each new point copies the line
+recorded nearest in time.
 
-In the following example, final approaches to Paris-Orly airport are resampled
-to 30 points each. The x-axis is the distance to the runway threshold: all
-points are evenly spaced in time, but not in distance, because the aircraft fly
-at different speeds.
+In raw ADS-B data, each line only carries some of the features: positions,
+velocities and altitudes are sent in different messages. The nearest line may
+then have no position or no altitude. In that case, or if timestamps are
+repeated, the trajectory is first resampled at 1 second, and a warning is
+raised:
 
 ```python
-from traffic.data.samples import quickstart
+from traffic.data.samples import full_flight_short
 
-landing_lfpo = (
-    quickstart.assign_id()
-    .next("aligned_on_ils('LFPO')")
-    .cumulative_distance(reverse=True)
-    .query("cumdist < 10")
-    .resample(30)
-    .eval()
-)
+full_flight_short.resample(100)
+# UserWarning: Some features are missing on some lines, or timestamps are
+# repeated: resampling at 1s before keeping 100 points.
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/resampling-landing.json"></div>
-
-`Traffic.resample()` applies the same resampling to every flight. Like other
-methods on collections, it is evaluated lazily, hence the final `.eval()`.
+To resample every flight of a `Traffic` collection, for instance all final
+approaches to an airport, see [lazy iteration](iteration.md#lazy-iteration).
 
 ## Resampling across gaps
 
@@ -143,6 +142,47 @@ trajectory at the gaps before resampling each part.
 `how=None` leaves all missing values, including the callsign or the
 coordinates on lines where they were not received. To fill only what was
 measured around each point, see [trajectory interpolation](interpolation.md).
+
+## Following great circles
+
+By default, latitudes and longitudes are interpolated independently. Across a
+gap, the interpolated positions follow a straight line in longitude and
+latitude. Aircraft fly closer to
+[great circles](https://en.wikipedia.org/wiki/Great-circle_navigation), the
+shortest path on the Earth. The difference is small over a few minutes, but
+large across an ocean.
+
+Flight AFR006 from Paris to New York on 15 July 2026 is out of receiver coverage
+over the Atlantic. No position was received between 13:49, west of Ireland, and
+17:48, over the Gulf of Saint Lawrence: 3,360 km in four hours.
+
+```python
+from traffic.data import opensky
+
+flight = opensky.history(
+    "2026-07-15 11:00", "2026-07-15 23:00",
+    callsign="AFR006", return_flight=True,
+)
+
+flight.resample("1 min")  # straight line in longitude and latitude
+flight.resample("1 min", projection="lcc")  # close to the great circle
+```
+
+With `projection`, the positions are projected, interpolated in x and y, then
+projected back to latitudes and longitudes. With `projection="lcc"`, a
+[Lambert conformal conic](https://en.wikipedia.org/wiki/Lambert_conformal_conic_projection)
+projection is centred on the trajectory. Any other projection can be passed,
+from `pyproj` or `cartopy`.
+
+<div class="leaflet-map" data-src="../../assets/maps/resampling-great-circle.json"></div>
+
+Over the Atlantic, the straight line in longitude and latitude (dashed) is up
+to 310 km from the great circle. With `projection="lcc"` (solid), the
+interpolated positions are within 18 km of the great circle.
+
+The great circle remains an estimate: over the North Atlantic, aircraft follow
+[organised tracks](https://en.wikipedia.org/wiki/North_Atlantic_Tracks), which
+change every day with the winds.
 
 ## Pitfalls
 

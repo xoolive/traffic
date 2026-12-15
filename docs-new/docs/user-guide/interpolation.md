@@ -67,7 +67,7 @@ if the aircraft had flown out of receiver coverage. During that time, the
 aircraft drew the shape of a Boeing 747 in the sky. The resampled trajectory
 crosses the gap in a straight line, and the drawing is lost.
 
-<div class="vega-chart" data-src="../../assets/charts/interpolation-gap.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/interpolation-gap.json"></div>
 
 Over a few seconds, a straight line is a good estimate. Over several minutes, it
 may be very wrong, and nothing in the result tells the interpolated points from
@@ -90,20 +90,9 @@ great circles, the shortest path on the Earth. The difference is small over a
 few minutes, but large across a long gap.
 
 The `projection` parameter interpolates projected coordinates instead, then
-computes back the latitudes and longitudes:
-
-```python
-elal747.resample("5 min", projection="lcc")
-```
-
-With `projection="lcc"`, a Lambert Conformal Conic projection is centred on the
-trajectory, so that the interpolated path is close to the great circle. Any
-other projection can be passed, from `pyproj` or `cartopy`.
-
-The following example interpolates between two positions only, at Paris and New
-York airports:
-
-<div class="vega-chart" data-src="../../assets/charts/interpolation-great-circle.json"></div>
+computes back the latitudes and longitudes. See
+[following great circles](resampling.md#following-great-circles) for an example
+on a flight across the Atlantic.
 
 ## Position at a given time
 

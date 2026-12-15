@@ -132,6 +132,30 @@ appear in a chain, before or after stacked operations:
 If a `Traffic` method is called on a `LazyTraffic`, `eval()` is appended
 automatically, with a warning. Call it explicitly to choose its options.
 
+### Example: final approaches
+
+The following chain selects the final approaches to Paris-Orly airport, keeps
+the last 10 nautical miles, and [resamples](resampling.md) each of them to 30
+points, evenly spaced in time:
+
+```python
+from traffic.data.samples import quickstart
+
+landing_lfpo = (
+    quickstart.assign_id()  # stacked
+    .next("aligned_on_ils('LFPO')")  # stacked: the first ILS segment
+    .cumulative_distance(reverse=True)  # stacked: distance to the threshold
+    .query("cumdist < 10")  # stacked, because called on a LazyTraffic
+    .resample(30)  # stacked
+    .eval()  # a Traffic with 27 flights of 30 points
+)
+```
+
+<div class="vega-chart" data-src="../../assets/charts/iteration-landing.json"></div>
+
+The x-axis is the distance to the runway threshold: the points are evenly spaced
+in time, but not in distance, because the aircraft fly at different speeds.
+
 ### Your own functions
 
 `pipe()` stacks any function taking a `Flight`. For simple conditions,

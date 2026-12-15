@@ -1,5 +1,6 @@
 import pickle
 import sys
+import warnings
 from operator import itemgetter
 from typing import Any, cast
 
@@ -762,3 +763,48 @@ def test_resample_preserves_gaps() -> None:
     # the reports around the gap are kept
     assert altitude[start] == 11325
     assert altitude[stop] == 10600
+
+
+def test_resample_fills_booleans() -> None:
+    """Boolean features take the last known value, like the callsign."""
+    from traffic.data.samples import quickstart
+
+    flight = quickstart["MSR799"]
+    assert flight is not None
+    start = pd.Timestamp("2021-10-07 12:15:16Z")
+    stop = pd.Timestamp("2021-10-07 12:16:16Z")
+    with_gap = flight.query(f"timestamp <= '{start}' or timestamp >= '{stop}'")
+    assert with_gap is not None
+
+    resampled = with_gap.resample("1s")
+    assert resampled.data.onground.notna().all()
+    assert resampled.data.track_unwrapped.notna().all()
+    # how=None still leaves them missing
+    assert with_gap.resample("1s", how=None).data.onground.isna().sum() == 59
+
+
+def test_resample_integer_missing_features() -> None:
+    """One feature per line, repeated timestamps: resample at 1s first."""
+    t0 = pd.Timestamp("2021-10-07 12:00:00Z")
+    df = pd.DataFrame(
+        {
+            "timestamp": [t0, t0, t0 + pd.Timedelta("1s"), t0]
+            + [t0 + pd.Timedelta(f"{i}s") for i in range(2, 20)],
+            "latitude": [43.0, None, None, None]
+            + [43.0 + i / 100 if i % 2 else None for i in range(2, 20)],
+            "longitude": [1.0, None, None, None]
+            + [1.0 + i / 100 if i % 2 else None for i in range(2, 20)],
+            "altitude": [None, 1000, 1010, None]
+            + [None if i % 2 else 1000 + 10 * i for i in range(2, 20)],
+        }
+    )
+    flight = Flight(df.sort_values("timestamp"))
+    with pytest.warns(UserWarning, match="resampling at 1s"):
+        resampled = flight.resample(10)
+    assert len(resampled) == 10
+    assert resampled.data[["latitude", "altitude"]].notna().all().all()
+
+    # complete lines: no warning
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert len(resampled.resample(5)) == 5
