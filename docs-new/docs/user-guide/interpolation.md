@@ -94,32 +94,16 @@ computes back the latitudes and longitudes. See
 [following great circles](resampling.md#following-great-circles) for an example
 on a flight across the Atlantic.
 
-## Position at a given time
-
-`Flight.at()` returns the point recorded at a given time, as a `Position`:
-
-```python
-texas_longhorn.at("2017-09-17 21:38:29")  # a recorded timestamp
-texas_longhorn.at()  # the last recorded position
-```
-
-If nothing was recorded at that exact time, the method logs a warning and
-returns `None`. Resample first to get a value at any second:
-
-```python
-texas_longhorn.resample("1s").at("2017-09-17 21:38:30")
-```
-
-`Flight.at_ratio()` returns the point at a fraction of the duration of the
-flight: `at_ratio(0)` is the first point, `at_ratio(0.5)` the point recorded
-at mid-flight, `at_ratio(1)` the last point. It is useful to place a label or a
-marker on a trajectory in a plot.
-
-## Interpolating after filtering
+## Filling the values removed by a filter
 
 [Filters](filtering.md) remove wrong values and leave missing values in their
-place. The `strategy` parameter of `Flight.filter()` decides how to fill them,
-and interpolation is often a good choice:
+place. The `strategy` parameter of `Flight.filter()` decides how to fill them.
+By default, each missing value takes the next value, or the previous one at the
+end of the flight (a backward fill followed by a forward fill). This creates
+steps in the signal.
+
+The strategy can be changed. `strategy=None` keeps the missing values, and
+interpolation draws a straight line between the values on each side:
 
 ```python
 from traffic.data.samples import noisy_landing
@@ -136,5 +120,26 @@ noisy_landing.filter(strategy=interpolate)
 See [filtering](filtering.md#filtering-a-flight) for an explanation of each
 step.
 
-The same limits apply: an interpolated value is only an estimate, and it is
-less reliable when the gap is long.
+A [Kalman smoother](filtering.md#kalman-filters) can fill the missing values
+too. Composed after another filter with `|`, it estimates every feature on every
+line from a motion model, including the lines where values were removed. Over a
+gap, the estimate follows the last speeds and vertical rates instead of a
+straight line between two values. The smoother works on positions in metres:
+
+```python
+from traffic.algorithms.filters import FilterAboveSigmaMedian
+from traffic.algorithms.filters.kalman import KalmanSmoother6D
+
+projection = noisy_landing.projection()
+smoothed = (
+    noisy_landing.compute_xy(projection)
+    .filter(FilterAboveSigmaMedian() | KalmanSmoother6D(), strategy=None)
+    .compute_latlon_from_xy(projection)  # the smoother only updates x and y
+)
+```
+
+The smoother also changes the values that were not removed: it smooths the whole
+trajectory, where interpolation only fills the gaps.
+
+In both cases, a filled value is only an estimate, and it is less reliable when
+the gap is long.
