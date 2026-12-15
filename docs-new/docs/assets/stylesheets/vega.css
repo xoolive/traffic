@@ -93,6 +93,7 @@
   font-size: 1.2em;
   vertical-align: baseline;
   word-break: normal;
+  white-space: pre;
   background: none;
   padding: 0;
   color: inherit;
