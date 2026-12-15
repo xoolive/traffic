@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/arithmetic/">
       
       
-        <link rel="prev" href="../simplification/">
+        <link rel="prev" href="../interpolation/">
       
       
         <link rel="next" href="../iteration/">
@@ -27,7 +27,7 @@
     
     
       
-        <title>Arithmetic - traffic</title>
+        <title>Trajectory arithmetic - traffic</title>
       
     
     
@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -90,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#trajectory-arithmetic" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Arithmetic
+              Trajectory arithmetic
             
           </span>
         </div>
@@ -1511,14 +1514,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../interpolation/" class="md-nav__link">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1565,14 +1595,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../simplification/" class="md-nav__link">
+      <a href="../interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1598,6 +1628,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory arithmetic
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1614,6 +1663,103 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#display-side-by-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Display side by side: <code>|</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gather-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gather flights: <code>+</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-segments-of-a-flight-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove segments of a flight: <code>-</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-flights-from-a-collection-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove flights from a collection: <code>-</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overlapping-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overlapping flights: <code>&amp;</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flights-present-in-two-collections-and" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flights present in two collections: <code>&amp;</code> and <code>^</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#select-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Select flights: <code>[]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1844,6 +1990,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../point-merge/" class="md-nav__link">
         
   
@@ -1979,7 +2152,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -3007,6 +3180,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3017,6 +3197,93 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#display-side-by-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Display side by side: <code>|</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gather-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gather flights: <code>+</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-segments-of-a-flight-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove segments of a flight: <code>-</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#remove-flights-from-a-collection-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove flights from a collection: <code>-</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overlapping-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overlapping flights: <code>&amp;</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flights-present-in-two-collections-and" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flights present in two collections: <code>&amp;</code> and <code>^</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#select-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Select flights: <code>[]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3118,11 +3385,240 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Arithmetic</h1>
-
 
 <!-- Page content -->
+<h1 id="trajectory-arithmetic">Trajectory arithmetic<a class="headerlink" href="#trajectory-arithmetic" title="Permanent link">&para;</a></h1>
+<p>Python operators such as <code>+</code>, <code>-</code>, <code>&amp;</code> and <code>[]</code> have a meaning on <code>Flight</code> and
+<code>Traffic</code> objects. They give short expressions for frequent operations:
+gathering trajectories in a collection, removing a segment of a trajectory,
+selecting flights in a collection, or keeping the time two aircraft fly
+together.</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>On flights</th>
+<th>On collections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&#124;</code></td>
+<td>display side by side</td>
+<td>display side by side</td>
+</tr>
+<tr>
+<td><code>+</code></td>
+<td>gather into a <code>Traffic</code></td>
+<td>concatenate collections</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>remove time segments (<code>FlightIterator</code>)</td>
+<td>remove flights (<code>Traffic</code>)</td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td>keep the part flown while another flies</td>
+<td>keep flights present in both</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td></td>
+<td>keep flights present in only one</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td>select a time interval, or an attribute</td>
+<td>select one flight or a subset of flights</td>
+</tr>
+</tbody>
+</table>
+<p>The examples use sample trajectories:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">belevingsvlucht</span><span class="p">,</span>
+    <span class="n">dreamliner_airfrance</span><span class="p">,</span>
+    <span class="n">pixair_toulouse</span><span class="p">,</span>
+    <span class="n">switzerland</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<h2 id="display-side-by-side">Display side by side: <code>|</code><a class="headerlink" href="#display-side-by-side" title="Permanent link">&para;</a></h2>
+<p>In a Jupyter notebook, <code>|</code> places the representations of several objects next
+to each other. It is convenient to compare a trajectory before and after a
+processing step:</p>
+<div class="highlight"><pre><span></span><code><span class="n">belevingsvlucht</span> <span class="o">|</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s2">"landing('EHAM')"</span><span class="p">)</span>
+</code></pre></div>
+<p>In a notebook, the whole flight and its landing segment appear next to each
+other, each with its summary and its shape:</p>
+<p><img alt="The output of the | operator in a notebook: two flights side by side" src="../../assets/images/arithmetic-hbox.png" width="600" /></p>
+<p>The result is only meant to be displayed. It is not a <code>Flight</code> and should not
+be stored in a variable.</p>
+<h2 id="gather-flights">Gather flights: <code>+</code><a class="headerlink" href="#gather-flights" title="Permanent link">&para;</a></h2>
+<p>The <code>+</code> operator concatenates the data of two objects. Adding two flights gives
+a <code>Traffic</code> collection with these two flights:</p>
+<div class="highlight"><pre><span></span><code><span class="n">belevingsvlucht</span> <span class="o">+</span> <span class="n">pixair_toulouse</span>  <span class="c1"># a Traffic with 2 flights</span>
+</code></pre></div>
+<p>Adding two collections, or a collection and a flight, gives a larger
+collection. The built-in <code>sum()</code> works as well, so a list of flights becomes a
+collection in one call:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">sum</span><span class="p">([</span><span class="n">belevingsvlucht</span><span class="p">,</span> <span class="n">pixair_toulouse</span><span class="p">])</span>  <span class="c1"># a Traffic with 2 flights</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code>+</code> does not merge data. If both objects contain the same points, they appear
+twice in the result. Two flights with the same <code>icao24</code>, <code>callsign</code> and
+overlapping times are seen as one flight when iterating on the collection.</p>
+</div>
+<h2 id="remove-segments-of-a-flight-">Remove segments of a flight: <code>-</code><a class="headerlink" href="#remove-segments-of-a-flight-" title="Permanent link">&para;</a></h2>
+<p>Subtracting from a flight removes everything flown between the start and the
+stop of the other object. The other object may be a flight, a <code>FlightIterator</code>
+(such as the result of a detection method), or an <code>Interval</code>.</p>
+<p>The sample <code>belevingsvlucht</code> performs several landing attempts at Lelystad
+airport (EHLE), all labelled as go-arounds. Subtracting them leaves the flight
+before the first attempt and after the last one:</p>
+<div class="highlight"><pre><span></span><code><span class="n">remaining</span> <span class="o">=</span> <span class="n">belevingsvlucht</span> <span class="o">-</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">go_around</span><span class="p">(</span><span class="s2">"EHLE"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">remaining</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">segment</span><span class="o">.</span><span class="n">stop</span><span class="p">)</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/arithmetic-difference.json"></div>
 
+<p>Removing a segment in the middle of a flight leaves two unconnected parts, so
+the result is always a <code>FlightIterator</code>, even when only one segment remains.
+Iterate on it, or use one of its methods:</p>
+<div class="highlight"><pre><span></span><code><span class="n">remaining</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>  <span class="c1"># the first segment, a Flight</span>
+<span class="n">remaining</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># the number of segments, here 2</span>
+</code></pre></div>
+<h2 id="remove-flights-from-a-collection-">Remove flights from a collection: <code>-</code><a class="headerlink" href="#remove-flights-from-a-collection-" title="Permanent link">&para;</a></h2>
+<p>Subtracting from a <code>Traffic</code> removes flights:</p>
+<ul>
+<li>a string, or a list of strings, removes the flights matching this <code>icao24</code>,
+  <code>callsign</code> (or <code>flight_id</code>);</li>
+<li>a <code>Flight</code> removes the flight with the same <code>flight_id</code>, or the points of the
+  same aircraft between the start and the stop of the flight;</li>
+<li>a <code>Traffic</code> removes all the flights of the other collection.</li>
+</ul>
+<p>For example, the <code>switzerland</code> sample contains 1,244 flights. 113 of them are
+aligned at some point with the navigational point ODINA, at the border between
+Switzerland and Italy. The difference gives the 1,131 other flights:</p>
+<div class="highlight"><pre><span></span><code><span class="n">through_odina</span> <span class="o">=</span> <span class="n">switzerland</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'aligned("ODINA")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">others</span> <span class="o">=</span> <span class="n">switzerland</span> <span class="o">-</span> <span class="n">through_odina</span>  <span class="c1"># 1,131 flights</span>
+
+<span class="n">switzerland</span> <span class="o">-</span> <span class="s2">"EZY12VJ"</span>  <span class="c1"># 1,243 flights</span>
+</code></pre></div>
+<p>When both collections have a <code>flight_id</code> column (see <code>Traffic.assign_id()</code>),
+flights are compared by identifier. Otherwise, they are compared by <code>icao24</code>
+and by time: only the overlapping part of the trajectories is removed.</p>
+<h2 id="overlapping-flights">Overlapping flights: <code>&amp;</code><a class="headerlink" href="#overlapping-flights" title="Permanent link">&para;</a></h2>
+<p>On two flights, <code>&amp;</code> keeps the part of the first flight flown while the second
+one is flying. It returns <code>None</code> when the two flights do not overlap in time.</p>
+<p>The <code>dreamliner_airfrance</code> sample contains a Boeing 787 (callsign AFR787V) and
+the aircraft that filmed it (callsign FWKDL). The video aircraft only flies part
+of the time:</p>
+<div class="highlight"><pre><span></span><code><span class="n">video</span><span class="p">,</span> <span class="n">dreamliner</span> <span class="o">=</span> <span class="n">dreamliner_airfrance</span>
+
+<span class="n">video</span> <span class="o">&amp;</span> <span class="n">dreamliner</span>  <span class="c1"># FWKDL between 14:40 and 16:00 UTC</span>
+<span class="n">dreamliner</span> <span class="o">&amp;</span> <span class="n">video</span>  <span class="c1"># AFR787V between 14:40 and 16:00 UTC</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/arithmetic-overlap.json"></div>
+
+<p>The operator is not commutative: both results cover the same period, but
+<code>video &amp; dreamliner</code> contains the points of the video aircraft, and
+<code>dreamliner &amp; video</code> those of the Dreamliner.</p>
+<h2 id="flights-present-in-two-collections-and">Flights present in two collections: <code>&amp;</code> and <code>^</code><a class="headerlink" href="#flights-present-in-two-collections-and" title="Permanent link">&para;</a></h2>
+<p>On two collections, <code>&amp;</code> keeps the flights present in both. As with <code>-</code>, flights
+are compared by <code>flight_id</code> when both collections have one, and by <code>icao24</code> and
+time otherwise. <code>^</code> keeps the flights present in only one of the collections.</p>
+<div class="highlight"><pre><span></span><code><span class="n">last</span> <span class="o">=</span> <span class="n">switzerland</span><span class="p">[</span><span class="o">-</span><span class="mi">200</span><span class="p">:]</span>  <span class="c1"># the 200 last flights, in iteration order</span>
+
+<span class="n">through_odina</span> <span class="o">&amp;</span> <span class="n">last</span>  <span class="c1"># 19 flights through ODINA among the last 200</span>
+<span class="n">through_odina</span> <span class="o">^</span> <span class="n">last</span>  <span class="c1"># 275 flights in one collection only</span>
+</code></pre></div>
+<h2 id="select-flights">Select flights: <code>[]</code><a class="headerlink" href="#select-flights" title="Permanent link">&para;</a></h2>
+<p>On a <code>Traffic</code> object, brackets accept anything that can identify flights:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an integer</td>
+<td>the flight at this position (<code>Flight</code>)</td>
+</tr>
+<tr>
+<td>a slice</td>
+<td>the flights at these positions (<code>Traffic</code>)</td>
+</tr>
+<tr>
+<td>a string</td>
+<td>the flight with this <code>flight_id</code>, <code>icao24</code> or <code>callsign</code> (<code>Flight</code>)</td>
+</tr>
+<tr>
+<td>a list of strings</td>
+<td>the matching flights (<code>Traffic</code>)</td>
+</tr>
+<tr>
+<td>a <code>pd.Series</code> with an <code>icao24</code></td>
+<td>one flight, between <code>start</code> and <code>stop</code> if any (<code>Flight</code>)</td>
+</tr>
+<tr>
+<td>a <code>pd.DataFrame</code> with an <code>icao24</code> column</td>
+<td>one flight per line (<code>Traffic</code>)</td>
+</tr>
+<tr>
+<td>a <code>Traffic</code></td>
+<td>the flights matching the other collection (<code>Traffic</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">switzerland</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the first flight</span>
+<span class="n">switzerland</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>  <span class="c1"># the ten first flights</span>
+<span class="n">switzerland</span><span class="p">[</span><span class="s2">"EZY12VJ"</span><span class="p">]</span>  <span class="c1"># the flight with callsign EZY12VJ</span>
+</code></pre></div>
+<p>Selecting with a <code>DataFrame</code> combines well with <code>summary()</code>: compute one line
+of statistics per flight, filter the lines with pandas, then get the
+corresponding flights. In the following example, we select the flights leaving
+the Swiss airspace (the LSAS flight information region) between 15:30 and 15:40:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">eurofirs</span>
+
+<span class="n">stats</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">switzerland</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eurofirs</span><span class="p">[</span><span class="s2">"LSAS"</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">summary</span><span class="p">([</span><span class="s2">"icao24"</span><span class="p">,</span> <span class="s2">"callsign"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">time</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2018-08-01 15:30"</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="s2">"UTC"</span><span class="p">)</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"stop.dt.floor('10 min') == @time"</span><span class="p">)</span>
+
+<span class="n">switzerland</span><span class="p">[</span><span class="n">subset</span><span class="p">]</span>  <span class="c1"># 13 flights</span>
+</code></pre></div>
+<p>Each line selects the trajectory of this <code>icao24</code> (and <code>callsign</code>) between
+<code>start</code> and <code>stop</code>. Since these times come from the clipped trajectories, the
+13 flights are clipped to the Swiss airspace as well. Selecting with this
+<code>Traffic</code> (<code>switzerland[switzerland[subset]]</code>) returns the same clipped
+trajectories, since only the overlapping parts are kept.</p>
+<p>To get the full trajectories, give an identifier to each flight first and
+select by identifier:</p>
+<div class="highlight"><pre><span></span><code><span class="n">flights</span> <span class="o">=</span> <span class="n">switzerland</span><span class="o">.</span><span class="n">assign_id</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">flights</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eurofirs</span><span class="p">[</span><span class="s2">"LSAS"</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">summary</span><span class="p">([</span><span class="s2">"flight_id"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"stop.dt.floor('10 min') == @time"</span><span class="p">)</span>
+
+<span class="n">flights</span><span class="p">[</span><span class="n">subset</span><span class="o">.</span><span class="n">flight_id</span><span class="o">.</span><span class="n">tolist</span><span class="p">()]</span>  <span class="c1"># 13 full trajectories</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Pass a list, not a <code>pd.Series</code>: a <code>Series</code> is read as a single line of
+statistics, which selects one flight.</p>
+</div>
+<p>On a <code>Flight</code>, brackets select the part of the trajectory within an <code>Interval</code>
+(as <code>between()</code> does), and strings give access to attributes:
+<code>flight["callsign"]</code> is the same as <code>flight.callsign</code>.</p>
 
 <!-- Source file information -->
 
@@ -3185,6 +3681,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1520,14 +1522,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/interpolation/" class="md-nav__link">
+      <a href="../../user-guide/filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1574,14 +1603,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/simplification/" class="md-nav__link">
+      <a href="../../user-guide/interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1845,6 +1874,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../user-guide/taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../user-guide/point-merge/" class="md-nav__link">
         
   
@@ -1980,7 +2036,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/gnss-interference.md" class="md-nav__link">
+      <a href="../../user-guide/gnss-interference/" class="md-nav__link">
         
   
   
@@ -3109,27 +3165,26 @@ language which enables to express programmatically any kind of preprocessing.
 The downside with programmatic preprocessing is that it may become unnecessarily
 complex because of safeguards, nested loops and conditions necessary to express
 even basic treatments.</p>
-<p>The main issue with the code above is that <strong>code for preprocessing and code for
-visualization</strong> are strongly connected: it is impossible to produce a
-visualization without running “heavy” processing, as subsets of trajectories are
-never stored as <code>Traffic</code> collections for future reuse.</p>
 <p>There are several ways to collect trajectories:</p>
 <ul>
 <li>
 <p>with trajectory arithmetic: the <code>+</code> operator (and therefore the
-  sum() Python built-in function) between <code>Flight</code> and
+  <code>sum()</code> Python built-in function) between <code>Flight</code> and
   <code>Traffic</code> objects always returns a new
   <code>Traffic</code> object;</p>
 </li>
 <li>
 <p>the <code>Traffic.from_flights()</code> class method builds a
   <code>Traffic</code> object from an iterable structure of
-  <code>Flight</code> objects. It is more robust than the sum()
+  <code>Flight</code> objects. It is more robust than the <code>sum()</code>
   Python function as it will ignore <code>None</code> objects which may be found in the
   iterable.</p>
 </li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Traffic</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Traffic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airports</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">quickstart</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">select_landing</span><span class="p">(</span><span class="n">airport</span><span class="p">):</span>
@@ -3143,16 +3198,17 @@ never stored as <code>Traffic</code> collections for future reuse.</p>
 
 <span class="n">Traffic</span><span class="o">.</span><span class="n">from_flights</span><span class="p">(</span><span class="n">select_landing</span><span class="p">(</span><span class="n">airports</span><span class="p">[</span><span class="s2">"LFPO"</span><span class="p">]))</span>
 </code></pre></div>
+<p>This code works, but the conditions are nested in loops and safeguards, which
+makes it hard to read and to modify.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-</div>
 <p>Lazy iteration (<code>traffic.core.lazy</code>) offers flattened specifications of
 trajectory preprocessing operations. Operations are stacked before being
 evaluated in a single iteration, using multiprocessing if needed, only after
 the specification is fully described.</p>
-<div class="highlight"><pre><span></span><code>*Lazy evaluation* is a common wording in functional programming languages.
-It refers to a mechanism where the actual evaluation is deferred.
-</code></pre></div>
+<p><em>Lazy evaluation</em> is a common wording in functional programming languages.
+It refers to a mechanism where the actual evaluation is deferred.</p>
+</div>
 <p>When you stack any <code>Flight</code> method returning <code>None | Flight</code> or a boolean, a
 lazy iteration is triggered. You may
 remember that:</p>
@@ -3170,7 +3226,7 @@ remember that:</p>
 </ul>
 <p>The landing trajectory selection rewrites as:</p>
 <div class="highlight"><pre><span></span><code><span class="p">(</span>
-    <span class="n">quickstart</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"altitude &lt; 3000"</span><span class="p">)</span>      <span class="c1"># Traffic -&gt; None | Traffic</span>
+    <span class="n">quickstart</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"altitude &lt; 3000"</span><span class="p">)</span>      <span class="c1"># Traffic -&gt; Traffic</span>
     <span class="c1"># Lazy iteration is triggered here by the .feature_lt method</span>
     <span class="o">.</span><span class="n">feature_lt</span><span class="p">(</span><span class="s2">"vertical_rate_mean"</span><span class="p">,</span> <span class="o">-</span><span class="mi">500</span><span class="p">)</span>  <span class="c1"># Flight -&gt; None | Flight</span>
     <span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">airports</span><span class="p">[</span><span class="s2">"LFPO"</span><span class="p">])</span>            <span class="c1"># Flight -&gt; bool</span>
@@ -3180,17 +3236,22 @@ remember that:</p>
     <span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># the desc= argument creates a progress bar</span>
 <span class="p">)</span>
 </code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/declarative-landing.json"></div>
+
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-</div>
 <p>The <code>Flight.landing()</code> call (without considerations on vertical rate and
 intersections) is already enough for many practical cases; more methods are
 stacked here for explanatory purposes.</p>
+</div>
 <p>For reference, look at the subtle differences between the following processing:</p>
 <ul>
 <li>take the last 10 minutes of trajectories landing at LFPO (similar to above):</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="n">t1</span> <span class="o">=</span> <span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cartes.crs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lambert93</span>
+
+<span class="n">t1</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">quickstart</span>
     <span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s2">"landing('LFPO')"</span><span class="p">)</span>
     <span class="o">.</span><span class="n">last</span><span class="p">(</span><span class="s1">'10 min'</span><span class="p">)</span>
@@ -3206,6 +3267,7 @@ stacked here for explanatory purposes.</p>
     <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s1">'geo'</span><span class="p">]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
+<p><img alt="Output of the code above" src="../../assets/images/declarative-1.png" /></p>
 <ul>
 <li>take the last minute of the segment of trajectory which is aligned on runway 06:</li>
 </ul>
@@ -3223,13 +3285,11 @@ stacked here for explanatory purposes.</p>
     <span class="n">airports</span><span class="p">[</span><span class="s1">'LFPO'</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s1">'geo'</span><span class="p">]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
+<p><img alt="Output of the code above" src="../../assets/images/declarative-2.png" /></p>
 <ul>
 <li>select full trajectories landing on runway 06 from one minute before landing:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">last_minute_with_taxi</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="s2">"Flight"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"None | Flight"</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">last_minute_with_taxi</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="s2">"Flight"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"None | Flight"</span><span class="p">:</span>
     <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPO"</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">segment</span><span class="o">.</span><span class="n">ILS_max</span> <span class="o">==</span> <span class="s2">"06"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">flight</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">stop</span> <span class="o">-</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">))</span>
@@ -3243,10 +3303,14 @@ stacked here for explanatory purposes.</p>
     <span class="n">airports</span><span class="p">[</span><span class="s1">'LFPO'</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="s1">'geo'</span><span class="p">]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
+<p><img alt="Output of the code above" src="../../assets/images/declarative-3.png" /></p>
 <ul>
 <li>select trajectories with more than one runway alignment at LFPG:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">more_than_one_alignment</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="s2">"Flight"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"None | Flight"</span><span class="p">:</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">more_than_one_alignment</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="s2">"Flight"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"None | Flight"</span><span class="p">:</span>
     <span class="n">segments</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">first</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">second</span> <span class="o">:=</span> <span class="nb">next</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
@@ -3278,10 +3342,12 @@ stacked here for explanatory purposes.</p>
     <span class="p">)</span>
     <span class="o">.</span><span class="n">configure_view</span><span class="p">(</span><span class="n">stroke</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
     <span class="o">.</span><span class="n">configure_legend</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">configure_title</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Lato"</span><span class="p">,</span> <span class="n">fontSize</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">anchor</span><span class="o">=</span><span class="s2">"start"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">configure_title</span><span class="p">(</span><span class="n">fontSize</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">anchor</span><span class="o">=</span><span class="s2">"start"</span><span class="p">)</span>
 <span class="p">)</span>
 <span class="n">chart</span>
 </code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/declarative-runway-change.json"></div>
+
 <hr />
 <nav class="tutorial-nav" aria-label="Tutorial navigation">
   <a class="prev-link" href="/tutorials/patterns/"><- Landing patterns</a>
@@ -3348,6 +3414,20 @@ stacked here for explanatory purposes.</p>
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

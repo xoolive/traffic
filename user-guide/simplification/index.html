@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/simplification/">
       
       
-        <link rel="prev" href="../resampling/">
+        <link rel="prev" href="../filtering/">
       
       
-        <link rel="next" href="../arithmetic/">
+        <link rel="next" href="../resampling/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Simplification - traffic</title>
+        <title>Trajectory simplification - traffic</title>
       
     
     
@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -90,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#trajectory-simplification" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Simplification
+              Trajectory simplification
             
           </span>
         </div>
@@ -1511,14 +1514,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../interpolation/" class="md-nav__link">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
 
     
   </span>
@@ -1526,6 +1529,124 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-douglas-peucker-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The Douglas-Peucker algorithm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taking-the-altitude-into-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Taking the altitude into account
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-tolerance-per-altitude-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A tolerance per altitude band
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-not-to-simplify" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When not to simplify
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1562,24 +1683,17 @@
                 
   
   
-    
   
   
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      
-      
-      
-      <a href="././" class="md-nav__link md-nav__link--active">
+    <li class="md-nav__item">
+      <a href="../interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1587,7 +1701,6 @@
   
 
       </a>
-      
     </li>
   
 
@@ -1844,6 +1957,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../point-merge/" class="md-nav__link">
         
   
@@ -1979,7 +2119,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -3007,6 +3147,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3017,6 +3164,60 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-douglas-peucker-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The Douglas-Peucker algorithm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taking-the-altitude-into-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Taking the altitude into account
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-tolerance-per-altitude-band" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A tolerance per altitude band
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-not-to-simplify" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When not to simplify
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3118,11 +3319,128 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Simplification</h1>
-
 
 <!-- Page content -->
+<h1 id="trajectory-simplification">Trajectory simplification<a class="headerlink" href="#trajectory-simplification" title="Permanent link">&para;</a></h1>
+<p>ADS-B trajectories are often more detailed than needed. A receiver may record a
+position every second, even when the aircraft flies a straight line for
+minutes, or stays parked at the gate. All these points take memory, slow down
+plots and geometric operations (intersections with airspaces, distances), and
+carry no extra information about the shape of the trajectory.</p>
+<p>Simplification removes the points that do not change the shape of the
+trajectory. It keeps the points where the trajectory turns, and drops those
+along straight lines.</p>
+<p>The examples on this page use <code>texas_longhorn</code>, a sightseeing flight with 951
+points:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">texas_longhorn</span>
+</code></pre></div>
+<h2 id="the-douglas-peucker-algorithm">The Douglas-Peucker algorithm<a class="headerlink" href="#the-douglas-peucker-algorithm" title="Permanent link">&para;</a></h2>
+<p><code>Flight.simplify()</code> applies the
+<a href="https://bost.ocks.org/mike/simplify/">Ramer-Douglas-Peucker</a> algorithm. It
+starts with a straight line between the first and the last points, then finds
+the point furthest from this line:</p>
+<ul>
+<li>if this point is closer than a <code>tolerance</code>, all intermediate points are
+  dropped;</li>
+<li>otherwise, the point is kept and the algorithm starts again on both sides.</li>
+</ul>
+<p>The tolerance is a distance in meters. The larger it is, the fewer points are
+kept:</p>
+<div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">1e3</span><span class="p">)</span>  <span class="c1"># 1 km tolerance: 51 points</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">1e4</span><span class="p">)</span>  <span class="c1"># 10 km tolerance: 10 points</span>
+</code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/simplification-map.json"></div>
 
+<p>With a 1 km tolerance, the shape of the trajectory is still recognisable with
+only 5% of the points. With a 10 km tolerance, only the main turns remain.</p>
+<p>Distances are computed on a conformal projection centred on the trajectory. If
+the flight already has <code>x</code> and <code>y</code> columns (after <code>Flight.compute_xy()</code>), these
+coordinates are used instead.</p>
+<p>Lines without a position, frequent in data decoded from raw messages where
+positions and velocities come on separate lines, are dropped. In 3D, lines
+without an altitude are dropped as well.</p>
+<h2 id="taking-the-altitude-into-account">Taking the altitude into account<a class="headerlink" href="#taking-the-altitude-into-account" title="Permanent link">&para;</a></h2>
+<p>The algorithm only looks at the ground track by default. Along a straight line,
+it may drop the points where the aircraft climbs or descends, and the altitude
+profile is then lost.</p>
+<p>Pass the name of the altitude column to run the algorithm in three dimensions:</p>
+<div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">1e4</span><span class="p">,</span> <span class="n">altitude</span><span class="o">=</span><span class="s2">"altitude"</span><span class="p">,</span> <span class="n">z_factor</span><span class="o">=</span><span class="mf">30.48</span><span class="p">)</span>
+</code></pre></div>
+<p>The <code>z_factor</code> sets the weight of the altitude compared with the horizontal
+distance. The altitude, in feet, is multiplied by this factor before being
+compared with the tolerance in meters:</p>
+<ul>
+<li>with the default value, 3.048, a 100 ft altitude change weighs as much as a
+  300 m lateral deviation;</li>
+<li>with 30.48, it weighs as much as a 3 km lateral deviation.</li>
+</ul>
+<div class="vega-chart" data-src="../../../assets/charts/simplification-altitude.json"></div>
+
+<p>In the first chart, the 2D simplification keeps 10 points and misses most of
+the altitude changes. In the second one, the 3D simplification keeps 17 points
+and follows the altitude profile much better. With the default <code>z_factor</code>, the
+altitude of this flight (at most 2800 ft, so about 8.5 km once multiplied by
+3.048) weighs less than the 10 km tolerance, and the 3D simplification keeps
+10 points, like the 2D one.</p>
+<h2 id="a-tolerance-per-altitude-band">A tolerance per altitude band<a class="headerlink" href="#a-tolerance-per-altitude-band" title="Permanent link">&para;</a></h2>
+<p>A single tolerance is a compromise: 500 m is plenty in cruise, where the
+trajectory is seen on a map of a whole country, but too coarse for an approach
+or a holding pattern, seen on a map of an airport. The tolerance can change
+along the flight: cut the flight where its altitude band changes, simplify each
+part with its own tolerance, then put the parts back together.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flight</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simplify_by_altitude</span><span class="p">(</span>
+    <span class="n">flight</span><span class="p">:</span> <span class="n">Flight</span><span class="p">,</span> <span class="n">tolerances</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Flight</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One tolerance below FL100, between FL100 and FL250, above FL250."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"altitude"</span><span class="p">])</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">digitize</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">altitude</span><span class="p">,</span> <span class="p">[</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">25_000</span><span class="p">])</span>  <span class="c1"># 0, 1 or 2</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">band</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># first point of each part</span>
+    <span class="n">stop</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">start</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)]</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="c1"># each part starts at the last point of the previous one</span>
+        <span class="n">Flight</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="p">:</span> <span class="n">b</span><span class="p">])</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">tolerances</span><span class="p">[</span><span class="n">band</span><span class="p">[</span><span class="n">a</span><span class="p">]])</span><span class="o">.</span><span class="n">data</span>
+        <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">Flight</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">))</span>
+</code></pre></div>
+<p><code>np.digitize(values, bins)</code> gives, for each value, the number of bin edges it
+is greater than or equal to: here 0 below 10000 ft, 1 from 10000 to 25000 ft,
+and 2 from 25000 ft. This number is used as an index in <code>tolerances</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">digitize</span><span class="p">([</span><span class="mi">3_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">,</span> <span class="mi">18_000</span><span class="p">,</span> <span class="mi">36_000</span><span class="p">],</span> <span class="p">[</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">25_000</span><span class="p">])</span>
+<span class="go">array([0, 1, 1, 2])</span>
+</code></pre></div>
+<p><code>np.diff(band, prepend=-1)</code> is not zero where the band changes (and on the
+first point), so <code>start</code> lists the first point of each part.</p>
+<p>The example is an Amsterdam to Manchester flight on 15 July 2026, from OpenSky
+state vectors resampled to one point per second (4357 points). Before
+landing, it flies two loops of a <a href="../holding-patterns/">holding pattern</a>
+between 8000 and 10000 ft. With a 500 m tolerance everywhere, 50 points are
+kept and the loops become polygons. With 50, 150 and 500 m per band, 133
+points are kept: nearly all of them below FL100, where the loops keep their
+shape.</p>
+<div class="leaflet-map" data-src="../../../assets/maps/simplification-bands.json"></div>
+
+<p>On a whole day of traffic, the gain adds up: over Europe, on 15 July 2026
+between 12:00 and 14:00 UTC, these tolerances kept 318,586 points out of
+29,184,940 (1.1%), for 9222 flights. Most of the points kept were below FL100.</p>
+<h2 id="when-not-to-simplify">When not to simplify<a class="headerlink" href="#when-not-to-simplify" title="Permanent link">&para;</a></h2>
+<p>The simplified trajectory keeps the original points, at their original
+timestamps, but the time between two points becomes irregular: a few seconds in
+turns, several minutes along straight lines. Other features, like the speed or
+the vertical rate, are not considered at all.</p>
+<ul>
+<li>Detect <a href="../holding-patterns/">holding patterns</a>, <a href="../go-around/">go-arounds</a>
+  or other manoeuvres before simplifying: most methods expect regular time
+  series, and loops lose their shape.</li>
+<li>To draw a trajectory or compute its intersection with an airspace, simplify.</li>
+<li>To compare trajectories with each other, or to feed them to a model expecting
+  regular time series, <a href="../resampling/">resample</a> instead.</li>
+</ul>
 
 <!-- Source file information -->
 
@@ -3185,6 +3503,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

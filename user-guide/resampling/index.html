@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/resampling/">
       
       
-        <link rel="prev" href="../interpolation/">
+        <link rel="prev" href="../simplification/">
       
       
-        <link rel="next" href="../simplification/">
+        <link rel="next" href="../interpolation/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Resampling - traffic</title>
+        <title>Trajectory resampling - traffic</title>
       
     
     
@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -90,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#trajectory-resampling" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Resampling
+              Trajectory resampling
             
           </span>
         </div>
@@ -1511,14 +1514,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../interpolation/" class="md-nav__link">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1544,6 +1574,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory resampling
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1561,6 +1610,81 @@
 
       </a>
       
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-at-a-given-frequency" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling at a given frequency
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-to-a-number-of-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling to a number of points
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-across-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling across gaps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following-great-circles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Following great circles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1573,14 +1697,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../simplification/" class="md-nav__link">
+      <a href="../interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1844,6 +1968,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../point-merge/" class="md-nav__link">
         
   
@@ -1979,7 +2130,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -3007,6 +3158,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3017,6 +3175,71 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-at-a-given-frequency" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling at a given frequency
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-to-a-number-of-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling to a number of points
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resampling-across-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resampling across gaps
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#following-great-circles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Following great circles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3118,11 +3341,177 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Resampling</h1>
-
 
 <!-- Page content -->
+<h1 id="trajectory-resampling">Trajectory resampling<a class="headerlink" href="#trajectory-resampling" title="Permanent link">&para;</a></h1>
+<p>ADS-B data is not sampled regularly. Each feature arrives in its own messages,
+at its own rate, and some messages are lost. The time between two points of a
+trajectory may be half a second or several minutes, and on each line some
+features may be missing.</p>
+<p>Many analyses need regular data instead:</p>
+<ul>
+<li>comparing two trajectories point by point, at the same timestamps;</li>
+<li>computing statistics that should not depend on how many messages were
+  received in a given phase of flight;</li>
+<li>reducing the size of a dataset by keeping one point every minute;</li>
+<li>feeding trajectories to a model that expects vectors of the same length.</li>
+</ul>
+<p>Resampling builds a new trajectory with points at regular times, and estimates
+the values of every feature at these times.</p>
+<p>The examples on this page use <code>texas_longhorn</code>, a sightseeing flight with
+points recorded every 6 to 9 seconds, and a gap of more than 8 minutes:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">texas_longhorn</span>
+</code></pre></div>
+<h2 id="resampling-at-a-given-frequency">Resampling at a given frequency<a class="headerlink" href="#resampling-at-a-given-frequency" title="Permanent link">&para;</a></h2>
+<p><code>Flight.resample()</code> takes a frequency, written as a
+<a href="https://pandas.pydata.org/docs/user_guide/timeseries.html#offset-aliases">pandas offset alias</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">)</span>  <span class="c1"># the default</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"5 min"</span><span class="p">)</span>
+</code></pre></div>
+<p>Resampling happens in two steps:</p>
+<ol>
+<li>The time axis is cut into regular intervals (here 1 second, 1 minute or 5
+   minutes). Each interval takes the first value recorded within it, or no value
+   if nothing was recorded. The new point is timestamped at the start of the
+   interval: with 5 minutes, a value recorded at 21:38 is placed at 21:35.</li>
+<li>The missing values are then filled. Numerical features are interpolated
+   linearly; other features, like the callsign or <code>onground</code>, take the last
+   known value.</li>
+</ol>
+<p>Track and heading angles are unwrapped before the interpolation, so that the
+interpolation between 359° and 1° goes through 0°, not through 180°. The
+unwrapped angles are kept in the result, in the <code>track_unwrapped</code> and
+<code>heading_unwrapped</code> columns: they grow or decrease continuously, beyond 360° or
+below 0°, without the jump from 359° to 0°. Use them to plot a turn, or to
+compute a rate of turn with a difference between two points.</p>
+<div class="vega-chart" data-src="../../../assets/charts/resampling-altitude.json"></div>
 
+<p>At 1 minute, the altitude profile is preserved. At 5 minutes, only the general
+trend remains: the variations shorter than 5 minutes are lost.</p>
+<div class="leaflet-map" data-src="../../../assets/maps/resampling-map.json"></div>
+
+<p>On the map, the flight draws the outline of Texas. At 1 minute, the resampled
+trajectory follows the drawing. At 5 minutes, the straight lines
+between the points cut its corners. In the 8-minute gap east of Columbus, where
+the original line is cut, both resampled trajectories draw a straight line.</p>
+<p>Resampling and <a href="../simplification/">simplification</a> solve different problems:</p>
+<ul>
+<li>simplification keeps the shape of the trajectory, with irregular times;</li>
+<li>resampling keeps regular times, but cuts corners when the frequency is low.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Downsampling and upsampling</p>
+<p>Resampling at a lower frequency than the data (downsampling) keeps one
+measured value per interval. Resampling at a higher frequency (upsampling)
+creates new values between the measurements: these values are estimates, not
+measurements. See <a href="../interpolation/">trajectory interpolation</a> for how they
+are computed and how to control them.</p>
+</div>
+<h2 id="resampling-to-a-number-of-points">Resampling to a number of points<a class="headerlink" href="#resampling-to-a-number-of-points" title="Permanent link">&para;</a></h2>
+<p>Machine learning models often expect each trajectory as a vector of fixed
+length. Pass an integer to get that many points, evenly spaced in time between
+the first and the last timestamp:</p>
+<div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>  <span class="c1"># 50 points, whatever the duration</span>
+</code></pre></div>
+<p>With an integer, values are not interpolated: each new point copies the line
+recorded nearest in time.</p>
+<p>In raw ADS-B data, each line only carries some of the features: positions,
+velocities and altitudes are sent in different messages. The nearest line may
+then have no position or no altitude. In that case, or if timestamps are
+repeated, the trajectory is first resampled at 1 second, and a warning is
+raised:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">full_flight_short</span>
+
+<span class="n">full_flight_short</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="c1"># UserWarning: Some features are missing on some lines, or timestamps are</span>
+<span class="c1"># repeated: resampling at 1s before keeping 100 points.</span>
+</code></pre></div>
+<p>To resample every flight of a <code>Traffic</code> collection, for instance all final
+approaches to an airport, see <a href="../iteration/#lazy-iteration">lazy iteration</a>.</p>
+<h2 id="resampling-across-gaps">Resampling across gaps<a class="headerlink" href="#resampling-across-gaps" title="Permanent link">&para;</a></h2>
+<p>By default, resampling fills every interval, including those where nothing
+was received. Within a gap, the interpolated values are a straight line
+between the last report before the gap and the first report after it. They
+look like measurements, but they are not.</p>
+<p>This matters when the resampled trajectory is used to detect events. Around
+12:15 UTC, flight MSR799 in the <code>quickstart</code> sample descends, levels off near
+11,000 ft for about 30 seconds, then descends again. If the reports between
+12:15:16 and 12:16:16 are missing, the interpolation replaces the level-off
+with a continuous descent:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">quickstart</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">quickstart</span><span class="p">[</span><span class="s2">"MSR799"</span><span class="p">]</span>
+
+<span class="c1"># remove the 59 reports between 12:15:16 and 12:16:16</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2021-10-07 12:15:16Z"</span><span class="p">)</span>
+<span class="n">stop</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="s2">"2021-10-07 12:16:16Z"</span><span class="p">)</span>
+<span class="n">with_gap</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s2">"timestamp &lt;= '</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">' or timestamp &gt;= '</span><span class="si">{</span><span class="n">stop</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+
+<span class="n">filled</span> <span class="o">=</span> <span class="n">with_gap</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">)</span>  <span class="c1"># a descent through the gap</span>
+<span class="n">kept</span> <span class="o">=</span> <span class="n">with_gap</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># missing values in the gap</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/resampling-gap.json"></div>
+
+<p>With <code>how=None</code>, the points of the gap are still created, at regular times,
+but their values stay missing. The reports before and after the gap keep their
+values. A level-off detector, or any other analysis, then sees that it has no
+evidence in the gap instead of a made-up descent.</p>
+<p>This also requires the analysis to treat missing values as missing. For
+instance, <code>Flight.phases()</code> labels the points with a missing altitude as
+<code>LEVEL</code>: check the result, or <a href="../iteration/#splitting-at-gaps">split</a> the
+trajectory at the gaps before resampling each part.</p>
+<p><code>how=None</code> leaves all missing values, including the callsign or the
+coordinates on lines where they were not received. To fill only what was
+measured around each point, see <a href="../interpolation/">trajectory interpolation</a>.</p>
+<h2 id="following-great-circles">Following great circles<a class="headerlink" href="#following-great-circles" title="Permanent link">&para;</a></h2>
+<p>By default, latitudes and longitudes are interpolated independently. Across a
+gap, the interpolated positions follow a straight line in longitude and
+latitude. Aircraft fly closer to
+<a href="https://en.wikipedia.org/wiki/Great-circle_navigation">great circles</a>, the
+shortest path on the Earth. The difference is small over a few minutes, but
+large across an ocean.</p>
+<p>Flight AFR006 from Paris to New York on 15 July 2026 is out of receiver coverage
+over the Atlantic. No position was received between 13:49, west of Ireland, and
+17:48, over the Gulf of Saint Lawrence: 3,360 km in four hours.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">opensky</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+    <span class="s2">"2026-07-15 11:00"</span><span class="p">,</span> <span class="s2">"2026-07-15 23:00"</span><span class="p">,</span>
+    <span class="n">callsign</span><span class="o">=</span><span class="s2">"AFR006"</span><span class="p">,</span> <span class="n">return_flight</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">flight</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span>  <span class="c1"># straight line in longitude and latitude</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="s2">"lcc"</span><span class="p">)</span>  <span class="c1"># close to the great circle</span>
+</code></pre></div>
+<p>With <code>projection</code>, the positions are projected, interpolated in x and y, then
+projected back to latitudes and longitudes. With <code>projection="lcc"</code>, a
+<a href="https://en.wikipedia.org/wiki/Lambert_conformal_conic_projection">Lambert conformal conic</a>
+projection is centred on the trajectory. Any other projection can be passed,
+from <code>pyproj</code> or <code>cartopy</code>.</p>
+<div class="leaflet-map" data-src="../../../assets/maps/resampling-great-circle.json"></div>
+
+<p>Over the Atlantic, the straight line in longitude and latitude (dashed) is up
+to 310 km from the great circle. With <code>projection="lcc"</code> (solid), the
+interpolated positions are within 18 km of the great circle.</p>
+<p>The great circle remains an estimate: over the North Atlantic, aircraft follow
+<a href="https://en.wikipedia.org/wiki/North_Atlantic_Tracks">organised tracks</a>, which
+change every day with the winds.</p>
+<h2 id="pitfalls">Pitfalls<a class="headerlink" href="#pitfalls" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Gaps.</strong> Resampling fills every interval, including long gaps in the data
+  (see <a href="#resampling-across-gaps">above</a>). Split the trajectory at the gaps first
+  (see <a href="../iteration/#splitting-at-gaps">splitting at gaps</a>), keep the missing
+  values with <code>how=None</code>, or read
+  <a href="../interpolation/">trajectory interpolation</a>.</li>
+<li><strong>Noise.</strong> Resampling does not remove noise or outliers: a wrong value is
+  interpolated like any other. <a href="../filtering/">Filter</a> the trajectory before
+  resampling it.</li>
+<li><strong>Repeated positions.</strong> When the latest position is repeated on every line
+  (the <code>last_position</code> column of OpenSky state vectors), only the lines where
+  the position was actually updated are used before interpolating.</li>
+</ul>
 
 <!-- Source file information -->
 
@@ -3185,6 +3574,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

@@ -91,13 +91,16 @@
         <loc>https://www.xoolive.org/traffic/user-guide/cleaning/</loc>
       </url>
       <url>
-        <loc>https://www.xoolive.org/traffic/user-guide/interpolation/</loc>
+        <loc>https://www.xoolive.org/traffic/user-guide/filtering/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/user-guide/simplification/</loc>
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/user-guide/resampling/</loc>
       </url>
       <url>
-        <loc>https://www.xoolive.org/traffic/user-guide/simplification/</loc>
+        <loc>https://www.xoolive.org/traffic/user-guide/interpolation/</loc>
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/user-guide/arithmetic/</loc>
@@ -121,6 +124,9 @@
         <loc>https://www.xoolive.org/traffic/user-guide/holding-patterns/</loc>
       </url>
       <url>
+        <loc>https://www.xoolive.org/traffic/user-guide/taxiways/</loc>
+      </url>
+      <url>
         <loc>https://www.xoolive.org/traffic/user-guide/point-merge/</loc>
       </url>
       <url>
@@ -134,6 +140,9 @@
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/user-guide/atc-deconfliction/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/user-guide/gnss-interference/</loc>
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/user-guide/emissions/</loc>

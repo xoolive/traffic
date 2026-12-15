@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -1508,14 +1510,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../user-guide/interpolation/" class="md-nav__link">
+      <a href="../../../user-guide/filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1562,14 +1591,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../user-guide/simplification/" class="md-nav__link">
+      <a href="../../../user-guide/interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1833,6 +1862,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../user-guide/taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../user-guide/point-merge/" class="md-nav__link">
         
   
@@ -1968,7 +2024,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../user-guide/gnss-interference.md" class="md-nav__link">
+      <a href="../../../user-guide/gnss-interference/" class="md-nav__link">
         
   
   
@@ -7883,7 +7939,15 @@ Use "aggressive" for an experimental filter by @krumjan</p>
             <p>(default: backward fill followed by forward fill)
     is applied after the filter to deal with resulting NaN values.</p>
 <div class="highlight"><pre><span></span><code>- Explicitely specify to `None` if NaN values should be left as is.
-- ``lambda x: x.interpolate()`` may be a smart strategy
+- interpolation may be a smart strategy (pandas only fills the
+  first missing value of each run in pyarrow-backed columns,
+  hence the conversion to float64)::
+
+    lambda df: df.assign(
+        **df.select_dtypes("number")
+        .astype("float64")
+        .interpolate(limit_direction="both")
+    )
 </code></pre></div>
 <p>More filters are available on the :ref:<code>traffic.algorithms.filters</code> page</p>
           </div>
@@ -9420,14 +9484,19 @@ of samples.</p>
           –
           <div class="doc-md-description">
             <p>(default: <code>None</code>)</p>
-<ul>
-<li>By default, lat/lon are resampled with a linear interpolation;</li>
-<li>If a projection is passed, the linear interpolation is applied on
-  the x and y dimensions, then lat/lon are reprojected back;</li>
-<li>If the projection is a string parameter, e.g. <code>"lcc"</code>, a
+<div class="highlight"><pre><span></span><code>- By default, lat/lon are resampled with a linear interpolation;
+- If a projection is passed, the linear interpolation is applied on
+  the x and y dimensions, then lat/lon are reprojected back;
+- If the projection is a string parameter, e.g. ``"lcc"``, a
   projection is created on the fly, centred on the trajectory. This
-  approach is helpful to fill gaps along a great circle.</li>
-</ul>
+  approach is helpful to fill gaps along a great circle.
+</code></pre></div>
+<p>Track and heading angles are unwrapped before the interpolation. The
+unwrapped values are kept in the <code>track_unwrapped</code> and
+<code>heading_unwrapped</code> columns, which have no jump between 359° and 0°.</p>
+<p>With an integer rule, each new point copies the nearest line. If some
+features are missing on some lines, or if timestamps are repeated, the
+trajectory is first resampled at 1s, with a warning.</p>
           </div>
         </li>
     </ul>
@@ -9540,9 +9609,9 @@ for instance) then this projection is taken into account.</p>
 <li>You may scale the z-axis for more relevance (<code>z_factor</code>). The
   default value works well in most situations.</li>
 </ul>
-<p>The method returns a :class:<code>~traffic.core.Flight</code> or a 1D mask if you
-specify <code>return_mask=True</code>.</p>
-<p><strong>See also</strong>: :ref:<code>How to simplify or resample a trajectory?</code></p>
+<p>Lines without a position (or without an altitude, in 3D) are
+dropped.</p>
+<p>The method returns a :class:<code>~traffic.core.Flight</code>.</p>
 
 
     </div>
@@ -10116,6 +10185,20 @@ More or different features may be passed in parameter.</p>
       <script src="../../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

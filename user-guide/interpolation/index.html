@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/interpolation/">
       
       
-        <link rel="prev" href="../cleaning/">
+        <link rel="prev" href="../resampling/">
       
       
-        <link rel="next" href="../resampling/">
+        <link rel="next" href="../arithmetic/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Interpolation - traffic</title>
+        <title>Trajectory interpolation - traffic</title>
       
     
     
@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -90,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#trajectory-interpolation" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Interpolation
+              Trajectory interpolation
             
           </span>
         </div>
@@ -1508,24 +1511,17 @@
                 
   
   
-    
   
   
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      
-      
-      
-      <a href="././" class="md-nav__link md-nav__link--active">
+    <li class="md-nav__item">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
 
     
   </span>
@@ -1533,7 +1529,33 @@
   
 
       </a>
-      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1570,17 +1592,43 @@
                 
   
   
+    
   
   
-    <li class="md-nav__item">
-      <a href="../simplification/" class="md-nav__link">
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory interpolation
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1588,6 +1636,71 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#interpolation-when-resampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interpolation when resampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#great-circles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Great circles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filling-values-after-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filling values after filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpolating-with-a-kalman-filter-or-smoother" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interpolating with a Kalman filter or smoother
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1844,6 +1957,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../point-merge/" class="md-nav__link">
         
   
@@ -1979,7 +2119,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -3007,6 +3147,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3017,6 +3164,60 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#interpolation-when-resampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interpolation when resampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#great-circles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Great circles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filling-values-after-filtering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filling values after filtering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpolating-with-a-kalman-filter-or-smoother" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Interpolating with a Kalman filter or smoother
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3118,11 +3319,122 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Interpolation</h1>
-
 
 <!-- Page content -->
+<h1 id="trajectory-interpolation">Trajectory interpolation<a class="headerlink" href="#trajectory-interpolation" title="Permanent link">&para;</a></h1>
+<p>A trajectory only contains values at the times messages were received. Yet we
+often need values at other times:</p>
+<ul>
+<li>the position of an aircraft at a given time, for instance to compare it with
+  another aircraft at the same time;</li>
+<li>values on every line, when positions, altitudes and speeds come from
+  different messages;</li>
+<li>values on a regular time grid, after <a href="../resampling/">resampling</a>.</li>
+</ul>
+<p>Interpolation estimates these values from the measured ones. The estimates can
+be good or poor, depending on the time between the measurements and on how the
+aircraft moved in between.</p>
+<h2 id="interpolation-when-resampling">Interpolation when resampling<a class="headerlink" href="#interpolation-when-resampling" title="Permanent link">&para;</a></h2>
+<p><code>Flight.resample()</code> interpolates the missing values after placing the points on
+a regular time grid. The <code>how</code> parameter controls how each column is filled:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">texas_longhorn</span>
 
+<span class="c1"># the default: interpolate numbers, repeat the last value of other columns</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"interpolate"</span><span class="p">)</span>
+
+<span class="c1"># repeat the last known value in every column</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="s2">"ffill"</span><span class="p">)</span>
+
+<span class="c1"># choose per column; columns not listed are left with missing values</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span>
+    <span class="s2">"1s"</span><span class="p">,</span>
+    <span class="n">how</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"interpolate"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">],</span>
+        <span class="s2">"ffill"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"callsign"</span><span class="p">],</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+
+<span class="c1"># leave all missing values</span>
+<span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>Repeating the last value (<code>ffill</code>) suits values that change in steps, like the
+squawk code or the selected altitude. Interpolation suits continuous values,
+like the position or the altitude.</p>
+<p>The interpolation is linear by default. Other methods of
+<a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.interpolate.html"><code>pandas.DataFrame.interpolate()</code></a>
+can be passed with <code>interpolate_kw</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span>
+    <span class="s2">"1s"</span><span class="p">,</span> <span class="n">interpolate_kw</span><span class="o">=</span><span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"polynomial"</span><span class="p">,</span> <span class="s2">"order"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>Polynomial and spline methods give smoother curves, but may overshoot between
+distant points: check the result before using them. On <code>texas_longhorn</code>, the
+cubic interpolation goes up to 3.3 km away from the straight line in the
+8-minute gap, and up to 1.9 km on each side of it:</p>
+<div class="leaflet-map" data-src="../../../assets/maps/interpolation-methods.json"></div>
+
+<h2 id="great-circles">Great circles<a class="headerlink" href="#great-circles" title="Permanent link">&para;</a></h2>
+<p>By default, latitudes and longitudes are interpolated independently, which
+gives a straight line on a map in longitude and latitude. Aircraft fly closer to
+great circles, the shortest path on the Earth. The difference is small over a
+few minutes, but large across a long gap.</p>
+<p>The <code>projection</code> parameter interpolates projected coordinates instead, then
+computes back the latitudes and longitudes. See
+<a href="../resampling/#following-great-circles">following great circles</a> for an example
+on a flight across the Atlantic.</p>
+<h2 id="filling-values-after-filtering">Filling values after filtering<a class="headerlink" href="#filling-values-after-filtering" title="Permanent link">&para;</a></h2>
+<p><a href="../filtering/">Filters</a> remove wrong values and leave missing values in their
+place. The <code>strategy</code> parameter of <code>Flight.filter()</code> decides how to fill them.
+By default, each missing value takes the next value, or the previous one at the
+end of the flight (a backward fill followed by a forward fill). This creates
+steps in the signal.</p>
+<p>The strategy can be changed. <code>strategy=None</code> keeps the missing values, and
+interpolation draws a straight line between the values on each side:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_landing</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">interpolate</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">numbers</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="n">numbers</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">limit_direction</span><span class="o">=</span><span class="s2">"both"</span><span class="p">))</span>
+
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="n">interpolate</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../filtering/#filtering-a-flight">filtering</a> for an explanation of each
+step.</p>
+<h2 id="interpolating-with-a-kalman-filter-or-smoother">Interpolating with a Kalman filter or smoother<a class="headerlink" href="#interpolating-with-a-kalman-filter-or-smoother" title="Permanent link">&para;</a></h2>
+<p>A <a href="../filtering/#kalman-filters">Kalman smoother</a> can replace both the filter and
+the strategy. It down-weights the measurements too far from its prediction
+(<a href="../filtering/#outliers">outliers</a>), so it needs no other filter first, and it
+estimates every feature on every line from a motion model, including the lines
+where a value is missing. Over a gap, the estimate follows the last speeds and
+vertical rates instead of a straight line between two values.</p>
+<p>Repeated positions should still be removed first. Resampling with <code>how=None</code>
+does it: on OpenSky state vectors, the positions repeated on several lines
+(the <code>last_position</code> column) are removed, and the missing values are left
+for the smoother to estimate. The smoother works on positions in metres:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.kalman</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanSmoother6D</span>
+
+<span class="n">projection</span> <span class="o">=</span> <span class="n">noisy_landing</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>
+<span class="n">smoothed</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">noisy_landing</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># one line per second, no repeats</span>
+    <span class="o">.</span><span class="n">compute_xy</span><span class="p">(</span><span class="n">projection</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">KalmanSmoother6D</span><span class="p">(),</span> <span class="n">strategy</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">compute_latlon_from_xy</span><span class="p">(</span><span class="n">projection</span><span class="p">)</span>  <span class="c1"># the smoother only updates x and y</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>Do not interpolate before the smoother: it would take the straight lines drawn
+by the interpolation for measurements.</p>
+<p>On <code>noisy_landing</code> and <code>noisy_takeoff</code>, the smoother alone already ignores the
+wrong altitudes. Removing the repeated positions brings the smoothed
+trajectory closer to the actual position updates: within 50 m instead of 65 m
+for 95% of them on <code>noisy_landing</code>.</p>
+<p>The smoother also changes the values that were not removed: it smooths the
+whole trajectory, where interpolation only fills the gaps.</p>
+<p>In both cases, a filled value is only an estimate, and it is less reliable when
+the gap is long.</p>
+<p>On the ground, aircraft follow the taxiways: a Kalman smoother can be
+constrained to stay on them, see <a href="../taxiways/">following the taxiways</a>.</p>
 
 <!-- Source file information -->
 
@@ -3185,6 +3497,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

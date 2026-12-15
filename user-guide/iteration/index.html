@@ -27,7 +27,7 @@
     
     
       
-        <title>Iteration - traffic</title>
+        <title>Trajectory iteration - traffic</title>
       
     
     
@@ -64,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -90,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#trajectory-iteration" class="md-skip">
           Skip to content
         </a>
       
@@ -125,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Iteration
+              Trajectory iteration
             
           </span>
         </div>
@@ -1511,14 +1514,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../interpolation/" class="md-nav__link">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1565,14 +1595,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../simplification/" class="md-nav__link">
+      <a href="../interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1625,6 +1655,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory iteration
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1641,6 +1690,220 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#iterating-over-a-traffic-collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterating over a <code>Traffic</code> collection
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iterating over a Traffic collection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-flights-are-separated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How flights are separated
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assigning-an-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assigning an identifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#indexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Indexing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collecting-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Collecting the results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lazy-iteration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lazy iteration
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lazy iteration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-gets-stacked" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What gets stacked
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-final-approaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example: final approaches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-own-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Your own functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evaluation-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation options
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iterating-over-segments-of-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterating over segments of a flight
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iterating over segments of a flight">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-flightiterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The <code>FlightIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getting-results-out-of-a-flightiterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Getting results out of a <code>FlightIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#splitting-at-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Splitting at gaps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-string-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The string syntax
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1844,6 +2107,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../point-merge/" class="md-nav__link">
         
   
@@ -1979,7 +2269,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -3007,6 +3297,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3017,6 +3314,210 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#iterating-over-a-traffic-collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterating over a <code>Traffic</code> collection
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iterating over a Traffic collection">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-flights-are-separated" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How flights are separated
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assigning-an-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assigning an identifier
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#indexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Indexing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collecting-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Collecting the results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lazy-iteration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lazy iteration
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lazy iteration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-gets-stacked" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What gets stacked
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-final-approaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example: final approaches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#your-own-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Your own functions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#evaluation-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluation options
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#iterating-over-segments-of-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Iterating over segments of a flight
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iterating over segments of a flight">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-flightiterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The <code>FlightIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getting-results-out-of-a-flightiterator" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Getting results out of a <code>FlightIterator</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#splitting-at-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Splitting at gaps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-string-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The string syntax
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3118,11 +3619,324 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Iteration</h1>
-
 
 <!-- Page content -->
+<h1 id="trajectory-iteration">Trajectory iteration<a class="headerlink" href="#trajectory-iteration" title="Permanent link">&para;</a></h1>
+<p>Most analyses repeat the same steps on many trajectories: select the flights
+landing at an airport, keep the last minutes before touchdown, compute a few
+statistics. They also look for events inside one trajectory: the landing
+attempts, the holding patterns, the runway changes.</p>
+<p><code>traffic</code> provides two kinds of iteration for these questions:</p>
+<ul>
+<li>iterating over the <strong>flights of a <code>Traffic</code></strong> collection;</li>
+<li>iterating over the <strong>segments of a <code>Flight</code></strong>, with a <code>FlightIterator</code>.</li>
+</ul>
+<p>The <a href="../../tutorials/declarative/">declarative processing tutorial</a> shows how
+to combine them on a complete example. This page explains how each one works.</p>
+<h2 id="iterating-over-a-traffic-collection">Iterating over a <code>Traffic</code> collection<a class="headerlink" href="#iterating-over-a-traffic-collection" title="Permanent link">&para;</a></h2>
+<h3 id="how-flights-are-separated">How flights are separated<a class="headerlink" href="#how-flights-are-separated" title="Permanent link">&para;</a></h3>
+<p>A <code>Traffic</code> object stores all trajectories in one table. Iterating over it
+yields one <code>Flight</code> at a time:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">quickstart</span>
 
+<span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">quickstart</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">callsign</span><span class="p">,</span> <span class="n">flight</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">flight</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span>
+    <span class="k">break</span>
+<span class="c1"># MSR799 2021-10-07 12:12:53+00:00 0 days 00:21:29</span>
+</code></pre></div>
+<p>How the table is cut into flights depends on the columns available:</p>
+<ul>
+<li>if a <code>flight_id</code> column exists, each value of <code>flight_id</code> is one flight;</li>
+<li>otherwise, the data is grouped by <code>icao24</code> and <code>callsign</code>, and each group is
+  split where more than 10 minutes pass without data.</li>
+</ul>
+<p>The second rule is a heuristic. In <code>quickstart</code>, the 236 pairs of <code>icao24</code> and
+<code>callsign</code> give 238 flights: <code>PEA501</code> and <code>FMY8055</code> each appear twice, with
+more than 10 minutes between their two trajectories. The heuristic fails when the same callsign is used twice within
+10 minutes, or when coverage is lost for more than 10 minutes during a flight.
+<a href="#splitting-at-gaps">Splitting at gaps</a> explains how to split
+trajectories with other rules.</p>
+<p>The parameters of this heuristic (the duration of the gaps, the columns
+identifying a flight) can be changed with
+<a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.iterate"><code>Traffic.iterate()</code></a>, but this is rarely needed: assigning an
+identifier, below, is usually simpler.</p>
+<h3 id="assigning-an-identifier">Assigning an identifier<a class="headerlink" href="#assigning-an-identifier" title="Permanent link">&para;</a></h3>
+<p>Once flights are separated as you want, store the separation in a
+<code>flight_id</code> column with <a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.assign_id"><code>assign_id()</code></a>. Later iterations, and the indexing of
+the collection, use that column and no longer depend on the heuristic:</p>
+<div class="highlight"><pre><span></span><code><span class="n">t</span> <span class="o">=</span> <span class="n">quickstart</span><span class="o">.</span><span class="n">assign_id</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">t</span><span class="o">.</span><span class="n">flight_ids</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>  <span class="c1"># ['ABR471_198', 'ACA871_237', 'AEA1297_010']</span>
+<span class="n">t</span><span class="p">[</span><span class="s2">"MSR799_000"</span><span class="p">]</span>  <span class="c1"># a Flight</span>
+</code></pre></div>
+<p>By default, the identifier is the callsign followed by the position of the
+flight in the iteration. Another template can be passed, for instance
+<code>assign_id(name="{self.icao24}_{idx}")</code>.</p>
+<h3 id="indexing">Indexing<a class="headerlink" href="#indexing" title="Permanent link">&para;</a></h3>
+<p>A <code>Traffic</code> can also be <a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.__getitem__">indexed</a> without iterating explicitly:</p>
+<div class="highlight"><pre><span></span><code><span class="n">quickstart</span><span class="p">[</span><span class="s2">"TAR722"</span><span class="p">]</span>  <span class="c1"># a Flight, selected by callsign (or icao24, or flight_id)</span>
+<span class="n">quickstart</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># the first Flight</span>
+<span class="n">quickstart</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>  <span class="c1"># a Traffic with the first 10 flights</span>
+<span class="n">quickstart</span><span class="p">[[</span><span class="s2">"AFR83HQ"</span><span class="p">,</span> <span class="s2">"AFR83PX"</span><span class="p">]]</span>  <span class="c1"># a Traffic with these flights</span>
+</code></pre></div>
+<h3 id="collecting-the-results">Collecting the results<a class="headerlink" href="#collecting-the-results" title="Permanent link">&para;</a></h3>
+<p>A <code>for</code> loop is the most explicit way to process flights. To build a new
+<code>Traffic</code> from the results, pass a generator to
+<a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.from_flights"><code>Traffic.from_flights()</code></a>, which
+ignores <code>None</code> values:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Traffic</span>
+
+<span class="n">Traffic</span><span class="o">.</span><span class="n">from_flights</span><span class="p">(</span>
+    <span class="n">flight</span><span class="o">.</span><span class="n">last</span><span class="p">(</span><span class="s2">"10 min"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">quickstart</span>
+    <span class="k">if</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing_at</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<h2 id="lazy-iteration">Lazy iteration<a class="headerlink" href="#lazy-iteration" title="Permanent link">&para;</a></h2>
+<p>Writing loops for every step of a processing chain quickly becomes tedious.
+<code>Traffic</code> objects accept most <code>Flight</code> methods directly: the method is applied
+to every flight, but only when <code>eval()</code> is called.</p>
+<div class="highlight"><pre><span></span><code><span class="n">lazy</span> <span class="o">=</span> <span class="n">quickstart</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span><span class="o">.</span><span class="n">last</span><span class="p">(</span><span class="s2">"10 min"</span><span class="p">)</span>
+<span class="nb">type</span><span class="p">(</span><span class="n">lazy</span><span class="p">)</span>  <span class="c1"># traffic.core.lazy.LazyTraffic: nothing is computed yet</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">lazy</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># a Traffic with 48 flights</span>
+</code></pre></div>
+<h3 id="what-gets-stacked">What gets stacked<a class="headerlink" href="#what-gets-stacked" title="Permanent link">&para;</a></h3>
+<p>A <code>Flight</code> method called on a <code>Traffic</code> is <strong>stacked</strong> when it returns a
+<code>Flight</code>, <code>None</code> or a boolean. The <a href="../../reference/api/traffic.core.lazy/#traffic.core.lazy.LazyTraffic"><code>LazyTraffic</code></a> object only stores
+the list of operations. <a href="../../reference/api/traffic.core.lazy/#traffic.core.lazy.LazyTraffic.eval"><code>eval()</code></a> iterates once over the flights and applies all
+operations to each of them:</p>
+<ul>
+<li>a <code>Flight</code> result is passed to the next operation;</li>
+<li><code>None</code> or <code>False</code> discards the flight;</li>
+<li><code>True</code> passes the flight as it is to the next operation.</li>
+</ul>
+<p>Methods computed on the whole table are not stacked: <code>query()</code>,
+<code>between()</code> or <code>compute_xy()</code> return a <code>Traffic</code> immediately. They can still
+appear in a chain, before or after stacked operations:</p>
+<div class="highlight"><pre><span></span><code><span class="p">(</span>
+    <span class="n">quickstart</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"altitude &lt; 10000"</span><span class="p">)</span>  <span class="c1"># Traffic, computed at once</span>
+    <span class="o">.</span><span class="n">assign_id</span><span class="p">()</span>  <span class="c1"># LazyTraffic: stacked</span>
+    <span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"10s"</span><span class="p">)</span>  <span class="c1"># stacked</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># a single iteration applies both stacked operations</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>If a <code>Traffic</code> method is called on a <code>LazyTraffic</code>, <code>eval()</code> is appended
+automatically, with a warning. Call it explicitly to choose its options.</p>
+<h3 id="example-final-approaches">Example: final approaches<a class="headerlink" href="#example-final-approaches" title="Permanent link">&para;</a></h3>
+<p>The following chain selects the final approaches to Paris-Orly airport, keeps
+the last 10 nautical miles, and <a href="../resampling/">resamples</a> each of them to 30
+points, evenly spaced in time:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">quickstart</span>
+
+<span class="n">landing_lfpo</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">quickstart</span><span class="o">.</span><span class="n">assign_id</span><span class="p">()</span>  <span class="c1"># stacked</span>
+    <span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s2">"aligned_on_ils('LFPO')"</span><span class="p">)</span>  <span class="c1"># stacked: the first ILS segment</span>
+    <span class="o">.</span><span class="n">cumulative_distance</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># stacked: distance to the threshold</span>
+    <span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"cumdist &lt; 10"</span><span class="p">)</span>  <span class="c1"># stacked, because called on a LazyTraffic</span>
+    <span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>  <span class="c1"># stacked</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># a Traffic with 27 flights of 30 points</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/iteration-landing.json"></div>
+
+<p>The x-axis is the distance to the runway threshold: the points are evenly spaced
+in time, but not in distance, because the aircraft fly at different speeds.</p>
+<h3 id="your-own-functions">Your own functions<a class="headerlink" href="#your-own-functions" title="Permanent link">&para;</a></h3>
+<p><a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.pipe"><code>pipe()</code></a> stacks any function taking a <code>Flight</code>. For simple
+conditions, <a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.feature_gt"><code>feature_gt()</code></a> and <code>feature_lt()</code> compare an aggregated feature, such as
+<code>altitude_max</code>, to a value:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">climbs_high</span><span class="p">(</span><span class="n">flight</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">flight</span><span class="o">.</span><span class="n">altitude_max</span> <span class="o">&gt;</span> <span class="mi">30000</span>
+
+
+<span class="n">quickstart</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">climbs_high</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">quickstart</span><span class="o">.</span><span class="n">feature_gt</span><span class="p">(</span><span class="s2">"altitude_max"</span><span class="p">,</span> <span class="mi">30000</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># the same 53 flights</span>
+</code></pre></div>
+<div class="admonition danger">
+<p class="admonition-title">Lambda functions and multiprocessing</p>
+<p>A <code>lambda</code> works too, as long as the flights are processed in a single
+process: <code>quickstart.pipe(lambda f: f.altitude_max &gt; 30000).eval()</code>. With
+several processes (<code>max_workers</code> above 1, see
+<a href="#evaluation-options">evaluation options</a>), the function is sent to each
+process with <code>pickle</code>, which cannot serialise a <code>lambda</code>: <code>eval()</code> fails
+with a <code>PicklingError</code>. Define a named function at the top level of a
+module instead.</p>
+</div>
+<p>The result of <code>eval()</code> depends on what the last operation returns. Flights
+give a <code>Traffic</code>. Dictionaries give a <code>pandas.DataFrame</code>, with one row per
+flight:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="n">flight</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">callsign</span><span class="o">=</span><span class="n">flight</span><span class="o">.</span><span class="n">callsign</span><span class="p">,</span>
+        <span class="n">duration</span><span class="o">=</span><span class="n">flight</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span>
+        <span class="n">altitude_max</span><span class="o">=</span><span class="n">flight</span><span class="o">.</span><span class="n">altitude_max</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="n">quickstart</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># a DataFrame with 238 rows</span>
+</code></pre></div>
+<p><a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.iterate_lazy"><code>iterate_lazy()</code></a> starts a lazy iteration explicitly. Its
+<code>iterate_kw</code> argument is passed to <a href="../../reference/api/traffic.core.traffic/#traffic.core.traffic.Traffic.iterate"><code>Traffic.iterate()</code></a>, for instance
+<code>iterate_lazy(iterate_kw=dict(by="1h"))</code>.</p>
+<h3 id="evaluation-options">Evaluation options<a class="headerlink" href="#evaluation-options" title="Permanent link">&para;</a></h3>
+<p><code>eval()</code> accepts three options:</p>
+<ul>
+<li><code>max_workers</code> distributes the flights over several processes. It is worth it
+  for long operations on many flights.</li>
+<li><code>desc</code> displays a progress bar with this description.</li>
+<li><code>cache_file</code> stores the result in a file and loads it from that file in
+  later calls, instead of computing it again.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">quickstart</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"resampling"</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="iterating-over-segments-of-a-flight">Iterating over segments of a flight<a class="headerlink" href="#iterating-over-segments-of-a-flight" title="Permanent link">&para;</a></h2>
+<h3 id="the-flightiterator">The <code>FlightIterator</code><a class="headerlink" href="#the-flightiterator" title="Permanent link">&para;</a></h3>
+<p>Many methods look for events inside one trajectory: <code>landing()</code>, <code>takeoff()</code>,
+<code>go_around()</code>, <code>holding_pattern()</code>, <code>split()</code>, <code>emergency()</code>, etc. An event
+may happen zero, one or several times, so these methods return a
+<a href="../../reference/api/traffic.core.iterator/"><code>FlightIterator</code></a>: a sequence of pieces of the trajectory.</p>
+<p>In <code>quickstart</code>, <code>AFR17YC</code> lines up for runway 08R at Paris-Charles de Gaulle,
+then sidesteps to runway 08L:</p>
+<div class="highlight"><pre><span></span><code><span class="n">flight</span> <span class="o">=</span> <span class="n">quickstart</span><span class="p">[</span><span class="s2">"AFR17YC"</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">segment</span><span class="o">.</span><span class="n">duration</span><span class="p">,</span> <span class="n">segment</span><span class="o">.</span><span class="n">ILS_max</span><span class="p">)</span>
+<span class="c1"># 2021-10-07 13:34:17+00:00 0 days 00:02:16 08R</span>
+<span class="c1"># 2021-10-07 13:36:35+00:00 0 days 00:03:24 08L</span>
+</code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/iteration-runway-change.json"></div>
+
+<h3 id="getting-results-out-of-a-flightiterator">Getting results out of a <code>FlightIterator</code><a class="headerlink" href="#getting-results-out-of-a-flightiterator" title="Permanent link">&para;</a></h3>
+<p>A <code>FlightIterator</code> is not a <code>Flight</code>. Its methods answer the usual questions:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Returns</th>
+<th>On <code>AFR17YC</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.has"><code>has()</code></a></td>
+<td>whether there is at least one segment</td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.sum"><code>sum()</code></a></td>
+<td>the number of segments</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.next"><code>next()</code></a></td>
+<td>the first segment, or <code>None</code></td>
+<td>the 08R segment</td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.final"><code>final()</code></a></td>
+<td>the last segment, or <code>None</code></td>
+<td>the 08L segment</td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.max"><code>max()</code></a>, <a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.min"><code>min()</code></a></td>
+<td>the longest or shortest segment</td>
+<td>08L, 08R</td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.all"><code>all()</code></a></td>
+<td>all segments concatenated in one <code>Flight</code></td>
+<td>5 min 42 s of data</td>
+</tr>
+<tr>
+<td><code>[0]</code>, <code>[1:]</code></td>
+<td>a segment, or a <code>FlightIterator</code> (slice)</td>
+<td>08R, then 08L</td>
+</tr>
+<tr>
+<td><a href="../../reference/api/traffic.core.iterator/#traffic.core.FlightIterator.map"><code>map(f)</code></a></td>
+<td>a <code>FlightIterator</code> with <code>f</code> applied to each</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 2</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">ILS_max</span>  <span class="c1"># '08L'</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">"altitude_max"</span><span class="p">)</span>  <span class="c1"># compare on another attribute</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"10s"</span><span class="p">))</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</code></pre></div>
+<p><code>all()</code> keeps the segments in one <code>Flight</code>. Its <code>flight_id</code> argument tells
+them apart, for instance <code>all(flight_id="{self.callsign}_{i}")</code> gives
+<code>AFR17YC_0</code> and <code>AFR17YC_1</code>.</p>
+<p>To keep the whole trajectory and mark the segments instead, use
+<a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.label"><code>label()</code></a>. It
+adds columns filled on the segments only:</p>
+<div class="highlight"><pre><span></span><code><span class="n">flight</span><span class="o">.</span><span class="n">label</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">,</span> <span class="n">landing</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">runway</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">ILS_max</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="splitting-at-gaps">Splitting at gaps<a class="headerlink" href="#splitting-at-gaps" title="Permanent link">&para;</a></h3>
+<p><a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.split"><code>Flight.split()</code></a> cuts a trajectory where no data is received for some time, 10
+minutes by default. It is the method behind the iteration over a <code>Traffic</code>
+collection, and it helps when one identifier covers several flights, or when
+only some parts of a trajectory are kept.</p>
+<p><code>belevingsvlucht</code> is a demonstration flight above the Netherlands, with several
+approaches and go-arounds. Keeping only the points above 2,000 ft leaves gaps
+at each approach, and <code>split()</code> returns one part between each two gaps:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">belevingsvlucht</span>
+
+<span class="n">above</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"altitude &gt; 2000"</span><span class="p">)</span>
+<span class="n">above</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 7 parts</span>
+<span class="n">above</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># the longest part, 52 minutes</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/iteration-split.json"></div>
+
+<p>The gap is expressed in the pandas style (<code>"10 min"</code>) or in the NumPy style
+(<code>split(10, "m")</code>). <code>max_split()</code> is equivalent to <code>split().max()</code>, and is
+deprecated.</p>
+<p>A <code>condition</code> function receives two consecutive parts and returns whether to
+split them. Here, the trajectory is split only if one of the two parts is
+above 5,000 ft at the gap. All the gaps are at low altitude, so everything
+stays in one part:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">split_above_5000ft</span><span class="p">(</span><span class="n">f1</span><span class="p">,</span> <span class="n">f2</span><span class="p">):</span>
+    <span class="n">first</span> <span class="o">=</span> <span class="n">f1</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">altitude</span> <span class="o">&gt;=</span> <span class="mi">5000</span>
+    <span class="n">second</span> <span class="o">=</span> <span class="n">f2</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">altitude</span> <span class="o">&gt;=</span> <span class="mi">5000</span>
+    <span class="k">return</span> <span class="n">first</span> <span class="ow">or</span> <span class="n">second</span>
+
+
+<span class="n">above</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">,</span> <span class="n">condition</span><span class="o">=</span><span class="n">split_above_5000ft</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 1 part</span>
+</code></pre></div>
+<h3 id="the-string-syntax">The string syntax<a class="headerlink" href="#the-string-syntax" title="Permanent link">&para;</a></h3>
+<p>The same questions can be asked from the <code>Flight</code>, with the method passed as a
+string or as a function:</p>
+<div class="highlight"><pre><span></span><code><span class="n">flight</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span>  <span class="c1"># True</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span>  <span class="c1"># 2</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span>  <span class="c1"># the 08R segment</span>
+<span class="n">flight</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">))</span>  <span class="c1"># the same</span>
+</code></pre></div>
+<p>This form returns a <code>Flight</code>, <code>None</code>, a boolean or a number, so it can be
+stacked on a <code>Traffic</code>. It turns an event detection on one flight into a
+selection on a whole collection:</p>
+<div class="highlight"><pre><span></span><code><span class="n">quickstart</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># the 48 flights landing at LFPG</span>
+<span class="n">quickstart</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># their first landing segment</span>
+</code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/iteration-landings.json"></div>
+
+<h3 id="pitfalls">Pitfalls<a class="headerlink" href="#pitfalls" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>next()</code> moves forward.</strong> On a stored <code>FlightIterator</code>, each call to
+  <code>next()</code> returns the following segment, then <code>None</code>. The other methods
+  (<code>sum()</code>, <code>all()</code>, a <code>for</code> loop, etc.) always start from the first segment.
+  Calling the method again, as in <code>flight.landing("LFPG").next()</code>, avoids
+  surprises.</li>
+<li><strong>Segments are computed on demand.</strong> Detecting events may be expensive:
+  <code>has()</code> and <code>next()</code> stop at the first segment, while <code>sum()</code> and <code>all()</code>
+  compute all of them.</li>
+<li><strong>A <code>FlightIterator</code> is not a <code>Flight</code>.</strong> Flight methods cannot be called on
+  it directly: get a <code>Flight</code> first with <code>next()</code>, <code>all()</code> or <code>max()</code>.</li>
+</ul>
+<!--
+Charts on this page are generated by docs-new/tools/generate_iteration_charts.py:
+
+    uv run --no-sync docs-new/tools/generate_iteration_charts.py
+-->
 
 <!-- Source file information -->
 
@@ -3185,6 +3999,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>

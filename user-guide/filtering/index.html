@@ -1,0 +1,4280 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Air traffic data processing with Python">
+      
+      
+      
+        <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/filtering/">
+      
+      
+        <link rel="prev" href="../cleaning/">
+      
+      
+        <link rel="next" href="../simplification/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon/favicon.ico">
+      <meta name="generator" content="zensical-0.0.58">
+    
+    
+      
+        <title>Trajectory filtering - traffic</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5da3a30f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.812a03bb.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/observable.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#trajectory-filtering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="traffic" class="md-header__button md-logo" aria-label="traffic" data-md-component="logo">
+      
+  <img src="../../assets/logo/logo_small.png" alt="traffic">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            traffic
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Trajectory filtering
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/xoolive/traffic" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    xoolive/traffic
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="traffic" class="md-nav__button md-logo" aria-label="traffic" data-md-component="logo">
+      
+  <img src="../../assets/logo/logo_small.png" alt="traffic">
+
+    </a>
+    traffic
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/xoolive/traffic" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    xoolive/traffic
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../publications.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Publications
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Tutorials
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight and Traffic objects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/visualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory visualization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Landing patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/declarative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Declarative processing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Gallery
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory patterns
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Trajectory patterns
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Calibration flights
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/savan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SAVAN flights
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/tour-de-france/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tour de France 2020
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/zero-gravity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Zero gravity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Air traffic density
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Air traffic density
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/heatmaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traffic density
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/covid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  COVID 19
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/russian-ban/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Russian ban
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Planet Earth
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Planet Earth
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/geomagnetic-declination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Geomagnetic declination
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gallery/sun-elevation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sun elevation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User Guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sources of data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Sources of data
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sample-trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sample trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../airports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airport information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aircraft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aircraft information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Navigation data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flight-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight plans
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../airspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airspace information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opensky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenSky Network
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../raw-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../own-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading your own data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../eurocontrol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EUROCONTROL data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7_3" id="__nav_7_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data processing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data processing
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cleaning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory cleaning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-noise-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the noise comes from
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filtering-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filtering a flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rolling-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rolling windows
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rolling windows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-default-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The default filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#derivative-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Derivative filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering filter
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clustering filter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-aggressive-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The aggressive filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consistency-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consistency filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kalman-filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kalman filters
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Kalman filters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How it works
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Usage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positions-in-metres" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions in metres
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Outliers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#building-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filtering-the-noisy-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filtering the noisy samples
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Filtering the noisy samples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#wrong-altitudes-on-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrong altitudes on the ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positions-received-in-batches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions received in batches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing your own filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../resampling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory resampling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interpolation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory interpolation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arithmetic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory arithmetic
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iteration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory iteration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory generation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Navigation and performance
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Navigation and performance
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flight-phases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight phases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../go-around/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Go-around
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runway-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runway detection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../holding-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Holding patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../point-merge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Point merge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top-of-climb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Top of climb
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../top-of-descent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Top of descent
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cpa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Closest point of approach
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atc-deconfliction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ATC deconfliction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gnss-interference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GNSS interference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../emissions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Emissions estimation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data visualization
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data visualization
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plot trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../airspace-occupancy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airspace occupancy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory clustering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Troubleshooting
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Common issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Reference
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Core
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.airspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.airspace
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.distance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.flight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.flight
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.flightplan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.flightplan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.intervals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.intervals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.iterator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.iterator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.lazy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.lazy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.mixins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.mixins
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.structure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.sv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.sv
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.time
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.core.traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.traffic
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Algorithms
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Algorithms
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.filters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.ground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.ground
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.metadata
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.navigation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.performance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/traffic.algorithms.prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#where-the-noise-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the noise comes from
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filtering-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filtering a flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rolling-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rolling windows
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rolling windows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-default-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The default filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#derivative-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Derivative filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering filter
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clustering filter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-aggressive-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The aggressive filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consistency-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Consistency filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#kalman-filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kalman filters
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Kalman filters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How it works
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Usage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positions-in-metres" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions in metres
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Outliers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#building-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filtering-the-noisy-samples" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filtering the noisy samples
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Filtering the noisy samples">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#wrong-altitudes-on-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wrong altitudes on the ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positions-received-in-batches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions received in batches
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-your-own-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing your own filter
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    User Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../cleaning/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Data processing
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  <!-- Tags -->
+
+
+
+<!-- Actions -->
+
+  
+  
+
+
+<!--
+  Same as Material default, except we skip the fallback page title on homepage.
+-->
+
+
+<!-- Page content -->
+<h1 id="trajectory-filtering">Trajectory filtering<a class="headerlink" href="#trajectory-filtering" title="Permanent link">&para;</a></h1>
+<p>ADS-B trajectories are noisy. Positions, altitudes and velocities are broadcast
+in different messages, at different rates, decoded independently and collected
+by receivers of various quality: some values are wrong, some are missing, and
+all of them carry measurement noise. Filtering detects the wrong values and
+replaces them with plausible estimates before further analysis.</p>
+<div class="admonition quote">
+<p class="admonition-title">Reference</p>
+<p>This page follows the paper that describes the filters of <code>traffic</code>:</p>
+<p>Xavier Olive, Jan Krummen, Benoit Figuet and Richard Alligier.
+<strong>Filtering Techniques for ADS-B Trajectory Preprocessing.</strong>
+<em>Journal of Open Aviation Science</em>, 2(2), 2025.
+<a href="https://doi.org/10.59490/joas.2024.7882">doi:10.59490/joas.2024.7882</a></p>
+<p>Please cite it if you use these filters in your research.</p>
+</div>
+<h2 id="where-the-noise-comes-from">Where the noise comes from<a class="headerlink" href="#where-the-noise-comes-from" title="Permanent link">&para;</a></h2>
+<p>Before choosing a filter, it helps to know which kind of error to expect.</p>
+<ul>
+<li><strong>Wrong timestamps.</strong> Mode S messages carry no time: receivers timestamp
+  them at reception, with clocks of various quality. Data merged from many
+  receivers may contain messages at the wrong time (see
+  <a href="../cleaning/#positions-received-in-batches">trajectory cleaning</a>).</li>
+<li><strong>Wrong altitudes.</strong> The altitude is sent in several downlink formats
+  (DF 4, DF 17, DF 20). Merged into state vectors, the altitudes from DF 4 and
+  DF 20 replies are prone to erratic values.</li>
+<li><strong>Quantization.</strong> Altitudes are encoded in steps of 25 ft (or 100 ft with
+  Gillham code). A level flight may look noisy because the value hesitates
+  between two steps.</li>
+<li><strong>Wrongly decoded Comm-B messages.</strong> DF 20 and DF 21 replies do not say what
+  they contain: BDS 5,0 (track and turn) and BDS 6,0 (heading and speed) are
+  easily confused, which gives wrong airspeeds.</li>
+<li><strong>Noisy derived quantities.</strong> The barometric altitude rate is a derivative
+  of the static pressure, and amplifies its noise. The inertial vertical
+  velocity, also sent in ADS-B, is much smoother.</li>
+<li><strong>Wrong positions.</strong> On the ground, GNSS positions suffer from multipath;
+  in the air, from jamming and spoofing (see
+  <a href="../gnss-interference/">GNSS interference</a>). Positions are also encoded in
+  CPR format, from pairs of messages: decoding them with outdated messages
+  gives positions far from the trajectory.</li>
+<li><strong>Post-processing.</strong> OpenSky state vectors repeat the last known value of
+  each field (see <a href="../cleaning/#repeated-positions">trajectory cleaning</a>).
+  Other providers deliver trajectories already filtered, which hides the
+  original errors.</li>
+</ul>
+<p>The altitude of <code>noisy_landing</code> shows several of these errors at once: values
+above 25000 ft during a descent below 15000 ft, and spikes of a few hundred
+feet all along. All values are multiples of 25 ft.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_landing</span>
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">]]</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-landing-altitude.json"></div>
+
+<p>There are two families of filters. The first one detects wrong values and
+removes them: rolling windows, derivative, clustering and consistency filters.
+The second one, Kalman filters, combines all measurements with a model of the
+motion of the aircraft.</p>
+<h2 id="filtering-a-flight">Filtering a flight<a class="headerlink" href="#filtering-a-flight" title="Permanent link">&para;</a></h2>
+<p><code>Flight.filter()</code> takes either the name of a predefined filter or a filter
+object:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cartes.crs</span><span class="w"> </span><span class="kn">import</span> <span class="n">EuroPP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.kalman</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanSmoother6D</span>
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">()</span>  <span class="c1"># same as filter("default")</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">"aggressive"</span><span class="p">)</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">compute_xy</span><span class="p">(</span><span class="n">EuroPP</span><span class="p">())</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">KalmanSmoother6D</span><span class="p">())</span>
+</code></pre></div>
+<div class="filter-table">
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"default"</code> (<code>FilterAboveSigmaMedian</code>)</td>
+<td>removes values far from a rolling median<br><strong>Best for</strong> a quick clean-up of each feature</td>
+</tr>
+<tr>
+<td><code>"aggressive"</code></td>
+<td>median, derivative and clustering filters<br><strong>Best for</strong> groups of wrong values</td>
+</tr>
+<tr>
+<td><code>FilterConsistency</code></td>
+<td>keeps the longest sequence of consistent points<br><strong>Best for</strong> many wrong values</td>
+</tr>
+<tr>
+<td><code>KalmanFilter6D</code>, <code>KalmanSmoother6D</code>, <code>EKF</code></td>
+<td>a motion model combines all the features<br><strong>Best for</strong> consistent positions, speeds and altitudes</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first filters process each feature on its own and remove the values they
+consider wrong. The removed values become NaN and are then filled by the
+<code>strategy</code> parameter of <code>Flight.filter()</code>, by default a backward fill followed
+by a forward fill. Filling with the previous value creates steps;
+interpolation is often a better choice:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">interpolate</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
+    <span class="n">numbers</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float64"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="o">**</span><span class="n">numbers</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">limit_direction</span><span class="o">=</span><span class="s2">"both"</span><span class="p">))</span>
+
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="n">interpolate</span><span class="p">)</span>
+</code></pre></div>
+<p>The strategy is a function: it receives the table of the trajectory after
+filtering, and returns it with the missing values filled.</p>
+<ul>
+<li><code>select_dtypes("number")</code> keeps the numerical columns: altitude, speeds,
+  positions, etc. Text (the callsign), booleans and timestamps cannot be
+  interpolated.</li>
+<li><code>astype("float64")</code> converts these columns to NumPy floats. On the
+  pyarrow-backed columns used by traffic, pandas only fills the first missing
+  value of each run: <code>[1, NA, NA, 4]</code> becomes <code>[1, 2, NA, 4]</code>.</li>
+<li><code>interpolate()</code> draws a straight line between the values on each side of the
+  missing values. It counts lines, not seconds: the result is right when the
+  lines are regularly spaced in time.</li>
+<li><code>limit_direction="both"</code> also fills the missing values at the start and at the
+  end, with the first or the last value.</li>
+<li><code>df.assign(**numbers)</code> puts the columns back in the table. <code>**</code> passes each
+  column as a keyword argument, as in <code>df.assign(altitude=..., track=...)</code>.
+  The other columns are left as they are.</li>
+</ul>
+<p>Use <code>strategy=None</code> to keep the NaN values.</p>
+<p>Filters are composed with the <code>|</code> operator: each filter is applied to the
+output of the previous one, and the strategy is applied once at the end.</p>
+<h2 id="rolling-windows">Rolling windows<a class="headerlink" href="#rolling-windows" title="Permanent link">&para;</a></h2>
+<p>A rolling window filter moves a window (the kernel) along the signal, and
+replaces each value with the mean or the median of the values in the window.
+Both smooth the noise. The median is robust to large outliers, while the mean
+is pulled towards them: around 17:57, a single wrong value lifts the moving
+mean over the whole window. The size of the kernel is the main parameter:
+larger kernels smooth more.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterMean</span><span class="p">,</span> <span class="n">FilterMedian</span>
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterMean</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterMedian</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-rolling.json"></div>
+
+<h3 id="the-default-filter">The default filter<a class="headerlink" href="#the-default-filter" title="Permanent link">&para;</a></h3>
+<p>The default filter, <code>FilterAboveSigmaMedian</code>, does not replace values with an
+average. It applies a median filter, compares each value with the median, and
+removes the values whose squared difference exceeds the typical spread
+computed on a sliding window. The values it keeps are untouched.</p>
+<p>Default kernel sizes are provided for the most common features (altitude,
+track, groundspeed, vertical rate, airspeeds, etc.). Other values may be passed
+as keyword arguments, for one kernel or for a cascade of kernels:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># this cascade of filters appears to work well on altitude</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">53</span><span class="p">)</span>
+
+<span class="c1"># this is equivalent to the default value</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">53</span><span class="p">))</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-default.json"></div>
+
+<h2 id="derivative-filter">Derivative filter<a class="headerlink" href="#derivative-filter" title="Permanent link">&para;</a></h2>
+<p>A median filter only removes a group of consecutive wrong values if the group
+is shorter than half the kernel. In the following example, 20000 ft are
+added to a group of 4 and a group of 10 consecutive altitudes of a clean
+flight. With a kernel of 11, the median removes the first group, but follows
+the second one.</p>
+<p><code>FilterDerivative</code> computes the absolute first and second derivatives of each
+feature: for the altitude, the vertical speed and the vertical acceleration.
+Points where one of them exceeds a threshold are wrong, and so are all the
+points between two wrong points closer than the kernel (in seconds). Since the
+thresholds are physical quantities, they are easy to set: no aircraft climbs
+at 200 ft per second.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.aggressive</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterDerivative</span>
+
+<span class="c1"># default values for the altitude</span>
+<span class="n">FilterDerivative</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">first</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">second</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-derivative.json"></div>
+
+<p>The derivative filter removes both groups, together with a few correct points
+just after each group, where the second derivative is still large.</p>
+<h2 id="clustering-filter">Clustering filter<a class="headerlink" href="#clustering-filter" title="Permanent link">&para;</a></h2>
+<p>When the wrong values are at the beginning or at the end of the trajectory,
+there is only one jump in the derivatives, and the derivative filter keeps
+them. Here, 20000 ft are added to the first 15 altitudes.</p>
+<p><code>FilterClustering</code> cuts the signal where two consecutive points are far apart,
+in time (<code>time_threshold</code>, 60 s by default) or in value (<code>value_threshold</code>),
+and removes the clusters with at most <code>group_size</code> points:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.aggressive</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterClustering</span>
+
+<span class="c1"># default values for the altitude</span>
+<span class="n">FilterClustering</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">group_size</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">value_threshold</span><span class="o">=</span><span class="mi">500</span><span class="p">))</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-clustering.json"></div>
+
+<p>The derivative filter (top) keeps the 15 wrong values, and removes the correct
+points just after the jump instead. The clustering filter (bottom) removes the
+whole group.</p>
+<h3 id="the-aggressive-filter">The aggressive filter<a class="headerlink" href="#the-aggressive-filter" title="Permanent link">&para;</a></h3>
+<p><code>"aggressive"</code> chains the rolling median, the derivative and the clustering
+filters:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterMedian</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.aggressive</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FilterClustering</span><span class="p">,</span>
+    <span class="n">FilterDerivative</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">aggressive</span> <span class="o">=</span> <span class="n">FilterMedian</span><span class="p">()</span> <span class="o">|</span> <span class="n">FilterDerivative</span><span class="p">()</span> <span class="o">|</span> <span class="n">FilterClustering</span><span class="p">()</span>
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">aggressive</span><span class="p">)</span>  <span class="c1"># same as filter("aggressive")</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-aggressive.json"></div>
+
+<h2 id="consistency-filter">Consistency filter<a class="headerlink" href="#consistency-filter" title="Permanent link">&para;</a></h2>
+<p>The previous filters look at one feature at a time. Two features may each look
+plausible but contradict each other: an altitude that drops while the vertical
+rate is positive.</p>
+<p><code>FilterConsistency</code> checks pairs of points. Between times <span class="arithmatex">\(t_i\)</span> and <span class="arithmatex">\(t_j\)</span>, the
+change of a value <span class="arithmatex">\(v\)</span> must match its derivative:</p>
+<div class="arithmatex">\[
+\left| v_j - v_i - \frac{t_j - t_i}{2} \left( \dot v_i + \dot v_j \right) \right|
+\leq \varepsilon \, (t_j - t_i)
+\]</div>
+<p>The altitude is checked against the vertical rate, and the positions against
+the groundspeed and the track. When two points are inconsistent, one of them
+is wrong, but which one? Starting from the first point and moving forward
+fails if the first point is wrong. Instead, the filter builds a graph: each
+point is a node, with an edge from <span class="arithmatex">\(i\)</span> to <span class="arithmatex">\(j\)</span> (<span class="arithmatex">\(t_i &lt; t_j\)</span>) when they are
+consistent. Every path in this graph is a consistent sequence of points, and
+the filter keeps the longest one. It removes as few points as possible.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.consistency</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterConsistency</span>
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterConsistency</span><span class="p">())</span>
+</code></pre></div>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-consistency.json"></div>
+
+<h2 id="kalman-filters">Kalman filters<a class="headerlink" href="#kalman-filters" title="Permanent link">&para;</a></h2>
+<p>A Kalman filter combines all measurements with a motion model: each estimated
+point is consistent with the measurements around it and with the way an
+aircraft can move. <code>traffic</code> provides three of them:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.ekf</span><span class="w"> </span><span class="kn">import</span> <span class="n">EKF</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.kalman</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanFilter6D</span><span class="p">,</span> <span class="n">KalmanSmoother6D</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>State</th>
+<th>Uses future points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KalmanFilter6D</code></td>
+<td>x, y, altitude and their derivatives</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>KalmanSmoother6D</code></td>
+<td>x, y, altitude and their derivatives</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>EKF</code></td>
+<td>x, y, altitude, track angle, speed, vertical rate</td>
+<td>yes, by default</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h3>
+<p>The state of the aircraft is its position in metres and its velocity:
+<span class="arithmatex">\(X = [x, y, z, \dot x, \dot y, \dot z]\)</span>. Between two measurements, separated
+by <span class="arithmatex">\(\Delta t\)</span>, the model assumes a constant velocity: <span class="arithmatex">\(x_{k+1} = x_k + \dot x_k
+\Delta t\)</span>. The aircraft may still accelerate: the process noise <span class="arithmatex">\(Q\)</span> describes
+how much, from the standard deviation of the accelerations.</p>
+<p>At each measurement, the filter predicts the state, compares the prediction
+with the measurement, and corrects the state. The correction weighs the
+uncertainty of the prediction against the uncertainty of the measurement
+(the measurement noise <span class="arithmatex">\(R\)</span>). Latitude, longitude, groundspeed, track, altitude
+and vertical rate are all measurements of this state, so each one improves the
+estimate of the others.</p>
+<p><code>KalmanFilter6D</code> only uses past measurements, so it can run on a live feed, but
+it lags behind the aircraft in turns and accelerations. The smoothers add a
+backward pass (Rauch-Tung-Striebel): each point is estimated from all
+measurements, before and after. Prefer them for analysis.</p>
+<h3 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h3>
+<p>The filters work on projected coordinates, so compute x and y first. Any
+conformal projection is suitable; the example uses <code>EuroPP</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">cartes.crs</span><span class="w"> </span><span class="kn">import</span> <span class="n">EuroPP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_landing</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">noisy_landing</span><span class="o">.</span><span class="n">compute_xy</span><span class="p">(</span><span class="n">EuroPP</span><span class="p">())</span>
+<span class="n">filtered</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">KalmanSmoother6D</span><span class="p">())</span>
+</code></pre></div>
+<p>The filters need the <code>x</code>, <code>y</code>, <code>altitude</code>, <code>groundspeed</code>, <code>track</code> and
+<code>vertical_rate</code> columns. They return the same flight with these columns
+replaced by their estimates.</p>
+<p>The <code>latitude</code> and <code>longitude</code> columns are not changed: a map of the filtered
+flight still shows the measured positions. Compute them again from <code>x</code> and
+<code>y</code>, with the same projection:</p>
+<div class="highlight"><pre><span></span><code><span class="n">filtered</span> <span class="o">=</span> <span class="n">filtered</span><span class="o">.</span><span class="n">compute_latlon_from_xy</span><span class="p">(</span><span class="n">EuroPP</span><span class="p">())</span>
+</code></pre></div>
+<p>The time step between two points follows the timestamps, so the trajectory does
+not need to be resampled. Missing values are not used. A flight decoded from raw
+messages can therefore be filtered directly, with positions and velocities on
+separate lines.</p>
+<p>With <code>KalmanFilter6D</code>, the estimates lag a little behind the measurements in
+the turns:</p>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-kalman.json"></div>
+
+<p>With <code>KalmanSmoother6D</code>, the estimates follow the speed changes and the turns,
+and isolated wrong measurements are ignored:</p>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-smoother.json"></div>
+
+<h3 id="positions-in-metres">Positions in metres<a class="headerlink" href="#positions-in-metres" title="Permanent link">&para;</a></h3>
+<p>The motion model needs positions in metres, so the latitude and longitude are
+first projected on a plane with <code>compute_xy()</code>. On this plane, the velocity
+is obtained from the groundspeed and the track: <span class="arithmatex">\(\dot x = v \sin(\text{track})\)</span>
+and <span class="arithmatex">\(\dot y = v \cos(\text{track})\)</span>.</p>
+<p>There is a catch: the track angle is measured from true north (the direction
+of the North Pole), while the <span class="arithmatex">\(y\)</span> axis of the projection points to the north of
+the grid. The two only coincide on the central meridian of the projection.
+Elsewhere, they differ by an angle called the grid convergence. Over France,
+it is about 1° with Lambert 93, and about 5° with <code>EuroPP</code>. Left as is, a 5°
+difference at 450 kts gives a velocity 20 m/s off, sideways.</p>
+<p>You do not need to do anything about it: the filters estimate this angle at
+each point, from the latitude, longitude, x and y columns, and rotate the
+velocities accordingly. The chart shows, for a flight over France in <code>EuroPP</code>,
+the angle between the motion of the projected positions and the ADS-B track
+(points), and the angle estimated by the filters (line).</p>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-convergence.json"></div>
+
+<p>Projections also distort distances: one kilometre on the ground is a little
+more or a little less than one kilometre on the plane, depending on where you
+are. This is not corrected. <code>EuroPP</code> is fine over Central Europe, but around
+Porto, distances on the plane are 2.5% too long: the projected positions then
+move faster than the groundspeed says. With no argument, <code>compute_xy()</code> uses a
+projection centred on the flight, where distances are almost exact; this is
+the safest choice for long flights (see
+<a href="#positions-received-in-batches">below</a>).</p>
+<h3 id="outliers">Outliers<a class="headerlink" href="#outliers" title="Permanent link">&para;</a></h3>
+<p>Each measurement is compared with the prediction of the filter. When the
+difference exceeds <code>reject_sigma</code> standard deviations (3 by default), the
+measurement is down-weighted rather than ignored. One outlier has little effect.
+A lasting change, for instance after a gap in the data, still brings the filter
+back to the measurements after a few points.</p>
+<p>The comparison is made per group of measurements: horizontal position,
+altitude, horizontal velocity and vertical rate. A wrong altitude does not
+affect the horizontal position.</p>
+<p>In the following figure, 5,000 ft are added to 30 random altitude
+measurements. The filters ignore them.</p>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-outliers.json"></div>
+
+<p>Scroll to zoom on the chart, and drag to move along the time axis.</p>
+<h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
+<p>The filters have two kinds of parameters.</p>
+<p><code>acceleration_std</code> describes how the aircraft may move. Larger values follow
+manoeuvres more closely, smaller values give smoother trajectories.</p>
+<ul>
+<li>For the 6D filters, it holds the standard deviations of the accelerations along
+  the track, across the track and vertically, in m/s². The default is
+  <code>(0.5, 3.0, 0.5)</code>: aircraft turn more often than they change speed.</li>
+<li><code>EKF</code> uses <code>turn_rate_std</code> (in °/s) and an <code>acceleration_std</code> along the track
+  and vertically.</li>
+</ul>
+<p><code>measurement_std</code> describes the noise on the measurements. It is estimated on
+each trajectory by default: every feature is fitted locally by a quadratic
+function of time, and the noise is the spread of the residuals. Give explicit
+values when you know the quality of the source:</p>
+<div class="highlight"><pre><span></span><code><span class="n">KalmanSmoother6D</span><span class="p">(</span><span class="n">measurement_std</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">))</span>
+</code></pre></div>
+<p>These are the standard deviations on the horizontal position (m), the altitude
+(m), the horizontal velocity (m/s) and the vertical rate (m/s).</p>
+<h3 id="building-blocks">Building blocks<a class="headerlink" href="#building-blocks" title="Permanent link">&para;</a></h3>
+<p>The three filters share the functions of
+<code>traffic.algorithms.filters.kalman_core</code>:</p>
+<ul>
+<li><code>kalman_filter()</code> runs the forward pass with real time steps, missing
+  values, the outlier down-weighting and optional constraints;</li>
+<li><code>rts_smoother()</code> runs the backward Rauch-Tung-Striebel pass;</li>
+<li><code>measurement_noise()</code> estimates the measurement noise;</li>
+<li><code>ConstantVelocity</code> is the motion model of the 6D filters.</li>
+</ul>
+<p>A new filter only needs a model with a <code>measurement_matrix</code>, a
+<code>transition(x, dt)</code> method returning the predicted state and its Jacobian, and a
+<code>process_noise(x, dt)</code> method.</p>
+<p>The constraints are pseudo-measurements: a function receives the index of the
+measurement and the predicted state, and returns linear measurements
+<code>(H, z, R)</code> that the state must satisfy, or <code>None</code>. They are meant to
+keep surface trajectories on the taxiways (see
+<a href="../taxiways/">following the taxiways</a>).</p>
+<h2 id="filtering-the-noisy-samples">Filtering the noisy samples<a class="headerlink" href="#filtering-the-noisy-samples" title="Permanent link">&para;</a></h2>
+<p>The <a href="../cleaning/">cleaning</a> page shows two samples with wrong data. Filters do
+not replace cleaning: remove first the data you know is wrong, then filter.</p>
+<h3 id="wrong-altitudes-on-the-ground">Wrong altitudes on the ground<a class="headerlink" href="#wrong-altitudes-on-the-ground" title="Permanent link">&para;</a></h3>
+<p>Applied to <code>noisy_takeoff</code> as it comes, before any cleaning:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_takeoff</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">noisy_takeoff</span><span class="o">.</span><span class="n">compute_xy</span><span class="p">()</span>
+</code></pre></div>
+<p>During the taxi (shaded), most decoded altitudes are about 36000 ft, and the
+others are missing:</p>
+<ul>
+<li><code>"default"</code> and <code>"aggressive"</code> keep them: the wrong values are the majority
+  in their windows, so they look normal; the strategy then fills the missing
+  values with them;</li>
+<li><code>FilterConsistency()</code> and <code>KalmanSmoother6D()</code> remove them: they do not
+  match the vertical rate.</li>
+</ul>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
+
+<p>Cleaning first solves the problem for all filters: after keeping one line per
+received position, as on the <a href="../cleaning/#cleaning">cleaning</a> page, no altitude
+above 30000 ft is left during the taxi.</p>
+<div class="highlight"><pre><span></span><code><span class="n">cleaned</span> <span class="o">=</span> <span class="n">noisy_takeoff</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"last_position"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">timestamp</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">last_position</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The groundspeed is missing during the taxi (see
+<a href="../cleaning/#groundspeed">cleaning</a>). The default <code>strategy</code> fills all missing
+values, not only those removed by the filter: <code>"default"</code>, <code>"aggressive"</code> and
+<code>FilterConsistency()</code> give the whole taxi the first groundspeed in the air,
+157 kts. The Kalman smoother estimates the speed from the positions instead,
+around 15 kts, with a few peaks.</p>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
+
+<p>Pass <code>strategy=None</code> when a filter is followed by another one. For example,
+after <code>flight.filter(FilterPosition())</code> (see <a href="../cleaning/#removing-wrong-positions">cleaning</a>) with the default strategy, a Kalman
+smoother trusts the filled groundspeed of 157 kts during the taxi, and ends up
+18 km away from the airport.</p>
+<h3 id="positions-received-in-batches">Positions received in batches<a class="headerlink" href="#positions-received-in-batches" title="Permanent link">&para;</a></h3>
+<p>In <code>noisy_time_issue</code>, the same position is repeated over several lines
+(see <a href="../cleaning/#positions-received-in-batches">cleaning</a>). The Kalman
+smoother takes these repeated positions as measurements: the aircraft seems to
+stop, then to jump forward. Remove them first:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_time_issue</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">noisy_time_issue</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">])</span>
+</code></pre></div>
+<p>After landing in Zurich, the groundspeed stays at 102 kts, the track and the
+vertical rate do not change anymore: like on the ground at takeoff, the
+velocity is not updated, and the last values are repeated. Remove them as
+well, from their last change:</p>
+<div class="highlight"><pre><span></span><code><span class="n">last</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">timestamp</span><span class="p">[</span><span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groundspeed</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">flight</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">groundspeed</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">groundspeed</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">last</span><span class="p">),</span>
+    <span class="n">track</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">last</span><span class="p">),</span>
+    <span class="n">vertical_rate</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">vertical_rate</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">timestamp</span> <span class="o">&lt;</span> <span class="n">last</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The flight goes from Porto to Zurich: project it with a projection centred on
+the flight (see <a href="#positions-in-metres">Positions in metres</a>), then compute the
+latitude and longitude again:</p>
+<div class="highlight"><pre><span></span><code><span class="n">projection</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>  <span class="c1"># the default of compute_xy()</span>
+<span class="n">smoothed</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">flight</span><span class="o">.</span><span class="n">compute_xy</span><span class="p">(</span><span class="n">projection</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">KalmanSmoother6D</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">compute_latlon_from_xy</span><span class="p">(</span><span class="n">projection</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The chart shows how far the smoothed positions are from the measured ones
+(the maximum over 30 seconds):</p>
+<ul>
+<li>with <code>EuroPP</code>, the smoothed positions are up to 5 km behind over Spain and
+  France, where distances on the plane are too long;</li>
+<li>with the centred projection, they stay within a few hundred metres, except
+  after landing, where the smoother follows the repeated groundspeed;</li>
+<li>once the repeated velocity is removed, they stay within 340 m.</li>
+</ul>
+<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-time-issue.json"></div>
+
+<p>On the map, compare the measured positions (blue, one point per
+position) with the smoothed trajectory in the centred projection (solid line)
+and in <code>EuroPP</code> (dashed line). Over northern Spain, the dashed line is several kilometres
+behind the measured positions. Each trajectory can be hidden from the control
+at the bottom right.</p>
+<div class="leaflet-map" data-src="../../../assets/maps/filtering-noisy-time-issue.json"></div>
+
+<p>On the ground in Zurich, the smoother cuts the corners of the taxiways, and
+fills a 16-second gap with a straight line. See
+<a href="../taxiways/">following the taxiways</a> to keep the
+ground part on the runways and taxiways of the airport.</p>
+<h2 id="writing-your-own-filter">Writing your own filter<a class="headerlink" href="#writing-your-own-filter" title="Permanent link">&para;</a></h2>
+<p>Any object with an <code>apply()</code> method taking and returning a <code>pandas.DataFrame</code>
+can be passed to <code>Flight.filter()</code>. Derive from <code>FilterBase</code> to compose it with
+other filters using <code>|</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterBase</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ClipVerticalRate</span><span class="p">(</span><span class="n">FilterBase</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">vertical_rate</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">vertical_rate</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="o">-</span><span class="mi">6000</span><span class="p">,</span> <span class="mi">6000</span><span class="p">))</span>
+
+
+<span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">ClipVerticalRate</span><span class="p">()</span> <span class="o">|</span> <span class="n">FilterMean</span><span class="p">())</span>
+</code></pre></div>
+<!--
+Charts on this page are generated by docs-new/tools/generate_filtering_charts.py:
+
+    uv run --no-sync docs-new/tools/generate_filtering_charts.py
+-->
+
+<!-- Source file information -->
+
+
+
+
+
+
+
+
+
+<!-- Was this page helpful? -->
+
+
+
+
+<!-- Comment system -->
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.sections","navigation.path","navigation.top","content.code.edit","content.code.view","content.code.copy","content.code.annotate","content.footnote.tooltips","content.tooltips","search.suggest"],"search":"../../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
+      
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

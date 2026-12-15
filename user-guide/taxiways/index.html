@@ -10,9 +10,13 @@
       
       
       
-        <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/gnss-interferance/">
+        <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/taxiways/">
       
       
+        <link rel="prev" href="../holding-patterns/">
+      
+      
+        <link rel="next" href="../point-merge/">
       
       
         
@@ -23,7 +27,7 @@
     
     
       
-        <title>Gnss interferance - traffic</title>
+        <title>Following the taxiways - traffic</title>
       
     
     
@@ -60,6 +64,8 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/traffic.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/vega.css">
+    
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
@@ -86,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#following-the-taxiways" class="md-skip">
           Skip to content
         </a>
       
@@ -121,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Gnss interferance
+              Following the taxiways
             
           </span>
         </div>
@@ -1024,8 +1031,10 @@
       
   
   
+    
   
   
+  
     
     
     
@@ -1036,11 +1045,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
         
           
           <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
@@ -1060,7 +1069,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1503,14 +1512,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../interpolation/" class="md-nav__link">
+      <a href="../filtering/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory interpolation
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
 
     
   </span>
@@ -1557,14 +1593,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../simplification/" class="md-nav__link">
+      <a href="../interpolation/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Trajectory simplification
+  Trajectory interpolation
 
     
   </span>
@@ -1670,6 +1706,8 @@
                 
   
   
+    
+  
   
   
     
@@ -1679,11 +1717,11 @@
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" checked>
         
           
           <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
@@ -1703,7 +1741,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_7_4">
             <span class="md-nav__icon md-icon"></span>
             
@@ -1816,6 +1854,124 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#positions-on-a-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions on a grid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-the-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choosing the route
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps-on-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gaps on the ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inertial-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inertial drift
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1963,7 +2119,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../gnss-interference.md" class="md-nav__link">
+      <a href="../gnss-interference/" class="md-nav__link">
         
   
   
@@ -2991,6 +3147,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3001,6 +3164,60 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#positions-on-a-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Positions on a grid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-the-route" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choosing the route
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gaps-on-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gaps on the ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inertial-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inertial drift
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3017,6 +3234,73 @@
 
   
 
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    User Guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../flight-phases/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Navigation and performance
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
 
               
               <article class="md-content__inner md-typeset">
@@ -3035,11 +3319,136 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Gnss interferance</h1>
-
 
 <!-- Page content -->
+<h1 id="following-the-taxiways">Following the taxiways<a class="headerlink" href="#following-the-taxiways" title="Permanent link">&para;</a></h1>
+<p>On the ground, positions are often missing or inaccurate: the aircraft is low,
+behind buildings and far from the receivers, and some aircraft send coarse
+positions. Between two positions, an aircraft does not move in a straight line,
+it follows the taxiways.</p>
+<p><code>KalmanTaxiway</code> is a Kalman smoother with a constraint: the position must lie
+on a runway or a taxiway of the airport, as described in
+<a href="https://www.openstreetmap.org/">OpenStreetMap</a>.</p>
+<div class="admonition quote">
+<p class="admonition-title">Reference</p>
+<p>This page follows the paper that describes <code>KalmanTaxiway</code>:</p>
+<p>Xavier Olive, Manuel Waltert, Ryota Mori and Philippe Mouyon.
+<strong>Filtering Aircraft Surface Trajectories Using Information on the Taxiway
+Structure of Airports.</strong>
+<em>Proceedings of the 11th International Conference for Research in Air
+Transportation</em> (ICRAT), Singapore, 2024.
+<a href="https://drive.google.com/file/d/1mybTugexAsCwKeyt52G_U37swaER_dmC/view?usp=sharing">PDF</a></p>
+</div>
+<p><code>KalmanTaxiway</code> assumes one line per second: resample the trajectory first,
+with <code>how=None</code>, to leave the missing positions to the filter (see
+<a href="../interpolation/#interpolating-with-a-kalman-filter-or-smoother">interpolating with a Kalman filter</a>).
+It works on positions in metres, and only updates <code>x</code> and <code>y</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.ground.kalman_taxiway</span><span class="w"> </span><span class="kn">import</span> <span class="n">KalmanTaxiway</span>
 
+<span class="n">local</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">projection</span><span class="p">()</span>  <span class="c1"># centred on the trajectory</span>
+<span class="n">snapped</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">flight</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">compute_xy</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">KalmanTaxiway</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="n">local</span><span class="p">),</span> <span class="n">strategy</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">compute_latlon_from_xy</span><span class="p">(</span><span class="n">local</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+<p>The maps below compare the measured positions with a
+<a href="../filtering/#kalman-filters">Kalman smoother</a> without constraint, and with
+<code>KalmanTaxiway</code>. Each trajectory can be hidden from the control at the bottom
+right.</p>
+<h2 id="positions-on-a-grid">Positions on a grid<a class="headerlink" href="#positions-on-a-grid" title="Permanent link">&para;</a></h2>
+<p>Some aircraft send surface positions rounded to a grid of 180/2^20 degrees,
+about 19 m in latitude and 14 m in longitude at Toulouse. On a map, the
+trajectory becomes a staircase. Flight AFR76FH (AF6103 from Toulouse to
+Paris-Orly, on 7 October 2024) sends all its surface positions on this grid,
+and no ground speed nor track angle.</p>
+<p>The positions seem truncated rather than rounded: they lie about 15 m south-west
+of the centrelines. Move them to the centre of each cell first:</p>
+<div class="highlight"><pre><span></span><code><span class="n">cell</span> <span class="o">=</span> <span class="mi">180</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="mi">20</span>
+<span class="n">flight</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">latitude</span><span class="o">=</span><span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">latitude</span> <span class="o">+</span> <span class="n">cell</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="n">longitude</span><span class="o">=</span><span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">longitude</span> <span class="o">+</span> <span class="n">cell</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/taxiway-grid.json"></div>
+
+<p>The smoother removes the staircase, but it stays where the positions are: 6 m
+from the centrelines for half of them, and up to 21 m. With the constraint, the
+positions stay within 4 m of the centrelines.</p>
+<p>Where taxiway N6 crosses the parallel taxiway, <code>KalmanTaxiway()</code> follows the
+curve of N6 for a few seconds, because the positions, still south-west of the
+centreline, are closer to it. <code>KalmanTaxiway(route=True)</code> goes straight (see
+<a href="#choosing-the-route">choosing the route</a>).</p>
+<h2 id="choosing-the-route">Choosing the route<a class="headerlink" href="#choosing-the-route" title="Permanent link">&para;</a></h2>
+<p>By default, each position is snapped to the closest line. At an intersection,
+or along parallel taxiways, the closest line may not be the one the aircraft
+followed. With <code>route=True</code>, the most likely route on the taxiway network is
+found first, as in <a href="https://en.wikipedia.org/wiki/Map_matching">map matching</a>
+for road vehicles. Each position is then only snapped to the lines of the route
+around it:</p>
+<div class="highlight"><pre><span></span><code><span class="n">KalmanTaxiway</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">projection</span><span class="o">=</span><span class="n">local</span><span class="p">,</span> <span class="n">route</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<p>The route is found with a hidden Markov model and the Viterbi algorithm. The
+candidates are the lines within 40 m of each position. A candidate is all the
+more likely as it is close to the position, and as its direction matches the
+direction of motion: a straight trajectory is not matched on the curves of an
+intersection. Two consecutive candidates are all the more likely as the
+distance along the taxiways between them is close to the straight-line
+distance between the positions. The parameters are passed with <code>match_kw</code>, see
+<code>TaxiwayNetwork.match()</code> in <code>traffic.algorithms.ground.map_matching</code>.</p>
+<p>The paper suggested this improvement, as the constraint alone cannot choose
+between two taxiways.</p>
+<h2 id="gaps-on-the-ground">Gaps on the ground<a class="headerlink" href="#gaps-on-the-ground" title="Permanent link">&para;</a></h2>
+<p>The flight <code>noisy_time_issue</code> lands in Zurich. On the ground, it sends 30
+positions in 93 seconds, with no position at all for 16 seconds. As in
+<a href="../filtering/#positions-received-in-batches">filtering</a>, the repeated
+positions are removed first, and the velocity, which is not updated anymore
+after landing, is removed as well:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_time_issue</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">noisy_time_issue</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">])</span>
+<span class="n">last</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">timestamp</span><span class="p">[</span><span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groundspeed</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">ground</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="n">last</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">groundspeed</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">track</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">vertical_rate</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="p">)</span>
+</code></pre></div>
+<div class="leaflet-map" data-src="../../../assets/maps/taxiway-gap.json"></div>
+
+<p>The smoother cuts the corner where the aircraft leaves the runway, up to 15 m
+away from the centrelines. <code>KalmanTaxiway</code> stays within 4 m of the
+centrelines. During the gap, neither filter has a velocity: they cannot know
+the speed of the aircraft, and the first positions after the gap are up to
+25 m ahead of both.</p>
+<h2 id="inertial-drift">Inertial drift<a class="headerlink" href="#inertial-drift" title="Permanent link">&para;</a></h2>
+<p>Some older aircraft compute their surface positions from their inertial
+reference system when the GNSS position is not available. The position then
+drifts during the taxi, and jumps back when the GNSS position is used again.
+Flight DLH97E (LH1097 from Toulouse to Frankfurt, on 10 October 2018) jumps
+by 130 m at the start of its takeoff roll, while its ground speed is 17 kts.</p>
+<div class="leaflet-map" data-src="../../../assets/maps/taxiway-drift.json"></div>
+
+<p>Before the jump, along taxiway P70, the measured positions are shifted to the
+north-east: 60 m away from the centreline for half of them, and up to 107 m.
+The smoother draws this shifted trajectory, on the grass and the buildings.
+Here, P70 is the only taxiway in the area: <code>KalmanTaxiway</code> brings the positions
+back on it, within 6 m of the centreline. With <code>route=True</code>, the positions
+farther than 40 m from any line have no candidate: the filter falls back on the
+closest line, and gives the same result.</p>
+<p>This only works by chance. The constraint corrects the part of the shift
+across the taxiway, not the part along it, and next to parallel taxiways, it
+would snap the shifted positions to the wrong one. Correcting the drift would
+require a model of the error of the positions:</p>
+<ul>
+<li>a bias added to the state of the filter, which drifts slowly, and is reset
+  when the position jumps back;</li>
+<li>the jump detected from the positions and the ground speed: a displacement
+  the ground speed cannot explain;</li>
+<li>the bias before the jump estimated by dead reckoning, backwards from the
+  first position after the jump, with the ground speed and the track angle.</li>
+</ul>
+<p>This model is not implemented in <code>traffic</code> yet.</p>
 
 <!-- Source file information -->
 
@@ -3102,6 +3511,20 @@
       <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
       
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
   </body>
