@@ -108,12 +108,25 @@ def simplify_by_altitude(
     return Flight(pd.concat(parts).drop_duplicates("timestamp"))
 ```
 
+`np.digitize(values, bins)` gives, for each value, the number of bin edges it
+is greater than or equal to: here 0 below 10000 ft, 1 from 10000 to 25000 ft,
+and 2 from 25000 ft. This number is used as an index in `tolerances`.
+
+```pycon
+>>> np.digitize([3_000, 10_000, 18_000, 36_000], [10_000, 25_000])
+array([0, 1, 1, 2])
+```
+
+`np.diff(band, prepend=-1)` is not zero where the band changes (and on the
+first point), so `start` lists the first point of each part.
+
 The example is an Amsterdam to Manchester flight on 15 July 2026, from OpenSky
-state vectors resampled to one point per second (4357 points). Before landing,
-it flies two loops of a holding pattern between 8000 and 10000 ft. With a 500 m
-tolerance everywhere, 50 points are kept and the loops become polygons. With
-50, 150 and 500 m per band, 133 points are kept: nearly all of them below
-FL100, where the loops keep their shape.
+state vectors resampled to one point per second (4357 points). Before
+landing, it flies two loops of a [holding pattern](holding-patterns.md)
+between 8000 and 10000 ft. With a 500 m tolerance everywhere, 50 points are
+kept and the loops become polygons. With 50, 150 and 500 m per band, 133
+points are kept: nearly all of them below FL100, where the loops keep their
+shape.
 
 <div class="leaflet-map" data-src="../../assets/maps/simplification-bands.json"></div>
 
@@ -128,8 +141,9 @@ timestamps, but the time between two points becomes irregular: a few seconds in
 turns, several minutes along straight lines. Other features, like the speed or
 the vertical rate, are not considered at all.
 
-- Detect holding patterns, go-arounds or other manoeuvres before simplifying:
-  most methods expect regular time series, and loops lose their shape.
+- Detect [holding patterns](holding-patterns.md), [go-arounds](go-around.md)
+  or other manoeuvres before simplifying: most methods expect regular time
+  series, and loops lose their shape.
 - To draw a trajectory or compute its intersection with an airspace, simplify.
 - To compare trajectories with each other, or to feed them to a model expecting
   regular time series, [resample](resampling.md) instead.
