@@ -81,6 +81,8 @@ The landing trajectory selection rewrites as:
 )
 ```
 
+<div class="leaflet-map" data-src="../../assets/maps/declarative-landing.json"></div>
+
 !!! note
 
     The `Flight.landing()` call (without considerations on vertical rate and
@@ -112,6 +114,8 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
+![Output of the code above](../assets/images/declarative-1.png)
+
 - take the last minute of the segment of trajectory which is aligned on runway 06:
 
 ```python
@@ -130,6 +134,8 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
+![Output of the code above](../assets/images/declarative-2.png)
+
 - select full trajectories landing on runway 06 from one minute before landing:
 
 ```python
@@ -147,6 +153,8 @@ with plt.style.context('traffic'):
     airports['LFPO'].plot(ax, labels=dict(fontsize=11))
     ax.spines['geo'].set_visible(False)
 ```
+
+![Output of the code above](../assets/images/declarative-3.png)
 
 - select trajectories with more than one runway alignment at LFPG:
 
@@ -190,6 +198,8 @@ chart = (
 )
 chart
 ```
+
+<div class="vega-chart" data-src="../../assets/charts/declarative-runway-change.json"></div>
 
 ---
 

@@ -14,6 +14,7 @@ import altair as alt
 from chart_style import BLUE, GREEN, GREY, ORANGE, RED, WIDTH, save, save_tracks
 
 import pandas as pd
+from pyproj import Geod
 from traffic.core import Flight, Traffic
 from traffic.data import airports
 from traffic.data.samples import belevingsvlucht, quickstart
@@ -25,16 +26,24 @@ def runway_change() -> None:
     """One flight, two landing segments: a runway change at LFPG."""
     flight = quickstart["AFR17YC"]
     first, second = list(flight.landing("LFPG"))
-    # the end of the first alignment, extended to the threshold of 08R
+    # the axis of runway 08R, from the threshold back along the approach,
+    # as far as the start of the first alignment
     runways = airports["LFPG"].runways.data.set_index("name")
     threshold = runways.loc[first.ILS_max]
-    end = first.data.iloc[-1]
+    geod = Geod(ellps="WGS84")
+    start = first.data.iloc[0]
+    *_, length = geod.inv(
+        threshold.longitude, threshold.latitude, start.longitude, start.latitude
+    )
+    lon, lat, _ = geod.fwd(
+        threshold.longitude, threshold.latitude, threshold.bearing + 180, length
+    )
     extended = Flight(
         pd.DataFrame(
             {
-                "timestamp": [end.timestamp, end.timestamp],
-                "latitude": [end.latitude, threshold.latitude],
-                "longitude": [end.longitude, threshold.longitude],
+                "timestamp": [start.timestamp, first.stop],
+                "latitude": [lat, threshold.latitude],
+                "longitude": [lon, threshold.longitude],
                 "icao24": flight.icao24,
                 "callsign": flight.callsign,
             }
@@ -46,7 +55,7 @@ def runway_change() -> None:
             {"name": "AFR17YC", "color": BLUE, "flight": flight},
             {"name": "0: runway 08R", "color": ORANGE, "flight": first},
             {
-                "name": "towards runway 08R",
+                "name": "axis of runway 08R",
                 "color": ORANGE,
                 "dashed": True,
                 "flight": extended,
