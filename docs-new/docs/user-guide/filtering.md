@@ -566,10 +566,10 @@ snapped = (
 )
 ```
 
-Half of the constrained positions are within 0.5 m of the centrelines (0.8 m
-for the measured positions), and the gap is filled along the taxiway. Where
-the taxiway leaves the runway, the constraint hesitates between the two lines
-for a few seconds.
+The constrained positions stay within 4 m of the centrelines, and within 4 m
+of the measured positions for half of them (36 m for the smoother). The
+constraint does not know the path taken during the gap: near Dock E, it follows
+the closest taxiway, which is not the one of the next measured positions.
 
 <div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue-zurich.json"></div>
 

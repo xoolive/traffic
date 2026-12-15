@@ -138,8 +138,9 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         for i in range(1, df.shape[0]):
             # measurement
+            # missing values stay NaN: they are left out of the update below,
+            # and the closest line is then chosen from the prediction
             self.x_mes = df.iloc[i].values
-            self.x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, self.x_pre)
             # prediction
             A = np.eye(4) + dt * np.eye(4, k=2)
             # a copy: the logged state is not to be modified in place (and
