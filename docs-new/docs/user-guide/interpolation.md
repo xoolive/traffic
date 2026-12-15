@@ -157,3 +157,63 @@ whole trajectory, where interpolation only fills the gaps.
 
 In both cases, a filled value is only an estimate, and it is less reliable when
 the gap is long.
+
+## Following the taxiways
+
+!!! quote "Reference"
+
+    This section follows the paper that describes `KalmanTaxiway`:
+
+    Xavier Olive, Manuel Waltert, Ryota Mori and Philippe Mouyon.
+    **Filtering Aircraft Surface Trajectories Using Information on the Taxiway
+    Structure of Airports.**
+    _Proceedings of the 11th International Conference for Research in Air
+    Transportation_ (ICRAT), Singapore, 2024.
+    [PDF](https://drive.google.com/file/d/1mybTugexAsCwKeyt52G_U37swaER_dmC/view?usp=sharing)
+
+On the ground, receivers often miss positions: the aircraft is low, behind
+buildings, and far from the receivers. Between two positions, an aircraft does
+not move in a straight line, it follows the taxiways. `KalmanTaxiway` is a
+Kalman smoother with a constraint: the position must lie on a runway or a
+taxiway of the airport, as described in
+[OpenStreetMap](https://www.openstreetmap.org/).
+
+The flight `noisy_time_issue` lands in Zurich. On the ground, it sends 30
+positions in 93 seconds, with no position at all for 16 seconds. As in
+[filtering](filtering.md#positions-received-in-batches), the repeated
+positions are removed first, and the velocity, which is not updated anymore
+after landing, is removed as well. The constraint is applied to the ground part
+only, from the last change of the velocity:
+
+```python
+import numpy as np
+from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
+from traffic.data.samples import noisy_time_issue
+
+flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+last = flight.data.timestamp[flight.data.groundspeed.diff() != 0].max()
+ground = flight.after(last, strict=False).assign(
+    groundspeed=np.nan, track=np.nan, vertical_rate=np.nan
+)
+
+local = ground.projection()  # centred on Zurich
+snapped = (
+    ground.resample("1s", how=None)  # one line per second, as expected
+    .compute_xy(local)
+    .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
+    .compute_latlon_from_xy(local)
+)
+```
+
+Without the constraint, a [Kalman smoother](#filling-the-values-removed-by-a-filter)
+only follows the positions: it cuts the corner where the aircraft leaves the
+runway, and half of its positions are more than 15 m away from the
+centrelines. The constrained positions stay within 4 m of the centrelines, and
+within 4 m of the measured positions for half of them (36 m for the smoother).
+
+<div class="leaflet-map" data-src="../../assets/maps/interpolation-taxiway.json"></div>
+
+The constraint does not know the path taken during the gap: near Dock E, it
+follows the closest taxiway, which is not the one of the next measured
+positions. The paper discusses this limit: with too few positions after an
+intersection, the filter keeps the taxiway most aligned with its velocity.

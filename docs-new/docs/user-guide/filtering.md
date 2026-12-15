@@ -434,7 +434,8 @@ A new filter only needs a model with a `measurement_matrix`, a
 The constraints are pseudo-measurements: a function receives the index of the
 measurement and the predicted state, and returns linear measurements
 `(H, z, R)` that the state must satisfy, or `None`. They are meant to
-keep surface trajectories on the taxiways.
+keep surface trajectories on the taxiways (see
+[following the taxiways](interpolation.md#following-the-taxiways)).
 
 ## Filtering the noisy samples
 
@@ -545,33 +546,10 @@ at the bottom right.
 
 <div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue.json"></div>
 
-On the ground in Zurich, the velocity is removed, and the smoother only follows
-the positions. With 30 positions in 93 seconds, and no position at all for 16
-seconds, it cuts the corner where the aircraft leaves the runway: half of its
-positions are more than 15 m away from the centrelines. `KalmanTaxiway` adds a
-constraint to the filter: the position must lie on a runway or a taxiway of the
-airport, as described in [OpenStreetMap](https://www.openstreetmap.org/).
-Apply it to the ground part only, from the last change of the velocity:
-
-```python
-from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
-
-ground = flight.after(last, strict=False)
-local = ground.projection()  # centred on Zurich
-snapped = (
-    ground.resample("1s", how=None)  # one line per second, as expected
-    .compute_xy(local)
-    .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
-    .compute_latlon_from_xy(local)
-)
-```
-
-The constrained positions stay within 4 m of the centrelines, and within 4 m
-of the measured positions for half of them (36 m for the smoother). The
-constraint does not know the path taken during the gap: near Dock E, it follows
-the closest taxiway, which is not the one of the next measured positions.
-
-<div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue-zurich.json"></div>
+On the ground in Zurich, the smoother cuts the corners of the taxiways, and
+fills a 16-second gap with a straight line. See
+[following the taxiways](interpolation.md#following-the-taxiways) to keep the
+ground part on the runways and taxiways of the airport.
 
 ## Writing your own filter
 

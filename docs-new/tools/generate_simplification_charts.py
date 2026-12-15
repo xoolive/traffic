@@ -28,8 +28,15 @@ from chart_style import (
 
 import numpy as np
 import pandas as pd
+from traffic.algorithms.filters.kalman import KalmanSmoother6D
+from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
 from traffic.core import Flight
-from traffic.data.samples import elal747, quickstart, texas_longhorn
+from traffic.data.samples import (
+    elal747,
+    noisy_time_issue,
+    quickstart,
+    texas_longhorn,
+)
 
 OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
 
@@ -371,6 +378,54 @@ def resampling_great_circle() -> None:
     )
 
 
+def interpolation_taxiway() -> None:
+    """noisy_time_issue on the ground in Zurich: KalmanTaxiway against the
+    Kalman smoother (velocity removed after landing, as in the filtering
+    guide)."""
+    flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    last = flight.data.timestamp[flight.data.groundspeed.diff() != 0].max()
+    masked = flight.assign(
+        **{
+            column: flight.data[column].where(flight.data.timestamp < last)
+            for column in ["groundspeed", "track", "vertical_rate"]
+        }
+    )
+    projection = masked.projection()
+    smoothed = (
+        masked.compute_xy(projection)
+        .filter(KalmanSmoother6D())
+        .compute_latlon_from_xy(projection)
+    )
+    ground = masked.after(last, strict=False)
+    local = ground.projection()  # centred on Zurich
+    snapped = (
+        ground.resample("1s", how=None)
+        .compute_xy(local)
+        .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
+        .compute_latlon_from_xy(local)
+    )
+    window = (masked.data.timestamp >= last).to_numpy()
+    save_tracks(
+        "interpolation-taxiway",
+        [
+            {
+                "name": "KalmanSmoother6D()",
+                "color": ORANGE,
+                "flight": Flight(smoothed.data[window]),
+            },
+            {"name": "KalmanTaxiway()", "color": RED, "flight": snapped},
+            {
+                "name": "measured positions",
+                "color": BLUE,
+                "markers": True,
+                "flight": Flight(masked.data[window]),
+            },
+        ],
+        # the track on the left, away from the control
+        view={"center": [47.4655, 8.5620], "zoom": 15},
+    )
+
+
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     simplification_map()
@@ -382,6 +437,7 @@ def main() -> None:
     save(resampling_gap(), "resampling-gap")
     interpolation_gap()
     resampling_great_circle()
+    interpolation_taxiway()
 
 
 if __name__ == "__main__":
