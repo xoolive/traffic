@@ -52,8 +52,8 @@ function renderTracks(map, tracks) {
     const layer = L.layerGroup([
       L.polyline(coordinates, {
         color: track.color,
-        weight: track.markers ? 1 : 2.5,
-        opacity: track.markers ? 0.5 : 0.9,
+        weight: track.markers ? 1.5 : 2.5,
+        opacity: track.markers ? 0.8 : 0.9,
         dashArray: track.dashed ? "8 6" : null,
       }),
     ]);

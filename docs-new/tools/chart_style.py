@@ -6,6 +6,7 @@ title. Text is set in Inter, the font of the documentation; code (method
 calls, column names, sample names) is set in Inconsolata.
 """
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -68,4 +69,41 @@ def save(chart: alt.TopLevelMixin, name: str) -> None:
     """Save a compact Vega-Lite specification, with the common style."""
     path = OUTPUT_DIR / f"{name}.json"
     path.write_text(style(chart).to_json(indent=None) + "\n")
+    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
+
+
+def save_tracks(
+    name: str,
+    tracks: list[dict[str, Any]],
+    view: None | dict[str, Any] = None,
+) -> None:
+    """Save trajectories for a Leaflet map (see leaflet-maps.js).
+
+    Each track is a dict with a name, a color, markers (True to draw a circle
+    per point), optionally dashed, and a flight (with latitude, longitude and
+    timestamp). The view is an optional initial {center, zoom}.
+    """
+    content: dict[str, Any] = {"tracks": []}
+    for track in tracks:
+        data = track["flight"].data
+        points = [
+            [round(float(lon), 5), round(float(lat), 5), f"{t:%H:%M:%S}"]
+            for lon, lat, t in zip(
+                data.longitude, data.latitude, data.timestamp
+            )
+        ]
+        content["tracks"].append(
+            {
+                "name": track["name"],
+                "color": track["color"],
+                "markers": track.get("markers", False),
+                "dashed": track.get("dashed", False),
+                "points": points,
+            }
+        )
+    if view is not None:
+        content["view"] = view
+    path = OUTPUT_DIR.parent / "maps" / f"{name}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, separators=(",", ":")) + "\n")
     print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")

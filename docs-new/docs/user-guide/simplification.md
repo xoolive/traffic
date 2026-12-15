@@ -36,7 +36,7 @@ texas_longhorn.simplify(1e3)  # 1 km tolerance: 51 points
 texas_longhorn.simplify(1e4)  # 10 km tolerance: 10 points
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/simplification-map.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/simplification-map.json"></div>
 
 With a 1 km tolerance, the shape of the trajectory is still recognisable with
 only 5% of the points. With a 10 km tolerance, only the main turns remain.

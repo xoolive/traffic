@@ -8,7 +8,6 @@ Charts are saved as Vega-Lite specifications, rendered in the page by
 vega-embed.
 """
 
-import json
 from pathlib import Path
 
 import altair as alt
@@ -25,6 +24,7 @@ from chart_style import (
     code,
     code_legend,
     save,
+    save_tracks,
 )
 
 import numpy as np
@@ -445,54 +445,33 @@ def time_issue_map() -> None:
     masked = mask_after_landing(deduplicated)
     projection = masked.projection()
     euro = EuroPP()
-    cases = [
-        ("measured positions", BLUE, True, masked),
-        (
-            "KalmanSmoother6D(), centred projection",
-            ORANGE,
-            False,
-            masked.compute_xy(projection)
-            .filter(KalmanSmoother6D())
-            .compute_latlon_from_xy(projection),
-        ),
-        (
-            "KalmanSmoother6D(), EuroPP()",
-            ORANGE,
-            False,
-            masked.compute_xy(euro)
-            .filter(KalmanSmoother6D())
-            .compute_latlon_from_xy(euro),
-        ),
-    ]
-    tracks = []
-    for name, color, markers, flight in cases:
-        dashed = "EuroPP" in name
-        data = flight.data
-        points = [
-            [round(float(lon), 5), round(float(lat), 5), f"{t:%H:%M:%S}"]
-            for lon, lat, t in zip(
-                data.longitude, data.latitude, data.timestamp
-            )
-        ]
-        tracks.append(
+    save_tracks(
+        "filtering-noisy-time-issue",
+        [
             {
-                "name": name,
-                "color": color,
-                "markers": markers,
-                "dashed": dashed,
-                "points": points,
-            }
-        )
-    path = OUTPUT_DIR.parent / "maps" / "filtering-noisy-time-issue.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(
-            {"tracks": tracks, "view": {"center": [41.95, -5.45], "zoom": 9}},
-            separators=(",", ":"),
-        )
-        + "\n"
+                "name": "measured positions",
+                "color": BLUE,
+                "markers": True,
+                "flight": masked,
+            },
+            {
+                "name": "KalmanSmoother6D(), centred projection",
+                "color": ORANGE,
+                "flight": masked.compute_xy(projection)
+                .filter(KalmanSmoother6D())
+                .compute_latlon_from_xy(projection),
+            },
+            {
+                "name": "KalmanSmoother6D(), EuroPP()",
+                "color": ORANGE,
+                "dashed": True,
+                "flight": masked.compute_xy(euro)
+                .filter(KalmanSmoother6D())
+                .compute_latlon_from_xy(euro),
+            },
+        ],
+        view={"center": [41.95, -5.45], "zoom": 9},
     )
-    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
 
 
 def time_issue_distance() -> alt.Chart:

@@ -22,6 +22,7 @@ from chart_style import (
     code,
     code_legend,
     save,
+    save_tracks,
 )
 
 import pandas as pd
@@ -76,26 +77,24 @@ def track_map(
 # -- Simplification --
 
 
-def simplification_map() -> alt.LayerChart:
-    data = pd.concat(
+def simplification_map() -> None:
+    save_tracks(
+        "simplification-map",
         [
-            frame(texas_longhorn, "original", "latitude", "longitude"),
-            frame(
-                texas_longhorn.simplify(1e3),
-                "simplify(1e3)",
-                "latitude",
-                "longitude",
-            ),
-            frame(
-                texas_longhorn.simplify(1e4),
-                "simplify(1e4)",
-                "latitude",
-                "longitude",
-            ),
-        ]
-    )
-    return track_map(
-        data, "Trajectory", ["original", "simplify(1e3)", "simplify(1e4)"]
+            {"name": "original", "color": BLUE, "flight": texas_longhorn},
+            {
+                "name": "simplify(1e3)",
+                "color": ORANGE,
+                "markers": True,
+                "flight": texas_longhorn.simplify(1e3),
+            },
+            {
+                "name": "simplify(1e4)",
+                "color": RED,
+                "markers": True,
+                "flight": texas_longhorn.simplify(1e4),
+            },
+        ],
     )
 
 
@@ -369,7 +368,7 @@ def interpolation_great_circle() -> alt.LayerChart:
 
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    save(simplification_map(), "simplification-map")
+    simplification_map()
     save(simplification_altitude(), "simplification-altitude")
     save(resampling_altitude(), "resampling-altitude")
     save(resampling_landing(), "resampling-landing")
