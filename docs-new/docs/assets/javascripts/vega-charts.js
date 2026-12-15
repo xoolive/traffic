@@ -3,11 +3,15 @@
 // Charts are rendered again when the colour scheme changes.
 const vegaViews = new Map();
 
+// SVG text uses the web fonts of the page (Inter, Inconsolata)
+const VEGA_BASE = { actions: false, renderer: "svg" };
+const CHART_FONTS = ["12px Inter", "bold 12px Inter", "16px Inconsolata"];
+
 function vegaOptions() {
   const dark = document.body.getAttribute("data-md-color-scheme") === "slate";
   return dark
-    ? { actions: false, theme: "dark", config: { background: null } }
-    : { actions: false, config: { background: null } };
+    ? { ...VEGA_BASE, theme: "dark", config: { background: null } }
+    : { ...VEGA_BASE, config: { background: null } };
 }
 
 function renderVegaChart(element) {
@@ -36,7 +40,12 @@ new MutationObserver(() => {
 });
 
 if (typeof document$ !== "undefined") {
-  document$.subscribe(renderVegaCharts);
+  // wait for the fonts, so that text is measured with the right font
+  document$.subscribe(() =>
+    Promise.all(CHART_FONTS.map((font) => document.fonts.load(font)))
+      .catch(() => null)
+      .then(renderVegaCharts),
+  );
 } else {
   document.addEventListener("DOMContentLoaded", renderVegaCharts);
 }

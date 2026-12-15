@@ -15,62 +15,92 @@ recorded under the same identifier, are handled by
 
 ## Repeated positions
 
-### What is wrong with the data
+### Looking at the data
 
 The `noisy_takeoff` sample is a takeoff from Zurich, downloaded from the
-OpenSky Network. At first sight, nothing looks wrong: there is one line per
-second, with a position, an altitude and a groundspeed.
-
-A good way to check positions is to compute the speed between consecutive
-positions, and compare it with the decoded `groundspeed`.
-`Flight.cumulative_distance()` adds a `cumdist` column (the distance flown,
-in nautical miles) and, by default, two columns computed from consecutive
-positions: `compute_gs` (in kts) and `compute_track` (in degrees).
+OpenSky Network. There is one line per second, with a position, an altitude
+and a groundspeed. A few seconds of data show where the problem is:
 
 ```python
 from traffic.data.samples import noisy_takeoff
 
-noisy_takeoff.cumulative_distance()
-```
-
-<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
-
-The decoded groundspeed (dashed) is smooth, but the computed speed is not.
-During the taxi, it stays at zero for long periods, then jumps to a few hundred
-knots. After the takeoff, it oscillates around the groundspeed, and peaks
-above 800 kts.
-
-### Where it comes from
-
-State vectors from the OpenSky Network are sampled every second, but positions
-are not received every second. The latest position is repeated until a new one
-arrives, and the `last_position` column holds the time at which it was
-actually received:
-
-```python
 noisy_takeoff.data[["timestamp", "last_position", "latitude", "longitude"]]
 ```
 
 | timestamp | last_position | latitude  | longitude |
 | --------- | ------------- | --------- | --------- |
+| 17:45:41  | 17:45:40.447  | 47.388828 | 8.038260  |
 | 17:45:42  | 17:45:41.937  | 47.388840 | 8.035057  |
 | 17:45:43  | 17:45:42.361  | 47.388840 | 8.034233  |
 | 17:45:44  | 17:45:42.361  | 47.388840 | 8.034233  |
 | 17:45:45  | 17:45:42.361  | 47.388840 | 8.034233  |
 | 17:45:46  | 17:45:45.948  | 47.388931 | 8.026405  |
 
-Between 17:45:43 and 17:45:45, the aircraft does not move: the computed speed
-is zero. At 17:45:46, it covers in one second the distance of more than three
-seconds: the computed speed is above 1,000 kts.
+The aircraft climbs at about 300 kts, but the lines of 17:45:43, 17:45:44 and
+17:45:45 have the same position. Then, between 17:45:45 and 17:45:46, the
+longitude changes by 0.008°, about three times more than between the previous
+lines.
 
-Even when positions are not repeated, they are received at irregular times,
-between 0.5 and 1.5 seconds apart, but are timestamped at the next full
-second. The distance between two positions does not match the one-second
-interval between their timestamps, hence the oscillations.
+On the map, each dot is a position. At a constant speed and with one line per
+second, dots should be evenly spaced. Instead, the red circles mark positions
+repeated on several lines (the larger, the more lines), and each one is
+followed by a larger step. Hover the dots to read the timestamps; zoom out to
+see the whole takeoff, and the long repetitions during the taxi.
 
-Plotting the distance flown over 30 seconds shows both effects. With the
-timestamps, the aircraft moves by steps; with the reception times, it moves
-at a constant speed:
+<div class="leaflet-map" data-src="../../assets/maps/cleaning-takeoff.json"></div>
+
+### Comparing with the groundspeed
+
+A table or a map shows the problem over a few seconds. To check the whole
+flight, positions can be compared with a measurement that does not depend on
+them: the groundspeed. Positions and velocities are broadcast in different
+ADS-B messages, and the groundspeed is measured by the navigation system of
+the aircraft, not computed from the positions.
+
+If positions and their timestamps are right, the distance between two
+consecutive positions divided by the time between them should be close to the
+groundspeed. `Flight.cumulative_distance()` computes this: it adds a
+`cumdist` column (the distance flown, in nautical miles) and two columns
+computed from consecutive positions, `compute_gs` (in kts) and
+`compute_track` (in degrees). The point is not to get a speed, since there is
+one already, but to check the positions:
+
+```python
+noisy_takeoff.cumulative_distance()
+```
+
+<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
+
+The groundspeed (dashed) is smooth, but the computed speed is not. During the
+taxi, it stays at zero for long periods, then jumps to a few hundred knots.
+After the takeoff, it oscillates around the groundspeed, and peaks above 800
+kts. This matters beyond this check: resampling, interpolation, distances or
+[Kalman filters](filtering.md#kalman-filters) all use positions together with
+their timestamps.
+
+### Where it comes from
+
+The OpenSky Network provides state vectors: every second, each column holds
+the last value received for this field. Positions are not received every
+second: some messages are lost, and a position needs two messages to be
+decoded. Until a new position arrives, the previous one is repeated. The
+`last_position` column holds the time at which the position was actually
+received.
+
+This produces two effects:
+
+- **Repeated positions.** Between 17:45:43 and 17:45:45, the aircraft does not
+  move: the computed speed is zero. At 17:45:46, it covers in one second the
+  distance of more than three seconds: the computed speed is above 1,000 kts.
+- **Rounded timestamps.** Even when positions are not repeated, they are
+  received at irregular times, between 0.5 and 1.5 seconds apart, but are
+  timestamped at the next full second. The distance between two positions does
+  not match the one-second interval between their timestamps, hence the
+  oscillations.
+
+Plotting the distance flown over 30 seconds shows both effects. With
+`timestamp`, the aircraft moves by steps; with `last_position`, it moves at a
+constant speed:
 
 <div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-zoom.json"></div>
 

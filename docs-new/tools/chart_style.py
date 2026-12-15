@@ -1,19 +1,48 @@
 """Common style for the Altair charts of the documentation.
 
-The style follows the charts of the trajectory filtering guide: titles on
-the left, horizontal y-axis titles above the axis, legends at the bottom.
+All charts share the same fonts, sizes and colours: titles on the left,
+horizontal y-axis titles above the axis, legends at the bottom without a
+title. Text is set in Inter, the font of the documentation; code (method
+calls, column names, sample names) is set in Inconsolata.
 """
 
 from pathlib import Path
+from typing import Any
 
 import altair as alt
 
 OUTPUT_DIR = Path(__file__).parents[1] / "docs" / "assets" / "charts"
 
+FONT = "Inter"
+CODE_FONT = "Inconsolata"
+
+#: Width of a full-width chart, in pixels
+WIDTH = 640
+
+# Colours (Tableau 10), the reference data is always grey
+GREY = "#bab0ac"
+BLUE = "#4c78a8"
+ORANGE = "#f58518"
+RED = "#e45756"
+TEAL = "#72b7b2"
+GREEN = "#54a24b"
+YELLOW = "#eeca3b"
+
+
+def code(text: str, **kwargs: Any) -> alt.Title:
+    """A chart title set in the code font."""
+    return alt.Title(text, font=CODE_FONT, fontSize=18, **kwargs)
+
+
+def code_legend(**kwargs: Any) -> alt.Legend:
+    """A legend whose labels are code."""
+    return alt.Legend(labelFont=CODE_FONT, labelFontSize=15, **kwargs)
+
 
 def style(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
     return (
-        chart.configure_axis(labelFontSize=12, titleFontSize=12)
+        chart.configure(font=FONT)
+        .configure_axis(labelFontSize=12, titleFontSize=12)
         .configure_axisY(
             # horizontal title, above the axis
             titleAngle=0,
@@ -25,7 +54,11 @@ def style(chart: alt.TopLevelMixin) -> alt.TopLevelMixin:
             titleFontSize=14,
         )
         .configure_legend(
-            orient="bottom", labelFontSize=14, titleFontSize=14, labelLimit=0
+            orient="bottom",
+            title=None,
+            labelFontSize=14,
+            labelLimit=0,
+            symbolStrokeWidth=3,
         )
         .configure_title(anchor="start", fontSize=16, offset=12)
     )

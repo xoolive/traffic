@@ -11,7 +11,7 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
-from chart_style import save
+from chart_style import BLUE, GREY, ORANGE, WIDTH, save
 
 import pandas as pd
 from traffic.data.samples import belevingsvlucht, dreamliner_airfrance
@@ -38,16 +38,16 @@ def difference() -> alt.LayerChart:
     color = alt.Color(
         "segment:N",
         title=None,
-        legend=alt.Legend(orient="bottom"),
+        legend=alt.Legend(),
         scale=alt.Scale(
             domain=["removed (go-arounds)", "kept, part 1", "kept, part 2"],
-            range=["#bab0ac", "#4c78a8", "#f58518"],
+            range=[GREY, BLUE, ORANGE],
         ),
     )
     return alt.layer(
         alt.Chart(removed).mark_line().encode(X, Y, color),
         alt.Chart(kept).mark_line(strokeWidth=2.5).encode(X, Y, color),
-    ).properties(width=600, height=220)
+    ).properties(width=WIDTH, height=220)
 
 
 def overlap() -> alt.LayerChart:
@@ -68,7 +68,7 @@ def overlap() -> alt.LayerChart:
     )
     return alt.layer(
         alt.Chart(band)
-        .mark_rect(opacity=0.15, color="#4c78a8")
+        .mark_rect(opacity=0.15, color=BLUE)
         .encode(
             alt.X("start:T", scale=alt.Scale(type="utc")), alt.X2("stop:T")
         ),
@@ -77,11 +77,9 @@ def overlap() -> alt.LayerChart:
         .encode(
             X,
             Y,
-            alt.Color(
-                "callsign:N", title=None, legend=alt.Legend(orient="bottom")
-            ),
+            alt.Color("callsign:N", title=None, legend=alt.Legend()),
         ),
-    ).properties(width=600, height=220)
+    ).properties(width=WIDTH, height=220)
 
 
 def main() -> None:

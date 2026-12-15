@@ -12,7 +12,7 @@ from pathlib import Path
 
 import altair as alt
 from cartes.crs import EuroPP
-from chart_style import save
+from chart_style import BLUE, GREEN, GREY, WIDTH, YELLOW, save
 
 import numpy as np
 import pandas as pd
@@ -57,10 +57,14 @@ def comparison(raw: Flight, filtered: Flight, type_: str) -> alt.VConcatChart:
     color = alt.Color(
         "type:N",
         scale=alt.Scale(domain=DOMAIN),
-        legend=alt.Legend(title="Filter type"),
+        legend=alt.Legend(title=None),
     )
     base = alt.Chart(data).encode(
-        alt.X("utcyearmonthdatehoursminutesseconds(timestamp)"), color
+        alt.X(
+            "utcyearmonthdatehoursminutesseconds(timestamp)",
+            axis=alt.Axis(format="%H:%M", title=None),
+        ),
+        color,
     )
 
     def panel(feature: str, title: str) -> alt.LayerChart:
@@ -68,19 +72,13 @@ def comparison(raw: Flight, filtered: Flight, type_: str) -> alt.VConcatChart:
         return (
             base.mark_line()
             .encode(y)
-            .properties(width=300, height=150, title=title)
+            .properties(width=(WIDTH - 40) // 2, height=150, title=title)
         )
 
-    return (
-        alt.vconcat(
-            alt.concat(panel(*FEATURES[0]), panel(*FEATURES[1])),
-            alt.concat(panel(*FEATURES[2]), panel(*FEATURES[3])),
-        )
-        .configure_axisX(format="%H:%M", title=None, labelFontSize=12)
-        .configure_axisY(labelFontSize=12)
-        .configure_legend(orient="bottom", labelFontSize=14, titleFontSize=14)
-        .configure_title(anchor="start", fontSize=16)
-    )
+    return alt.vconcat(
+        alt.concat(panel(*FEATURES[0]), panel(*FEATURES[1])),
+        alt.concat(panel(*FEATURES[2]), panel(*FEATURES[3])),
+    ).configure_axisX(format="%H:%M", title=None)
 
 
 def airborne() -> Flight:
@@ -119,9 +117,9 @@ def outliers() -> alt.LayerChart:
         # same colours as in the comparison charts
         scale=alt.Scale(
             domain=["raw data", "Kalman filter", "Kalman smoother"],
-            range=["#4c78a8", "#54a24b", "#eeca3b"],
+            range=[BLUE, GREEN, YELLOW],
         ),
-        legend=alt.Legend(title="Filter type", orient="bottom"),
+        legend=alt.Legend(title=None),
     )
     x = alt.X("timestamp:T", title=None, axis=alt.Axis(format="%H:%M"))
     y = alt.Y("altitude:Q", title="altitude (in ft)")
@@ -132,7 +130,7 @@ def outliers() -> alt.LayerChart:
             alt.Chart(lines).mark_line().encode(x, y, color),
         )
         .add_params(zoom)
-        .properties(width=650, height=250)
+        .properties(width=WIDTH, height=250)
     )
 
 
@@ -156,7 +154,7 @@ def convergence() -> alt.LayerChart:
         legend=alt.Legend(orient="bottom"),
         scale=alt.Scale(
             domain=["positions", "estimated"],
-            range=["#9e9e9e", "#1f77b4"],
+            range=[GREY, BLUE],
         ),
     )
     y = alt.Y(
@@ -172,7 +170,7 @@ def convergence() -> alt.LayerChart:
         base.transform_filter("datum.variable == 'estimated'")
         .mark_line()
         .encode(x, y, color),
-    ).properties(width=650, height=200)
+    ).properties(width=WIDTH, height=200)
 
 
 def main() -> None:

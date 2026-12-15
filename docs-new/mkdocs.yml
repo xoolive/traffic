@@ -58,6 +58,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/vega-lite@6
   - https://cdn.jsdelivr.net/npm/vega-embed@7
   - assets/javascripts/vega-charts.js
+  - assets/javascripts/leaflet-maps.js
 
 markdown_extensions:
   - admonition

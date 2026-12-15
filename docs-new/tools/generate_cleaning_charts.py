@@ -7,16 +7,26 @@ Run from the repository root with:
 Each chart is saved as a Vega-Lite specification with inlined data.
 """
 
+import json
+
 import altair as alt
-from chart_style import save
+from chart_style import (
+    BLUE,
+    ORANGE,
+    OUTPUT_DIR,
+    RED,
+    WIDTH,
+    code,
+    code_legend,
+    save,
+)
 
 import pandas as pd
 from traffic.core import Flight
 from traffic.data.samples import noisy_takeoff, noisy_time_issue
 
-WIDTH = 640
 DOMAIN = ["groundspeed", "compute_gs"]
-RANGE = ["#f58518", "#4c78a8"]
+RANGE = [ORANGE, BLUE]
 
 TIME = alt.X(
     "timestamp:T",
@@ -45,14 +55,19 @@ def speeds(flight: Flight) -> pd.DataFrame:
     ).dropna()
 
 
-def speed_panel(flight: Flight, title: str, top: float) -> alt.LayerChart:
+def speed_panel(
+    flight: Flight, title: str | alt.Title, top: float
+) -> alt.LayerChart:
     data = speeds(flight)
     data = data.assign(speed=data.speed.clip(upper=top))
     y = alt.Y(
         "speed:Q", scale=alt.Scale(domain=[0, top]), title="speed (in kts)"
     )
     color = alt.Color(
-        "source:N", title=None, scale=alt.Scale(domain=DOMAIN, range=RANGE)
+        "source:N",
+        title=None,
+        scale=alt.Scale(domain=DOMAIN, range=RANGE),
+        legend=code_legend(),
     )
     base = alt.Chart(data).encode(TIME, y, color)
     return alt.layer(
@@ -74,7 +89,7 @@ def received() -> Flight:
 
 def repeated_raw() -> alt.LayerChart:
     """The computed speed of the raw data."""
-    return speed_panel(noisy_takeoff, "noisy_takeoff", 800)
+    return speed_panel(noisy_takeoff, code("noisy_takeoff"), 800)
 
 
 def repeated_cleaned() -> alt.LayerChart:
@@ -89,7 +104,7 @@ def repeated_zoom() -> alt.LayerChart:
     data = noisy_takeoff.cumulative_distance(compute_gs=False).data
     data = data[data.timestamp.between(start, stop)]
     distance = (data.cumdist - data.cumdist.iloc[0]).astype(float).values
-    names = ["timestamp (every second)", "last_position (when received)"]
+    names = ["timestamp", "last_position"]
     frame = pd.concat(
         [
             pd.DataFrame(
@@ -117,7 +132,8 @@ def repeated_zoom() -> alt.LayerChart:
     color = alt.Color(
         "name:N",
         title=None,
-        scale=alt.Scale(domain=names, range=["#e45756", "#4c78a8"]),
+        scale=alt.Scale(domain=names, range=[RED, BLUE]),
+        legend=code_legend(),
     )
     base = alt.Chart(frame).encode(x, y, color)
     return alt.layer(
@@ -129,16 +145,67 @@ def repeated_zoom() -> alt.LayerChart:
 def time_issue() -> alt.VConcatChart:
     flight = noisy_time_issue.between("2022-07-13 12:30", "2022-07-13 12:45")
     return alt.vconcat(
-        speed_panel(flight, "noisy_time_issue", 1500),
+        speed_panel(flight, code("noisy_time_issue"), 1500),
         speed_panel(
             flight.drop_duplicates(["latitude", "longitude"]),
-            'drop_duplicates(["latitude", "longitude"])',
+            code('drop_duplicates(["latitude", "longitude"])'),
             1500,
         ),
     )
 
 
+def takeoff_map() -> None:
+    """A GeoJSON file for the Leaflet map of noisy_takeoff.
+
+    Consecutive lines with the same position are grouped in one point.
+    """
+    data = noisy_takeoff.data
+    position = data[["latitude", "longitude"]].astype(float)
+    run = position.diff().abs().sum(axis=1).ne(0).astype(int).cumsum()
+    features = []
+    for _, group in data.groupby(run.values, sort=True):
+        first, last = group.iloc[0], group.iloc[-1]
+        received = pd.Timestamp(first.last_position)
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [
+                        round(float(first.longitude), 6),
+                        round(float(first.latitude), 6),
+                    ],
+                },
+                "properties": {
+                    "count": len(group),
+                    "first": f"{first.timestamp:%H:%M:%S}",
+                    "last": f"{last.timestamp:%H:%M:%S}",
+                    "received": f"{received:%H:%M:%S.%f}"[:-3],
+                },
+            }
+        )
+    window = data[
+        data.timestamp.between(
+            pd.Timestamp("2019-11-11 17:45:30Z"),
+            pd.Timestamp("2019-11-11 17:46:00Z"),
+        )
+    ]
+    collection = {
+        "type": "FeatureCollection",
+        "bounds": [
+            [float(window.latitude.min()), float(window.longitude.min())],
+            [float(window.latitude.max()), float(window.longitude.max())],
+        ],
+        "features": features,
+    }
+    path = OUTPUT_DIR.parent / "maps" / "cleaning-takeoff.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(collection, separators=(",", ":")) + "\n")
+    print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
+
+
 def main() -> None:
+    takeoff_map()
     save(repeated_raw(), "cleaning-repeated-raw")
     save(repeated_zoom(), "cleaning-repeated-zoom")
     save(repeated_cleaned(), "cleaning-repeated-cleaned")

@@ -1,3 +1,6 @@
+/* Inconsolata is the font of code in the charts */
+@import url("https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600&display=swap");
+
 /* Altair (Vega-Lite) charts */
 .vega-chart {
   margin: 1em 0;
@@ -9,4 +12,49 @@
   background: var(--md-code-bg-color);
   border-radius: 0.4rem;
   padding: 0.8rem;
+}
+
+/* Leaflet maps */
+.leaflet-map {
+  height: 420px;
+  margin: 1em 0;
+  border-radius: 0.4rem;
+  font-family: var(--md-text-font-family);
+}
+
+/* dark tiles from the OpenStreetMap ones */
+[data-md-color-scheme="slate"] .leaflet-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.leaflet-map code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.05em;
+}
+
+.leaflet-map-legend {
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  padding: 0.4em 0.6em;
+  border-radius: 0.3em;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.leaflet-map-legend .dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  margin-right: 0.3em;
+  vertical-align: middle;
+}
+
+.leaflet-map-legend .dot.single {
+  background: #4c78a8;
+}
+
+.leaflet-map-legend .dot.repeated {
+  background: rgba(228, 87, 86, 0.6);
+  border: 1px solid #e45756;
 }

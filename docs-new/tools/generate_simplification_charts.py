@@ -12,7 +12,7 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
-from chart_style import save
+from chart_style import BLUE, GREY, ORANGE, WIDTH, code, code_legend, save
 
 import pandas as pd
 from traffic.core import Flight
@@ -40,7 +40,7 @@ def track_map(
     color = alt.Color(
         "name:N",
         scale=alt.Scale(domain=domain),
-        legend=alt.Legend(title=title, orient="bottom"),
+        legend=code_legend(),
     )
     base = alt.Chart(data).encode(
         alt.Longitude("longitude:Q"),
@@ -57,7 +57,9 @@ def track_map(
             )
         )
     return (
-        alt.layer(*layers).project("mercator").properties(width=600, height=400)
+        alt.layer(*layers)
+        .project("mercator")
+        .properties(width=WIDTH, height=400)
     )
 
 
@@ -92,7 +94,7 @@ def simplification_altitude() -> alt.VConcatChart:
     color = alt.Color(
         "name:N",
         scale=alt.Scale(domain=["original", "simplify (2D)", "simplify (3D)"]),
-        legend=alt.Legend(title="Simplification", orient="bottom"),
+        legend=code_legend(),
     )
     y = alt.Y("altitude:Q", title="altitude (in ft)")
 
@@ -102,7 +104,7 @@ def simplification_altitude() -> alt.VConcatChart:
             alt.Chart(data)
             .mark_line()
             .encode(TIME, y, color)
-            .properties(width=600, height=180)
+            .properties(width=WIDTH, height=180)
         )
 
     return alt.vconcat(
@@ -125,7 +127,7 @@ def resampling_altitude() -> alt.VConcatChart:
         scale=alt.Scale(
             domain=["original", "resample('1 min')", "resample('5 min')"]
         ),
-        legend=alt.Legend(title="Resampling", orient="bottom"),
+        legend=code_legend(),
     )
     y = alt.Y("altitude:Q", title="altitude (in ft)")
 
@@ -140,7 +142,7 @@ def resampling_altitude() -> alt.VConcatChart:
                 .mark_circle(size=20)
                 .encode(TIME, y, color),
             )
-        ).properties(width=600, height=180)
+        ).properties(width=WIDTH, height=180)
 
     return alt.vconcat(panel("1 min"), panel("5 min"))
 
@@ -170,9 +172,9 @@ def resampling_landing() -> alt.LayerChart:
         alt.Order("timestamp:T"),
     )
     return alt.layer(
-        base.mark_line(color="#4c78a8", opacity=0.6),
-        base.mark_circle(color="#f58518", size=20),
-    ).properties(width=600, height=280)
+        base.mark_line(color=BLUE, opacity=0.6),
+        base.mark_circle(color=ORANGE, size=20),
+    ).properties(width=WIDTH, height=280)
 
 
 # -- Interpolation --
@@ -214,13 +216,13 @@ def resampling_gap() -> alt.VConcatChart:
     color = alt.Color(
         "name:N",
         title=None,
-        scale=alt.Scale(domain=domain, range=["#bab0ac", "#4c78a8"]),
-        legend=alt.Legend(orient="bottom"),
+        scale=alt.Scale(domain=domain, range=[GREY, BLUE]),
+        legend=alt.Legend(),
     )
     x = alt.X(
         "timestamp:T",
         scale=alt.Scale(type="utc"),
-        axis=alt.Axis(format="%H:%M:%S", title="time (UTC)"),
+        axis=alt.Axis(format="%H:%M:%S", title=None),
     )
     y = alt.Y(
         "altitude:Q", title="altitude (in ft)", scale=alt.Scale(zero=False)
@@ -246,7 +248,7 @@ def resampling_gap() -> alt.VConcatChart:
             alt.Chart(line)
             .mark_line(point=alt.OverlayMarkDef(size=12))
             .encode(x, y, color),
-        ).properties(width=620, height=180, title=title)
+        ).properties(width=WIDTH, height=180, title=code(title))
 
     return alt.vconcat(
         panel(with_gap.resample("1s"), 'resample("1s")'),
@@ -317,7 +319,7 @@ def interpolation_great_circle() -> alt.LayerChart:
     )
     color = alt.Color(
         "name:N",
-        legend=alt.Legend(title="Interpolation", orient="bottom"),
+        legend=code_legend(),
     )
     lines = (
         alt.Chart(data)
@@ -344,7 +346,7 @@ def interpolation_great_circle() -> alt.LayerChart:
     return (
         alt.layer(land, graticule, lines)
         .project("gnomonic", rotate=[35, -50, 0], scale=600)
-        .properties(width=600, height=350)
+        .properties(width=WIDTH, height=350)
     )
 
 

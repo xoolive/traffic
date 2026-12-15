@@ -11,7 +11,7 @@ vega-embed.
 from pathlib import Path
 
 import altair as alt
-from chart_style import save
+from chart_style import BLUE, GREY, ORANGE, WIDTH, save
 
 import pandas as pd
 from traffic.core import Traffic
@@ -37,20 +37,20 @@ def runway_change() -> alt.Chart:
             color=alt.Color(
                 "segment:N",
                 title=None,
-                legend=alt.Legend(orient="bottom"),
+                legend=alt.Legend(),
                 scale=alt.Scale(
                     domain=[
                         "not a landing segment",
                         "0: runway 08R",
                         "1: runway 08L",
                     ],
-                    range=["#bab0ac", "#4c78a8", "#f58518"],
+                    range=[GREY, BLUE, ORANGE],
                 ),
             ),
             tooltip=["timestamp:T", "segment:N"],
         )
         .project("mercator")
-        .properties(width=600, height=350)
+        .properties(width=WIDTH, height=350)
     )
 
 
@@ -73,12 +73,14 @@ def landings() -> alt.Chart:
             latitude="latitude",
             detail="callsign:N",
             color=alt.Color(
-                "ILS:N", title="runway", legend=alt.Legend(orient="bottom")
+                "ILS:N",
+                title=None,
+                legend=alt.Legend(labelExpr="'runway ' + datum.label"),
             ),
             tooltip=["callsign:N", "ILS:N"],
         )
         .project("mercator")
-        .properties(width=600, height=350)
+        .properties(width=WIDTH, height=350)
     )
 
 
@@ -98,7 +100,7 @@ def split() -> alt.LayerChart:
     y = alt.Y("altitude:Q", title="altitude (in ft)")
     full = (
         alt.Chart(flight.data[["timestamp", "altitude"]])
-        .mark_line(color="#bab0ac", strokeWidth=1)
+        .mark_line(color=GREY, strokeWidth=1)
         .encode(x, y)
     )
     rule = (
@@ -116,7 +118,7 @@ def split() -> alt.LayerChart:
             detail="part:N",
         )
     )
-    return alt.layer(full, rule, colored).properties(width=640, height=240)
+    return alt.layer(full, rule, colored).properties(width=WIDTH, height=240)
 
 
 def main() -> None:
