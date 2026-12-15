@@ -245,3 +245,27 @@ def test_kalman_taxiway_missing_positions() -> None:
         KalmanTaxiway(airport="LSZH", projection=projection), strategy=None
     )
     assert snapped.data.x.notna().all()
+
+
+def test_kalman_taxiway_route() -> None:
+    # the lines are restricted to the most likely route (Viterbi)
+    from traffic.data.samples import noisy_time_issue
+
+    flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
+    ground = flight.last("90s").assign(
+        groundspeed=np.nan, track=np.nan, vertical_rate=np.nan
+    )
+    projection = ground.projection()
+    resampled = ground.resample("1s", how=None).compute_xy(projection)
+    taxiway = KalmanTaxiway(airport="LSZH", projection=projection, route=True)
+    snapped = resampled.filter(taxiway, strategy=None)
+    assert snapped.data.x.notna().all()
+    assert taxiway.allowed is not None
+    assert all(lines for lines in taxiway.allowed)
+    # within a few metres of the measured positions
+    measured = resampled.data.dropna(subset=["x"])
+    distance = np.hypot(
+        snapped.data.x[measured.index] - measured.x,
+        snapped.data.y[measured.index] - measured.y,
+    )
+    assert distance.median() < 10

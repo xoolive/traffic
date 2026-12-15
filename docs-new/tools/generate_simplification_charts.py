@@ -378,25 +378,57 @@ def resampling_great_circle() -> None:
     )
 
 
+CELL = 180 / 2**20  # the grid of the positions of AFR76FH
+
+
+def interpolation_grid() -> None:
+    """AFR76FH (AF6103), Toulouse to Paris-Orly, 7 October 2024: surface
+    positions on a grid of 180/2**20 degrees, no ground speed nor track."""
+    flight = Flight(pd.read_parquet(DATA_DIR / "afr76fh.parquet"))
+    flight = flight.assign(
+        latitude=flight.data.latitude + CELL / 2,  # centre of the cell
+        longitude=flight.data.longitude + CELL / 2,
+        altitude=0.0,
+        vertical_rate=0.0,
+    )
+    local = flight.projection()
+    resampled = flight.resample("1s", how=None).compute_xy(local)
+    smoothed = resampled.filter(KalmanSmoother6D(), strategy=None)
+    snapped = resampled.filter(
+        KalmanTaxiway(airport="LFBO", projection=local), strategy=None
+    )
+    save_tracks(
+        "interpolation-grid",
+        [
+            {
+                "name": "KalmanSmoother6D()",
+                "color": ORANGE,
+                "flight": smoothed.compute_latlon_from_xy(local),
+            },
+            {
+                "name": "KalmanTaxiway()",
+                "color": RED,
+                "flight": snapped.compute_latlon_from_xy(local),
+            },
+            {
+                "name": "measured positions",
+                "color": BLUE,
+                "markers": True,
+                "flight": flight,
+            },
+        ],
+        # zoom on the turns near the terminal, where the staircase shows
+        view={"center": [43.62896, 1.36818], "zoom": 17},
+    )
+
+
 def interpolation_taxiway() -> None:
-    """noisy_time_issue on the ground in Zurich: KalmanTaxiway against the
-    Kalman smoother (velocity removed after landing, as in the filtering
-    guide)."""
+    """noisy_time_issue on the ground in Zurich."""
     flight = noisy_time_issue.drop_duplicates(["latitude", "longitude"])
     last = flight.data.timestamp[flight.data.groundspeed.diff() != 0].max()
-    masked = flight.assign(
-        **{
-            column: flight.data[column].where(flight.data.timestamp < last)
-            for column in ["groundspeed", "track", "vertical_rate"]
-        }
+    ground = flight.after(last, strict=False).assign(
+        groundspeed=np.nan, track=np.nan, vertical_rate=np.nan
     )
-    projection = masked.projection()
-    smoothed = (
-        masked.compute_xy(projection)
-        .filter(KalmanSmoother6D())
-        .compute_latlon_from_xy(projection)
-    )
-    ground = masked.after(last, strict=False)
     local = ground.projection()  # centred on Zurich
     snapped = (
         ground.resample("1s", how=None)
@@ -404,21 +436,15 @@ def interpolation_taxiway() -> None:
         .filter(KalmanTaxiway(airport="LSZH", projection=local), strategy=None)
         .compute_latlon_from_xy(local)
     )
-    window = (masked.data.timestamp >= last).to_numpy()
     save_tracks(
         "interpolation-taxiway",
         [
-            {
-                "name": "KalmanSmoother6D()",
-                "color": ORANGE,
-                "flight": Flight(smoothed.data[window]),
-            },
             {"name": "KalmanTaxiway()", "color": RED, "flight": snapped},
             {
                 "name": "measured positions",
                 "color": BLUE,
                 "markers": True,
-                "flight": Flight(masked.data[window]),
+                "flight": ground,
             },
         ],
         # the track on the left, away from the control
@@ -437,6 +463,7 @@ def main() -> None:
     save(resampling_gap(), "resampling-gap")
     interpolation_gap()
     resampling_great_circle()
+    interpolation_grid()
     interpolation_taxiway()
 
 

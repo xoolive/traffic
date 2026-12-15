@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from cartopy.crs import Projection
 
@@ -15,6 +15,9 @@ from shapely.geometry.base import BaseGeometry
 from ...data import airports
 from ..filters.kalman import ProcessXYFilterBase, TrackVariable
 
+if TYPE_CHECKING:
+    from .map_matching import TaxiwayNetwork
+
 
 class KalmanTaxiway(ProcessXYFilterBase):
     """A Kalman filter that adds a contraint to snap a trajectory
@@ -23,6 +26,12 @@ class KalmanTaxiway(ProcessXYFilterBase):
     :param airport: The airport ICAO code to be considered.
     :param projection: A local projection used to compute x and y (a cartopy
         projection or a ``pyproj.Proj``, e.g. ``Flight.projection()``).
+    :param route: if True, the most likely route on the taxiway network is
+        found first (see :mod:`~traffic.algorithms.ground.map_matching`), and
+        the position is only snapped to the lines of the route around each
+        point. Otherwise, it is snapped to the closest line.
+    :param match_kw: arguments passed to
+        :meth:`~traffic.algorithms.ground.map_matching.TaxiwayNetwork.match`
     """
 
     # Descriptors are convenient to store the evolution of the process
@@ -47,6 +56,8 @@ class KalmanTaxiway(ProcessXYFilterBase):
         projection: Projection | pyproj.Proj,
         closest: None | list[BaseGeometry] = None,
         option: str = "xs",
+        route: bool = False,
+        match_kw: None | dict[str, float] = None,
     ) -> None:
         super().__init__()
 
@@ -88,23 +99,32 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         self.option = option
 
+        self.network: None | TaxiwayNetwork = None
+        self.match_kw = match_kw or {}
+        self.allowed: None | list[None | list[BaseGeometry]] = None
+        if route:
+            from .graphs import AirportGraph
+            from .map_matching import TaxiwayNetwork
+
+            graph = AirportGraph.from_airport(airports[airport], projection)
+            self.network = TaxiwayNetwork(graph)
+
     def distance(
         self, prediction: npt.NDArray[np.float64], idx: int
     ) -> tuple[float, float, float]:
-        point_mes = Point(*self.x_mes[:2])
         point_pre = Point(*prediction[:2])
+        # the closest line to the measured position, or to the prediction
+        missing = np.isnan(self.x_mes[:2].astype(float)).any()
+        point = point_pre if missing else Point(*self.x_mes[:2])
 
-        if False:  # self.closest is not None:
-            idx = self.closest_line = self.closest[idx]
+        candidates = self.allowed[idx] if self.allowed is not None else None
+        if candidates:
+            # only the lines of the route around this point
+            closest_line = min(candidates, key=point.distance)
+            self.closest_line = -1
         else:
-            if (self.x_mes[:2] != self.x_mes[:2]).any():
-                distance_to_taxiway = self.taxiways.distance(point_pre)
-            else:
-                distance_to_taxiway = self.taxiways.distance(point_mes)
-
-            idx = self.closest_line = distance_to_taxiway.argmin()
-
-        closest_line = self.taxiways.iloc[idx].geometry
+            idx = self.closest_line = self.taxiways.distance(point).argmin()
+            closest_line = self.taxiways.iloc[idx].geometry
         self.shl = shortest_line(closest_line, point_pre)
 
         if self.shl is None:
@@ -121,6 +141,12 @@ class KalmanTaxiway(ProcessXYFilterBase):
     def apply(self, data: pd.DataFrame) -> pd.DataFrame:
         # float64: missing values are NaN (not pd.NA), as expected below
         df = self.preprocess(data)[["x", "y", "dx", "dy"]].astype("float64")
+
+        if self.network is not None:
+            route = self.network.match(
+                df.x.to_numpy(), df.y.to_numpy(), **self.match_kw
+            )
+            self.allowed = self.network.allowed_lines(route, len(df))
 
         for cumul in self.tracked_variables.values():
             cumul.clear()
