@@ -7,6 +7,11 @@
 // several trajectories to compare, with points as [longitude, latitude,
 // timestamp], optionally dashed, and an optional initial view
 // ({center: [latitude, longitude], zoom}); each track can be shown or hidden from the layer control.
+// Or it holds {"layers": [{name, color, geojson, lines, points, labels}, ...]}:
+// lines are lists of [latitude, longitude], points are [latitude, longitude,
+// label, card], where the card ({kind, title, extra, subtitle, caption})
+// shows on hover;
+// labels are permanent when `labels` is true.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -44,6 +49,177 @@ function legendControl() {
   return legend;
 }
 
+// Navigation data, as in Travel: chart symbols as on ICAO charts (a hexagon
+// with a dot for a VOR, boxed for a VOR-DME, with three tabs for a VORTAC; a
+// box for a DME, tabs alone for a TACAN; dotted circles for an NDB; a
+// triangle for a fix), and a dark information card on hover.
+const SYMBOL = "#59adfa";
+const SHADE = "rgba(0, 0, 0, 0.35)";
+
+function escapeHtml(text) {
+  return String(text).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+}
+
+function navSymbol(kind, size = 22) {
+  const c = 11;
+  const r = 6.5;
+  const parts = [];
+  const hexagon = [...Array(6).keys()]
+    .map((k) => {
+      const a = (k * Math.PI) / 3;
+      return `${(c + r * Math.cos(a)).toFixed(2)},${(
+        c +
+        r * Math.sin(a)
+      ).toFixed(2)}`;
+    })
+    .join(" ");
+  if (kind === "DME" || kind === "VOR-DME") {
+    const h = r * 0.87 + 1.5;
+    parts.push(
+      `<rect x="${c - r - 1.5}" y="${c - h}" width="${2 * r + 3}" height="${
+        2 * h
+      }" fill="${SHADE}" stroke="${SYMBOL}" stroke-width="1.3"/>`,
+    );
+  }
+  if (kind === "TACAN" || kind === "VORTAC") {
+    for (const k of [0, 2, 4]) {
+      const a = ((k + 0.5) * Math.PI) / 3;
+      const mx = c + r * 0.87 * Math.cos(a);
+      const my = c + r * 0.87 * Math.sin(a);
+      const ax = (-Math.sin(a) * r) / 2;
+      const ay = (Math.cos(a) * r) / 2;
+      const ox = Math.cos(a) * 3.5;
+      const oy = Math.sin(a) * 3.5;
+      parts.push(
+        `<polygon points="${mx - ax},${my - ay} ${mx + ax},${my + ay} ${
+          mx + ax + ox
+        },${my + ay + oy} ${mx - ax + ox},${my - ay + oy}" fill="${SYMBOL}"/>`,
+      );
+    }
+  }
+  if (["VOR", "VOR-DME", "VORTAC"].includes(kind)) {
+    parts.push(
+      `<polygon points="${hexagon}" fill="${SHADE}" stroke="${SYMBOL}" stroke-width="1.4"/>`,
+    );
+  }
+  if (kind === "NDB") {
+    parts.push(
+      `<circle cx="${c}" cy="${c}" r="4" fill="none" stroke="${SYMBOL}" stroke-width="1.2" stroke-dasharray="1 1.4"/>`,
+      `<circle cx="${c}" cy="${c}" r="7" fill="none" stroke="${SYMBOL}" stroke-width="1.2" stroke-dasharray="1 1.6"/>`,
+    );
+  }
+  if (kind === "FIX") {
+    parts.push(
+      `<polygon points="${c},${c - 5} ${c + 4.5},${c + 3} ${c - 4.5},${
+        c + 3
+      }" fill="${SHADE}" stroke="${SYMBOL}" stroke-width="1.3"/>`,
+    );
+  } else if (kind === "airport") {
+    parts.push(
+      `<circle cx="${c}" cy="${c}" r="6.5" fill="${SHADE}" stroke="${SYMBOL}" stroke-width="1.4"/>`,
+      `<rect x="${c - 1.3}" y="${
+        c - 8
+      }" width="2.6" height="16" fill="${SYMBOL}" transform="rotate(-40 ${c} ${c})"/>`,
+    );
+  } else {
+    parts.push(`<circle cx="${c}" cy="${c}" r="1.5" fill="${SYMBOL}"/>`);
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22">${parts.join(
+    "",
+  )}</svg>`;
+}
+
+function cardHtml(card) {
+  const extra = card.extra
+    ? `<span class="extra">${escapeHtml(card.extra)}</span>`
+    : "";
+  const subtitle = card.subtitle
+    ? `<div class="subtitle">${escapeHtml(card.subtitle)}</div>`
+    : "";
+  const caption = card.caption
+    ? `<div class="caption">${escapeHtml(card.caption)}</div>`
+    : "";
+  return (
+    `<div class="head">${navSymbol(card.kind)}` +
+    `<span class="title">${escapeHtml(card.title)}</span>${extra}</div>` +
+    subtitle +
+    caption
+  );
+}
+
+function renderLayers(map, layers) {
+  const overlays = {};
+  const bounds = L.latLngBounds([]);
+  for (const layer of layers) {
+    const group = L.layerGroup();
+    if (layer.geojson) {
+      const shape = L.geoJSON(layer.geojson, {
+        style: (feature) =>
+          feature.properties.style || {
+            color: layer.color,
+            weight: 1,
+            fillOpacity: 0.15,
+          },
+        onEachFeature: (feature, element) => {
+          if (feature.properties.label) {
+            element.bindTooltip(escapeHtml(feature.properties.label), {
+              sticky: true,
+            });
+          }
+        },
+      });
+      shape.addTo(group);
+      bounds.extend(shape.getBounds());
+    }
+    for (const line of layer.lines || []) {
+      L.polyline(line, {
+        color: layer.color,
+        weight: layer.weight ?? 2,
+        opacity: layer.opacity ?? 0.9,
+      }).addTo(group);
+      line.forEach((point) => bounds.extend(point));
+    }
+    for (const [lat, lon, label, card] of layer.points || []) {
+      const text =
+        label && layer.labels
+          ? `<span class="nav-text">${escapeHtml(label)}</span>`
+          : "";
+      const marker = L.marker([lat, lon], {
+        icon: L.divIcon({
+          className: "nav-marker",
+          html: navSymbol(card ? card.kind : "FIX") + text,
+          iconSize: null,
+          iconAnchor: [11, 11],
+        }),
+      });
+      if (card) {
+        marker.bindTooltip(cardHtml(card), {
+          className: "nav-card",
+          direction: "right",
+          offset: [14, 0],
+          opacity: 1,
+        });
+      }
+      marker.addTo(group);
+      bounds.extend([lat, lon]);
+    }
+    group.addTo(map);
+    const swatch = layer.lines
+      ? `<span class="line" style="border-top: 3px solid ${layer.color}"></span>`
+      : `<span style="color:${layer.color}">&#9679;</span>`;
+    overlays[`${swatch} ${layer.name}`] = group;
+  }
+  if (layers.length > 1) {
+    L.control
+      .layers(null, overlays, { collapsed: false, position: "bottomright" })
+      .addTo(map);
+  }
+  return bounds;
+}
+
 function renderTracks(map, tracks) {
   const overlays = {};
   const bounds = L.latLngBounds([]);
@@ -58,8 +234,8 @@ function renderTracks(map, tracks) {
     const layer = L.layerGroup([
       L.polyline(segments, {
         color: track.color,
-        weight: track.markers ? 1.5 : 2.5,
-        opacity: track.markers ? 0.8 : 0.9,
+        weight: track.weight ?? (track.markers ? 1.5 : 2),
+        opacity: track.opacity ?? (track.markers ? 0.8 : 0.9),
         dashArray: track.dashed ? "8 6" : null,
       }),
     ]);
@@ -96,6 +272,19 @@ async function renderLeafletMap(element) {
   const data = await response.json();
   const map = L.map(element, { preferCanvas: true });
   tileLayer().addTo(map);
+
+  if (data.layers) {
+    const bounds = renderLayers(map, data.layers);
+    if (data.view) {
+      map.setView(data.view.center, data.view.zoom);
+    } else {
+      // closer when the shape of an airport is drawn
+      const maxZoom = data.layers.some((layer) => layer.geojson) ? 13 : 9;
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom });
+    }
+    leafletMaps.set(element, { map });
+    return;
+  }
 
   if (data.tracks) {
     const bounds = renderTracks(map, data.tracks);

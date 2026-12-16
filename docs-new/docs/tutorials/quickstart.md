@@ -13,7 +13,7 @@ A single trajectory is embedded in a `Flight` structure, a collection of traject
 - be loaded from a tabular file (csv, json, parquet, etc.);
 - be decoded from raw ADS-B signals or streams.
 
-We reuse here the flight introduce in our [previous page](basic.md).
+We reuse here the flight introduced in the [previous page](index.md).
 
 ```python
 from traffic.data.samples import belevingsvlucht

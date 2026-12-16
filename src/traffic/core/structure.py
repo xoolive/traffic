@@ -33,6 +33,8 @@ if TYPE_CHECKING:
 
 
 class AirportPoint(PointMixin):
+    airport: Optional["Airport"] = None
+
     def plot(
         self,
         ax: "GeoAxes",
@@ -125,6 +127,19 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
             nwr=[dict(aeroway=True, area="airport")],
         )
 
+    @lru_cache()
+    def beacons(self) -> "Overpass":
+        """Radio navigation beacons (``airmark=beacon``) for this airport.
+
+        Returns an :class:`~cartes.osm.Overpass` of OSM beacon nodes within the
+        airport area — typically the ILS localizer/glideslope transmitters and
+        the OM/MM/IM markers. Useful for approach/landing analysis and for the
+        beacon-track bearing alignment; plots with the ``beacon`` style.
+        """
+        from cartes.osm import beacons as osm_beacons
+
+        return osm_beacons(area={"icao": self.icao})
+
     # Because of the lru_cache mechanism, pickling of Aircraft structures
     # may fail, which can be critical when execution is distributed on
     # many cores (ref PR #498)
@@ -167,6 +182,7 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
         p = AirportPoint()
         p.latitude, p.longitude = self.latlon
         p.name = self.icao
+        p.airport = self
         return p
 
     @property

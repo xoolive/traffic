@@ -83,7 +83,9 @@ def save_tracks(
 
     Each track is a dict with a name, a color, markers (True to draw a circle
     per point), optionally the radius of the circles (in pixels), optionally
-    dashed, a flight (with latitude, longitude and timestamp; a Traffic with
+    dashed, optionally the weight and opacity of the line, optionally max_points
+    (the points are thinned to this budget), a flight (with
+    latitude, longitude and timestamp; a Traffic with
     a flight_id gives one line per flight), and optionally
     a gap (e.g. "10 min"): the line is cut where no point was received for
     longer. The view is an optional initial {center, zoom}.
@@ -94,12 +96,16 @@ def save_tracks(
         points: list[Any] = []
         # a Traffic gives one line per flight, under the same name
         flights = getattr(track["flight"], "flight_ids", None)
+        # thin the points to the budget of the track, if any
+        total = len(track["flight"].data)
+        step = max(1, -(-total // track.get("max_points", total or 1)))
         for flight in (
             track["flight"] if flights is not None else [track["flight"]]
         ):
             if points:
                 points.append(None)
             data = flight.data.dropna(subset=["latitude", "longitude"])
+            data = data.iloc[::step]
             previous = None
             for lon, lat, t in zip(
                 data.longitude, data.latitude, data.timestamp
@@ -121,6 +127,7 @@ def save_tracks(
                 "markers": track.get("markers", False),
                 "dashed": track.get("dashed", False),
                 **({"radius": track["radius"]} if "radius" in track else {}),
+                **{k: track[k] for k in ("weight", "opacity") if k in track},
                 "points": points,
             }
         )

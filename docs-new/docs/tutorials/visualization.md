@@ -11,6 +11,7 @@ initial stylesheet:
 ```python
 import matplotlib.pyplot as plt
 from matplotlib.dates import DateFormatter
+from traffic.data.samples import belevingsvlucht, quickstart
 ```
 
 ```python
@@ -30,6 +31,12 @@ with plt.style.context("traffic"):
     ax.xaxis.set_major_formatter(DateFormatter("%H:%M"))
 ```
 
+<!-- output -->
+
+![Output of the code above](../assets/images/visualization-2.png)
+
+<!-- /output -->
+
 The `Flight.chart()` method triggers an initial Altair representation that can
 be refined. For example, with the following subset of trajectories:
 
@@ -38,6 +45,10 @@ subset = quickstart[["TVF22LK", "EJU53MF", "TVF51HP", "TVF78YY", "VLG8030"]]
 subset = subset.query("altitude.isnull() or altitude < 20000")
 subset[0].chart()
 ```
+
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/visualization-3.json"></div>
+<!-- /output -->
 
 Even a simple visualization without a physical feature on the y-axis can be
 meaningful. The following option helps show when aircraft are airborne:
@@ -58,6 +69,10 @@ alt.layer(
 ).configure_line(strokeWidth=4)
 ```
 
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/visualization-4.json"></div>
+<!-- /output -->
+
 The y-axis is more often used for physical quantities such as altitude or
 groundspeed.
 
@@ -72,6 +87,10 @@ alt.layer(
     )
 )
 ```
+
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/visualization-5.json"></div>
+<!-- /output -->
 
 Simple plots are useful by default, and you can still refine them further. For
 advanced Altair usage, see the [Altair documentation](https://altair-viz.github.io/).
@@ -94,10 +113,14 @@ chart = (
     )
     .properties(title="altitude (in ft)")
     .configure_legend(orient="bottom")
-    .configure_title(anchor="start", font="Lato", fontSize=16)
+    .configure_title(anchor="start", fontSize=16)
 )
 chart
 ```
+
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/visualization-6.json"></div>
+<!-- /output -->
 
 ## Making maps
 
@@ -125,6 +148,12 @@ with plt.style.context("traffic"):
     ax.set_title("Landing trajectories at Paris-Orly airport")
 ```
 
+<!-- output -->
+
+![Output of the code above](../assets/images/visualization-7.png)
+
+<!-- /output -->
+
 With Altair, the entry point is usually `.geoencode()`.
 
 ```python
@@ -133,10 +162,14 @@ chart = (
     .properties(title="Landing trajectories at Paris-Orly airport")
     .configure_legend(orient="bottom")
     .configure_view(stroke=None)
-    .configure_title(anchor="start", font="Lato", fontSize=16)
+    .configure_title(anchor="start", fontSize=16)
 )
 chart
 ```
+
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/visualization-8.json"></div>
+<!-- /output -->
 
 For quick interactive representations with a few elements, the Leaflet widget
 is a good option:
@@ -145,7 +178,9 @@ is a good option:
 subset.map_leaflet(zoom=8)
 ```
 
---8<-- "quarto/docs-new/quarto/quickstart.html"
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/visualization-9.json"></div>
+<!-- /output -->
 
 ---
 

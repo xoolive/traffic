@@ -38,6 +38,10 @@ def select_landing(airport):
 Traffic.from_flights(select_landing(airports["LFPO"]))
 ```
 
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/declarative-1.json"></div>
+<!-- /output -->
+
 This code works, but the conditions are nested in loops and safeguards, which
 makes it hard to read and to modify.
 
@@ -81,7 +85,7 @@ The landing trajectory selection rewrites as:
 )
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/declarative-landing.json"></div>
+<!-- no output -->
 
 !!! note
 
@@ -114,7 +118,11 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
-![Output of the code above](../assets/images/declarative-1.png)
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-3.png)
+
+<!-- /output -->
 
 - take the last minute of the segment of trajectory which is aligned on runway 06:
 
@@ -134,7 +142,11 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
-![Output of the code above](../assets/images/declarative-2.png)
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-4.png)
+
+<!-- /output -->
 
 - select full trajectories landing on runway 06 from one minute before landing:
 
@@ -154,7 +166,11 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
-![Output of the code above](../assets/images/declarative-3.png)
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-5.png)
+
+<!-- /output -->
 
 - select trajectories with more than one runway alignment at LFPG:
 
@@ -199,7 +215,9 @@ chart = (
 chart
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/declarative-runway-change.json"></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/declarative-6.json"></div>
+<!-- /output -->
 
 ---
 

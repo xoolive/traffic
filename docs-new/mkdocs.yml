@@ -132,8 +132,8 @@ nav:
       - Sources of data:
           - Sample trajectories: user-guide/sample-trajectories.md
           - Airport information: user-guide/airports.md
-          - Aircraft information: user-guide/aircraft.md
           - Navigation data: user-guide/navigation.md
+          - Aircraft information: user-guide/aircraft.md
           - Flight plans: user-guide/flight-plans.md
           - Airspace information: user-guide/airspace.md
           - OpenSky Network: user-guide/opensky.md
@@ -192,3 +192,13 @@ nav:
           - traffic.algorithms.navigation: reference/api/traffic.algorithms.navigation.md
           - traffic.algorithms.performance: reference/api/traffic.algorithms.performance.md
           - traffic.algorithms.prediction: reference/api/traffic.algorithms.prediction.md
+      - Data:
+          - traffic.data.basic.airports: reference/api/traffic.data.basic.airports.md
+          - traffic.data.basic.navaid: reference/api/traffic.data.basic.navaid.md
+          - traffic.data.basic.fixes: reference/api/traffic.data.basic.fixes.md
+          - traffic.data.basic.airways: reference/api/traffic.data.basic.airways.md
+          - traffic.data.basic.airspaces: reference/api/traffic.data.basic.airspaces.md
+          - traffic.data.basic.runways: reference/api/traffic.data.basic.runways.md
+          - traffic.data.basic.aircraft: reference/api/traffic.data.basic.aircraft.md
+          - traffic.data.resolver: reference/api/traffic.data.resolver.md
+          - traffic.data.datasets: reference/api/traffic.data.datasets.md

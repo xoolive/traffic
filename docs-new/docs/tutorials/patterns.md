@@ -8,10 +8,20 @@ It is usually best to start by plotting the data as-is before adding
 classification logic.
 
 ```python
+import matplotlib.pyplot as plt
+from cartes.crs import Lambert93
+from traffic.data.samples import quickstart
+
 with plt.style.context("traffic"):
     fig, ax = plt.subplots(subplot_kw=dict(projection=Lambert93()))
     quickstart.plot(ax, alpha=0.7)
 ```
+
+<!-- output -->
+
+![Output of the code above](../assets/images/patterns-1.png)
+
+<!-- /output -->
 
 We see here several flows converging mostly in the two major airports in Paris
 (i.e., Orly `LFPO` and Charles-de-Gaulle `LFPG`). However, more airports are
@@ -42,6 +52,12 @@ with plt.style.context("traffic"):
             flight.plot(ax, color="#54a24b", alpha=0.5)
 ```
 
+<!-- output -->
+
+![Output of the code above](../assets/images/patterns-2.png)
+
+<!-- /output -->
+
 This approach is not perfect (there are quite some green trajectories) but gives
 a good first idea of how traffic organizes itself. Let's try to focus on the
 traffic to and from one airport, e.g. `LFPO`, in order to refine the
@@ -69,6 +85,12 @@ with plt.style.context("traffic"):
             if flight.first("5 min").intersects(airports["LFPO"]):
                 flight.plot(ax, color="#f58518", alpha=0.5)
 ```
+
+<!-- output -->
+
+![Output of the code above](../assets/images/patterns-3.png)
+
+<!-- /output -->
 
 What is now becoming confusing is that there seems to have been a change in
 runway configuration during the time interval covered by the dataset. It would
@@ -111,6 +133,30 @@ stats = pd.DataFrame.from_records(information)
 stats
 ```
 
+<!-- output -->
+
+```text
+ 100% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 238/238  [ 0:00:25 < 0:00:00 , 9 it/s ]
+```
+
+<div class="dataframe" markdown>
+
+| callsign  | icao24   | airport | stop                        | ILS   |
+| --------- | -------- | ------- | --------------------------- | ----- |
+| `MSR799`  | `0101de` | `LFPG`  | `2021-10-07 12:34:22+00:00` | `26L` |
+| `TAR722`  | `02a195` | `LFPO`  | `2021-10-07 14:25:04+00:00` | `06`  |
+| `QTR9UU`  | `06a2b1` | `LFPG`  | `2021-10-07 12:42:49+00:00` | `26L` |
+| `DAH1000` | `0a0047` | `LFPG`  | `2021-10-07 12:27:55+00:00` | `26L` |
+| `AEA1297` | `344487` | `LFPO`  | `2021-10-07 14:33:14+00:00` | `06`  |
+| `VLG9497` | `344695` | `LFPO`  | `2021-10-07 12:48:07+00:00` | `25`  |
+| `VLG8018` | `345043` | `LFPO`  | `2021-10-07 13:45:39+00:00` | `06`  |
+| `VLG1986` | `345313` | `LFPO`  | `2021-10-07 14:58:16+00:00` | `06`  |
+| `VLG8030` | `345359` | `LFPO`  | `2021-10-07 12:53:02+00:00` | `25`  |
+| `VLG76Y`  | `346091` | `LFPO`  | `2021-10-07 13:37:08+00:00` | `06`  |
+
+</div>
+<!-- /output -->
+
 It appears that there was a coordinated runway configuration change around
 13:20Z in Paris airports. This suggests plotting how traffic organizes in both
 configurations.
@@ -127,6 +173,12 @@ with plt.style.context("traffic"):
             index = int(segment.start <= pd.Timestamp("2021-10-07 13:20Z"))
             flight.plot(ax[index], color="#f58518", alpha=0.5)
 ```
+
+<!-- output -->
+
+![Output of the code above](../assets/images/patterns-5.png)
+
+<!-- /output -->
 
 So it is now time to do a preliminary visualization with a basic background,
 including administrative boundaries of Greater Paris Area and the Seine river as
@@ -193,6 +245,12 @@ with plt.style.context("traffic"):
         ha="left",
     )
 ```
+
+<!-- output -->
+
+![Output of the code above](../assets/images/patterns-6.png)
+
+<!-- /output -->
 
 ---
 

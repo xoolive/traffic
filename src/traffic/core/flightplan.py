@@ -156,7 +156,12 @@ class DirectPoint(Point):
     pass
 
 
-class SID(Airway):
+class _Procedure(Airway):
+    """A SID or a STAR, named after the procedure and the airport in the
+    AIRAC data from EUROCONTROL (e.g. FISTO5BLFBO)."""
+
+    kind = "procedure"
+
     @classmethod
     def valid(cls, elt: str) -> bool:
         return bool(re.match(cls.pattern, elt))
@@ -166,52 +171,35 @@ class SID(Airway):
     ) -> Optional[Route]:
         from traffic.data import airways, nm_airways
 
-        if not isinstance(self.elt[0], str):
+        name = self.elt[0]
+        if not isinstance(name, str):
             return None
-
-        if airport is not None:
-            return airways.get(self.elt[0] + airport)
 
         if nm_airways.available:
             possible = set(
-                nm_airways.data.query(
-                    f'route.str.startswith("{self.elt[0]}")'
-                ).route
+                nm_airways.data.query(f'route.str.startswith("{name}")').route
             )
+            if airport is not None:
+                possible = {p for p in possible if p.endswith(airport)}
             if len(possible) == 1:
                 return nm_airways[possible.pop()]
-
-        warnings.warn(f"Could not find any corresponding SID for {self.elt[0]}")
-        return None
-
-
-class STAR(Airway):
-    @classmethod
-    def valid(cls, elt: str) -> bool:
-        return bool(re.match(cls.pattern, elt))
-
-    def get(  # type: ignore
-        self, airport: Optional[str] = None
-    ) -> Optional[Route]:
-        from traffic.data import airways, nm_airways
-
-        if not isinstance(self.elt[0], str):
-            return None
 
         if airport is not None:
-            return airways.get(self.elt[0] + airport)
+            try:
+                return airways.get(name + airport)
+            except AttributeError:
+                pass
 
-        if nm_airways.available:
-            possible = set(
-                nm_airways.data.query(
-                    f'route.str.startswith("{self.elt[0]}")'
-                ).route
-            )
-            if len(possible) == 1:
-                return nm_airways[possible.pop()]
-
-        warnings.warn(f"Could not find any corresponding SID for {self.elt[0]}")
+        warnings.warn(f"Could not find any {self.kind} for {name}")
         return None
+
+
+class SID(_Procedure):
+    kind = "SID"
+
+
+class STAR(_Procedure):
+    kind = "STAR"
 
 
 class ChangeOfFlightRule(_ElementaryBlock):

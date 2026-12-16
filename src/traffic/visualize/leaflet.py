@@ -1,3 +1,4 @@
+import logging
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -10,10 +11,21 @@ from typing import (
     Union,
 )
 
-from ipyleaflet import GeoData, Map, Marker, MarkerCluster, Polygon, Polyline
+from ipyleaflet import (
+    GeoData,
+    Icon,
+    LayerGroup,
+    Map,
+    Marker,
+    MarkerCluster,
+    Polygon,
+    Polyline,
+)
 from ipywidgets import HTML
 
 from shapely.geometry import LineString
+
+_log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from ..core import Flight
@@ -187,18 +199,34 @@ def traffic_map_leaflet(
 def point_leaflet(self: Any, **kwargs: Any) -> Marker:
     """Returns a Leaflet layer to be directly added to a Map.
 
-    The elements passed as kwargs as passed as is to the Marker constructor.
+    Navaids and airports are drawn with their chart symbol, and their
+    information card pops up on click. The elements passed as kwargs as
+    passed as is to the Marker constructor.
     """
+    from ..core.structure import Airport, AirportPoint, Navaid
+    from .symbols import airport_card, navaid_card, navaid_kind, symbol_url
 
-    default = dict()
+    default: dict[str, Any] = dict()
     if hasattr(self, "name"):
         default["title"] = str(self.name)
+
+    card, kind = None, None
+    if isinstance(self, AirportPoint) and isinstance(
+        getattr(self, "airport", None), Airport
+    ):
+        card, kind = airport_card(self.airport), "airport"
+    elif isinstance(self, Navaid):
+        card, kind = navaid_card(self), navaid_kind(self)
+    if kind is not None:
+        default["icon"] = Icon(
+            icon_url=symbol_url(kind), icon_size=[22, 22], icon_anchor=[11, 11]
+        )
 
     kwargs = {**default, **kwargs}
     marker = Marker(location=(self.latitude, self.longitude), **kwargs)
 
     label = HTML()
-    label.value = kwargs.get("title", "")
+    label.value = card if card is not None else kwargs.get("title", "")
     marker.popup = label
 
     return marker
@@ -287,11 +315,73 @@ def airspace_map_leaflet(
     return m
 
 
-def airport_leaflet(self: Any, **kwargs: Any) -> GeoData:
-    return GeoData(
-        geo_dataframe=self._openstreetmap().query('aeroway == "runway"').data,
-        style={**{"color": "#79706e", "weight": 6}, **kwargs},
-    )
+# OpenStreetMap elements of an airport, drawn in this order
+AIRPORT_STYLE: Dict[str, Dict[str, Any]] = {
+    "aerodrome": {"color": "#bab0ac", "weight": 1, "fillOpacity": 0.1},
+    "apron": {"color": "#79706e", "weight": 0, "fillOpacity": 0.25},
+    "taxiway": {"color": "#9d9d9d", "weight": 2},
+    "runway": {"color": "#4d4d4d", "weight": 6},
+    "terminal": {"color": "#4d4d4d", "weight": 1, "fillOpacity": 0.8},
+    "parking_position": {"color": "#f58518", "weight": 2},
+}
+
+# Elements drawn when not requested otherwise
+AIRPORT_DEFAULT = ("aerodrome", "runway", "terminal")
+
+
+def airport_leaflet(
+    self: Any, **kwargs: Union[bool, Dict[str, Any]]
+) -> LayerGroup:
+    """Returns the airport, with its chart symbol and information card, and
+    elements from OpenStreetMap.
+
+    The aerodrome, the runways and the terminals are drawn by default. Other
+    elements (``apron``, ``taxiway``, ``parking_position``, or any value of
+    the ``aeroway`` tag) are drawn on demand, with a style dictionary as
+    in Leaflet (``color``, ``weight``, ``opacity``, ``fillOpacity``, etc.),
+    or ``True`` for the default style. ``False`` hides an element.
+
+    >>> airports["LFBO"].leaflet(  # doctest: +SKIP
+    ...     taxiway=dict(color="#9d9d9d"),
+    ...     parking_position=dict(color="#f58518"),
+    ... )
+    """
+    group = LayerGroup()
+    styles = {aeroway: True for aeroway in AIRPORT_DEFAULT}
+    styles.update(kwargs)
+    try:
+        data = self._openstreetmap().data
+    except Exception:  # no data from OpenStreetMap
+        _log.warning(f"No OpenStreetMap data available for {self.icao}")
+        data = None
+
+    if data is not None:
+        order = list(AIRPORT_STYLE) + [
+            a for a in styles if a not in AIRPORT_STYLE
+        ]
+        for aeroway in order:
+            style = styles.get(aeroway, False)
+            if style is False:
+                continue
+            subset = data.query(f"aeroway == '{aeroway}'")
+            if subset.shape[0] == 0:
+                continue
+            style = {
+                **AIRPORT_STYLE.get(aeroway, {"weight": 1}),
+                **(style if isinstance(style, dict) else {}),
+            }
+            columns = [c for c in ("geometry", "ref", "name") if c in subset]
+            group.add(
+                GeoData(
+                    geo_dataframe=subset[columns],
+                    style=style,
+                    hover_style={"weight": style.get("weight", 1) + 2},
+                    name=aeroway,
+                )
+            )
+
+    group.add(self.point.leaflet())
+    return group
 
 
 def airport_map_leaflet(self: Any, **kwargs: Any) -> Map:
@@ -328,7 +418,7 @@ def map_add(
         FlightPlan,
         StateVectors,
     )
-    from ..core.mixins import PointLike
+    from ..core.mixins import PointLike, PointMixin
     from ..core.structure import Airport, Route
 
     if any(
@@ -339,6 +429,7 @@ def map_add(
             Flight,
             FlightPlan,
             PointLike,
+            PointMixin,
             StateVectors,
         )
     ):
