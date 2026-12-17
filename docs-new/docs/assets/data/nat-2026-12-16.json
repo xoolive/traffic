@@ -1,0 +1,494 @@
+[
+  {
+    "system": "NAT",
+    "ident": "V",
+    "direction": "east",
+    "source": "CZQX",
+    "notam": "CZQX1217/26",
+    "tmi": "351",
+    "valid_from": "2026-12-17T01:00:00Z",
+    "valid_to": "2026-12-17T08:00:00Z",
+    "points": [
+      {
+        "name": "NEEKO"
+      },
+      {
+        "name": "54/50",
+        "latitude": 54.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "55/40",
+        "latitude": 55.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "55/30",
+        "latitude": 55.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "55/20",
+        "latitude": 55.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "RESNO"
+      },
+      {
+        "name": "NETKI"
+      }
+    ],
+    "east_levels": [340, 350, 360, 370, 380, 390, 400],
+    "west_levels": [],
+    "nar": ["N701A", "N693A"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "W",
+    "direction": "east",
+    "source": "CZQX",
+    "notam": "CZQX1217/26",
+    "tmi": "351",
+    "valid_from": "2026-12-17T01:00:00Z",
+    "valid_to": "2026-12-17T08:00:00Z",
+    "points": [
+      {
+        "name": "RIKAL"
+      },
+      {
+        "name": "53/50",
+        "latitude": 53.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "54/40",
+        "latitude": 54.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "54/30",
+        "latitude": 54.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "54/20",
+        "latitude": 54.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "DOGAL"
+      },
+      {
+        "name": "BEXET"
+      }
+    ],
+    "east_levels": [340, 350, 360, 370, 380, 390, 400],
+    "west_levels": [],
+    "nar": ["N649B", "N635A"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "X",
+    "direction": "east",
+    "source": "CZQX",
+    "notam": "CZQX1217/26",
+    "tmi": "351",
+    "valid_from": "2026-12-17T01:00:00Z",
+    "valid_to": "2026-12-17T08:00:00Z",
+    "points": [
+      {
+        "name": "SAXAN"
+      },
+      {
+        "name": "5230/50",
+        "latitude": 52.5,
+        "longitude": -50.0
+      },
+      {
+        "name": "5330/40",
+        "latitude": 53.5,
+        "longitude": -40.0
+      },
+      {
+        "name": "5330/30",
+        "latitude": 53.5,
+        "longitude": -30.0
+      },
+      {
+        "name": "5330/20",
+        "latitude": 53.5,
+        "longitude": -20.0
+      },
+      {
+        "name": "NEBIN"
+      },
+      {
+        "name": "OLGON"
+      }
+    ],
+    "east_levels": [340, 350, 360, 370, 380, 390, 400],
+    "west_levels": [],
+    "nar": ["N619B", "N605A"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "Y",
+    "direction": "east",
+    "source": "CZQX",
+    "notam": "CZQX1217/26",
+    "tmi": "351",
+    "valid_from": "2026-12-17T01:00:00Z",
+    "valid_to": "2026-12-17T08:00:00Z",
+    "points": [
+      {
+        "name": "TUDEP"
+      },
+      {
+        "name": "52/50",
+        "latitude": 52.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "53/40",
+        "latitude": 53.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "53/30",
+        "latitude": 53.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "53/20",
+        "latitude": 53.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "MALOT"
+      },
+      {
+        "name": "GISTI"
+      }
+    ],
+    "east_levels": [340, 350, 360, 370, 380, 390, 400],
+    "west_levels": [],
+    "nar": ["N581A", "N565B"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "Z",
+    "direction": "east",
+    "source": "CZQX",
+    "notam": "CZQX1217/26",
+    "tmi": "351",
+    "valid_from": "2026-12-17T01:00:00Z",
+    "valid_to": "2026-12-17T08:00:00Z",
+    "points": [
+      {
+        "name": "ALLRY"
+      },
+      {
+        "name": "51/50",
+        "latitude": 51.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "52/40",
+        "latitude": 52.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "52/30",
+        "latitude": 52.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "52/20",
+        "latitude": 52.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "LIMRI"
+      },
+      {
+        "name": "XETBO"
+      }
+    ],
+    "east_levels": [340, 350, 360, 370, 380, 390, 400],
+    "west_levels": [],
+    "nar": ["N519A", "N501B"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "A",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "BALIX"
+      },
+      {
+        "name": "61/20",
+        "latitude": 61.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "63/30",
+        "latitude": 63.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "64/40",
+        "latitude": 64.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "63/50",
+        "latitude": 63.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "MAXAR"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 400],
+    "nar": [],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "B",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "ERAKA"
+      },
+      {
+        "name": "60/20",
+        "latitude": 60.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "62/30",
+        "latitude": 62.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "63/40",
+        "latitude": 63.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "62/50",
+        "latitude": 62.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "PIDSO"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 400],
+    "nar": [],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "C",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "GOMUP"
+      },
+      {
+        "name": "59/20",
+        "latitude": 59.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "61/30",
+        "latitude": 61.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "62/40",
+        "latitude": 62.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "61/50",
+        "latitude": 61.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "SAVRY"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 380, 390, 400],
+    "nar": ["N918B", "N916B"],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "D",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "DINIM"
+      },
+      {
+        "name": "50/20",
+        "latitude": 50.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "47/30",
+        "latitude": 47.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "44/40",
+        "latitude": 44.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "42/50",
+        "latitude": 42.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "42/60",
+        "latitude": 42.0,
+        "longitude": -60.0
+      },
+      {
+        "name": "DOVEY"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 390, 400],
+    "nar": [],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "E",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "SOMAX"
+      },
+      {
+        "name": "49/20",
+        "latitude": 49.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "46/30",
+        "latitude": 46.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "43/40",
+        "latitude": 43.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "41/50",
+        "latitude": 41.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "41/60",
+        "latitude": 41.0,
+        "longitude": -60.0
+      },
+      {
+        "name": "JOBOC"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 390, 400],
+    "nar": [],
+    "eur": []
+  },
+  {
+    "system": "NAT",
+    "ident": "F",
+    "direction": "west",
+    "source": "EGGX",
+    "notam": "EGGX1216/26",
+    "tmi": "350",
+    "valid_from": "2026-12-16T11:30:00Z",
+    "valid_to": "2026-12-16T19:00:00Z",
+    "points": [
+      {
+        "name": "BEDRA"
+      },
+      {
+        "name": "48/20",
+        "latitude": 48.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "45/30",
+        "latitude": 45.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "42/40",
+        "latitude": 42.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "40/50",
+        "latitude": 40.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "40/60",
+        "latitude": 40.0,
+        "longitude": -60.0
+      },
+      {
+        "name": "SLATN"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [350, 360, 370, 390, 400],
+    "nar": [],
+    "eur": []
+  }
+]
