@@ -36,7 +36,6 @@ from .providers import (
     NasrAirwaysProvider,
     NasrNavpointsProvider,
     NasrPolicy,
-    OSMBeaconsProvider,
     OurAirportsProvider,
 )
 from .route import ResolvedRoute
@@ -64,7 +63,6 @@ __all__ = [
     "NasrAirwaysProvider",
     "NasrNavpointsProvider",
     "NasrPolicy",
-    "OSMBeaconsProvider",
     "OurAirportsProvider",
     "ResolutionResult",
     "ResolvedRoute",

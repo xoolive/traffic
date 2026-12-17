@@ -45,7 +45,6 @@ from .providers import (
     NasrAirwaysProvider,
     NasrNavpointsProvider,
     NasrPolicy,
-    OSMBeaconsProvider,
     OurAirportsProvider,
 )
 from .route import ResolvedRoute, complete
@@ -140,13 +139,11 @@ class Resolver:
             OurAirportsProvider(),
             BasicNavaidsProvider(),
             BasicAirwaysProvider(),
-            OSMBeaconsProvider(),
         ]
         self._sources: list[ResolverSource] = [
             ResolverSource(family="other", label="flightradar24"),
             ResolverSource(family="other", label="ourairports"),
             ResolverSource(family="other", label="xplane"),
-            ResolverSource(family="other", label="openstreetmap"),
         ]
         self._field15_provider: None | AIXMField15Provider = None
         # AIXM data sets for routes, merged, by family (one each)

@@ -22,7 +22,6 @@ from .faa import (
     NasrPolicy,
 )
 from .flightradar24 import Fr24AirportsProvider
-from .openstreetmap import OSMBeaconsProvider
 from .ourairports import DownloadedAirportsProvider, OurAirportsProvider
 
 __all__ = [
@@ -48,6 +47,5 @@ __all__ = [
     "NasrAirwaysProvider",
     "NasrNavpointsProvider",
     "NasrPolicy",
-    "OSMBeaconsProvider",
     "OurAirportsProvider",
 ]
