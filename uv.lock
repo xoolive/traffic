@@ -495,7 +495,7 @@ wheels = [
 
 [[package]]
 name = "cartes"
-version = "0.8.7"
+version = "0.8.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "altair" },
@@ -521,9 +521,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/47/e7/c2fb754fa448d9a22aefce7e4e0d1adeb90277ad22fb33ff0cfefa8e167c/cartes-0.8.7.tar.gz", hash = "sha256:f25450498ab55d052230367b8d55b2c8b7ae05c134e72d0a65d1be914c402575", size = 8667216, upload-time = "2026-12-16T14:08:46.372Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/0f/3ec9a7e493c81f8a301a4ee7b7867be6ae7980d2585db64f38b0e227edb4/cartes-0.8.9.tar.gz", hash = "sha256:13813d87bafaa784b9bed5cef09711bf9af5f673fc052db8ae10ef8eb2e1f032", size = 8667601, upload-time = "2026-12-17T21:07:39.67Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/2a/1418bc8570c08cec905d827c526bae399ad04f2259fb7747004568e1f59c/cartes-0.8.7-py3-none-any.whl", hash = "sha256:b8b91827221c579606539103a3c04e8a1f582857efd3df274474db877b032280", size = 45705, upload-time = "2026-12-16T14:08:44.646Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/6c/f4683fdfe1e258c8734facf9ffeb06598b898c1ca220ad2686fcf58a530b/cartes-0.8.9-py3-none-any.whl", hash = "sha256:ecd094be691f8941f412e0be8fd12bc263b9e25c67a5901888ad1fe880c99921", size = 46021, upload-time = "2026-12-17T21:07:38.527Z" },
 ]
 
 [[package]]
@@ -4384,7 +4384,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "altair", marker = "extra == 'altair'", specifier = ">=5.4.1" },
-    { name = "cartes", specifier = ">=0.8.7" },
+    { name = "cartes", specifier = ">=0.8.9" },
     { name = "httpx", specifier = ">=0.27.2" },
     { name = "impunity", specifier = ">=1.0.4" },
     { name = "ipyleaflet", marker = "extra == 'leaflet'", specifier = ">=0.19.2" },

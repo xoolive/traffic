@@ -26,7 +26,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "cartes>=0.8.7",
+  "cartes>=0.8.9",
   "httpx>=0.27.2",
   "impunity>=1.0.4",
   "metar>=1.11.0",
