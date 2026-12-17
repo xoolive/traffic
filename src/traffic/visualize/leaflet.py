@@ -343,11 +343,17 @@ def airport_leaflet(
     in Leaflet (``color``, ``weight``, ``opacity``, ``fillOpacity``, etc.),
     or ``True`` for the default style. ``False`` hides an element.
 
+    A click on an element opens its card: the designator of a taxiway, an
+    apron, a parking position, a terminal or a runway is drawn on its sign;
+    the aerodrome opens the card of the airport, as its symbol does.
+
     >>> airports["LFBO"].leaflet(  # doctest: +SKIP
     ...     taxiway=dict(color="#9d9d9d"),
     ...     parking_position=dict(color="#f58518"),
     ... )
     """
+    from .symbols import aeroway_info, airport_card, card_html
+
     group = LayerGroup()
     styles = {aeroway: True for aeroway in AIRPORT_DEFAULT}
     styles.update(kwargs)
@@ -373,17 +379,45 @@ def airport_leaflet(
                 **(style if isinstance(style, dict) else {}),
             }
             columns = [c for c in ("geometry", "ref", "name") if c in subset]
-            group.add(
-                GeoData(
-                    geo_dataframe=subset[columns],
-                    style=style,
-                    hover_style={"weight": style.get("weight", 1) + 2},
-                    name=aeroway,
-                )
+            subset = subset[columns].assign(
+                card=[
+                    airport_card(self)
+                    if aeroway == "aerodrome"
+                    else card_html(
+                        **aeroway_info(
+                            aeroway,
+                            getattr(row, "ref", ""),
+                            getattr(row, "name", ""),
+                        )
+                    )
+                    for row in subset.itertuples(name="row")
+                ]
             )
+            layer = GeoData(
+                geo_dataframe=subset,
+                style=style,
+                hover_style={"weight": style.get("weight", 1) + 2},
+                name=aeroway,
+            )
+            layer.popup = popup_on_click(layer)
+            group.add(layer)
 
     group.add(self.point.leaflet())
     return group
+
+
+def popup_on_click(layer: GeoData) -> HTML:
+    """The popup of a layer of shapes: the card of the shape under the mouse,
+    which shows on click."""
+    popup = HTML()
+
+    def update(properties: dict[str, Any], **kwargs: Any) -> None:
+        popup.value = properties.get("card", "")
+
+    # updated on hover as well, so the card is ready when the popup opens
+    layer.on_hover(update)
+    layer.on_click(update)
+    return popup
 
 
 def airport_map_leaflet(self: Any, **kwargs: Any) -> Map:

@@ -250,6 +250,9 @@ def map_layers(
                 if not feature.get("geometry"):
                     continue
                 properties = feature.get("properties", {})
+                # the card of the element (e.g. a taxiway on its sign), or a
+                # label: its designator or its name
+                card = parse_card(properties.get("card") or "")
                 label = properties.get("ref") or properties.get("name")
                 if label and layer.name:
                     label = f"{layer.name.replace('_', ' ')} {label}"
@@ -261,7 +264,8 @@ def map_layers(
                         ),
                         "properties": {
                             "style": {**layer.style},
-                            **({"label": label} if label else {}),
+                            **({"card": card} if card else {}),
+                            **({"label": label} if label and not card else {}),
                         },
                     }
                 )

@@ -145,6 +145,11 @@
   height: 22px;
 }
 
+.nav-card svg.sign {
+  width: auto;
+  height: 26px;
+}
+
 .nav-marker .nav-text {
   color: #2a6fb0;
   font-family: var(--md-code-font-family, monospace);

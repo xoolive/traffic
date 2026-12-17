@@ -11,7 +11,8 @@
 // lines are lists of [latitude, longitude], points are [latitude, longitude,
 // label, card] (and tooltips, a label or a card per line), where the card ({kind, title, extra, subtitle, caption})
 // shows on hover;
-// labels are permanent when `labels` is true.
+// labels are permanent when `labels` is true. A shape of the geojson shows
+// its card on hover (e.g. a taxiway with its sign), or its label.
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -137,6 +138,50 @@ function navSymbol(kind, size = 22) {
   )}</svg>`;
 }
 
+// Airport signs, as in traffic.visualize.symbols: yellow on black for
+// taxiways and aprons, black on yellow for parking positions, white on blue
+// for terminals and on red for runways
+const YELLOW = "#FFDA00";
+const SIGNS = {
+  taxiway: ["#111111", YELLOW, YELLOW],
+  apron: ["#111111", YELLOW, YELLOW],
+  parking_position: ["#141414", null, "#111111"],
+  terminal: ["#12275D", null, "#FFFFFF"],
+  runway: ["#C8102E", null, "#FFFFFF"],
+};
+
+function signSvg(kind, text, height = 26) {
+  const [background, border, color] = SIGNS[kind];
+  const width = 60 + 34 * text.length;
+  const parts = [
+    `<rect x="4" y="4" width="${
+      width - 8
+    }" height="80" rx="2" fill="${background}"/>`,
+  ];
+  if (kind === "parking_position") {
+    parts.push(
+      `<rect x="8" y="8" width="${width - 16}" height="72" fill="${YELLOW}"/>`,
+    );
+  }
+  if (border) {
+    parts.push(
+      `<rect x="10" y="10" width="${
+        width - 20
+      }" height="68" fill="none" stroke="${border}" stroke-width="4"/>`,
+    );
+  }
+  parts.push(
+    `<text x="${
+      width / 2
+    }" y="62" font-size="50" font-weight="bold" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="${color}">${escapeHtml(
+      text,
+    )}</text>`,
+  );
+  return `<svg class="sign" width="${Math.round(
+    (width * height) / 88,
+  )}" height="${height}" viewBox="0 0 ${width} 88">${parts.join("")}</svg>`;
+}
+
 function cardHtml(card) {
   const extra = card.extra
     ? `<span class="extra">${escapeHtml(card.extra)}</span>`
@@ -147,12 +192,18 @@ function cardHtml(card) {
   const caption = card.caption
     ? `<div class="caption">${escapeHtml(card.caption)}</div>`
     : "";
-  return (
-    `<div class="head">${navSymbol(card.kind)}` +
-    `<span class="title">${escapeHtml(card.title)}</span>${extra}</div>` +
-    subtitle +
-    caption
-  );
+  let head;
+  if (card.kind in SIGNS) {
+    // an element of an airport: its designator on its sign
+    head = card.title
+      ? `<div class="head">${signSvg(card.kind, card.title)}${extra}</div>`
+      : "";
+  } else {
+    head =
+      `<div class="head">${navSymbol(card.kind)}` +
+      `<span class="title">${escapeHtml(card.title)}</span>${extra}</div>`;
+  }
+  return head + subtitle + caption;
 }
 
 function renderLayers(map, layers) {
@@ -169,7 +220,16 @@ function renderLayers(map, layers) {
             fillOpacity: 0.15,
           },
         onEachFeature: (feature, element) => {
-          if (feature.properties.label) {
+          if (feature.properties.card) {
+            // an element of an airport, or the aerodrome (as its symbol)
+            element.bindTooltip(cardHtml(feature.properties.card), {
+              className: "nav-card",
+              sticky: true,
+              direction: "right",
+              offset: [14, 0],
+              opacity: 1,
+            });
+          } else if (feature.properties.label) {
             element.bindTooltip(escapeHtml(feature.properties.label), {
               sticky: true,
             });

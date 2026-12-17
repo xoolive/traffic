@@ -26,3 +26,24 @@ def test_navaid_map_leaflet() -> None:
     m = navaid.map_leaflet()
     assert type(m).__name__ == "Map"
     assert tuple(m.center) == pytest.approx(navaid.latlon)
+
+
+def test_aeroway_cards() -> None:
+    from traffic.visualize.symbols import aeroway_info, card_html
+
+    info = aeroway_info("parking_position", "E18", None)
+    assert info == dict(
+        kind="parking_position",
+        title="E18",
+        subtitle="",
+        caption="parking position",
+    )
+    card = card_html(**info)
+    assert 'data-kind="parking_position"' in card
+    assert 'class="title"' in card and ">E18</text>" in card
+    assert "#FFDA00" in card  # black on yellow
+
+    card = card_html(**aeroway_info("terminal", "B", "Hall B"))
+    assert "#12275D" in card and "Hall B" in card
+    # no designator: no sign, only the kind
+    assert "<svg" not in card_html(**aeroway_info("taxiway", None, None))

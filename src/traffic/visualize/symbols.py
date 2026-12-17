@@ -102,6 +102,63 @@ def navaid_kind(navaid: Any) -> str:
     return str(navaid.type).upper()
 
 
+# Airport signs, as painted on the ground or on boards: the background, the
+# border (inside the frame) and the text colours
+SIGNS = {
+    "taxiway": ("#111111", "#FFDA00", "#FFDA00"),
+    "apron": ("#111111", "#FFDA00", "#FFDA00"),
+    "parking_position": ("#141414", None, "#111111"),
+    "terminal": ("#12275D", None, "#FFFFFF"),
+    "runway": ("#C8102E", None, "#FFFFFF"),
+}
+YELLOW = "#FFDA00"
+
+
+def sign_svg(kind: str, text: str, height: int = 26) -> str:
+    """The sign of an element of an airport, with its designator, as SVG:
+    yellow on black for taxiways and aprons, black on yellow for parking
+    positions, white on blue for terminals and on red for runways."""
+    background, border, color = SIGNS[kind]
+    width = 60 + 34 * len(text)
+    parts = [
+        f'<rect x="4" y="4" width="{width - 8}" height="80" rx="2" '
+        f'fill="{background}"/>'
+    ]
+    if kind == "parking_position":
+        parts.append(
+            f'<rect x="8" y="8" width="{width - 16}" height="72" '
+            f'fill="{YELLOW}"/>'
+        )
+    if border is not None:
+        parts.append(
+            f'<rect x="10" y="10" width="{width - 20}" height="68" '
+            f'fill="none" stroke="{border}" stroke-width="4"/>'
+        )
+    parts.append(
+        f'<text class="title" x="{width / 2:g}" y="62" font-size="50" '
+        'font-weight="bold" font-family="Arial, Helvetica, sans-serif" '
+        f'text-anchor="middle" fill="{color}">{escape(text)}</text>'
+    )
+    return (
+        f'<svg class="sign" xmlns="http://www.w3.org/2000/svg" '
+        f'width="{width * height / 88:.0f}" height="{height}" '
+        f'viewBox="0 0 {width} 88">' + "".join(parts) + "</svg>"
+    )
+
+
+def aeroway_info(aeroway: str, ref: Any, name: Any) -> dict[str, str]:
+    """The content of the card of an element of an airport (from
+    OpenStreetMap): its designator on a sign, its name, its kind."""
+    ref = ref.strip() if isinstance(ref, str) else ""
+    name = name.strip() if isinstance(name, str) else ""
+    return dict(
+        kind=aeroway,
+        title=ref or name,
+        subtitle=name if ref and name != ref else "",
+        caption=aeroway.replace("_", " "),
+    )
+
+
 def card_html(
     kind: str,
     title: str,
@@ -110,20 +167,29 @@ def card_html(
     caption: str = "",
 ) -> str:
     """An information card: the symbol, a title and an extra information
-    (e.g. a frequency), a subtitle (e.g. a name), and a caption."""
+    (e.g. a frequency), a subtitle (e.g. a name), and a caption. The title of
+    an element of an airport (e.g. a taxiway) is drawn on its sign."""
     mono = "font-family: ui-monospace, monospace; font-size: 1.15em"
-    lines = [
-        '<div class="head" style="display: flex; align-items: center; '
-        f'gap: 6px">{symbol_svg(kind)}'
-        f'<b class="title" style="{mono}">{escape(title)}</b>'
-        + (
-            f'<span class="extra" style="{mono}; opacity: 0.6">'
-            f"{escape(extra)}</span>"
-            if extra
-            else ""
+    if kind in SIGNS:
+        head = sign_svg(kind, title) if title else ""
+    else:
+        head = (
+            f"{symbol_svg(kind)}"
+            f'<b class="title" style="{mono}">{escape(title)}</b>'
         )
-        + "</div>"
-    ]
+    lines = []
+    if head:
+        lines.append(
+            '<div class="head" style="display: flex; align-items: center; '
+            f'gap: 6px">{head}'
+            + (
+                f'<span class="extra" style="{mono}; opacity: 0.6">'
+                f"{escape(extra)}</span>"
+                if extra
+                else ""
+            )
+            + "</div>"
+        )
     if subtitle:
         lines.append(
             f'<div class="subtitle" style="font-weight: 600">'
