@@ -73,6 +73,11 @@ def symbol_svg(kind: str, size: int = 22) -> str:
             f'<rect x="{c - 1.3}" y="{c - 8}" width="2.6" height="16" '
             f'fill="{SYMBOL}" transform="rotate(-40 {c} {c})"/>'
         )
+    elif kind == "route":  # a segment of a route (airway, procedure)
+        parts.append(
+            f'<line x1="3" y1="{c}" x2="19" y2="{c}" {stroke} '
+            'stroke-width="2.5" stroke-linecap="round"/>'
+        )
     else:
         parts.append(f'<circle cx="{c}" cy="{c}" r="1.5" fill="{SYMBOL}"/>')
     return (

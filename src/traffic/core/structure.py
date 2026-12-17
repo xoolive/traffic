@@ -384,6 +384,12 @@ class Route(HBoxMixin, ShapelyMixin):
             "Install ipyleaflet or traffic with the leaflet extension"
         )
 
+    def map_leaflet(self, **kwargs: Any) -> "Map":
+        """A Leaflet map with this element (ipyleaflet)."""
+        raise ImportError(
+            "Install ipyleaflet or traffic with the leaflet extension"
+        )
+
     def _info_html(self) -> str:
         title = f"<h4><b>Route {self.name}</b></h4>"
         # title += f"flies through {', '.join(self.navaids)}.<br/>"
@@ -435,11 +441,13 @@ def patch_leaflet() -> None:
         airport_leaflet,
         airport_map_leaflet,
         route_leaflet,
+        route_map_leaflet,
     )
 
     Airport.leaflet = airport_leaflet  # type: ignore
     Airport.map_leaflet = airport_map_leaflet  # type: ignore
     Route.leaflet = route_leaflet  # type: ignore
+    Route.map_leaflet = route_map_leaflet  # type: ignore
 
 
 try:

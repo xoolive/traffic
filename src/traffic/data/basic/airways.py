@@ -154,6 +154,29 @@ class Airways(GeoDBMixin):
     def __getitem__(self, key: str) -> Route:
         return self.get(key)
 
+    @staticmethod
+    def _navaids(points: list[Navaid]) -> list[Navaid]:
+        """The points of an airway, with the description and the kind of
+        the navaids (VOR, NDB, etc.) at the same position."""
+        from .. import navaids
+
+        def complete(point: Navaid) -> Navaid:
+            try:
+                navaid = navaids.get(
+                    point.name, reference=(point.latitude, point.longitude)
+                )
+            except Exception:
+                return point
+            if (
+                navaid is not None
+                and abs(navaid.latitude - point.latitude) < 0.05
+                and abs(navaid.longitude - point.longitude) < 0.05
+            ):
+                return navaid
+            return point
+
+        return [complete(point) for point in points]
+
     def global_get(self, name: str) -> Route:
         _log.warning("Use .get() function instead", DeprecationWarning)
         return self.get(name)
@@ -176,19 +199,21 @@ class Airways(GeoDBMixin):
                 raise AttributeError(f"Route {name} not found")
             return Route(
                 name.upper(),
-                [
-                    Navaid(
-                        str(row["navaid"]),
-                        "FIX",
-                        float(row["latitude"]),
-                        float(row["longitude"]),
-                        0,
-                        None,
-                        None,
-                        None,
-                    )
-                    for _, row in route.iterrows()
-                ],
+                self._navaids(
+                    [
+                        Navaid(
+                            str(row["navaid"]),
+                            "FIX",
+                            float(row["latitude"]),
+                            float(row["longitude"]),
+                            0,
+                            None,
+                            None,
+                            None,
+                        )
+                        for _, row in route.iterrows()
+                    ]
+                ),
             )
 
         from .. import resolver
@@ -213,7 +238,7 @@ class Airways(GeoDBMixin):
             )
             for point in points
         ]
-        return Route(result.selected.code, navaids)
+        return Route(result.selected.code, self._navaids(navaids))
 
     def search(self, name: str) -> "Airways":
         """

@@ -1,4 +1,5 @@
 import logging
+import math
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -7,6 +8,7 @@ from typing import (
     Iterator,
     List,
     Optional,
+    Sequence,
     Tuple,
     Union,
 )
@@ -403,6 +405,55 @@ def route_leaflet(self: Any, **kwargs: Any) -> Optional[Polyline]:
     coords = list((lat, lon) for (lon, lat, *_) in self.shape.coords)
     kwargs = {**dict(fill_opacity=0, weight=3), **kwargs}
     return Polyline(locations=coords, **kwargs)
+
+
+def fit(
+    latitudes: Sequence[float],
+    longitudes: Sequence[float],
+    width: int = 800,
+    height: int = 450,
+) -> Dict[str, Any]:
+    """The center and zoom of a map (``width`` by ``height`` pixels) showing
+    the positions: computed here, without the round trip to the browser
+    of ``Map.fit_bounds()`` (which needs the map displayed)."""
+
+    def y(lat: float) -> float:  # Web Mercator, in radians
+        lat = max(min(lat, 85.0), -85.0)
+        return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+    south, north = min(latitudes), max(latitudes)
+    west, east = min(longitudes), max(longitudes)
+    center = (
+        math.degrees(2 * math.atan(math.exp((y(south) + y(north)) / 2))) - 90,
+        (west + east) / 2,
+    )
+    # one tile of 256 pixels spans 360° (2π in Mercator) at zoom 0
+    zooms = [18.0]
+    if east > west:
+        zooms.append(math.log2(width * 360 / 256 / (east - west)))
+    if north > south:
+        zooms.append(
+            math.log2(height * 2 * math.pi / 256 / (y(north) - y(south)))
+        )
+    return dict(center=center, zoom=max(1, math.floor(min(zooms))))
+
+
+def point_map_leaflet(self: Any, *, zoom: int = 9, **kwargs: Any) -> Map:
+    """A Leaflet map centered on the point."""
+    m = Map(center=(self.latitude, self.longitude), zoom=zoom)
+    m.add(self.leaflet(**kwargs))
+    return m
+
+
+def route_map_leaflet(self: Any, **kwargs: Any) -> Map:
+    """A Leaflet map of the airway, with its points."""
+    lats = [p.latitude for p in self.navaids]
+    lons = [p.longitude for p in self.navaids]
+    m = Map(**fit(lats, lons))
+    m.add(self.leaflet(**kwargs))
+    for point in self.navaids:
+        m.add(point.leaflet())
+    return m
 
 
 def map_add(
