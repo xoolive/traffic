@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+from .airac import (
+    AiracCycles,
+    cycle_of,
+    read_config,
+    select_cycle,
+    wanted_cycle,
+)
 from .models import (
     EntityKind,
     ResolutionResult,
@@ -40,6 +48,7 @@ from .providers import (
     OSMBeaconsProvider,
     OurAirportsProvider,
 )
+from .route import ResolvedRoute, complete
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +57,80 @@ def _normalize_path(path: None | str | Path) -> None | str:
     if path is None:
         return None
     return Path(path).expanduser().as_posix()
+
+
+def _utc(when: None | str | pd.Timestamp) -> None | pd.Timestamp:
+    """A date as a UTC timestamp (naive dates are UTC), or None."""
+    if when is None:
+        return None
+    timestamp = pd.Timestamp(when)
+    if not isinstance(timestamp, pd.Timestamp):  # NaT
+        return None
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.tz_localize("utc")
+    return timestamp
+
+
+def _airac_folder(
+    path: str, airac: None | str, when: None | pd.Timestamp, ddr: bool = False
+) -> tuple[str, None | str]:
+    """The EUROCONTROL data to read, and its AIRAC cycle.
+
+    ``path`` is the data of a cycle (AIXM: a folder of zip files; DDR: a zip
+    file or a folder), or a folder of cycles (``AIRAC_2612``, ``... AIRAC
+    1903 ...zip``): the cycle ``airac`` is taken, or the one in effect at
+    ``when``, or the latest one; a cycle missing is replaced by the closest
+    one (with a warning)."""
+    folder = Path(path).expanduser()
+    if ddr:
+        single = folder.is_file() or any(folder.glob("Sectors_*"))
+    else:
+        single = (folder / "AirportHeliport.BASELINE.zip").exists()
+    cycles = {} if single else AiracCycles(root=folder).all()
+    if not cycles:
+        return path, airac or cycle_of(folder)
+    cycle, selected, exact = select_cycle(cycles, airac, when)
+    if not exact:
+        wanted = wanted_cycle(airac, when)
+        logger.warning(
+            f"AIRAC {wanted} not in {folder}: the closest, AIRAC {cycle}, is used"
+        )
+    return selected.as_posix(), cycle
+
+
+def _eaipchina_archive(
+    path: str, when: None | pd.Timestamp
+) -> tuple[str, None | str]:
+    """The archive of the AIP data set of China to read, and its AIRAC
+    cycle: ``path`` itself, or in a folder of archives, the one in effect at
+    ``when`` (or the latest one; before them all, the earliest one, with a
+    warning)."""
+    from thrust.airac import aixm_archives
+
+    folder = Path(path).expanduser()
+    if folder.is_file():
+        m = re.search(r"_AIRAC(\d{4})", folder.name)
+        return path, m.group(1) if m else None
+    archives = aixm_archives(folder.as_posix())
+    if not archives:
+        raise FileNotFoundError(f"No CN_AIP-DS_*.zip archive in {folder}")
+    selected = archives[-1]
+    if when is not None:
+        moment = when.to_pydatetime()
+        in_effect = [
+            a
+            for a in archives
+            if (effective := a["effective"]) is not None and effective <= moment
+        ]
+        if in_effect:
+            selected = in_effect[-1]
+        else:
+            selected = archives[0]
+            logger.warning(
+                f"No archive in effect at {when} in {folder}: "
+                f"the earliest, AIRAC {selected['airac']}, is used"
+            )
+    return Path(selected["path"]).as_posix(), selected["airac"]
 
 
 class Resolver:
@@ -66,6 +149,9 @@ class Resolver:
             ResolverSource(family="other", label="openstreetmap"),
         ]
         self._field15_provider: None | AIXMField15Provider = None
+        # AIXM data sets for routes, merged, by family (one each)
+        self._field15_paths: dict[str, str] = {}
+        self._nat: Any = None
 
     def register(self, provider: ResolverProvider) -> "Resolver":
         self._providers = [
@@ -80,16 +166,27 @@ class Resolver:
         aixm: None | str | Path = None,
         ddr: None | str | Path = None,
         airac: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **metadata: Any,
     ) -> "Resolver":
+        """Add EUROCONTROL data: AIXM (``aixm``), DDR (``ddr``), or both.
+
+        ``aixm`` is a folder of AIXM zip files (``AIRAC_2612``), or a folder
+        of such folders: the cycle ``airac`` is read, or the one in effect at
+        ``when``, or the latest one.
+        """
+        timestamp = _utc(when)
         if aixm is not None:
             normalized = _normalize_path(aixm)
+            cycle = airac
+            if normalized is not None:
+                normalized, cycle = _airac_folder(normalized, airac, timestamp)
             self._sources.append(
                 ResolverSource(
                     family="eurocontrol",
                     label="eurocontrol_aixm",
                     path=normalized,
-                    airac=airac,
+                    airac=cycle,
                     metadata=metadata,
                 )
             )
@@ -97,15 +194,22 @@ class Resolver:
                 self.register(AIXMAirportsProvider(normalized))
                 self.register(AIXMNavpointsProvider(normalized))
                 self.register(AIXMAirwaysProvider(normalized))
-                self._field15_provider = AIXMField15Provider(normalized)
+                self.register(AIXMAirspacesProvider(normalized))
+                self._field15_paths["eurocontrol"] = normalized
+                self._update_field15()
         if ddr is not None:
             normalized_ddr = _normalize_path(ddr)
+            ddr_cycle = airac
+            if normalized_ddr is not None:
+                normalized_ddr, ddr_cycle = _airac_folder(
+                    normalized_ddr, airac, timestamp, ddr=True
+                )
             self._sources.append(
                 ResolverSource(
                     family="eurocontrol",
                     label="eurocontrol_ddr",
                     path=normalized_ddr,
-                    airac=airac,
+                    airac=ddr_cycle,
                     metadata=metadata,
                 )
             )
@@ -114,12 +218,98 @@ class Resolver:
                 self.register(DDRAirspacesProvider(normalized_ddr))
                 self.register(DDRNavpointsProvider(normalized_ddr))
                 self.register(DDRAirwaysProvider(normalized_ddr))
-
-        if aixm is not None:
-            normalized = _normalize_path(aixm)
-            if normalized is not None:
-                self.register(AIXMAirspacesProvider(normalized))
         return self
+
+    def from_config(
+        self,
+        *,
+        when: None | str | pd.Timestamp = None,
+        airac: None | str = None,
+    ) -> "Resolver":
+        """Add the AIRAC data listed in the configuration file, the cycles
+        in effect at ``when`` (or ``airac``, or the latest ones).
+
+        Sections ``[airac.eurocontrol.aixm]``, ``[airac.eurocontrol.ddr]``
+        and ``[airac.eaipchina]`` give the folder of the cycles
+        (``root``) and/or the path of each cycle (``2612 = ...``); see
+        :mod:`traffic.data.resolver.airac`.
+        """
+        from ... import config
+
+        timestamp = _utc(when)
+        entries = read_config(config)
+
+        def pick(provider: str) -> None | str:
+            entry = entries.get(provider)
+            if entry is None:
+                return None
+            cycles = entry.all()
+            if not cycles:
+                logger.warning(f"No AIRAC cycle for [airac.{provider}]")
+                return None
+            cycle, path, exact = select_cycle(cycles, airac, timestamp)
+            if not exact:
+                logger.warning(
+                    f"[airac.{provider}]: AIRAC {wanted_cycle(airac, timestamp)} "
+                    f"is missing, the closest, AIRAC {cycle}, is used"
+                )
+            return path.as_posix()
+
+        aixm = pick("eurocontrol.aixm")
+        ddr = pick("eurocontrol.ddr")
+        if aixm is not None or ddr is not None:
+            self.eurocontrol(aixm=aixm, ddr=ddr)
+        china = entries.get("eaipchina")
+        if china is not None:
+            if china.root is not None and not china.cycles:
+                # the archive in effect, by its effective time
+                self.eaipchina(china.root, when=timestamp)
+            elif (path := pick("eaipchina")) is not None:
+                self.eaipchina(path)
+        return self
+
+    def eaipchina(
+        self,
+        path: str | Path,
+        *,
+        when: None | str | pd.Timestamp = None,
+        **metadata: Any,
+    ) -> "Resolver":
+        """Add the AIP data set of China (`eaipchina.cn`): an archive
+        (``CN_AIP-DS_*.zip``), or a folder of archives, of which the one in
+        effect at ``when`` is read (or the latest one).
+
+        Points, airports, airways and airspaces are resolved from these data
+        and the others, and routes (``parse_route()``) across them: a route
+        entering China from the EUROCONTROL area is resolved on both.
+        """
+        normalized = _normalize_path(path)
+        if normalized is None:
+            return self
+        archive, cycle = _eaipchina_archive(normalized, _utc(when))
+        label = "eaipchina_aixm"
+        self._sources.append(
+            ResolverSource(
+                family="eaipchina",
+                label=label,
+                path=archive,
+                airac=cycle,
+                metadata=metadata,
+            )
+        )
+        self.register(AIXMAirportsProvider(archive, source=label))
+        self.register(AIXMNavpointsProvider(archive, source=label))
+        self.register(AIXMAirwaysProvider(archive, source=label))
+        self.register(AIXMAirspacesProvider(archive, source=label))
+        # one archive of China at a time
+        self._field15_paths["eaipchina"] = archive
+        self._update_field15()
+        return self
+
+    def _update_field15(self) -> None:
+        """The route provider, with every AIXM data set registered."""
+        paths = list(self._field15_paths.values())
+        self._field15_provider = AIXMField15Provider(paths)
 
     def faa(
         self,
@@ -315,10 +505,27 @@ class Resolver:
             alternatives=tuple(candidates[1:]),
         )
 
-    def parse_route(self, route: str) -> list[dict[str, Any]]:
+    def nat(self, tracks: Any) -> "Resolver":
+        """Registers North Atlantic Tracks (a ``NATracks``, or the path to a
+        JSON file in the format of thrust) to complete the routes with
+        tracks (e.g. ``NATD``)."""
+        if not hasattr(tracks, "at"):
+            from ..basic.nat import NATracks
+
+            tracks = NATracks.from_json(tracks)
+        self._nat = tracks
+        return self
+
+    def parse_route(
+        self,
+        route: str,
+        when: None | str | pd.Timestamp = None,
+        origin: None | str = None,
+        destination: None | str = None,
+    ) -> ResolvedRoute:
         """Parse and resolve a raw ICAO field 15 route string into geographic segments.
 
-        Returns a list of segment dicts.  Each segment has the form::
+        Returns a ``ResolvedRoute``, a list of segment dicts.  Each segment has the form::
 
             {
                 "start": {"latitude": float, "longitude": float, "name": str | None},
@@ -328,10 +535,33 @@ class Resolver:
 
         Requires an AIXM data source to be registered (via ``resolver.eurocontrol(aixm=...)``).
         Raises ``RuntimeError`` if no field15-capable provider has been configured.
+
+        North Atlantic Tracks (e.g. ``NATD``) are expanded with the tracks
+        registered with ``nat()``, valid at the date of the flight (``when``):
+        without a date, they are not expanded.
+
+        The departure and arrival airports (``origin`` and ``destination``,
+        ICAO codes) select the SID and STAR procedures published for several
+        airports, and the route is connected to them (``DCT``) when it does
+        not start or end there.
         """
         if self._field15_provider is None:
             raise RuntimeError(
                 "No field15 provider configured. "
-                "Call resolver.eurocontrol(aixm=<path>) first."
+                "Call resolver.eurocontrol(aixm=<path>) or resolver.eaipchina(<path>) first."
             )
-        return self._field15_provider.parse_route(route)
+        timestamp = _utc(when)
+        segments = self._field15_provider.parse_route(
+            route, origin=origin, destination=destination
+        )
+        return ResolvedRoute(
+            complete(
+                route,
+                segments,
+                when=timestamp,
+                tracks=self._nat,
+                origin=origin,
+                destination=destination,
+            ),
+            route,
+        )

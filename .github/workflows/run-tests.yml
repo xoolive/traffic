@@ -128,7 +128,6 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -184,7 +183,6 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -266,11 +264,18 @@ jobs:
         run: |
           uv sync --dev --all-extras --no-extra thrust
 
+      - name: AIRAC data in the configuration file
+        run: |
+          mkdir -p ~/.config/traffic
+          cat > ~/.config/traffic/traffic.conf <<EOF
+          [airac.eurocontrol.ddr]
+          2111 = ${{ github.workspace }}/traffic_data/airac_2111
+          EOF
+
       - name: Run tests
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ${{ github.workspace }}/traffic_data/airac_2111
         run: |
           uv run pytest --cov --cov-report xml -m ""
 

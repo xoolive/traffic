@@ -7,9 +7,9 @@ import pandas as pd
 from ...basic.airways import Airways
 
 
-class NMRoutes(Airways):
-    nm_path: Optional[Path] = None
-    name: str = "nm_airways"
+class DDRRoutes(Airways):
+    ddr_path: Optional[Path] = None
+    name: str = "ddr_airways"
 
     @lru_cache()
     def _ipython_key_completions_(self) -> Set[str]:
@@ -17,25 +17,25 @@ class NMRoutes(Airways):
 
     @property
     def available(self) -> bool:
-        return self.nm_path is not None
+        return self.ddr_path is not None
 
     @property
     def data(self) -> pd.DataFrame:
         if self._data is None:
             msg = "Edit config file with NM directory"
 
-            if self.nm_path is None:
+            if self.ddr_path is None:
                 raise RuntimeError(msg)
 
-            route_file = next(self.nm_path.glob("AIRAC_*.routes"), None)
+            route_file = next(self.ddr_path.glob("AIRAC_*.routes"), None)
             if route_file is None:
                 raise RuntimeError(
-                    f"No AIRAC*.routes file found in {self.nm_path}"
+                    f"No AIRAC*.routes file found in {self.ddr_path}"
                 )
 
-            from ....data import nm_navaids
+            from ....data import ddr_navaids
 
-            assert nm_navaids is not None
+            assert ddr_navaids is not None
             columns = ["_", "route", "type", "_1", "_2", "navaid", "_3", "id"]
             self._data = (
                 pd.read_csv(
@@ -45,7 +45,7 @@ class NMRoutes(Airways):
                     usecols=["route", "navaid", "id"],
                     names=columns,
                 )
-                .merge(nm_navaids.data, left_on=["navaid"], right_on=["name"])
+                .merge(ddr_navaids.data, left_on=["navaid"], right_on=["name"])
                 .drop(columns=["name"])
             )
 

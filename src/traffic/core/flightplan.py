@@ -169,20 +169,20 @@ class _Procedure(Airway):
     def get(  # type: ignore
         self, airport: Optional[str] = None
     ) -> Optional[Route]:
-        from traffic.data import airways, nm_airways
+        from traffic.data import airways, ddr_airways
 
         name = self.elt[0]
         if not isinstance(name, str):
             return None
 
-        if nm_airways.available:
+        if ddr_airways.available:
             possible = set(
-                nm_airways.data.query(f'route.str.startswith("{name}")').route
+                ddr_airways.data.query(f'route.str.startswith("{name}")').route
             )
             if airport is not None:
                 possible = {p for p in possible if p.endswith(airport)}
             if len(possible) == 1:
-                return nm_airways[possible.pop()]
+                return ddr_airways[possible.pop()]
 
         if airport is not None:
             try:

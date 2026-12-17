@@ -39,6 +39,7 @@ from .providers import (
     OSMBeaconsProvider,
     OurAirportsProvider,
 )
+from .route import ResolvedRoute
 
 __all__ = [
     "AIXMAirportsProvider",
@@ -66,12 +67,16 @@ __all__ = [
     "OSMBeaconsProvider",
     "OurAirportsProvider",
     "ResolutionResult",
+    "ResolvedRoute",
     "Resolver",
     "ResolverProvider",
     "ResolverSource",
     "data",
+    "eaipchina",
     "eurocontrol",
     "faa",
+    "from_config",
+    "nat",
     "parse_route",
     "register",
     "resolve",
@@ -93,6 +98,7 @@ def eurocontrol(
     aixm: None | str | Path = None,
     ddr: None | str | Path = None,
     airac: None | str = None,
+    when: None | str | pd.Timestamp = None,
     **metadata: Any,
 ) -> Resolver:
     global _DEFAULT_RESOLVER
@@ -100,8 +106,33 @@ def eurocontrol(
         aixm=aixm,
         ddr=ddr,
         airac=airac,
+        when=when,
         **metadata,
     )
+    return _DEFAULT_RESOLVER
+
+
+def from_config(
+    *,
+    when: None | str | pd.Timestamp = None,
+    airac: None | str = None,
+) -> Resolver:
+    """Add the AIRAC data of the configuration file; see
+    :meth:`Resolver.from_config`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.from_config(when=when, airac=airac)
+    return _DEFAULT_RESOLVER
+
+
+def eaipchina(
+    path: str | Path,
+    *,
+    when: None | str | pd.Timestamp = None,
+    **metadata: Any,
+) -> Resolver:
+    """Add the AIP data set of China; see :meth:`Resolver.eaipchina`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.eaipchina(path, when=when, **metadata)
     return _DEFAULT_RESOLVER
 
 
@@ -163,7 +194,18 @@ def resolve(
     )
 
 
-def parse_route(route: str) -> list[dict[str, Any]]:
+def nat(tracks: Any) -> Resolver:
+    """Registers North Atlantic Tracks (a ``NATracks``, or the path to a JSON
+    file) to expand tracks (e.g. ``NATD``) in ``parse_route()``."""
+    return _DEFAULT_RESOLVER.nat(tracks)
+
+
+def parse_route(
+    route: str,
+    when: None | str | pd.Timestamp = None,
+    origin: None | str = None,
+    destination: None | str = None,
+) -> ResolvedRoute:
     """Parse and resolve a raw ICAO field 15 route string into geographic segments.
 
     Requires the default resolver to have an AIXM data source configured.
@@ -178,4 +220,6 @@ def parse_route(route: str) -> list[dict[str, Any]]:
         for seg in segments:
             print(seg["start"]["name"], "->", seg["end"]["name"], "via", seg.get("name"))
     """
-    return _DEFAULT_RESOLVER.parse_route(route)
+    return _DEFAULT_RESOLVER.parse_route(
+        route, when=when, origin=origin, destination=destination
+    )

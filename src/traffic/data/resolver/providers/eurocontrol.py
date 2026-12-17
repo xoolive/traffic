@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import pandas as pd
 
@@ -11,9 +11,13 @@ from ..models import EntityKind, ResolutionCandidate
 
 
 class AIXMAirportsProvider:
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        source: str = "eurocontrol_aixm",
+    ) -> None:
         self.path = Path(path)
-        self.source = "eurocontrol_aixm"
+        self.source = source
         self.priority = 100
         self.kinds = ("airport",)
         self.name = f"aixm_airports:{self.path.as_posix()}"
@@ -66,9 +70,13 @@ class AIXMAirportsProvider:
 
 
 class AIXMNavpointsProvider:
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        source: str = "eurocontrol_aixm",
+    ) -> None:
         self.path = Path(path)
-        self.source = "eurocontrol_aixm"
+        self.source = source
         self.priority = 100
         self.kinds = ("fix", "navaid")
         self.name = f"aixm_navpoints:{self.path.as_posix()}"
@@ -121,9 +129,13 @@ class AIXMNavpointsProvider:
 
 
 class AIXMAirwaysProvider:
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        source: str = "eurocontrol_aixm",
+    ) -> None:
         self.path = Path(path)
-        self.source = "eurocontrol_aixm"
+        self.source = source
         self.priority = 100
         self.kinds = ("airway",)
         self.name = f"aixm_airways:{self.path.as_posix()}"
@@ -179,9 +191,13 @@ class AIXMAirwaysProvider:
 
 
 class AIXMAirspacesProvider:
-    def __init__(self, path: str | Path) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        source: str = "eurocontrol_aixm",
+    ) -> None:
         self.path = Path(path)
-        self.source = "eurocontrol_aixm"
+        self.source = source
         self.priority = 100
         self.kinds = ("airspace",)
         self.name = f"aixm_airspaces:{self.path.as_posix()}"
@@ -461,10 +477,15 @@ class AIXMField15Provider:
     exclusively via ``Resolver.parse_route()``.
     """
 
-    def __init__(self, path: str | Path) -> None:
-        self.path = Path(path)
-        self.source = "eurocontrol_aixm"
-        self.name = f"aixm_field15:{self.path.as_posix()}"
+    def __init__(
+        self,
+        path: str | Path | Sequence[str | Path],
+    ) -> None:
+        paths = [path] if isinstance(path, (str, Path)) else list(path)
+        self.paths = [Path(p) for p in paths]
+        self.path = self.paths[0]
+        self.source = "aixm"
+        self.name = "aixm_field15:" + ",".join(p.as_posix() for p in self.paths)
         self.priority = 100
         try:
             from thrust.core.field15 import AiracDatabase
@@ -473,17 +494,38 @@ class AIXMField15Provider:
                 "thrust Python bindings are required for AIXM field15 route enrichment"
             ) from exc
 
-        self._db = AiracDatabase(self.path.expanduser().as_posix())
+        # several data sets are merged, so that a route crossing them
+        # (EUROCONTROL, then China) is resolved
+        first, *others = (p.expanduser().as_posix() for p in self.paths)
+        self._db = AiracDatabase(first)
+        for other in others:
+            self._db.merge(AiracDatabase(other))
 
-    def parse_route(self, route: str) -> list[dict[str, Any]]:
+    def parse_route(
+        self,
+        route: str,
+        origin: None | str = None,
+        destination: None | str = None,
+    ) -> list[dict[str, Any]]:
         """Parse and resolve a raw ICAO field 15 route string.
+
+        The departure and arrival airports (ICAO codes) select the SID and
+        STAR procedures published for several airports.
 
         Returns a list of segment dicts, each with keys:
         - ``start``: ``{latitude, longitude, name?}``
         - ``end``:   ``{latitude, longitude, name?}``
         - ``name``:  airway or connector name, or ``None`` for direct routings
         """
-        segments = self._db.enrich_route(route)
+        if origin is None and destination is None:
+            segments = self._db.enrich_route(route)
+        else:
+            try:
+                segments = self._db.enrich_route(
+                    route, origin=origin, destination=destination
+                )
+            except TypeError:  # thrust without airports for procedures
+                segments = self._db.enrich_route(route)
         return [seg.to_dict() for seg in segments]
 
 

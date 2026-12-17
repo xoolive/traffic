@@ -16,7 +16,7 @@ from traffic.data import (
     navaids,
     resolver,
 )
-from traffic.data.eurocontrol.ddr.airspaces import NMAirspaceParser
+from traffic.data.eurocontrol.ddr.airspaces import DDRAirspaceParser
 from traffic.data.resolver.models import ResolutionCandidate
 
 
@@ -388,16 +388,16 @@ def test_airspaces_get_handles_layered_payload_with_shapely_union(
 def test_airspaces_get_matches_nm_airspaces_for_lfbb_designators(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    nm_dir = os.environ.get("TRAFFIC_TEST_NM_DIR")
-    if nm_dir is None:
-        pytest.skip("Set TRAFFIC_TEST_NM_DIR to run NM airspace parity test")
+    ddr_dir = os.environ.get("TRAFFIC_TEST_DDR_DIR")
+    if ddr_dir is None:
+        pytest.skip("Set TRAFFIC_TEST_DDR_DIR to run DDR airspace parity test")
 
-    nm_path = Path(nm_dir).expanduser()
-    if not nm_path.exists():
-        pytest.skip(f"NM path not found: {nm_path}")
+    ddr_path = Path(ddr_dir).expanduser()
+    if not ddr_path.exists():
+        pytest.skip(f"DDR path not found: {ddr_path}")
 
-    NMAirspaceParser.nm_path = nm_path
-    nm = NMAirspaceParser(data=None, config_file=None)
+    DDRAirspaceParser.ddr_path = ddr_path
+    nm = DDRAirspaceParser(data=None, config_file=None)
 
     targets = ["LFBBBDX", "LFBBRL", "LFBBR1"]
     payload_by_code: dict[str, dict[str, object]] = {}

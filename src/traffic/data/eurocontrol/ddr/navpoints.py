@@ -6,8 +6,8 @@ import pandas as pd
 from ...basic.navaid import Navaids
 
 
-class NMNavaids(Navaids):
-    name: str = "nm_navaids"
+class DDRNavaids(Navaids):
+    name: str = "ddr_navaids"
     filename: Optional[Path] = None
     priority: int = 1
 
