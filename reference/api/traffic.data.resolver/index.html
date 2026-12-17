@@ -3392,34 +3392,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#traffic.data.resolver.OSMBeaconsProvider" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        OSMBeaconsProvider
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="OSMBeaconsProvider">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#traffic.data.resolver.OSMBeaconsProvider.data" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        data
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#traffic.data.resolver.ResolvedRoute" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3715,34 +3687,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         parse_route
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#traffic.data.resolver.OSMBeaconsProvider" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        OSMBeaconsProvider
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="OSMBeaconsProvider">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#traffic.data.resolver.OSMBeaconsProvider.data" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        data
       </span>
     </span>
   </a>
@@ -4149,98 +4093,6 @@ STAR procedures published for several airports.</p>
     </div>
 
 </div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-class">
-
-
-
-<h2 id="traffic.data.resolver.OSMBeaconsProvider" class="doc doc-heading">
-            <span class="doc doc-object-name doc-class-name">OSMBeaconsProvider</span>
-
-
-<a href="#traffic.data.resolver.OSMBeaconsProvider" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">OSMBeaconsProvider</span><span class="p">()</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-
-
-        <p>Resolver provider backed by OpenStreetMap <code>airmark=beacon</code> nodes.</p>
-<p>Fetching goes through :func:<code>cartes.osm.beacons</code>, the same Overpass layer
-<code>traffic</code> already uses for airport structures (and that powers
-:attr:<code>Airport.beacons</code>). Results are cached by cartes (file cache keyed by
-the query string; pass an AIRAC-day <code>date</code> to bust it). Taxonomy
-normalisation (<code>beacon:type</code> + <code>localizer</code>/<code>glideslope</code> → the
-traffic navaid types) happens here in Python.</p>
-<p>Resolution strategy (area-scoped, lazy, registered by default):</p>
-<ul>
-<li><code>resolve(reference=...)</code> scopes the query to a bounding box around the
-  reference point (~2°) — cheap, cached, and disambiguates duplicate
-  beacon names by proximity.</li>
-<li><code>resolve(reference=None)</code> returns <code>[]</code> and triggers <strong>no network</strong>:
-  OSM only contributes when a scope is present, so the default source
-  never causes a global Overpass pull on a bare <code>navaids.get(name)</code>.</li>
-<li><code>data</code> (i.e. <code>resolver.data(source="osm")</code> / <code>navaids.search</code>) is
-  the <strong>explicit global</strong> path: a one-shot fetch, normalised and cached to
-  parquet with the usual cache expiration. This is the opt-in global pull.</li>
-</ul>
-<p>OSM beacons complement the other sources: coverage is patchy but global,
-AIRAC-independent, and includes ILS loc/gs + OM/MM/IM markers that the
-x-plane path drops.</p>
-
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h3 id="traffic.data.resolver.OSMBeaconsProvider.data" class="doc doc-heading">
-            <span class="doc doc-object-name doc-attribute-name">data</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-property"><code>property</code></small>
-  </span>
-
-<a href="#traffic.data.resolver.OSMBeaconsProvider.data" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">data</span><span class="p">:</span> <span class="n">DataFrame</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Bulk, globally-fetched OSM beacons (cached). Opt-in global pull.</p>
-
-    </div>
-
-</div>
-
-
-
 
 
 
