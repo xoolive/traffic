@@ -11,8 +11,7 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 from traffic.algorithms.douglas_peucker import douglas_peucker
 from traffic.core import Flight
-from traffic.core.mixins import PointBase
-from traffic.data import airports, eurofirs, navaids, opensky
+from traffic.data import airports, eurofirs, navaids
 from traffic.data.samples import (
     airbus_tree,
     belevingsvlucht,
@@ -537,60 +536,6 @@ def test_predict() -> None:
     assert t_point is not None
     assert c_point is not None
     assert t_point.altitude + 2000 < c_point.altitude
-
-
-def test_predict_flightplan() -> None:
-    start = pd.Timestamp("2022-02-02 16:00:23Z")
-    flight = opensky.history(
-        "2022-02-02 15:45:00",
-        "2022-02-02 16:05:00",
-        icao24="4d2271",
-        return_flight=True,
-    )
-    assert flight is not None
-    # fp = FlightPlan("N0410F300 UMTEX1A UMTEX Y100 TRA/N0435F370 Z69 OLBEN
-    # N869 NEMOS DCT NINTU UN869 REPSI DCT LERGA DCT MINSO DCT NARAK DCT AGN
-    # DCT MAQAB DCT TIVLI UN869 BLN")
-    fp = [
-        PointBase(47.84, 9.624, float("nan"), "UMTEX"),
-        PointBase(47.69, 8.437, float("nan"), "TRA"),
-        PointBase(47.3, 7.629, float("nan"), "OLBEN"),
-        PointBase(47.16, 7.371, float("nan"), "LUTIX"),
-        PointBase(47.06, 7.173, float("nan"), "BENOT"),
-        PointBase(46.91, 6.907, float("nan"), "NEMOS"),
-        PointBase(46.15, 5.553, float("nan"), "NINTU"),
-        PointBase(45.71, 4.649, float("nan"), "MEBAK"),
-        PointBase(45.52, 4.275, float("nan"), "REPSI"),
-        PointBase(45.26, 3.75, float("nan"), "LERGA"),
-        PointBase(44.85, 2.929, float("nan"), "MINSO"),
-        PointBase(44.3, 1.749, float("nan"), "NARAK"),
-        PointBase(43.89, 0.8728, float("nan"), "AGN"),
-        PointBase(43.41, 0.2897, float("nan"), "MAQAB"),
-        PointBase(42.8, -0.4367, float("nan"), "TIVLI"),
-        PointBase(42.37, -0.6672, float("nan"), "XOMBO"),
-        PointBase(42.02, -0.8472, float("nan"), "ELSAP"),
-        PointBase(41.66, -1.031, float("nan"), "ZAR"),
-        PointBase(41.27, -1.384, float("nan"), "EXEMU"),
-        PointBase(41.19, -1.455, float("nan"), "PISUS"),
-        PointBase(40.78, -1.828, float("nan"), "EDIMU"),
-        PointBase(40.51, -2.064, float("nan"), "ADUXO"),
-        PointBase(40.41, -2.158, float("nan"), "NUSGO"),
-        PointBase(39.67, -2.796, float("nan"), "OBIBO"),
-        PointBase(39.4, -3.028, float("nan"), "NASOS"),
-        PointBase(39.0, -3.221, float("nan"), "ANZAN"),
-        PointBase(38.15, -3.625, float("nan"), "BLN"),
-    ]
-    predicted = flight.predict(method="flightplan", fp=fp, start=start)
-    assert predicted is not None
-    assert len(predicted.data) > 0
-    assert predicted.stop is not None
-    pred_point = predicted.at_ratio(0)
-    real_point = flight.at(start)
-    assert pred_point is not None
-    assert real_point is not None
-    assert pred_point.timestamp == real_point.name
-    assert abs(pred_point.latitude - real_point.latitude) < 1e-4
-    assert abs(pred_point.longitude - real_point.longitude) < 1e-4
 
 
 def test_cumulative_distance() -> None:

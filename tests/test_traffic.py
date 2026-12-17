@@ -203,6 +203,7 @@ def test_none() -> None:
 
 
 def test_aggregate() -> None:
+    pytest.importorskip("xarray", reason="the xarray extra is not installed")
     s_0 = switzerland[0]
     assert s_0 is not None
     s_0 = s_0.compute_xy()
