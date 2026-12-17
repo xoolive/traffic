@@ -33,7 +33,9 @@ A block followed by `<!-- no output -->` is executed, but its output is not
 shown. A block followed by `<!-- style {...} -->` passes options (JSON) to
 its map: "layers" is a list of {"color", "weight", "opacity"}, one per entry
 of the dict. Blocks marked ```py (instead of ```python) are not executed:
-use them for code that needs data which is not public.
+use them for code that needs data which is not public. Code in a comment
+starting with `<!-- run` is executed, but not shown: use it with a ```py
+block, e.g. to load stored data where the page shows how to fetch them.
 """
 
 import ast
@@ -86,7 +88,9 @@ PAGES = [
 ]
 
 BLOCK = re.compile(
-    r"(```python\n(?P<code>.*?)```\n(?:\n<!-- style (?P<style>\{.*?\}) -->\n)?)"
+    r"(?P<hidden><!-- run\n(?P<hidden_code>.*?)-->\n)|"
+    r"(?P<block>```python\n(?P<code>.*?)```\n"
+    r"(?:\n<!-- style (?P<style>\{.*?\}) -->\n)?)"
     r"(?P<output>\n<!-- output -->\n.*?<!-- /output -->\n)?"
     r"(?P<skip>\n<!-- no output -->\n)?",
     re.S,
@@ -225,9 +229,15 @@ def map_layers(
             )
             locations = layer.locations
             nested = locations and isinstance(locations[0][0], (list, tuple))
-            group.setdefault("lines", []).extend(
-                locations if nested else [locations]
+            lines = locations if nested else [locations]
+            group.setdefault("lines", []).extend(lines)
+            # the popup of a line (e.g. the airway of a segment), on hover
+            popup = getattr(layer, "popup", None)
+            html = getattr(popup, "value", "") or ""
+            tooltip: Any = parse_card(html) or unescape(
+                re.sub(r"<[^>]+>", "", html)
             )
+            group.setdefault("tooltips", []).extend([tooltip] * len(lines))
         elif kind in ("GeoData", "GeoJSON"):
             key = parent if parent is not None else ("geo", id(layer))
             group = groups.setdefault(
@@ -293,11 +303,18 @@ def map_layers(
         ]
         total = sum(len(line) for line in lines)
         step = max(1, -(-total // MAX_POINTS))
+        tooltips = layer.pop("tooltips", None) or [""] * len(lines)
+        kept = [
+            (line, tip) for line, tip in zip(lines, tooltips) if len(line) > 1
+        ]
         layer["lines"] = [
             [[round(lat, 5), round(lon, 5)] for lat, lon in line[::step]]
-            for line in lines
-            if len(line) > 1
+            for line, _ in kept
         ]
+        if any(tip for _, tip in kept):
+            layer["tooltips"] = [tip for _, tip in kept]
+        if not layer["lines"]:
+            del layer["lines"]  # points only
     view = {"center": list(m.center), "zoom": m.zoom}
     return layers, view
 
@@ -389,24 +406,26 @@ def relative(page: str, path: Path, markdown: bool = False) -> str:
     return "../" * depth + str(path.relative_to(DOCS))
 
 
+def cell(v: Any) -> str:
+    """A table cell: lists as space-separated values, NaN as empty."""
+    if isinstance(v, (list, tuple)):
+        return " ".join(map(str, v))
+    if pd.isna(v):
+        return ""
+    if isinstance(v, (str, pd.Timestamp)):
+        return f"`{v}`"
+    return str(v)
+
+
 def table(df: pd.DataFrame) -> str:
-    df = df.head(10)
+    df = df.head(12)
     header = "| " + " | ".join(map(str, df.columns)) + " |"
     align = "| " + " | ".join(
         "---:" if pd.api.types.is_numeric_dtype(df[c]) else "---"
         for c in df.columns
     )
     rows = [
-        "| "
-        + " | ".join(
-            ""
-            if pd.isna(v)
-            else f"`{v}`"
-            if isinstance(v, (str, pd.Timestamp))
-            else str(v)
-            for v in row
-        )
-        + " |"
+        "| " + " | ".join(cell(v) for v in row) + " |"
         for row in df.itertuples(index=False)
     ]
     return "\n".join(
@@ -453,6 +472,18 @@ def output(
             f'<div class="vega-chart" data-src="{relative(page, path)}"></div>'
         )
         print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
+    elif leaflet is not None and type(value).__name__ == "ResolvedRoute":
+        # ResolvedRoute.leaflet(**kwargs), drawn by traffic: the map fits
+        # the route
+        from ipyleaflet import Map
+
+        m = Map()
+        m.add(value.leaflet(**leaflet))
+        layers, _ = map_layers(m, style)
+        path = save_layers(name, layers)
+        parts.append(
+            f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
+        )
     elif leaflet is not None and type(value).__name__ == "Airport":
         # Airport.leaflet(**kwargs), drawn by traffic on an ipyleaflet Map
         from ipyleaflet import Map
@@ -579,15 +610,24 @@ def process(page: str) -> None:
     counter = iter(range(1, 1000))
 
     def replace(match: re.Match) -> str:
+        if match["hidden"]:
+            # executed, not shown (e.g. data loaded for the next blocks)
+            with contextlib.chdir(path.parent):
+                exec(compile(match["hidden_code"], "<block>", "exec"), ns)
+            return match[0]
         i = next(counter)
         printed = io.StringIO()
-        with contextlib.redirect_stdout(printed):
+        # relative paths in the blocks are relative to the page
+        with (
+            contextlib.redirect_stdout(printed),
+            contextlib.chdir(path.parent),
+        ):
             value, leaflet = run(match["code"], ns)
         if match["skip"]:
             plt.close("all")
-            return match[1] + match["skip"]
+            return match["block"] + match["skip"]
         style = json.loads(match["style"]) if match["style"] else None
-        return match[1] + output(
+        return match["block"] + output(
             page, f"{stem}-{i}", value, leaflet, printed.getvalue(), style
         )
 

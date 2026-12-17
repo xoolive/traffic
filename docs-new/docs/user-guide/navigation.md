@@ -46,7 +46,7 @@ Navaid('TOU', type='VOR', latitude=43.68083333, longitude=1.30980556, altitude=5
 <!-- /output -->
 
 ```python
-navaids["TOU"].leaflet()
+navaids["TOU"].map_leaflet()
 ```
 
 <!-- output -->
@@ -107,11 +107,11 @@ airways["L888"]
 ```
 
 <!-- output -->
-<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7246846338 -1105576.8079819016 1852549.0478482023 2283502.459900889" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.84393708594)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.349732672594" points="-753616.5595031193,1093351.4867374732 -501035.8895400212,897471.6743209265 -276215.69266447285,720155.1769408913 -149754.0965252243,625830.2415953903 120641.10439992457,428139.4130292363 206119.15677427102,367974.9511938473 418286.4537864315,223647.7708851793 656576.9621304774,66815.56391404395 753966.3267337473,5812.121120350124 762903.1037703133,-114287.46755271632 768306.6850884125,-186905.13396755746 787710.8976124179,-447674.5291446487 803874.8635332457,-664898.8875989126 836666.8093999287,-758774.35208162 840131.115324203,-768935.2070618976 875626.6584402886,-869204.0704753723 929784.157982054,-1021002.6428003871" opacity="0.8" /></g></svg></div></div>
+<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7118521018 -1105576.768951851 1852549.012903124 2283502.379209087" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.84130538511)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.349194727249" points="-753616.5496591727,1093351.448064307 -501035.90604575677,897471.637466391 -276215.67869122844,720155.1758232313 -149754.0816956992,625830.2777315639 120641.11921881954,428139.4127975619 206119.1725498502,367974.9140900429 418286.4376208515,223647.8071272926 656576.9499250042,66815.5258958291 753966.3121102647,5812.1200533036745 762903.0862139926,-114287.43154820768 768306.6701733005,-186905.13487398427 787710.8795609041,-447674.4929873208 803874.847895839,-664898.8881207866 836666.757837788,-758774.3184416486 840131.1325767151,-768935.2049962755 875626.612126436,-869204.1101249733 929784.138858093,-1021002.6067589219" opacity="0.8" /></g></svg></div></div>
 <!-- /output -->
 
 ```python
-airways["L888"].leaflet()
+airways["L888"].map_leaflet()
 ```
 
 <!-- output -->
@@ -122,25 +122,106 @@ airways["L888"].leaflet()
 (`OKG`, Czechia):
 
 ```python
-airways["UN869"].leaflet()
+airways["UN869"].map_leaflet()
 ```
 
 <!-- output -->
 <div class="leaflet-map" data-src="../../assets/maps/navigation-7.json"></div>
 <!-- /output -->
 
-## Procedures and flight plan routes
+## North Atlantic Tracks
 
-Standard Instrument Departures (SID), Standard Terminal Arrival Routes (STAR)
-and the routes of flight plans are described in [flight plans](flight-plans.md).
+Over the North Atlantic, there is no radar coverage and no airway: every day,
+Shanwick (EGGX) publishes westbound tracks for the day, and Gander (CZQX)
+eastbound tracks for the night. The tracks are identified by a letter, and
+are valid for a few hours; flight plans refer to them by `NAT` followed by
+the letter (e.g. `NATD`).
+
+[`NATracks`](../reference/api/traffic.data.basic.nat.md) fetches the
+tracks in force from the public FAA feed, parsed by `thrust`; `resolve()`
+places the named points with the navigation data. The feed only contains the
+messages in force: the tracks of the past must be stored as they are
+published.
+
+```py
+from traffic.data.basic.nat import NATracks
+
+tracks = NATracks.fetch().resolve()  # (1)!
+```
+
+1.  `fetch()` returns the tracks in force when the page is read. This page
+    shows the tracks published on 16 December 2026, stored in the JSON format
+    of `thrust`, and loaded with
+    `NATracks.from_json("../assets/data/nat-2026-12-16.json")`.
+
+<!-- run
+from traffic.data.basic.nat import NATracks
+
+tracks = NATracks.from_json("../assets/data/nat-2026-12-16.json").resolve()
+-->
+
+```python
+tracks.data[["ident", "direction", "valid_from", "valid_to", "route", "levels"]]
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| ident | direction | valid_from                  | valid_to                    | route                                               | levels                      |
+| ----- | --------- | --------------------------- | --------------------------- | --------------------------------------------------- | --------------------------- |
+| `V`   | `east`    | `2026-12-17 01:00:00+00:00` | `2026-12-17 08:00:00+00:00` | `NEEKO 54/50 55/40 55/30 55/20 RESNO NETKI`         | 340 350 360 370 380 390 400 |
+| `W`   | `east`    | `2026-12-17 01:00:00+00:00` | `2026-12-17 08:00:00+00:00` | `RIKAL 53/50 54/40 54/30 54/20 DOGAL BEXET`         | 340 350 360 370 380 390 400 |
+| `X`   | `east`    | `2026-12-17 01:00:00+00:00` | `2026-12-17 08:00:00+00:00` | `SAXAN 5230/50 5330/40 5330/30 5330/20 NEBIN OLGON` | 340 350 360 370 380 390 400 |
+| `Y`   | `east`    | `2026-12-17 01:00:00+00:00` | `2026-12-17 08:00:00+00:00` | `TUDEP 52/50 53/40 53/30 53/20 MALOT GISTI`         | 340 350 360 370 380 390 400 |
+| `Z`   | `east`    | `2026-12-17 01:00:00+00:00` | `2026-12-17 08:00:00+00:00` | `ALLRY 51/50 52/40 52/30 52/20 LIMRI XETBO`         | 340 350 360 370 380 390 400 |
+| `A`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `BALIX 61/20 63/30 64/40 63/50 MAXAR`               | 350 360 370 400             |
+| `B`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `ERAKA 60/20 62/30 63/40 62/50 PIDSO`               | 350 360 370 400             |
+| `C`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `GOMUP 59/20 61/30 62/40 61/50 SAVRY`               | 350 360 370 380 390 400     |
+| `D`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `DINIM 50/20 47/30 44/40 42/50 42/60 DOVEY`         | 350 360 370 390 400         |
+| `E`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `SOMAX 49/20 46/30 43/40 41/50 41/60 JOBOC`         | 350 360 370 390 400         |
+| `F`   | `west`    | `2026-12-16 11:30:00+00:00` | `2026-12-16 19:00:00+00:00` | `BEDRA 48/20 45/30 42/40 40/50 40/60 SLATN`         | 350 360 370 390 400         |
+
+</div>
+<!-- /output -->
+
+Each track is a [`Route`](../reference/api/traffic.core.structure.md):
+
+```python
+from ipyleaflet import Map
+
+m = Map(center=(55, -35), zoom=3)
+for route, row in zip(tracks, tracks.data.itertuples()):
+    color = "#f58518" if row.direction == "east" else "#4c78a8"
+    m.add(route, color=color, with_points=False)
+for route in tracks:
+    for point in route.navaids:
+        if point.name.isalpha():  # named points, not coordinates (54/40)
+            m.add(point)
+m
+```
+
+<!-- style {"layers": [{"name": "eastbound (Gander)"}, {"name": "westbound (Shanwick)"}, {"name": "named points"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/navigation-9.json"></div>
+<!-- /output -->
+
+Flight plans refer to the tracks by their letter (e.g. `NATD`): see
+[flight plans](flight-plans.md) to resolve such a route on the tracks of its
+date.
 
 ## Sources of data
 
 Navigation data in `traffic` comes from several source families.
 
 - Open data sources (not AIRAC-bound): `flightradar24`, `ourairports`, `xplane`
-- AIRAC/cycle-oriented sources: `eurocontrol_aixm`, `eurocontrol_ddr`, `faa_nasr`
+- AIRAC/cycle-oriented sources: `eurocontrol_aixm`, `eurocontrol_ddr`, `eaipchina_aixm`,
+  `faa_nasr` (see [Other AIXM data](#other-aixm-data))
 - FAA operational open data: `faa_arcgis` (cache-first, refreshed by expiration)
+- North Atlantic Tracks: the public FAA feed of the tracks in force
+  (`NATracks.fetch()`, see [North Atlantic Tracks](#north-atlantic-tracks)),
+  parsed by `thrust`; no history, the tracks must be stored as they are
+  published
 
 In practice, open sources are convenient defaults, while AIRAC sources are used when
 cycle-accurate resolution is required.
@@ -160,8 +241,13 @@ Current source coverage and backend stack:
 | `xplane`           | no       | yes        | yes     | no        | Python                       |
 | `eurocontrol_aixm` | yes      | yes        | yes     | yes       | Rust + Python binding        |
 | `eurocontrol_ddr`  | yes      | yes        | yes     | yes       | Rust + Python binding        |
+| `eaipchina_aixm`   | yes      | yes        | yes     | yes       | Rust + Python binding        |
 | `faa_nasr`         | yes      | yes        | yes     | yes       | Rust + Python binding + WASM |
 | `faa_arcgis`       | yes      | yes        | yes     | yes       | Rust + Python binding + WASM |
+
+The North Atlantic Tracks are not an AIRAC source: they are published every
+day, valid for a few hours, and their points are placed with the sources
+above (`NATracks.resolve()`).
 
 Source-constrained access:
 
@@ -231,6 +317,10 @@ resolver.eurocontrol(aixm="/data/AIRAC_2508").faa(
 )
 ```
 
+The AIP data set of China is added with `resolver.eaipchina()`, and the cycle
+of the data can be selected by date: see
+[Other AIXM data](#other-aixm-data).
+
 The object model is designed to expose:
 
 - configured sources as a DataFrame (`resolver.sources_frame()`),
@@ -285,6 +375,76 @@ result.alternatives
 
     This resolver interface is currently in active development and the provider
     adapters are being migrated progressively.
+
+## Other AIXM data
+
+The EUROCONTROL data cover Europe and part of its neighbours. The AIP data
+set of China, published by its civil aviation authority on
+[eaipchina.cn](https://www.eaipchina.cn/) as `CN_AIP-DS_*.zip` archives (one
+per AIRAC cycle, for registered users), is read with `resolver.eaipchina()`:
+an archive, or a folder of archives, of which the one in effect at `when` is
+read (or the latest one).
+
+In the same way, the path of the EUROCONTROL data (`aixm`) may be a folder of
+AIRAC folders (`AIRAC_2611`, `AIRAC_2612`…): the cycle in effect at `when` is
+read, or `airac`, or the latest one. The cycle read is in the `airac` column
+of `resolver.sources_frame()`.
+
+Points, airports, airways and airspaces are resolved from all the data, and a
+route entering China from the EUROCONTROL area is resolved on both (see
+[flight plans](flight-plans.md)):
+
+```py
+from traffic.data import resolver
+
+resolver.eurocontrol(aixm="/data/airac", when="2026-11-15")
+resolver.eaipchina("/data/eaipchina", when="2026-11-15")
+
+resolver.sources_frame()
+resolver.resolve(airport="ZBAA")
+resolver.parse_route(route, when="2026-11-15", origin="LFPG", destination="ZBAA")
+```
+
+### In the configuration file
+
+The AIRAC data of each provider can be listed in the configuration file
+(`traffic.conf`), one section per provider: the folder of all the cycles
+(`root`), where the cycle of each file or folder is read in its name
+(`AIRAC_2612`, `AIRAC 2111`, `_AIRAC2612_`), and/or the path of a cycle on
+its own line (`2612 = ...`):
+
+```ini
+[airac.eurocontrol.aixm]
+root = ~/Documents/data/airac/eurocontrol_aixm/
+# 2612 = ~/Documents/data/airac/eurocontrol_aixm/AIRAC_2612
+
+[airac.eurocontrol.ddr]
+root = ~/Documents/data/airac/eurocontrol_ddr/
+
+[airac.eaipchina]
+root = ~/Documents/data/airac/eaipchina/
+```
+
+`resolver.from_config()` then adds the cycle of each provider in effect at
+`when` (or `airac`, or the latest one; when it is missing, the closest one,
+with a warning):
+
+```py
+from traffic.data import resolver
+
+resolver.from_config(when="2026-11-15")
+resolver.sources_frame()
+```
+
+The latest cycles are also those of `airports`, `navaids`, `airways` and
+`airspaces` from EUROCONTROL (`aixm_airports`, `ddr_airspaces`, etc.). The
+`aixm_path` and `ddr_path` keys of the `[global]` section are no longer read.
+
+!!! warning "Terms of use"
+
+    The AIP data set of China is distributed to registered users, and marked
+    as a trial: it is not to be used for operations. Check its terms before
+    publishing data derived from it.
 
 <!--
 The outputs of the code blocks are generated by

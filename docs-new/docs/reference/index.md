@@ -41,6 +41,7 @@ and around algorithm modules that operate on those structures.
 - [traffic.data.basic.navaid](api/traffic.data.basic.navaid.md)
 - [traffic.data.basic.fixes](api/traffic.data.basic.fixes.md)
 - [traffic.data.basic.airways](api/traffic.data.basic.airways.md)
+- [traffic.data.basic.nat](api/traffic.data.basic.nat.md)
 - [traffic.data.basic.airspaces](api/traffic.data.basic.airspaces.md)
 - [traffic.data.basic.runways](api/traffic.data.basic.runways.md)
 - [traffic.data.basic.aircraft](api/traffic.data.basic.aircraft.md)

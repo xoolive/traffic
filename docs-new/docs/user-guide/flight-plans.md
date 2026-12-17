@@ -58,40 +58,17 @@ Open data (the navaids and airways above) are enough to resolve the points
 and the airways of a route. For flight plans in Europe, AIRAC data from
 EUROCONTROL (see [EUROCONTROL data](eurocontrol.md)) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
-data are not public. With their path set as `aixm_path` in the configuration
-file, and the `thrust` extra installed, `resolver.parse_route()` returns the
-segments of the route:
+data are not public. With their path set in the configuration file (see
+[Other AIXM data](navigation.md#in-the-configuration-file)), and the `thrust`
+extra installed, `resolver.parse_route()` returns the segments of the route:
 
 ```python
-import geopandas as gpd
-from shapely.geometry import LineString
-
-from traffic import config
 from traffic.data import resolver
 
-resolver.eurocontrol(aixm=config.get("global", "aixm_path"))
+resolver.from_config(airac="2508")
 
-
-def segments(route: str) -> gpd.GeoDataFrame:
-    """The segments of a route, with their name (airway or procedure)."""
-    result = resolver.parse_route(route)
-    return gpd.GeoDataFrame(
-        {
-            "name": [s.get("name", "DCT") for s in result],
-            "start": [s["start"].get("name", "") for s in result],
-            "end": [s["end"].get("name", "") for s in result],
-        },
-        geometry=[
-            LineString(
-                [(s[k]["longitude"], s[k]["latitude"]) for k in ("start", "end")]
-            )
-            for s in result
-        ],
-        crs="EPSG:4326",
-    )
-
-
-segments(route).drop(columns="geometry")
+resolved = resolver.parse_route(route, origin="LFBO", destination="LFPG")
+resolved.data
 ```
 
 <!-- output -->
@@ -109,17 +86,21 @@ segments(route).drop(columns="geometry")
 | `UT182`   | `NIMER` | `KEPER` |
 | `KEPER9E` | `KEPER` | `LUMAN` |
 | `KEPER9E` | `LUMAN` | `ROMGO` |
+| `KEPER9E` | `ROMGO` | `FF501` |
+| `KEPER9E` | `FF501` | `NERKI` |
 
 </div>
 <!-- /output -->
 
 The departure procedure `FISTO7B` is expanded from Toulouse-Blagnac, and the
-arrival procedure `KEPER9E` to Paris-Charles de Gaulle. On a map, with
-[`explore()`](https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.explore.html)
-(hover the points for their names):
+arrival procedure `KEPER9E` to Paris-Charles de Gaulle: the same procedure is
+also published for Paris-Le Bourget, and the departure and arrival airports
+(`origin` and `destination`) select the procedures. On a map, with
+`map_leaflet()` (hover the points for their connectors, and the segments for
+their names; `leaflet()` gives the layer alone, to add to another map):
 
 ```python
-segments(route).explore()
+resolved.map_leaflet()
 ```
 
 <!-- output -->
@@ -127,22 +108,46 @@ segments(route).explore()
 <!-- /output -->
 
 A transatlantic route crosses the North Atlantic on a track of the day
-(`NATD`), and enters North America (`N756C`): these elements are not in the
-EUROCONTROL data, and the route is resolved as direct segments there. The
-departure `ELCOB6B` from Paris-Charles de Gaulle is expanded:
+(`NATD`), and enters North America on a North American Route (`N756C`). The
+departure `ELCOB6B` from Paris-Charles de Gaulle is expanded from the
+EUROCONTROL data; the tracks and the North American routes are not in these
+data. The tracks are published every day for a few hours (see
+[North Atlantic Tracks](navigation.md#north-atlantic-tracks)): the route is
+resolved with the tracks registered with `resolver.nat()`, valid at the date
+of the flight (`when`).
+
+On 14 September 2025, AF342 from Paris to Montréal flew on track D. The
+profile of the flight, as planned by the Network Manager of EUROCONTROL
+(FTFM), gives the points of the track, stored in the JSON format of `thrust`:
 
 ```python
+from traffic.data.basic.nat import NATracks
+
+resolver.nat(NATracks.from_json("../assets/data/nat-2025-09-14-D.json"))
+
 transatlantic = (
     "N0490F360 ELCOB6B ELCOB UT300 SENLO UN502 JSY DCT LIZAD DCT MOPAT "
     "DCT LUNIG DCT MOMIN DCT PIKIL/M084F380 NATD HOIST/N0490F380 N756C "
     "ANATI/N0441F340 DCT MIVAX DCT OBTEK DCT XORLO ROCKT2"
 )
-segments(transatlantic).explore()
+resolver.parse_route(
+    transatlantic, when="2025-09-14 11:00", origin="LFPG", destination="CYUL"
+).map_leaflet()
 ```
 
 <!-- output -->
 <div class="leaflet-map" data-src="../../assets/maps/flight-plans-4.json"></div>
 <!-- /output -->
+
+Without a date, the track is not expanded (with a warning). `XORLO` and the
+arrival procedure `ROCKT2` to Montréal are neither in the EUROCONTROL data nor
+in the open navigation data: the route goes direct from `OBTEK` to the
+destination airport (`destination`).
+
+Routes crossing several data sets (e.g. entering China from the EUROCONTROL
+area) are resolved on all of them: see
+[Other AIXM data](navigation.md#other-aixm-data) to add these data, and to
+select the AIRAC cycle by date.
 
 <!--
 The outputs of the code blocks are generated by

@@ -197,6 +197,7 @@ nav:
           - traffic.data.basic.navaid: reference/api/traffic.data.basic.navaid.md
           - traffic.data.basic.fixes: reference/api/traffic.data.basic.fixes.md
           - traffic.data.basic.airways: reference/api/traffic.data.basic.airways.md
+          - traffic.data.basic.nat: reference/api/traffic.data.basic.nat.md
           - traffic.data.basic.airspaces: reference/api/traffic.data.basic.airspaces.md
           - traffic.data.basic.runways: reference/api/traffic.data.basic.runways.md
           - traffic.data.basic.aircraft: reference/api/traffic.data.basic.aircraft.md

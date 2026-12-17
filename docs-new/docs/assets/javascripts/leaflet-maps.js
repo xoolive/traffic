@@ -9,7 +9,7 @@
 // ({center: [latitude, longitude], zoom}); each track can be shown or hidden from the layer control.
 // Or it holds {"layers": [{name, color, geojson, lines, points, labels}, ...]}:
 // lines are lists of [latitude, longitude], points are [latitude, longitude,
-// label, card], where the card ({kind, title, extra, subtitle, caption})
+// label, card] (and tooltips, a label or a card per line), where the card ({kind, title, extra, subtitle, caption})
 // shows on hover;
 // labels are permanent when `labels` is true.
 const leafletMaps = new Map();
@@ -124,6 +124,11 @@ function navSymbol(kind, size = 22) {
         c - 8
       }" width="2.6" height="16" fill="${SYMBOL}" transform="rotate(-40 ${c} ${c})"/>`,
     );
+  } else if (kind === "route") {
+    // a segment of a route (airway, procedure)
+    parts.push(
+      `<line x1="3" y1="${c}" x2="19" y2="${c}" stroke="${SYMBOL}" stroke-width="2.5" stroke-linecap="round"/>`,
+    );
   } else {
     parts.push(`<circle cx="${c}" cy="${c}" r="1.5" fill="${SYMBOL}"/>`);
   }
@@ -174,14 +179,29 @@ function renderLayers(map, layers) {
       shape.addTo(group);
       bounds.extend(shape.getBounds());
     }
-    for (const line of layer.lines || []) {
-      L.polyline(line, {
+    (layer.lines || []).forEach((line, i) => {
+      const polyline = L.polyline(line, {
         color: layer.color,
         weight: layer.weight ?? 2,
         opacity: layer.opacity ?? 0.9,
-      }).addTo(group);
+      });
+      // a label per line (e.g. the airway of a segment), on hover
+      const tooltip = (layer.tooltips || [])[i];
+      if (tooltip && typeof tooltip === "object") {
+        // an information card, as for the points
+        polyline.bindTooltip(cardHtml(tooltip), {
+          className: "nav-card",
+          sticky: true,
+          direction: "right",
+          offset: [14, 0],
+          opacity: 1,
+        });
+      } else if (tooltip) {
+        polyline.bindTooltip(escapeHtml(tooltip), { sticky: true });
+      }
+      polyline.addTo(group);
       line.forEach((point) => bounds.extend(point));
-    }
+    });
     for (const [lat, lon, label, card] of layer.points || []) {
       const text =
         label && layer.labels
