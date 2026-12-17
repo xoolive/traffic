@@ -125,3 +125,93 @@
 .md-typeset .filter-table td:first-child {
   white-space: nowrap;
 }
+
+/* Navigation data on Leaflet maps, as in Travel: chart symbols, labels, and
+   a dark information card on hover */
+.leaflet-marker-icon.nav-marker {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: none;
+  white-space: nowrap;
+}
+
+.nav-marker svg,
+.nav-card svg {
+  flex: none;
+  width: 22px;
+  max-width: none;
+  height: 22px;
+}
+
+.nav-marker .nav-text {
+  color: #2a6fb0;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  text-shadow:
+    0 0 2px white,
+    0 0 2px white,
+    0 0 3px white;
+}
+
+.leaflet-tooltip.nav-card {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgb(38 56 54 / 94%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 30%);
+  color: white;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.leaflet-tooltip.nav-card::before {
+  display: none;
+}
+
+.nav-card .head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.nav-card .title {
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-card .extra {
+  color: rgb(255 255 255 / 60%);
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 14px;
+}
+
+.nav-card .subtitle {
+  font-weight: 600;
+}
+
+.nav-card .caption {
+  color: rgb(190 210 205 / 75%);
+  font-size: 11px;
+}
+
+/* Rich output of a notebook cell (_repr_html_) */
+.md-typeset .notebook-output {
+  margin: 1em 0;
+  padding: 0.6em 1em;
+  border-left: 3px solid var(--md-default-fg-color--lightest);
+  overflow-x: auto;
+}
+
+.md-typeset .notebook-output h4 {
+  margin: 0 0 0.4em;
+}
+
+.md-typeset .notebook-output svg {
+  max-width: 100%;
+  height: auto;
+}

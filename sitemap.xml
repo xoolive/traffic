@@ -64,10 +64,10 @@
         <loc>https://www.xoolive.org/traffic/user-guide/airports/</loc>
       </url>
       <url>
-        <loc>https://www.xoolive.org/traffic/user-guide/aircraft/</loc>
+        <loc>https://www.xoolive.org/traffic/user-guide/navigation/</loc>
       </url>
       <url>
-        <loc>https://www.xoolive.org/traffic/user-guide/navigation/</loc>
+        <loc>https://www.xoolive.org/traffic/user-guide/aircraft/</loc>
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/user-guide/flight-plans/</loc>
@@ -221,5 +221,35 @@
       </url>
       <url>
         <loc>https://www.xoolive.org/traffic/reference/api/traffic.algorithms.prediction/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.airports/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.navaid/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.fixes/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.airways/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.nat/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.airspaces/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.runways/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.basic.aircraft/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.resolver/</loc>
+      </url>
+      <url>
+        <loc>https://www.xoolive.org/traffic/reference/api/traffic.data.datasets/</loc>
       </url>
 </urlset>
