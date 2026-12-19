@@ -39,7 +39,7 @@ class ParkingPositionBasedPushback:
     >>> pushback.duration
     Timedelta('0 days 00:01:45')
 
-    .. warning::
+    !!! warning
 
         The method has poor performance when trajectory point on ground are
         lacking. This is often the case for data recorded from locations far
@@ -132,7 +132,7 @@ class ParkingAreaBasedPushback:
     >>> pushback.duration
     Timedelta('0 days 00:04:26')
 
-    .. warning::
+    !!! warning
 
         The method has poor performance when trajectory point on ground are
         lacking. This is often the case for data recorded from locations far

@@ -120,3 +120,6 @@ dmypy.json
 node_modules/
 package-lock.json
 dist-frontend/
+
+# docs-new build output
+docs-new/site/

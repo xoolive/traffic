@@ -1,8 +1,6 @@
 import logging
 from operator import attrgetter
-from typing import Any, Iterator, cast
-
-from typing_extensions import NotRequired, TypedDict
+from typing import Any, Iterator, NotRequired, TypedDict, cast
 
 from ...core import Flight
 from ...core.mixins import PointLike

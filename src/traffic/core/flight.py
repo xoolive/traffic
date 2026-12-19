@@ -20,6 +20,7 @@ from typing import (
     Literal,
     Mapping,
     Optional,
+    Self,
     Set,
     Tuple,
     TypedDict,
@@ -32,7 +33,6 @@ import rs1090
 from impunity import impunity
 from pitot import geodesy as geo
 from rich.console import Console, ConsoleOptions, RenderResult
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd
@@ -181,14 +181,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     - ``latitude``, ``longitude``: in degrees, WGS84 (EPSG:4326);
     - ``altitude``: in feet.
 
-    .. note::
+    !!! note
 
         The ``flight_id`` (identifier for a trajectory) may be used in place of
         a pair of (``icao24``, ``callsign``). More features may also be provided
         for further processing, e.g. ``groundspeed``, ``vertical_rate``,
         ``track``, ``heading``, ``IAS`` (indicated airspeed) or ``squawk``.
 
-    .. tip::
+    !!! tip
 
         Read more about:
 
@@ -578,7 +578,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         """
         Applies `func` to the object.
 
-        .. warning::
+        !!! warning
 
             The logic is similar to that of :meth:`~pandas.DataFrame.pipe`
             method, but the function applies on T, not on the DataFrame.
@@ -602,9 +602,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.has("go_around")
         >>> flight.has("runway_change")
         >>> flight.has(lambda f: f.aligned_on_ils("LFBO"))
+        ```
         """
         return self.next(method) is not None
 
@@ -615,9 +617,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.sum("go_around")
         >>> flight.sum("runway_change")
         >>> flight.sum(lambda f: f.aligned_on_ils("LFBO"))
+        ```
         """
         fun = (
             getattr(self.__class__, method)
@@ -732,10 +736,12 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.all("go_around")
         >>> flight.all("runway_change")
         >>> flight.all('aligned_on_ils("LFBO")')
         >>> flight.all(lambda f: f.aligned_on_ils("LFBO"))
+        ```
         """
         fun = (
             getattr(self.__class__, method)
@@ -765,9 +771,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         """
         Returns the first segment of trajectory yielded by flight.method()
 
+        ```pycon
         >>> flight.next("go_around")
         >>> flight.next("runway_change")
         >>> flight.next(lambda f: f.aligned_on_ils("LFBO"))
+        ```
         """
         fun = (
             getattr(self.__class__, method)
@@ -784,9 +792,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         Returns the final (last) segment of trajectory yielded by
         flight.method()
 
+        ```pycon
         >>> flight.final("go_around")
         >>> flight.final("runway_change")
         >>> flight.final(lambda f: f.aligned_on_ils("LFBO"))
+        ```
         """
         fun: Callable[[Flight], Iterator[Flight]] = (
             getattr(self.__class__, method)
@@ -806,7 +816,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
     @property
     def coords(self) -> Iterator[Tuple[float, float, float]]:
-        data = self.data.query("longitude.notnull()")
+        # Use a boolean mask rather than DataFrame.query(): with pyarrow-backed
+        # columns, query("longitude.notnull()") can intermittently return an
+        # empty frame even when valid positions are present.
+        data = self.data[self.data["longitude"].notna()]
         if "altitude" not in data.columns:
             data = data.assign(altitude=0)
         yield from zip(
@@ -817,7 +830,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         )
 
     def coords4d(self, delta_t: bool = False) -> Iterator[Entry]:
-        data = self.data.query("longitude.notnull()")
+        data = self.data[self.data["longitude"].notna()]
         if delta_t:
             time = (data.timestamp - data.timestamp.min()).dt.total_seconds()
         else:
@@ -843,9 +856,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
     @property
     def xy_time(self) -> Iterator[Tuple[float, float, float]]:
-        self_filtered = self.query("longitude.notnull()")
-        if self_filtered is None:
+        data = self.data[self.data["longitude"].notna()]
+        if data.shape[0] == 0:
             return None
+        self_filtered = self.__class__(data)
         iterator = iter(zip(self_filtered.coords, self_filtered.timestamp))
         while True:
             next_ = next(iterator, None)
@@ -859,24 +873,30 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def min(self, feature: str) -> Any:
         """Returns the minimum value of given feature.
 
+        ```pycon
         >>> flight.min('altitude')  # dummy example
         24000
+        ```
         """
         return self.data[feature].min()
 
     def max(self, feature: str) -> Any:
         """Returns the maximum value of given feature.
 
+        ```pycon
         >>> flight.max('altitude')  # dummy example
         35000
+        ```
         """
         return self.data[feature].max()
 
     def mean(self, feature: str) -> Any:
         """Returns the average value of given feature.
 
+        ```pycon
         >>> flight.mean('vertical_rate')  # dummy example
         -1000
+        ```
         """
         return self.data[feature].mean()
 
@@ -890,13 +910,17 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         This is fully equivalent to `f.longer_than("1 minute")`:
 
+        ```pycon
         >>> f.feature_gt("duration", pd.Timedelta('1 minute'))
         True
+        ```
 
         This is equivalent to `f.max('altitude') > 35000`:
 
+        ```pycon
         >>> f.feature_gt(lambda f: f.max("altitude"), 35000)
         True
+        ```
 
         The second one can be useful for stacking operations during
         lazy evaluation.
@@ -920,13 +944,17 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         This is fully equivalent to `f.shorter_than("1 minute")`:
 
+        ```pycon
         >>> f.feature_lt("duration", pd.Timedelta('1 minute'))
         True
+        ```
 
         This is equivalent to `f.max('altitude') < 35000`:
 
+        ```pycon
         >>> f.feature_lt(lambda f: f.max("altitude"), 35000)
         True
+        ```
 
         The second one can be useful for stacking operations during
         lazy evaluation.
@@ -961,12 +989,16 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     ) -> Flight:
         """Assign absolute versions of features to new columns.
 
+        ```pycon
         >>> flight.abs("track")
+        ```
 
         The two following commands are equivalent:
 
+        ```pycon
         >>> flight.abs(["track", "heading"])
         >>> flight.abs(track="track_abs", heading="heading_abs")
+        ```
 
         """
         assign_dict = dict()
@@ -988,12 +1020,16 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     ) -> Flight:
         """Assign differential versions of features to new columns.
 
+        ```pycon
         >>> flight.diff("track")
+        ```
 
         The two following commands are equivalent:
 
+        ```pycon
         >>> flight.diff(["track", "heading"])
         >>> flight.diff(track="track_diff", heading="heading_diff")
+        ```
 
         """
         assign_dict = dict()
@@ -1237,7 +1273,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> t.summary(['icao24', 'start', 'stop', 'duration'])
+        ```
 
         Consider monkey-patching properties to the Flight class if you need more
         information in your summary dictionary.
@@ -1257,9 +1295,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.skip(minutes=10)
         >>> flight.skip("1h")
         >>> flight.skip(10)  # seconds by default
+        ```
         """
         delta = to_timedelta(value, **kwargs)
         bound = self.start + delta  # noqa: F841 => used in the query
@@ -1277,9 +1317,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.first(minutes=10)
         >>> flight.first("1h")
         >>> flight.first(10)  # seconds by default
+        ```
         """
         delta = to_timedelta(value, **kwargs)
         bound = self.start + delta  # noqa: F841 => used in the query
@@ -1300,9 +1342,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.shorten(minutes=10)
         >>> flight.shorten("1h")
         >>> flight.shorten(10)  # seconds by default
+        ```
         """
         delta = to_timedelta(value, **kwargs)
         bound = self.stop - delta  # noqa: F841 => used in the query
@@ -1320,9 +1364,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.last(minutes=10)
         >>> flight.last("1h")
         >>> flight.last(10)  # seconds by default
+        ```
         """
         delta = to_timedelta(value, **kwargs)
         bound = self.stop - delta  # noqa: F841 => used in the query
@@ -1548,12 +1594,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> from traffic.data.samples import elal747
         >>> elal747.query("altitude < 15000").max_split()
         Flight ELY1747
         aircraft: 738043 · 🇮🇱 4X-ELC (B744)
         origin: LIRF (2019-11-03 12:14:40+00:00)
         destination: LLBG (2019-11-03 14:13:00+00:00)
+        ```
 
         In this example, the fancy part of the trajectory occurs below
         15,000 ft. The command extracts the plane pattern.
@@ -1592,7 +1640,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         For example:
 
+        ```pycon
         >>> f.agg_time("10 min", straight=lambda df: Flight(df).distance())
+        ```
 
         returns a Flight with a new column ``straight`` with the great circle
         distance between points sampled every 10 minutes.
@@ -1641,7 +1691,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         For example:
 
+        ```pycon
         >>> f.agg_time('3T', groundspeed='mean')
+        ```
 
         returns a Flight with a new column groundspeed_mean with groundspeed
         averaged per intervals of 3 minutes.
@@ -1759,6 +1811,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
               projection is created on the fly, centred on the trajectory. This
               approach is helpful to fill gaps along a great circle.
 
+        Track and heading angles are unwrapped before the interpolation. The
+        unwrapped values are kept in the ``track_unwrapped`` and
+        ``heading_unwrapped`` columns, which have no jump between 359° and 0°.
+
+        With an integer rule, each new point copies the nearest line. If some
+        features are missing on some lines, or if timestamps are repeated, the
+        trajectory is first resampled at 1s, with a warning.
+
         """
         if projection is not None:
             if isinstance(projection, str):
@@ -1800,9 +1860,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                     interpolable = data.select_dtypes(["float", "int"])
                     how = {
                         "interpolate": set(interpolable),
+                        # booleans (e.g. onground) take the last value
                         "ffill": set(
                             data.select_dtypes(
-                                exclude=["float", "int", "bool", "datetime"]
+                                exclude=["float", "int", "datetime"]
                             )
                         ),
                     }
@@ -1811,17 +1872,37 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
             for meth, columns in how.items():
                 if meth is not None:
-                    idx = data.columns.get_indexer(columns)
-                    kwargs = interpolate_kw if meth == "interpolate" else {}
-                    value = getattr(data[list(columns)], meth)(**kwargs)
-                    data[data.columns[idx]] = value
+                    columns = [c for c in columns if c in data.columns]
+                    subset = data[columns]
+                    kwargs = {}
+                    if meth == "interpolate":
+                        kwargs = interpolate_kw
+                        # pandas does not interpolate missing values in
+                        # pyarrow-backed columns
+                        subset = subset.astype("float64")
+                    data[columns] = getattr(subset, meth)(**kwargs)
 
         elif isinstance(rule, int):
+            flight = self.handle_last_position()
+            # Each new point copies the nearest line: if features are missing
+            # on some lines (raw ADS-B data, one feature per message) or if
+            # timestamps are repeated, resample at 1s first.
+            isna = flight.data.isna()
+            partial = isna.any() & ~isna.all()
+            if partial.any() or flight.data.timestamp.duplicated().any():
+                warnings.warn(
+                    "Some features are missing on some lines, or timestamps "
+                    "are repeated: resampling at 1s before keeping "
+                    f"{rule} points.",
+                    stacklevel=2,
+                )
+                flight = flight.resample(
+                    "1s", how=how, interpolate_kw=interpolate_kw
+                )
             # use pd.date_range to compute the best freq
-            new_index = pd.date_range(self.start, self.stop, periods=rule)
+            new_index = pd.date_range(flight.start, flight.stop, periods=rule)
             data = (
-                self.handle_last_position()
-                .unwrap()  # avoid filled gaps in track and heading
+                flight.unwrap()  # avoid filled gaps in track and heading
                 .data.set_index("timestamp")
                 .reindex(new_index, method="nearest")
                 .reset_index(names="timestamp")
@@ -1863,7 +1944,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             is applied after the filter to deal with resulting NaN values.
 
             - Explicitely specify to `None` if NaN values should be left as is.
-            - ``lambda x: x.interpolate()`` may be a smart strategy
+            - interpolation may be a smart strategy (pandas only fills the
+              first missing value of each run in pyarrow-backed columns,
+              hence the conversion to float64)::
+
+                lambda df: df.assign(
+                    **df.select_dtypes("number")
+                    .astype("float64")
+                    .interpolate(limit_direction="both")
+                )
 
         More filters are available on the :ref:`traffic.algorithms.filters` page
 
@@ -1941,8 +2030,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> flight.predict(minutes=10, method="straight")
         >>> flight.before("2018-12-24 23:55").predict(minutes=10)  # Merry XMas!
+        ```
 
         """
         from ..algorithms.prediction import PredictBase
@@ -2100,7 +2191,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         are usually available in ADS-B messages; the heading and the true
         airspeed may be decoded in EHS messages.
 
-        .. note::
+        !!! note
 
             Check the :meth:`query_ehs` method to find a way to enrich your
             flight with such features. Note that this data is not necessarily
@@ -2170,8 +2261,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Usage:
 
+        ```pycon
         >>> flight.infer_airport("takeoff")
         >>> flight.infer_airport("landing")
+        ```
 
         Check the documentation of the classes for more options.
 
@@ -2415,22 +2508,28 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         All the following calls are equivalent:
 
+        ```pycon
         >>> flight.landing("EHAM")  # returns a flight iterator
         >>> flight.landing("EHAM", method="default")
         >>> flight.landing(airport="EHAM", method="default")
         >>> flight.landing(method=LandingAlignedOnILS(airport="EHAM"))
+        ```
 
         As with other :class:`~traffic.core.FlightIterator`, we can:
 
         - check whether an aircraft is landing at a given airport:
 
+          ```pycon
           >>> flight.landing("EHAM").has()
           >>> flight.has("landing('EHAM')")
+          ```
 
         - get the first landing attempt:
 
+          ```pycon
           >>> flight.landing("EHAM").next()
           >>> flight.next("landing('EHAM')")
+          ```
 
         More details in the specific documentation for each class.
 
@@ -2524,10 +2623,12 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Usage:
 
+        ```pycon
         >>> flight.takeoff("EHAM")  # returns a flight iterator
         >>> flight.takeoff("EHAM", method="default")
         >>> flight.takeoff(airport="EHAM", method="default")
         >>> flight.takeoff(PolygonBasedRunwayDetection(airport="EHAM"))
+        ```
 
         More details in the specific documentation for each class.
 
@@ -2561,7 +2662,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Usage:
 
+        ```pycon
         >>> flight_iterator = flight.thermals()
+        ```
         """
         from ..algorithms.navigation.thermals import GliderThermal
 
@@ -2672,7 +2775,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Usage:
 
+        ```pycon
         >>> flight.pushback(airport="LSZH", method="default")
+        ```
 
         """
         from ..algorithms.ground import pushback
@@ -3003,7 +3108,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
           column (by default, named "distance") with the distance of each
           point of the trajectory to the geometrical element.
 
-        .. warning::
+        !!! warning
 
             - An Airspace is (currently) considered as its flattened
               representation
@@ -3113,6 +3218,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         .. code:: python
 
+            ```pycon
             >>> item = belevingsvlucht.between(
             ...     "2018-05-30 16:00", "2018-05-30 17:00"
             ... ).closest_point(  # type: ignore
@@ -3124,6 +3230,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             ... )
             >>> f"{item.point}, {item.distance:.2f}m"
             "Lelystad Airport, 49.11m"
+            ```
 
         """
         from .distance import closest_point
@@ -3352,10 +3459,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         - You may scale the z-axis for more relevance (``z_factor``). The
           default value works well in most situations.
 
-        The method returns a :class:`~traffic.core.Flight` or a 1D mask if you
-        specify ``return_mask=True``.
+        Lines without a position (or without an altitude, in 3D) are
+        dropped.
 
-        **See also**: :ref:`How to simplify or resample a trajectory?`
+        The method returns a :class:`~traffic.core.Flight`.
 
         """
 
@@ -3364,15 +3471,18 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         else:
             kwargs = dict(lat="latitude", lon="longitude")
 
+        columns = [*kwargs.values(), *([altitude] if altitude else [])]
+        data = self.data.dropna(subset=columns)
+
         mask = douglas_peucker(
-            df=self.data,
+            df=data,
             tolerance=tolerance,
             z=altitude,
             z_factor=z_factor,
             **kwargs,
         )
 
-        return self.__class__(self.data.loc[mask])
+        return self.__class__(data.loc[mask])
 
     def intersects(  # type: ignore
         self,
@@ -3455,7 +3565,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         As a consequence, the clipped trajectory may have points outside the
         shape.
 
-        .. warning::
+        !!! warning
 
             Altitudes are not taken into account.
 
@@ -3533,7 +3643,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         By default, raw messages are requested from the OpenSky Network
         database.
 
-        .. warning::
+        !!! warning
 
             Making a lot of small requests can be very inefficient and may look
             like a denial of service. If you get the raw messages using a
@@ -3692,7 +3802,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             flight.plot(ax, alpha=.5)
 
 
-        .. note::
+        !!! note
 
             See also :meth:`geoencode` for the altair equivalent.
 
@@ -3702,8 +3812,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if "projection" in ax.__dict__ and "transform" not in kwargs:
             kwargs["transform"] = PlateCarree()
-        if self.shape is not None:
-            return ax.plot(*self.shape.xy, **kwargs)  # type: ignore
+        shape = self.shape
+        if shape is not None:
+            return ax.plot(*shape.xy, **kwargs)  # type: ignore
         return []
 
     def chart(self, *features: str) -> "alt.Chart":  # coverage: ignore
@@ -3762,7 +3873,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             )
 
 
-        .. note::
+        !!! note
 
             See also :meth:`plot_time` for the Matplotlib equivalent.
 
@@ -3852,7 +3963,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                 secondary_y=['altitude']
             )
 
-        .. note::
+        !!! note
 
             See also :meth:`chart` for the altair equivalent.
 
@@ -3978,8 +4089,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         Example usage:
 
+        ```pycon
         >>> from traffic.core import Flight
         >>> t = Flight.from_file("example_flight.csv")
+        ```
         """
 
         tentative = super().from_file(filename, **kwargs)

@@ -30,7 +30,7 @@ Static visualization (images) exports are accessible via Matplotlib/Cartopy. Mor
   conda create -n traffic -c conda-forge python=3.12 traffic
   ```
 
-- Adjust the Python version you need (>=3.10) and append packages you need for working efficiently, such as Jupyter Lab, xarray, PyTorch or more.
+- Adjust the Python version you need (>=3.12) and append packages you need for working efficiently, such as Jupyter Lab, xarray, PyTorch or more.
 - Then activate the environment every time you need to use the `traffic` library:
 
   ```sh

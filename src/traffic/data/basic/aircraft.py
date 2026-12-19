@@ -5,7 +5,6 @@ import io
 import json
 import logging
 import re
-import zipfile
 from functools import reduce
 from pathlib import Path
 from typing import Any, ClassVar, Dict, TypeVar
@@ -156,7 +155,7 @@ class Aircraft(DataFrameMixin):
     >>> aircraft.get("F-GFKY")
     Tail(icao24='391558', registration='F-GFKY', typecode='A320', flag='🇫🇷')
 
-    .. tip::
+    !!! tip
 
         Different custom databases may also be used as a replacement if you
         provide a path in the configuration file.
@@ -169,14 +168,14 @@ class Aircraft(DataFrameMixin):
     - typecode: the short identifier for the type of aircraft
     - model: the full name of the aircraft
 
-    For example, you may download and uncompress Junzi's deprecated database
-    from https://junzis.com/adb/ then edit the configuration file:
+    If the columns have other names in your file, map them in the
+    configuration file:
 
     .. parsed-literal::
 
         [aircraft]
 
-        database = /home/xo/Downloads/aircraft_db/aircraft_db.csv
+        database = /home/user/Downloads/aircraft_db.csv
 
         icao24 = icao
         registration = regid
@@ -200,37 +199,6 @@ class Aircraft(DataFrameMixin):
             if column in self.data.columns:
                 if self.columns_options is not None:
                     self.columns_options[column] = dict(max_width=30)
-
-    def download_junzis(self) -> None:  # coverage: ignore
-        filename = self.cache_path / "junzis_db.pkl"
-        if filename.exists():
-            pickled = pd.read_pickle(filename).fillna("")
-            self.data = (
-                pickled.to_frame()
-                if isinstance(pickled, pd.Series)
-                else pickled
-            )
-
-        f = client.get("https://junzis.com/adb/download/aircraft_db.zip")
-        with zipfile.ZipFile(io.BytesIO(f.content)) as zfile:
-            with zfile.open("aircraft_db.csv", "r") as dbfile:
-                self.data = (
-                    pd.read_csv(dbfile, dtype=str)
-                    .fillna("")
-                    .assign(
-                        regid=lambda df: df.regid.str.upper(),
-                        mdl=lambda df: df.mdl.str.upper(),
-                    )
-                    .rename(
-                        columns={
-                            "icao": "icao24",
-                            "regid": "registration",
-                            "mdl": "typecode",
-                            "type": "model",
-                        }
-                    )
-                )
-                self.data.to_pickle(self.cache_path / "junzis_db.pkl")
 
     def download_opensky(self) -> None:  # coverage: ignore
         """Downloads the latest version of the OpenSky aircraft database.
@@ -326,8 +294,25 @@ class Aircraft(DataFrameMixin):
           4241f6   VP-FAZ         DHC6               British Antarctic Survey
           43be5b   VP-FBQ         DHC7               British Antarctic Survey
 
+        The name is searched (case insensitive) in the operator and owner
+        columns, and compared with the ICAO code of the operator: in the
+        OpenSky database, the operator column is often empty and the airline
+        only appears in the other columns.
+
         """
-        return self.query(f"operator.str.contains('{name}')")
+        mask = pd.Series(False, index=self.data.index)
+        for column in ["operator", "owner"]:
+            if column in self.data.columns:
+                mask |= (
+                    self.data[column]
+                    .astype(str)
+                    .str.contains(name, case=False, regex=False)
+                )
+        if "operatoricao" in self.data.columns:
+            mask |= self.data["operatoricao"].astype(str) == name.upper()
+        if not mask.any():
+            return None
+        return self.__class__(self.data[mask])
 
     def stats(self: T, name: str) -> None | pd.DataFrame:
         """Computes stats of owned or operated aircraft (fuzzy match).
@@ -416,9 +401,14 @@ class Aircraft(DataFrameMixin):
         if query_str != "":
             return super().query(query_str, *args, **kwargs)
 
-        subs = (getattr(self, key)(value) for key, value in kwargs.items())
+        subs = [getattr(self, key)(value) for key, value in kwargs.items()]
+        if any(elt is None for elt in subs):
+            # one of the criteria matches no aircraft
+            return None
         res = reduce(
             lambda a, b: a.merge(b, how="inner"),
             (elt.data for elt in subs if elt is not None),
         )
+        if res.shape[0] == 0:
+            return None
         return self.__class__(res)

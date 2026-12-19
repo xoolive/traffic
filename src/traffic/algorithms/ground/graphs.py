@@ -2,15 +2,12 @@ import json
 import logging
 from collections import defaultdict
 from itertools import pairwise
-from typing import Any, Iterator, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Iterator, Self, TypeVar, cast
 
 import geopandas as gpd
 import networkx as nx
 from cartes.crs import EuroPP, Projection  # type: ignore
-from ipyleaflet import Marker, Polyline
-from ipywidgets import HTML
 from scipy.spatial import KDTree
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd
@@ -21,6 +18,9 @@ from shapely.ops import split, transform
 
 from ...core import Flight
 from ...core.structure import Airport
+
+if TYPE_CHECKING:
+    from ipyleaflet import Marker, Polyline
 
 projection = EuroPP()
 
@@ -362,8 +362,11 @@ class AirportGraph:
 
         return pd.DataFrame.from_records(cumul)
 
-    def marker_node(self, id: int) -> Marker:
+    def marker_node(self, id: int) -> "Marker":
         """Visualisation function to include nodes on a Leaflet widget."""
+        from ipyleaflet import Marker
+        from ipywidgets import HTML
+
         for node, data in self.graph.nodes(data=True):
             if node == id:
                 lat, lon = data["pos"]
@@ -374,8 +377,11 @@ class AirportGraph:
 
         raise ValueError(f"Unknown node id: {id}")
 
-    def marker_edge(self, data: dict[str, Any], **kwargs: Any) -> Polyline:
+    def marker_edge(self, data: dict[str, Any], **kwargs: Any) -> "Polyline":
         """Visualisation function to include edges on a Leaflet widget."""
+        from ipyleaflet import Polyline
+        from ipywidgets import HTML
+
         coords = list((lat, lon) for (lon, lat, *_) in data["geometry"].coords)
         kwargs = {**dict(fill_opacity=0, weight=3), **kwargs}
         polyline = Polyline(locations=coords, **kwargs)

@@ -12,15 +12,15 @@ from shapely.ops import orient
 
 from ....core.airspace import Airspaces
 
-A = TypeVar("A", bound="NMAirspaceParser")
+A = TypeVar("A", bound="DDRAirspaceParser")
 
 _log = logging.getLogger(__name__)
 
 
-class NMAirspaceParser(Airspaces):
+class DDRAirspaceParser(Airspaces):
     # https://www.nm.eurocontrol.int/HELP/Airspaces.html
 
-    nm_path: Optional[Path] = None
+    ddr_path: Optional[Path] = None
 
     def __init__(
         self,
@@ -42,28 +42,34 @@ class NMAirspaceParser(Airspaces):
         self.init_cache()
 
     def update_path(self, path: Path) -> None:
-        self.nm_path = path
+        self.ddr_path = path
         self.init_cache()
 
     def init_cache(self) -> None:
         msg = f"Edit file {self.config_file} with NM directory"
 
-        if self.nm_path is None:
+        if self.ddr_path is None:
             raise RuntimeError(msg)
 
-        are_file = next(self.nm_path.glob("Sectors_*.are"), None)
+        are_file = next(self.ddr_path.glob("Sectors_*.are"), None)
         if are_file is None:
-            raise RuntimeError(f"No Sectors_*.are file found in {self.nm_path}")
+            raise RuntimeError(
+                f"No Sectors_*.are file found in {self.ddr_path}"
+            )
         self.read_are(are_file)
 
-        sls_file = next(self.nm_path.glob("Sectors_*.sls"), None)
+        sls_file = next(self.ddr_path.glob("Sectors_*.sls"), None)
         if sls_file is None:
-            raise RuntimeError(f"No Sectors_*.sls file found in {self.nm_path}")
+            raise RuntimeError(
+                f"No Sectors_*.sls file found in {self.ddr_path}"
+            )
         self.read_sls(sls_file)
 
-        spc_file = next(self.nm_path.glob("Sectors_*.spc"), None)
+        spc_file = next(self.ddr_path.glob("Sectors_*.spc"), None)
         if spc_file is None:
-            raise RuntimeError(f"No Sectors_*.spc file found in {self.nm_path}")
+            raise RuntimeError(
+                f"No Sectors_*.spc file found in {self.ddr_path}"
+            )
         # self.read_spc(spc_file)
 
         self.data = gpd.GeoDataFrame(

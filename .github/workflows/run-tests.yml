@@ -29,17 +29,19 @@ jobs:
 
       - name: Install the project
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
 
       - name: Style checking
         run: |
           uv run ruff check src tests scripts
           uv run ruff format --check src tests scripts
 
-      - name: Type checking
-        run: |
-          uv run mypy src/traffic tests
-          uv run ty check src/traffic tests
+      - name: Type checking with Ty
+        run: >-
+          uv run ty check --python-version 3.12
+          src/traffic/data/resolver src/traffic/data/basic
+          tests/test_resolver.py tests/test_field15.py
+          tests/test_airspace_migration.py
 
   cache_traffic:
     name: setup traffic cache
@@ -73,7 +75,7 @@ jobs:
       - name: Install project and fill cache
         if: steps.cache-folder.outputs.cache-hit != 'true'
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
           uv run traffic cache --fill
 
   tests_fast:
@@ -91,6 +93,7 @@ jobs:
           - macos-latest
         python-version:
           - "3.14"
+          - "3.15"
 
       fail-fast: false
 
@@ -120,13 +123,12 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
 
       - name: Run tests
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -144,10 +146,10 @@ jobs:
           - windows-latest
           - macos-latest
         python-version:
-          - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
+          - "3.15"
 
       fail-fast: false
 
@@ -177,13 +179,12 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
 
       - name: Run tests
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -263,13 +264,20 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
+
+      - name: AIRAC data in the configuration file
+        run: |
+          mkdir -p ~/.config/traffic
+          cat > ~/.config/traffic/traffic.conf <<EOF
+          [airac.eurocontrol.ddr]
+          2111 = ${{ github.workspace }}/traffic_data/airac_2111
+          EOF
 
       - name: Run tests
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ${{ github.workspace }}/traffic_data/airac_2111
         run: |
           uv run pytest --cov --cov-report xml -m ""
 

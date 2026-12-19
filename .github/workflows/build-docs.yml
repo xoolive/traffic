@@ -85,7 +85,15 @@ jobs:
 
       - name: Install the project
         run: |
-          uv sync --dev --all-extras
+          uv sync --dev --all-extras --no-extra thrust
+
+      - name: AIRAC data in the configuration file
+        run: |
+          mkdir -p ~/.config/traffic
+          cat > ~/.config/traffic/traffic.conf <<EOF
+          [airac.eurocontrol.ddr]
+          2111 = ${{ github.workspace }}/traffic_data/airac_2111
+          EOF
 
       - name: Build pages
         env:
@@ -93,7 +101,6 @@ jobs:
           CARTES_CACHE: ./cache
           OPENSKY_CACHE: ./cache
           OPENSKY_CACHE_NO_EXPIRE:
-          TRAFFIC_NM_PATH: ${{ github.workspace }}/traffic_data/airac_2111
           TRAFFIC_TQDM_STYLE: silent
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

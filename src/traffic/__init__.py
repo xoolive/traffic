@@ -60,16 +60,6 @@ NAME_RESOLUTION: dict[str, Resolution] = {
         category="cache",
         name="expiration",
     ),
-    "aixm_path_str": dict(
-        environment_variable="TRAFFIC_AIXM_PATH",
-        category="global",
-        name="aixm_path",
-    ),
-    "nm_path_str": dict(
-        environment_variable="TRAFFIC_NM_PATH",
-        category="global",
-        name="nm_path",
-    ),
     # Should we get a tqdm progress bar
     "tqdm_style": dict(
         environment_variable="TRAFFIC_TQDM_STYLE",
@@ -125,9 +115,5 @@ _log.info(f"Selected cache_expiration: {cache_expiration}")
 
 aircraft_db_path = get_config(**NAME_RESOLUTION["aircraft_db"])
 _log.info(f"Selected aircraft_db path: {aircraft_db_path}")
-aixm_path_str = get_config(**NAME_RESOLUTION["aixm_path_str"])
-_log.info(f"Selected aixm path: {aixm_path_str}")
-nm_path_str = get_config(**NAME_RESOLUTION["nm_path_str"])
-_log.info(f"Selected nm path: {nm_path_str}")
 tqdm_style = get_config(**NAME_RESOLUTION["tqdm_style"])
 _log.info(f"Selected tqdm style: {tqdm_style}")

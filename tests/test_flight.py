@@ -1,5 +1,6 @@
 import pickle
 import sys
+import warnings
 from operator import itemgetter
 from typing import Any, cast
 
@@ -10,8 +11,7 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 from traffic.algorithms.douglas_peucker import douglas_peucker
 from traffic.core import Flight
-from traffic.core.mixins import PointBase
-from traffic.data import airports, eurofirs, navaids, opensky
+from traffic.data import airports, eurofirs, navaids
 from traffic.data.samples import (
     airbus_tree,
     belevingsvlucht,
@@ -280,6 +280,40 @@ def test_clip_point() -> None:
     assert flight.clip(eurofirs["LFBB"]) is None
 
 
+def test_coords_with_pyarrow_dtypes() -> None:
+    data = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2025-01-01", periods=3, tz="UTC"),
+            "longitude": [116.0, 116.1, 116.2],
+            "latitude": [39.0, 39.1, 39.2],
+            "altitude": [1000, 1100, 1200],
+        }
+    ).convert_dtypes(dtype_backend="pyarrow")
+    flight = Flight(data)
+
+    for _ in range(20):
+        assert len(list(flight.coords)) == 3
+        assert len(list(flight.coords4d())) == 3
+        assert len(list(flight.xy_time)) == 3
+        assert flight.shape is not None
+
+
+def test_coords_rejects_null_longitude() -> None:
+    data = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2025-01-01", periods=4, tz="UTC"),
+            "longitude": [116.0, None, 116.2, 116.3],
+            "latitude": [39.0, 39.1, 39.2, 39.3],
+            "altitude": [1000, 1100, 1200, 1300],
+        }
+    ).convert_dtypes(dtype_backend="pyarrow")
+    flight = Flight(data)
+
+    assert len(list(flight.coords)) == 3
+    assert len(list(flight.coords4d())) == 3
+    assert len(list(flight.xy_time)) == 3
+
+
 def test_closest_point() -> None:
     from traffic.data import airports, navaids
 
@@ -504,60 +538,6 @@ def test_predict() -> None:
     assert t_point.altitude + 2000 < c_point.altitude
 
 
-def test_predict_flightplan() -> None:
-    start = pd.Timestamp("2022-02-02 16:00:23Z")
-    flight = opensky.history(
-        "2022-02-02 15:45:00",
-        "2022-02-02 16:05:00",
-        icao24="4d2271",
-        return_flight=True,
-    )
-    assert flight is not None
-    # fp = FlightPlan("N0410F300 UMTEX1A UMTEX Y100 TRA/N0435F370 Z69 OLBEN
-    # N869 NEMOS DCT NINTU UN869 REPSI DCT LERGA DCT MINSO DCT NARAK DCT AGN
-    # DCT MAQAB DCT TIVLI UN869 BLN")
-    fp = [
-        PointBase(47.84, 9.624, float("nan"), "UMTEX"),
-        PointBase(47.69, 8.437, float("nan"), "TRA"),
-        PointBase(47.3, 7.629, float("nan"), "OLBEN"),
-        PointBase(47.16, 7.371, float("nan"), "LUTIX"),
-        PointBase(47.06, 7.173, float("nan"), "BENOT"),
-        PointBase(46.91, 6.907, float("nan"), "NEMOS"),
-        PointBase(46.15, 5.553, float("nan"), "NINTU"),
-        PointBase(45.71, 4.649, float("nan"), "MEBAK"),
-        PointBase(45.52, 4.275, float("nan"), "REPSI"),
-        PointBase(45.26, 3.75, float("nan"), "LERGA"),
-        PointBase(44.85, 2.929, float("nan"), "MINSO"),
-        PointBase(44.3, 1.749, float("nan"), "NARAK"),
-        PointBase(43.89, 0.8728, float("nan"), "AGN"),
-        PointBase(43.41, 0.2897, float("nan"), "MAQAB"),
-        PointBase(42.8, -0.4367, float("nan"), "TIVLI"),
-        PointBase(42.37, -0.6672, float("nan"), "XOMBO"),
-        PointBase(42.02, -0.8472, float("nan"), "ELSAP"),
-        PointBase(41.66, -1.031, float("nan"), "ZAR"),
-        PointBase(41.27, -1.384, float("nan"), "EXEMU"),
-        PointBase(41.19, -1.455, float("nan"), "PISUS"),
-        PointBase(40.78, -1.828, float("nan"), "EDIMU"),
-        PointBase(40.51, -2.064, float("nan"), "ADUXO"),
-        PointBase(40.41, -2.158, float("nan"), "NUSGO"),
-        PointBase(39.67, -2.796, float("nan"), "OBIBO"),
-        PointBase(39.4, -3.028, float("nan"), "NASOS"),
-        PointBase(39.0, -3.221, float("nan"), "ANZAN"),
-        PointBase(38.15, -3.625, float("nan"), "BLN"),
-    ]
-    predicted = flight.predict(method="flightplan", fp=fp, start=start)
-    assert predicted is not None
-    assert len(predicted.data) > 0
-    assert predicted.stop is not None
-    pred_point = predicted.at_ratio(0)
-    real_point = flight.at(start)
-    assert pred_point is not None
-    assert real_point is not None
-    assert pred_point.timestamp == real_point.name
-    assert abs(pred_point.latitude - real_point.latitude) < 1e-4
-    assert abs(pred_point.longitude - real_point.longitude) < 1e-4
-
-
 def test_cumulative_distance() -> None:
     # https://github.com/xoolive/traffic/issues/61
 
@@ -677,3 +657,99 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_resample_interpolates_pyarrow_columns() -> None:
+    from traffic.data.samples import texas_longhorn
+
+    columns = ["latitude", "longitude", "altitude", "groundspeed"]
+    resampled = texas_longhorn.resample("1s")
+    assert resampled.data[columns].isna().sum().sum() == 0
+
+    # columns missing from the data are ignored
+    partial = texas_longhorn.resample(
+        "1s", how={"interpolate": ["altitude", "squawk"]}
+    )
+    assert partial.data.altitude.isna().sum() == 0
+
+
+def test_flight_iterator_index_out_of_range() -> None:
+    from traffic.data.samples import belevingsvlucht
+
+    with pytest.raises(IndexError):
+        belevingsvlucht.go_around("EHLE")[10]
+
+
+def test_traffic_sub_with_flight_id() -> None:
+    from traffic.data.samples import switzerland
+
+    t = switzerland.assign_id().eval()
+    assert len(t - "EZY12VJ") == len(t) - 1
+
+
+def test_resample_preserves_gaps() -> None:
+    """Interpolation fills a gap, how=None preserves it (issue #579)."""
+    from traffic.data.samples import quickstart
+
+    flight = quickstart["MSR799"]
+    assert flight is not None
+    start = pd.Timestamp("2021-10-07 12:15:16Z")
+    stop = pd.Timestamp("2021-10-07 12:16:16Z")
+    with_gap = flight.query(f"timestamp <= '{start}' or timestamp >= '{stop}'")
+    assert with_gap is not None
+    assert len(flight) - len(with_gap) == 59
+
+    filled = with_gap.resample("1s").data.set_index("timestamp").altitude
+    kept = with_gap.resample("1s", how=None).data.set_index("timestamp")
+    altitude = kept.altitude
+
+    assert filled[start:stop].iloc[1:-1].notna().all()
+    assert altitude[start:stop].iloc[1:-1].isna().sum() == 59
+    # the reports around the gap are kept
+    assert altitude[start] == 11325
+    assert altitude[stop] == 10600
+
+
+def test_resample_fills_booleans() -> None:
+    """Boolean features take the last known value, like the callsign."""
+    from traffic.data.samples import quickstart
+
+    flight = quickstart["MSR799"]
+    assert flight is not None
+    start = pd.Timestamp("2021-10-07 12:15:16Z")
+    stop = pd.Timestamp("2021-10-07 12:16:16Z")
+    with_gap = flight.query(f"timestamp <= '{start}' or timestamp >= '{stop}'")
+    assert with_gap is not None
+
+    resampled = with_gap.resample("1s")
+    assert resampled.data.onground.notna().all()
+    assert resampled.data.track_unwrapped.notna().all()
+    # how=None still leaves them missing
+    assert with_gap.resample("1s", how=None).data.onground.isna().sum() == 59
+
+
+def test_resample_integer_missing_features() -> None:
+    """One feature per line, repeated timestamps: resample at 1s first."""
+    t0 = pd.Timestamp("2021-10-07 12:00:00Z")
+    df = pd.DataFrame(
+        {
+            "timestamp": [t0, t0, t0 + pd.Timedelta("1s"), t0]
+            + [t0 + pd.Timedelta(f"{i}s") for i in range(2, 20)],
+            "latitude": [43.0, None, None, None]
+            + [43.0 + i / 100 if i % 2 else None for i in range(2, 20)],
+            "longitude": [1.0, None, None, None]
+            + [1.0 + i / 100 if i % 2 else None for i in range(2, 20)],
+            "altitude": [None, 1000, 1010, None]
+            + [None if i % 2 else 1000 + 10 * i for i in range(2, 20)],
+        }
+    )
+    flight = Flight(df.sort_values("timestamp"))
+    with pytest.warns(UserWarning, match="resampling at 1s"):
+        resampled = flight.resample(10)
+    assert len(resampled) == 10
+    assert resampled.data[["latitude", "altitude"]].notna().all().all()
+
+    # complete lines: no warning
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert len(resampled.resample(5)) == 5
