@@ -61,7 +61,7 @@ flight = flight.assign(
 )
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/taxiway-grid.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/taxiway-grid.json"></div>
 
 The smoother removes the staircase, but it stays where the positions are: 6 m
 from the centrelines for half of them, and up to 21 m. With the constraint, the
@@ -116,7 +116,7 @@ ground = flight.after(last, strict=False).assign(
 )
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/taxiway-gap.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/taxiway-gap.json"></div>
 
 The smoother cuts the corner where the aircraft leaves the runway, up to 15 m
 away from the centrelines. `KalmanTaxiway` stays within 4 m of the
@@ -132,7 +132,7 @@ drifts during the taxi, and jumps back when the GNSS position is used again.
 Flight DLH97E (LH1097 from Toulouse to Frankfurt, on 10 October 2018) jumps
 by 130 m at the start of its takeoff roll, while its ground speed is 17 kts.
 
-<div class="leaflet-map" data-src="../../assets/maps/taxiway-drift.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/taxiway-drift.json"></div>
 
 Before the jump, along taxiway P70, the measured positions are shifted to the
 north-east: 60 m away from the centreline for half of them, and up to 107 m.

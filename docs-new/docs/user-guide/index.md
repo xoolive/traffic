@@ -9,8 +9,8 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
 
 ## Start here
 
-- [Quickstart](/tutorials/quickstart/): first end-to-end workflow.
-- [Holding patterns](/user-guide/holding-patterns/): first migrated deep-dive page.
+- [Quickstart](../tutorials/quickstart.md): first end-to-end workflow.
+- [Holding patterns](holding-patterns.md): first migrated deep-dive page.
 
 ## Guide map (migration status)
 
@@ -26,5 +26,5 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
   - `plotting`, `troubleshooting`, `gnss-interferance`
 
 Most pages above are currently placeholders while content is being ported.
-When in doubt, use [Quickstart](/tutorials/quickstart/) and [Tutorials](/tutorials/)
+When in doubt, use [Quickstart](../tutorials/quickstart.md) and [Tutorials](../tutorials/index.md)
 for working examples.

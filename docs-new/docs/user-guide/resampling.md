@@ -51,12 +51,12 @@ unwrapped angles are kept in the result, in the `track_unwrapped` and
 below 0°, without the jump from 359° to 0°. Use them to plot a turn, or to
 compute a rate of turn with a difference between two points.
 
-<div class="vega-chart" data-src="../../assets/charts/resampling-altitude.json"></div>
+<div class="vega-chart" data-src="../assets/charts/resampling-altitude.json"></div>
 
 At 1 minute, the altitude profile is preserved. At 5 minutes, only the general
 trend remains: the variations shorter than 5 minutes are lost.
 
-<div class="leaflet-map" data-src="../../assets/maps/resampling-map.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/resampling-map.json"></div>
 
 On the map, the flight draws the outline of Texas. At 1 minute, the resampled
 trajectory follows the drawing. At 5 minutes, the straight lines
@@ -134,7 +134,7 @@ filled = with_gap.resample("1s")  # a descent through the gap
 kept = with_gap.resample("1s", how=None)  # missing values in the gap
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/resampling-gap.json"></div>
+<div class="vega-chart" data-src="../assets/charts/resampling-gap.json"></div>
 
 With `how=None`, the points of the gap are still created, at regular times,
 but their values stay missing. The reports before and after the gap keep their
@@ -181,7 +181,7 @@ projected back to latitudes and longitudes. With `projection="lcc"`, a
 projection is centred on the trajectory. Any other projection can be passed,
 from `pyproj` or `cartopy`.
 
-<div class="leaflet-map" data-src="../../assets/maps/resampling-great-circle.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/resampling-great-circle.json"></div>
 
 Over the Atlantic, the straight line in longitude and latitude (dashed) is up
 to 310 km from the great circle. With `projection="lcc"` (solid), the

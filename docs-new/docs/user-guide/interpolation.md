@@ -59,7 +59,7 @@ distant points: check the result before using them. On `texas_longhorn`, the
 cubic interpolation goes up to 3.3 km away from the straight line in the
 8-minute gap, and up to 1.9 km on each side of it:
 
-<div class="leaflet-map" data-src="../../assets/maps/interpolation-methods.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/interpolation-methods.json"></div>
 
 ## Great circles
 

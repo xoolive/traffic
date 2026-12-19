@@ -134,7 +134,7 @@ airports["LFBO"].map_leaflet(
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/airports-5.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/airports-5.json"></div>
 <!-- /output -->
 
 These data are used to [follow the taxiways](taxiways.md) on the ground.

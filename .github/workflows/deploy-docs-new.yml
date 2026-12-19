@@ -28,6 +28,10 @@ jobs:
       - name: Install the project
         run: uv sync --dev
 
+      # Not versioned (docs-new/.gitignore): generated from assets/biblio.bib
+      - name: Generate the publications page
+        run: uv run python docs-new/tools/generate_publications.py
+
       - name: Build documentation
         run: uv run zensical build --clean -f docs-new/mkdocs.yml
 

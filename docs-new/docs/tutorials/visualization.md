@@ -47,7 +47,7 @@ subset[0].chart()
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/visualization-3.json"></div>
+<div class="vega-chart" data-src="../assets/charts/visualization-3.json"></div>
 <!-- /output -->
 
 Even a simple visualization without a physical feature on the y-axis can be
@@ -70,7 +70,7 @@ alt.layer(
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/visualization-4.json"></div>
+<div class="vega-chart" data-src="../assets/charts/visualization-4.json"></div>
 <!-- /output -->
 
 The y-axis is more often used for physical quantities such as altitude or
@@ -89,7 +89,7 @@ alt.layer(
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/visualization-5.json"></div>
+<div class="vega-chart" data-src="../assets/charts/visualization-5.json"></div>
 <!-- /output -->
 
 Simple plots are useful by default, and you can still refine them further. For
@@ -119,7 +119,7 @@ chart
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/visualization-6.json"></div>
+<div class="vega-chart" data-src="../assets/charts/visualization-6.json"></div>
 <!-- /output -->
 
 ## Making maps
@@ -168,7 +168,7 @@ chart
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/visualization-8.json"></div>
+<div class="vega-chart" data-src="../assets/charts/visualization-8.json"></div>
 <!-- /output -->
 
 For quick interactive representations with a few elements, the Leaflet widget
@@ -179,12 +179,12 @@ subset.map_leaflet(zoom=8)
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/visualization-9.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/visualization-9.json"></div>
 <!-- /output -->
 
 ---
 
 <nav class="tutorial-nav" aria-label="Tutorial navigation">
-  <a class="prev-link" href="/tutorials/quickstart/"><- Flight and Traffic objects</a>
+  <a class="prev-link" href="quickstart.md"><- Flight and Traffic objects</a>
   <a class="next-link" href="/tutorials/patterns/">Landing patterns -></a>
 </nav>

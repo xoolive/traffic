@@ -53,7 +53,7 @@ followed by a larger step. Zoom in to see the dots, and hover them to read
 the timestamps. During the taxi, the same position is sometimes repeated for
 more than 30 seconds.
 
-<div class="leaflet-map" data-src="../../assets/maps/cleaning-takeoff.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/cleaning-takeoff.json"></div>
 
 ### Altitude
 
@@ -68,7 +68,7 @@ The altitude is not clean either, but its problems are different:
 These are outliers and noise, not repeated values: they are handled by
 [trajectory filtering](filtering.md).
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-altitude.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-altitude.json"></div>
 
 ### Groundspeed
 
@@ -79,7 +79,7 @@ fill the `groundspeed` and `track` columns with them. The
 [OpenSky Network](opensky.md) page explains how to get them from the raw
 messages.
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-groundspeed.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-groundspeed.json"></div>
 
 ### Where it comes from
 
@@ -104,7 +104,7 @@ Plotting the distance flown over 30 seconds shows both effects. With
 `timestamp`, the aircraft moves by steps; with `last_position`, it moves at a
 constant speed:
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-zoom.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-repeated-zoom.json"></div>
 
 ### Recomputing the speed from the positions
 
@@ -123,7 +123,7 @@ positions, `compute_gs` (in kts) and `compute_track` (in degrees):
 noisy_takeoff.cumulative_distance()
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-repeated-raw.json"></div>
 
 Recomputed from the state vectors, the speed inherits both effects above.
 During the taxi, it stays at zero for long periods, then jumps to a few
@@ -148,7 +148,7 @@ cleaned = noisy_takeoff.drop_duplicates("last_position").assign(
 cleaned.cumulative_distance()
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-cleaned.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-repeated-cleaned.json"></div>
 
 The other features (altitude, speeds) keep their own update rates: removing
 rows also removes their values at these timestamps.
@@ -192,7 +192,7 @@ minute.
 from traffic.data.samples import noisy_time_issue
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/cleaning-batches.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/cleaning-batches.json"></div>
 
 ### Recomputing the speed
 
@@ -207,7 +207,7 @@ computed speed remains scattered around the groundspeed (bottom).
 noisy_time_issue.drop_duplicates(["latitude", "longitude"]).cumulative_distance()
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/cleaning-time-issue.json"></div>
+<div class="vega-chart" data-src="../assets/charts/cleaning-time-issue.json"></div>
 
 In such cases, the positions are right but their timestamps are not. Resampling
 or a [Kalman filter](filtering.md#kalman-filters), which weights positions

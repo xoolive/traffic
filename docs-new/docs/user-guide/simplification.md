@@ -36,7 +36,7 @@ texas_longhorn.simplify(1e3)  # 1 km tolerance: 51 points
 texas_longhorn.simplify(1e4)  # 10 km tolerance: 10 points
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/simplification-map.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/simplification-map.json"></div>
 
 With a 1 km tolerance, the shape of the trajectory is still recognisable with
 only 5% of the points. With a 10 km tolerance, only the main turns remain.
@@ -69,7 +69,7 @@ compared with the tolerance in meters:
   300 m lateral deviation;
 - with 30.48, it weighs as much as a 3 km lateral deviation.
 
-<div class="vega-chart" data-src="../../assets/charts/simplification-altitude.json"></div>
+<div class="vega-chart" data-src="../assets/charts/simplification-altitude.json"></div>
 
 In the first chart, the 2D simplification keeps 10 points and misses most of
 the altitude changes. In the second one, the 3D simplification keeps 17 points
@@ -128,7 +128,7 @@ kept and the loops become polygons. With 50, 150 and 500 m per band, 133
 points are kept: nearly all of them below FL100, where the loops keep their
 shape.
 
-<div class="leaflet-map" data-src="../../assets/maps/simplification-bands.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/simplification-bands.json"></div>
 
 On a whole day of traffic, the gain adds up: over Europe, on 15 July 2026
 between 12:00 and 14:00 UTC, these tolerances kept 318,586 points out of

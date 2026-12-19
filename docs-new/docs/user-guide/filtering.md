@@ -57,7 +57,7 @@ from traffic.data.samples import noisy_landing
 noisy_landing.data[["timestamp", "altitude"]]
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-landing-altitude.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-landing-altitude.json"></div>
 
 There are two families of filters. The first one detects wrong values and
 removes them: rolling windows, derivative, clustering and consistency filters.
@@ -143,7 +143,7 @@ noisy_landing.filter(FilterMean(altitude=11))
 noisy_landing.filter(FilterMedian(altitude=11))
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-rolling.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-rolling.json"></div>
 
 ### The default filter
 
@@ -164,7 +164,7 @@ noisy_landing.filter(altitude=17).filter(altitude=53)
 noisy_landing.filter(altitude=(17, 53))
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-default.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-default.json"></div>
 
 ## Derivative filter
 
@@ -188,7 +188,7 @@ from traffic.algorithms.filters.aggressive import FilterDerivative
 FilterDerivative(altitude=dict(first=200, second=150, kernel=10))
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-derivative.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-derivative.json"></div>
 
 The derivative filter removes both groups, together with a few correct points
 just after each group, where the second derivative is still large.
@@ -210,7 +210,7 @@ from traffic.algorithms.filters.aggressive import FilterClustering
 FilterClustering(altitude=dict(group_size=15, value_threshold=500))
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-clustering.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-clustering.json"></div>
 
 The derivative filter (top) keeps the 15 wrong values, and removes the correct
 points just after the jump instead. The clustering filter (bottom) removes the
@@ -232,7 +232,7 @@ aggressive = FilterMedian() | FilterDerivative() | FilterClustering()
 noisy_landing.filter(aggressive)  # same as filter("aggressive")
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-aggressive.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-aggressive.json"></div>
 
 ## Consistency filter
 
@@ -262,7 +262,7 @@ from traffic.algorithms.filters.consistency import FilterConsistency
 noisy_landing.filter(FilterConsistency())
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-consistency.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-consistency.json"></div>
 
 ## Kalman filters
 
@@ -334,12 +334,12 @@ separate lines.
 With `KalmanFilter6D`, the estimates lag a little behind the measurements in
 the turns:
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-kalman.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-kalman.json"></div>
 
 With `KalmanSmoother6D`, the estimates follow the speed changes and the turns,
 and isolated wrong measurements are ignored:
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-smoother.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-smoother.json"></div>
 
 ### Positions in metres
 
@@ -361,7 +361,7 @@ velocities accordingly. The chart shows, for a flight over France in `EuroPP`,
 the angle between the motion of the projected positions and the ADS-B track
 (points), and the angle estimated by the filters (line).
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-convergence.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-convergence.json"></div>
 
 Projections also distort distances: one kilometre on the ground is a little
 more or a little less than one kilometre on the plane, depending on where you
@@ -387,7 +387,7 @@ affect the horizontal position.
 In the following figure, 5,000 ft are added to 30 random altitude
 measurements. The filters ignore them.
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-outliers.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-outliers.json"></div>
 
 Scroll to zoom on the chart, and drag to move along the time axis.
 
@@ -461,7 +461,7 @@ others are missing:
 - `FilterConsistency()` and `KalmanSmoother6D()` remove them: they do not
   match the vertical rate.
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
 
 Cleaning first solves the problem for all filters: after keeping one line per
 received position, as on the [cleaning](cleaning.md#cleaning) page, no altitude
@@ -480,7 +480,7 @@ values, not only those removed by the filter: `"default"`, `"aggressive"` and
 157 kts. The Kalman smoother estimates the speed from the positions instead,
 around 15 kts, with a few peaks.
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
 
 Pass `strategy=None` when a filter is followed by another one. For example,
 after `flight.filter(FilterPosition())` (see [cleaning](cleaning.md#removing-wrong-positions)) with the default strategy, a Kalman
@@ -536,7 +536,7 @@ The chart shows how far the smoothed positions are from the measured ones
   after landing, where the smoother follows the repeated groundspeed;
 - once the repeated velocity is removed, they stay within 340 m.
 
-<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-time-issue.json"></div>
+<div class="vega-chart" data-src="../assets/charts/filtering-noisy-time-issue.json"></div>
 
 On the map, compare the measured positions (blue, one point per
 position) with the smoothed trajectory in the centred projection (solid line)
@@ -544,7 +544,7 @@ and in `EuroPP` (dashed line). Over northern Spain, the dashed line is several k
 behind the measured positions. Each trajectory can be hidden from the control
 at the bottom right.
 
-<div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/filtering-noisy-time-issue.json"></div>
 
 On the ground in Zurich, the smoother cuts the corners of the taxiways, and
 fills a 16-second gap with a straight line. See

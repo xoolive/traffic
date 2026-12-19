@@ -60,7 +60,7 @@ m
 <!-- style {"layers": [{"name": "belevingsvlucht", "color": "#4c78a8", "weight": 2}, {"name": "holding pattern", "weight": 2}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/holding-patterns-2.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/holding-patterns-2.json"></div>
 <!-- /output -->
 
 To keep the whole trajectory, [`label()`](../reference/api/traffic.core.flight.md#traffic.core.flight.Flight.label)
@@ -77,7 +77,7 @@ labelled.resample("10s").chart().mark_circle(size=8).encode(
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/holding-patterns-3.json"></div>
+<div class="vega-chart" data-src="../assets/charts/holding-patterns-3.json"></div>
 <!-- /output -->
 
 ## Many flights
@@ -115,7 +115,7 @@ m
 <!-- style {"layers": [{"name": "landing trajectories", "color": "#79706e", "weight": 1, "opacity": 0.4}, {"name": "holding patterns", "weight": 1, "opacity": 0.2}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/holding-patterns-5.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/holding-patterns-5.json"></div>
 <!-- /output -->
 
 <!--

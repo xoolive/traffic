@@ -83,7 +83,7 @@ for segment in remaining:
     print(segment.start, segment.stop)
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/arithmetic-difference.json"></div>
+<div class="vega-chart" data-src="../assets/charts/arithmetic-difference.json"></div>
 
 Removing a segment in the middle of a flight leaves two unconnected parts, so
 the result is always a `FlightIterator`, even when only one segment remains.
@@ -135,7 +135,7 @@ video & dreamliner  # FWKDL between 14:40 and 16:00 UTC
 dreamliner & video  # AFR787V between 14:40 and 16:00 UTC
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/arithmetic-overlap.json"></div>
+<div class="vega-chart" data-src="../assets/charts/arithmetic-overlap.json"></div>
 
 The operator is not commutative: both results cover the same period, but
 `video & dreamliner` contains the points of the video aircraft, and

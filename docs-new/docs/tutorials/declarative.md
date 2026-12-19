@@ -39,7 +39,7 @@ Traffic.from_flights(select_landing(airports["LFPO"]))
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/declarative-1.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/declarative-1.json"></div>
 <!-- /output -->
 
 This code works, but the conditions are nested in loops and safeguards, which
@@ -216,11 +216,11 @@ chart
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/declarative-6.json"></div>
+<div class="vega-chart" data-src="../assets/charts/declarative-6.json"></div>
 <!-- /output -->
 
 ---
 
 <nav class="tutorial-nav" aria-label="Tutorial navigation">
-  <a class="prev-link" href="/tutorials/patterns/"><- Landing patterns</a>
+  <a class="prev-link" href="patterns.md"><- Landing patterns</a>
 </nav>

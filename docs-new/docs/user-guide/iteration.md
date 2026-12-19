@@ -150,7 +150,7 @@ landing_lfpo = (
 )
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/iteration-landing.json"></div>
+<div class="vega-chart" data-src="../assets/charts/iteration-landing.json"></div>
 
 The x-axis is the distance to the runway threshold: the points are evenly spaced
 in time, but not in distance, because the aircraft fly at different speeds.
@@ -235,7 +235,7 @@ for segment in flight.landing("LFPG"):
 # 2021-10-07 13:36:35+00:00 0 days 00:03:24 08L
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/iteration-runway-change.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/iteration-runway-change.json"></div>
 
 ### Getting results out of a `FlightIterator`
 
@@ -290,7 +290,7 @@ above.split("1 min").sum()  # 7 parts
 above.split("1 min").max()  # the longest part, 52 minutes
 ```
 
-<div class="vega-chart" data-src="../../assets/charts/iteration-split.json"></div>
+<div class="vega-chart" data-src="../assets/charts/iteration-split.json"></div>
 
 The gap is expressed in the pandas style (`"10 min"`) or in the NumPy style
 (`split(10, "m")`). `max_split()` is equivalent to `split().max()`, and is
@@ -332,7 +332,7 @@ quickstart.has('landing("LFPG")').eval()  # the 48 flights landing at LFPG
 quickstart.next('landing("LFPG")').eval()  # their first landing segment
 ```
 
-<div class="leaflet-map" data-src="../../assets/maps/iteration-landings.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/iteration-landings.json"></div>
 
 ### Pitfalls
 

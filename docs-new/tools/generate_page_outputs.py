@@ -403,10 +403,12 @@ def compact(chart: alt.TopLevelMixin) -> str:
     return json.dumps(spec, separators=(",", ":"))
 
 
-def relative(page: str, path: Path, markdown: bool = False) -> str:
-    """The link from the rendered page (one directory per page), or from the
-    Markdown file for Markdown images."""
-    depth = page.count("/") + (0 if markdown else 1)
+def relative(page: str, path: Path) -> str:
+    """The link from the Markdown file: Zensical rewrites it for the rendered
+    page (one directory per page), Markdown images and the `data-src` of the
+    charts and maps alike. A link written from the rendered page would climb
+    one level too many, above the site's root (/traffic/) once published."""
+    depth = page.count("/")
     return "../" * depth + str(path.relative_to(DOCS))
 
 
@@ -461,9 +463,7 @@ def output(
         path = IMAGES / f"{name}.png"
         plt.gcf().savefig(path, dpi=100, bbox_inches="tight", facecolor="white")
         plt.close("all")
-        parts.append(
-            f"![Output of the code above]({relative(page, path, True)})"
-        )
+        parts.append(f"![Output of the code above]({relative(page, path)})")
         print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
     if isinstance(value, alt.TopLevelMixin):
         if isinstance(value.config, alt.Config):
