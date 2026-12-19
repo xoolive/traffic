@@ -324,7 +324,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../publications.md" class="md-nav__link">
+      <a href="../../publications/" class="md-nav__link">
         
   
   
@@ -4075,7 +4075,7 @@ feet all along. All values are multiples of 25 ft.</p>
 
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">]]</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-landing-altitude.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-landing-altitude.json"></div>
 
 <p>There are two families of filters. The first one detects wrong values and
 removes them: rolling windows, derivative, clustering and consistency filters.
@@ -4164,7 +4164,7 @@ larger kernels smooth more.</p>
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterMean</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterMedian</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="mi">11</span><span class="p">))</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-rolling.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-rolling.json"></div>
 
 <h3 id="the-default-filter">The default filter<a class="headerlink" href="#the-default-filter" title="Permanent link">&para;</a></h3>
 <p>The default filter, <code>FilterAboveSigmaMedian</code>, does not replace values with an
@@ -4180,7 +4180,7 @@ as keyword arguments, for one kernel or for a cascade of kernels:</p>
 <span class="c1"># this is equivalent to the default value</span>
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">53</span><span class="p">))</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-default.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-default.json"></div>
 
 <h2 id="derivative-filter">Derivative filter<a class="headerlink" href="#derivative-filter" title="Permanent link">&para;</a></h2>
 <p>A median filter only removes a group of consecutive wrong values if the group
@@ -4199,7 +4199,7 @@ at 200 ft per second.</p>
 <span class="c1"># default values for the altitude</span>
 <span class="n">FilterDerivative</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">first</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">second</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-derivative.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-derivative.json"></div>
 
 <p>The derivative filter removes both groups, together with a few correct points
 just after each group, where the second derivative is still large.</p>
@@ -4215,7 +4215,7 @@ and removes the clusters with at most <code>group_size</code> points:</p>
 <span class="c1"># default values for the altitude</span>
 <span class="n">FilterClustering</span><span class="p">(</span><span class="n">altitude</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">group_size</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">value_threshold</span><span class="o">=</span><span class="mi">500</span><span class="p">))</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-clustering.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-clustering.json"></div>
 
 <p>The derivative filter (top) keeps the 15 wrong values, and removes the correct
 points just after the jump instead. The clustering filter (bottom) removes the
@@ -4232,7 +4232,7 @@ filters:</p>
 <span class="n">aggressive</span> <span class="o">=</span> <span class="n">FilterMedian</span><span class="p">()</span> <span class="o">|</span> <span class="n">FilterDerivative</span><span class="p">()</span> <span class="o">|</span> <span class="n">FilterClustering</span><span class="p">()</span>
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">aggressive</span><span class="p">)</span>  <span class="c1"># same as filter("aggressive")</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-aggressive.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-aggressive.json"></div>
 
 <h2 id="consistency-filter">Consistency filter<a class="headerlink" href="#consistency-filter" title="Permanent link">&para;</a></h2>
 <p>The previous filters look at one feature at a time. Two features may each look
@@ -4255,7 +4255,7 @@ the filter keeps the longest one. It removes as few points as possible.</p>
 
 <span class="n">noisy_landing</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterConsistency</span><span class="p">())</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-consistency.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-consistency.json"></div>
 
 <h2 id="kalman-filters">Kalman filters<a class="headerlink" href="#kalman-filters" title="Permanent link">&para;</a></h2>
 <p>A Kalman filter combines all measurements with a motion model: each estimated
@@ -4329,11 +4329,11 @@ messages can therefore be filtered directly, with positions and velocities on
 separate lines.</p>
 <p>With <code>KalmanFilter6D</code>, the estimates lag a little behind the measurements in
 the turns:</p>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-kalman.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-kalman.json"></div>
 
 <p>With <code>KalmanSmoother6D</code>, the estimates follow the speed changes and the turns,
 and isolated wrong measurements are ignored:</p>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-smoother.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-smoother.json"></div>
 
 <h3 id="positions-in-metres">Positions in metres<a class="headerlink" href="#positions-in-metres" title="Permanent link">&para;</a></h3>
 <p>The motion model needs positions in metres, so the latitude and longitude are
@@ -4351,7 +4351,7 @@ each point, from the latitude, longitude, x and y columns, and rotate the
 velocities accordingly. The chart shows, for a flight over France in <code>EuroPP</code>,
 the angle between the motion of the projected positions and the ADS-B track
 (points), and the angle estimated by the filters (line).</p>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-convergence.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-convergence.json"></div>
 
 <p>Projections also distort distances: one kilometre on the ground is a little
 more or a little less than one kilometre on the plane, depending on where you
@@ -4372,7 +4372,7 @@ altitude, horizontal velocity and vertical rate. A wrong altitude does not
 affect the horizontal position.</p>
 <p>In the following figure, 5,000 ft are added to 30 random altitude
 measurements. The filters ignore them.</p>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-outliers.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-outliers.json"></div>
 
 <p>Scroll to zoom on the chart, and drag to move along the time axis.</p>
 <h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
@@ -4430,7 +4430,7 @@ others are missing:</p>
 <li><code>FilterConsistency()</code> and <code>KalmanSmoother6D()</code> remove them: they do not
   match the vertical rate.</li>
 </ul>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-altitude.json"></div>
 
 <p>Cleaning first solves the problem for all filters: after keeping one line per
 received position, as on the <a href="../cleaning/#cleaning">cleaning</a> page, no altitude
@@ -4445,7 +4445,7 @@ values, not only those removed by the filter: <code>"default"</code>, <code>"agg
 <code>FilterConsistency()</code> give the whole taxi the first groundspeed in the air,
 157 kts. The Kalman smoother estimates the speed from the positions instead,
 around 15 kts, with a few peaks.</p>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-takeoff-groundspeed.json"></div>
 
 <p>Pass <code>strategy=None</code> when a filter is followed by another one. For example,
 after <code>flight.filter(FilterPosition())</code> (see <a href="../cleaning/#removing-wrong-positions">cleaning</a>) with the default strategy, a Kalman
@@ -4490,14 +4490,14 @@ latitude and longitude again:</p>
   after landing, where the smoother follows the repeated groundspeed;</li>
 <li>once the repeated velocity is removed, they stay within 340 m.</li>
 </ul>
-<div class="vega-chart" data-src="../../../assets/charts/filtering-noisy-time-issue.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/filtering-noisy-time-issue.json"></div>
 
 <p>On the map, compare the measured positions (blue, one point per
 position) with the smoothed trajectory in the centred projection (solid line)
 and in <code>EuroPP</code> (dashed line). Over northern Spain, the dashed line is several kilometres
 behind the measured positions. Each trajectory can be hidden from the control
 at the bottom right.</p>
-<div class="leaflet-map" data-src="../../../assets/maps/filtering-noisy-time-issue.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/filtering-noisy-time-issue.json"></div>
 
 <p>On the ground in Zurich, the smoother cuts the corners of the taxiways, and
 fills a 16-second gap with a straight line. See

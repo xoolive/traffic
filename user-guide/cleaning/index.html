@@ -324,7 +324,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../publications.md" class="md-nav__link">
+      <a href="../../publications/" class="md-nav__link">
         
   
   
@@ -3957,7 +3957,7 @@ repeated on several lines (the larger, the more lines), and each one is
 followed by a larger step. Zoom in to see the dots, and hover them to read
 the timestamps. During the taxi, the same position is sometimes repeated for
 more than 30 seconds.</p>
-<div class="leaflet-map" data-src="../../../assets/maps/cleaning-takeoff.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/cleaning-takeoff.json"></div>
 
 <h3 id="altitude">Altitude<a class="headerlink" href="#altitude" title="Permanent link">&para;</a></h3>
 <p>The altitude is not clean either, but its problems are different:</p>
@@ -3970,7 +3970,7 @@ more than 30 seconds.</p>
 </ul>
 <p>These are outliers and noise, not repeated values: they are handled by
 <a href="../filtering/">trajectory filtering</a>.</p>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-altitude.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-altitude.json"></div>
 
 <h3 id="groundspeed">Groundspeed<a class="headerlink" href="#groundspeed" title="Permanent link">&para;</a></h3>
 <p>The groundspeed is smooth, but it is missing until the aircraft leaves the
@@ -3979,7 +3979,7 @@ messages, which include a speed and a track, but OpenSky state vectors do not
 fill the <code>groundspeed</code> and <code>track</code> columns with them. The
 <a href="../opensky/">OpenSky Network</a> page explains how to get them from the raw
 messages.</p>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-groundspeed.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-groundspeed.json"></div>
 
 <h3 id="where-it-comes-from">Where it comes from<a class="headerlink" href="#where-it-comes-from" title="Permanent link">&para;</a></h3>
 <p>The OpenSky Network provides state vectors: every second, each column holds
@@ -4001,7 +4001,7 @@ received.</p>
 <p>Plotting the distance flown over 30 seconds shows both effects. With
 <code>timestamp</code>, the aircraft moves by steps; with <code>last_position</code>, it moves at a
 constant speed:</p>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-repeated-zoom.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-zoom.json"></div>
 
 <h3 id="recomputing-the-speed-from-the-positions">Recomputing the speed from the positions<a class="headerlink" href="#recomputing-the-speed-from-the-positions" title="Permanent link">&para;</a></h3>
 <p>The groundspeed is not computed from the positions. It is broadcast in
@@ -4015,7 +4015,7 @@ distance flown, in nautical miles) and two columns computed from consecutive
 positions, <code>compute_gs</code> (in kts) and <code>compute_track</code> (in degrees):</p>
 <div class="highlight"><pre><span></span><code><span class="n">noisy_takeoff</span><span class="o">.</span><span class="n">cumulative_distance</span><span class="p">()</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-repeated-raw.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-raw.json"></div>
 
 <p>Recomputed from the state vectors, the speed inherits both effects above.
 During the taxi, it stays at zero for long periods, then jumps to a few
@@ -4034,7 +4034,7 @@ gives a computed speed consistent with the groundspeed:</p>
 <span class="p">)</span>
 <span class="n">cleaned</span><span class="o">.</span><span class="n">cumulative_distance</span><span class="p">()</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-repeated-cleaned.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-repeated-cleaned.json"></div>
 
 <p>The other features (altitude, speeds) keep their own update rates: removing
 rows also removes their values at these timestamps.</p>
@@ -4064,7 +4064,7 @@ time to time, the same position is repeated for several seconds, up to a
 minute.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">noisy_time_issue</span>
 </code></pre></div>
-<div class="leaflet-map" data-src="../../../assets/maps/cleaning-batches.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/cleaning-batches.json"></div>
 
 <h3 id="recomputing-the-speed">Recomputing the speed<a class="headerlink" href="#recomputing-the-speed" title="Permanent link">&para;</a></h3>
 <p>Between 12:30 and 12:45, the speed computed from the positions (top, on a
@@ -4075,7 +4075,7 @@ enough: positions are received in batches and timestamped at reception, so the
 computed speed remains scattered around the groundspeed (bottom).</p>
 <div class="highlight"><pre><span></span><code><span class="n">noisy_time_issue</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">])</span><span class="o">.</span><span class="n">cumulative_distance</span><span class="p">()</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/cleaning-time-issue.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/cleaning-time-issue.json"></div>
 
 <p>In such cases, the positions are right but their timestamps are not. Resampling
 or a <a href="../filtering/#kalman-filters">Kalman filter</a>, which weights positions

@@ -1,0 +1,4080 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Air traffic data processing with Python">
+      
+      
+      
+        <link rel="canonical" href="https://www.xoolive.org/traffic/publications/">
+      
+      
+        <link rel="prev" href="../getting-started/">
+      
+      
+        <link rel="next" href="../tutorials/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon/favicon.ico">
+      <meta name="generator" content="zensical-0.0.58">
+    
+    
+      
+        <title>Publications - traffic</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.5da3a30f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.812a03bb.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/observable.css">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/traffic.css">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/vega.css">
+    
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#publications" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="traffic" class="md-header__button md-logo" aria-label="traffic" data-md-component="logo">
+      
+  <img src="../assets/logo/logo_small.png" alt="traffic">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            traffic
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Publications
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/xoolive/traffic" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    xoolive/traffic
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="traffic" class="md-nav__button md-logo" aria-label="traffic" data-md-component="logo">
+      
+  <img src="../assets/logo/logo_small.png" alt="traffic">
+
+    </a>
+    traffic
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/xoolive/traffic" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    xoolive/traffic
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Publications
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Publications
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        At a glance
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="At a glance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#top-5-citing-authors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Top 5 citing authors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#top-5-citing-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Top 5 citing journals
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2027" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2027
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2025" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2025
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2024" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2024
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2023
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2022
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2021
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2020
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2018" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2018
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Tutorials
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight and Traffic objects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/visualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory visualization
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Landing patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/declarative/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Declarative processing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Gallery
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory patterns
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Trajectory patterns
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Calibration flights
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/savan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SAVAN flights
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/tour-de-france/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tour de France 2020
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/zero-gravity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Zero gravity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Air traffic density
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Air traffic density
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/heatmaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traffic density
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/covid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  COVID 19
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/russian-ban/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Russian ban
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Planet Earth
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Planet Earth
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/geomagnetic-declination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Geomagnetic declination
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery/sun-elevation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sun elevation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User Guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sources of data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Sources of data
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/sample-trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sample trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/airports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airport information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Navigation data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/aircraft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aircraft information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/flight-plans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight plans
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/airspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airspace information
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/opensky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenSky Network
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/raw-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raw data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/own-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading your own data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/eurocontrol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  EUROCONTROL data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_3" id="__nav_7_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data processing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data processing
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/cleaning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory cleaning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/filtering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory filtering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory simplification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/resampling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory resampling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/interpolation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory interpolation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/arithmetic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory arithmetic
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/iteration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory iteration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory generation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Navigation and performance
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Navigation and performance
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/flight-phases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight phases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/go-around/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Go-around
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/runway-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runway detection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/holding-patterns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Holding patterns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/taxiways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the taxiways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/point-merge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Point merge
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/top-of-climb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Top of climb
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/top-of-descent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Top of descent
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/cpa/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Closest point of approach
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/atc-deconfliction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ATC deconfliction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/gnss-interference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GNSS interference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/emissions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Emissions estimation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data visualization
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data visualization
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/plotting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plot trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/airspace-occupancy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Airspace occupancy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/clustering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectory clustering
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_6" id="__nav_7_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Troubleshooting
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Common issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Reference
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Core
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Core
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.airspace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.airspace
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.distance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.flight/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.flight
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.flightplan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.flightplan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.intervals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.intervals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.iterator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.iterator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.lazy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.lazy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.mixins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.mixins
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.structure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.sv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.sv
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.time
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.core.traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.core.traffic
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_3" id="__nav_8_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Algorithms
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Algorithms
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.filters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.ground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.ground
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.metadata/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.metadata
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.navigation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.performance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.algorithms.prediction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.algorithms.prediction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_4" id="__nav_8_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.airports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.airports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.navaid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.navaid
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.fixes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.fixes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.airways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.airways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.nat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.nat
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.airspaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.airspaces
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.runways/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.runways
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.basic.aircraft/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.basic.aircraft
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.resolver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.resolver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/traffic.data.datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  traffic.data.datasets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        At a glance
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="At a glance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#top-5-citing-authors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Top 5 citing authors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#top-5-citing-journals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Top 5 citing journals
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2027" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2027
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2025" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2025
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2024" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2024
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2023" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2023
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2022" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2022
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2021" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2021
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2020
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2018" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2018
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  <!-- Tags -->
+
+
+
+<!-- Actions -->
+
+  
+  
+
+
+<!--
+  Same as Material default, except we skip the fallback page title on homepage.
+-->
+
+
+<!-- Page content -->
+<h1 id="publications">Publications<a class="headerlink" href="#publications" title="Permanent link">&para;</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The following published papers claimed that they used the traffic library for their experiments.
+The entries are automatically generated from ResearchGate and Google Scholar records. They may be incomplete or contain errors.</p>
+</div>
+<p><em>Last generated: 2026-12-19 14:38 UTC</em></p>
+<h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Total publications: <strong>158</strong></li>
+<li>Articles: <strong>84</strong></li>
+<li>Conference papers: <strong>66</strong></li>
+<li>Preprints: <strong>3</strong></li>
+<li>Book chapters: <strong>3</strong></li>
+</ul>
+<h3 id="top-5-citing-authors">Top 5 citing authors<a class="headerlink" href="#top-5-citing-authors" title="Permanent link">&para;</a></h3>
+<p>This list excludes papers written by the main contributor of the library.</p>
+<ul>
+<li>Dimitri N. Mavris: <strong>8</strong></li>
+<li>Ramon Dalmau: <strong>8</strong></li>
+<li>Manuel Waltert: <strong>8</strong></li>
+<li>Benoit Figuet: <strong>7</strong></li>
+<li>Junzi Sun: <strong>7</strong></li>
+</ul>
+<h3 id="top-5-citing-journals">Top 5 citing journals<a class="headerlink" href="#top-5-citing-journals" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Journal of Open Aviation Science: <strong>19</strong></li>
+<li>Aerospace: <strong>11</strong></li>
+<li>Aerospace Science and Technology: <strong>5</strong></li>
+<li>Transportation Research Part C: Emerging Technologies: <strong>3</strong></li>
+<li>European Journal of Transport and Infrastructure Research: <strong>2</strong></li>
+</ul>
+<h2 id="2027">2027<a class="headerlink" href="#2027" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Availability before Precision: How the Quality of Inbound Information Governs the Aircraft Turnaround Departure-Delay Decision</strong>. Parth Yogeshbhai Purohit. <em>Journal of Air Transport Management</em>. 140 pp. 103158. <a href="https://doi.org/10.1016/j.jairtraman.2026.103158">10.1016/j.jairtraman.2026.103158</a>.</li>
+</ul>
+<h2 id="2026">2026<a class="headerlink" href="#2026" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Aircraft Takeoff Weight Estimation Based on Optimal Control Theory and Statistical Learning</strong>. Aidana Tassanbi, Junzi Sun, and Jacco Hoekstra. <em>Aerospace Science and Technology</em>. 179 pp. 113447. <a href="https://doi.org/10.1016/j.ast.2026.113447">10.1016/j.ast.2026.113447</a>.</li>
+<li><strong>Contrail-Aware Trajectory Optimisation: Operational Cost Implications of Different Climate Metrics</strong>. Rong Tang, Kam K K Ng, Yutong Chen, and Daniel Delahaye. <em>inproceedings</em>.</li>
+<li><strong>Estimating Spatio-Temporal Contrail Coverage: Fusing Satellite Observations, Meteorology, and Air Traffic Flow</strong>. Rong Tang et al. <em>Atmospheric Environment: X</em>. 31 pp. 100504. <a href="https://doi.org/10.1016/j.aeaoa.2026.100504">10.1016/j.aeaoa.2026.100504</a>.</li>
+<li><strong>Fuel Burn Prediction from Open Flight Trajectory and Meteorological Data for the PRC Data Challenge 2025</strong>. Rade Kačar and Darko \'Culibrk. <em>Journal of Open Aviation Science</em>. 4 (3). <a href="https://doi.org/10.59490/joas.2026.8766">10.59490/joas.2026.8766</a>.</li>
+<li><strong>A General Data-Driven Methodology for Predicting Future Air Traffic Distributions around Airports</strong>. Lorenzo Dorbolò, Marco Pretto, and Pietro Giannattasio. <em>Transportation Research Interdisciplinary Perspectives</em>. 38 pp. 102108. <a href="https://doi.org/10.1016/j.trip.2026.102108">10.1016/j.trip.2026.102108</a>.</li>
+<li><strong>Data-Driven Framework for Assessing Wind Impacts on Approach Stability</strong>. Taeyun Yoo and Joao Souza Dias Garcia. <em>AIAA AVIATION 2026 Forum</em>. <a href="https://doi.org/10.2514/6.2026-4080">10.2514/6.2026-4080</a>.</li>
+<li><strong>A Computationally Efficient Methodology for Assessing the Contrail Climate Impact of Regional Aviation</strong>. Yingqi Shen, Jonathan C. Gladin, and Dimitri Mavris. <em>AIAA AVIATION 2026 Forum</em>. <a href="https://doi.org/10.2514/6.2026-4054">10.2514/6.2026-4054</a>.</li>
+<li><strong>Assessment of Easily Accessible and Proprietary Models of Departure Aircraft Performance Using Open Flight Tracking Data and a Mixed Analysis-Synthesis Approach</strong>. Lorenzo Dorbolò, Marco Pretto, and Pietro Giannattasio. <em>Aerospace Science and Technology</em>. pp. 112869. <a href="https://doi.org/10.1016/j.ast.2026.112869">10.1016/j.ast.2026.112869</a>.</li>
+<li><strong>Vertical and Horizontal Flight (In)Efficiency and Optimisation of Flight Trajectories — A Literature Review</strong>. Matej Soldo Jocić, Zvonimir Rezo, Sanja Steiner, and Matija Bračić. <em>Promet - Traffic&amp;Transportation</em>. 38 (5) pp. 1032—1052. <a href="https://doi.org/10.7307/ptt.v38i5.3111">10.7307/ptt.v38i5.3111</a>.</li>
+<li><strong>Review of ADS-B Data Usage with the Focus on Data Cleaning</strong>. Ruolan Ren et al. <em>Journal of Open Aviation Science</em>. 4 (2). <a href="https://doi.org/10.59490/joas.2026.8467">10.59490/joas.2026.8467</a>.</li>
+<li><strong>Contrails over Sweden: Patterns in the Sky</strong>. Tobias Elneros, Tatiana Polishchuk, and Lucie Smetanová. <em>2026 IEEE International Systems Conference (SysCon)</em>. pp. 1—8. <a href="https://doi.org/10.1109/SysCon66367.2026.11503534">10.1109/SysCon66367.2026.11503534</a>.</li>
+<li><strong>Aircraft Fuel Burn Estimation: The EUROCONTROL PRC 2025 Data Challenge</strong>. Junzi Sun, Enrico Spinielli, and Martin Strohmeier. <em>Journal of Open Aviation Science</em>. 4 (3). <a href="https://doi.org/10.59490/joas.2026.8750">10.59490/joas.2026.8750</a>.</li>
+<li><strong>Aerodrome Movement Monitoring Using ADS-B Data: A Case Study at Lommis Airfield</strong>. Alex Fustagueras and Manuel Waltert. <em>Journal of Open Aviation Science</em>. 4 (2). <a href="https://doi.org/10.59490/joas.2026.8455">10.59490/joas.2026.8455</a>.</li>
+<li><strong>A Methodology for Quantifying Response Times for Deconfliction Actions Through ATC Communications</strong>. Timothé Krauth, Kim Gaume, Xavier Olive, and Junzi Sun. <em>Journal of Open Aviation Science</em>. 4 (2). <a href="https://doi.org/10.59490/joas.2026.8462">10.59490/joas.2026.8462</a>.</li>
+<li><strong>Generative Short-Term Aircraft Trajectory Prediction with Conditional Flow Matching</strong>. Benoit Figuet, Timothé Krauth, and Steve Barry. <em>Journal of Open Aviation Science</em>. 4 (2). <a href="https://doi.org/10.59490/joas.2026.8468">10.59490/joas.2026.8468</a>.</li>
+<li><strong>Mapping the Impact of Air Traffic Control Strikes on Air Traffic Patterns. A Case Study of Central Europe Using Open ADS-B Flight Data</strong>. Luca LeBlanc and Andreas Braun. <em>Journal of Geodetic Science</em>. 16 (1). <a href="https://doi.org/10.1515/jogs-2025-0190">10.1515/jogs-2025-0190</a>.</li>
+</ul>
+<h2 id="2025">2025<a class="headerlink" href="#2025" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Contrail Detection and Coverage Estimation across Air Route Traffic Control Centers from Satellite Observations</strong>. Rong Tang, Kam K. H. Ng, Yutong Chen, and Yan Xu. <em>Proceedings of the 15th SESAR Innovation Days</em>. <a href="https://www.sesarju.eu/sites/default/files/documents/sid/2025/papers/SIDs_2025_paper_89-final.pdf">↗</a>.</li>
+<li><strong>Remaining Track Miles Estimation: Evaluating Current Operation and AI Assistance Potential</strong>. Jonas Spoor et al. <em>Aerospace</em>. 12 (12) pp. 1098. <a href="https://doi.org/10.3390/aerospace12121098">10.3390/aerospace12121098</a>.</li>
+<li><strong>Spatial Data Science Languages: Commonalities and Needs</strong>. Edzer Pebesma et al. <em>Journal of Spatial Information Science</em>. (31) pp. 119—144. <a href="https://doi.org/10.5311/JOSIS.2025.31.462">10.5311/JOSIS.2025.31.462</a>.</li>
+<li><strong>Conditional Variational Autoencoders for Aircraft Type-Specific Trajectory Generation</strong>. Arnault Motte, Xavier Olive, and Jérôme Morio. <em>Proceedings of the 15th SESAR Innovation Days</em>. <a href="https://www.sesarju.eu/sites/default/files/documents/sid/2025/papers/SIDs_2025_paper_15-final.pdf">↗</a>.</li>
+<li><strong>Redefining the Data Foundations of Turbulence Research: A Physics-Informed Active Sampling Approach</strong>. Sanha Kang. <em>Journal of High School Science</em>. 9 (4). <a href="https://doi.org/10.64336/001c.154772">10.64336/001c.154772</a>.</li>
+<li><strong>A Neural ODE Approach to Aircraft Flight Dynamics Modelling</strong>. Gabriel Jarry, Ramon Dalmau, Xavier Olive, and Philippe Very. <em>Proceedings of the 15th SESAR Innovation Days</em>. <a href="https://doi.org/10.48550/arXiv.2509.23307">10.48550/arXiv.2509.23307</a>.</li>
+<li><strong>Tangram, an Open Platform for Modular, Real-Time Air Traffic Management Research</strong>. Xavier Olive, Junzi Sun, Xiaogang Huang, and Michel Khalaf. <em>Journal of Open Source Software</em>. 10 (115). <a href="https://doi.org/10.21105/joss.08662">10.21105/joss.08662</a>.</li>
+<li><strong>Extracting Aircraft Conflict-Resolution Situations from Historical ADS-B Data</strong>. Kim Gaume et al. <em>Transportation Research Interdisciplinary Perspectives</em>. 34 pp. 101669. <a href="https://doi.org/10.1016/j.trip.2025.101669">10.1016/j.trip.2025.101669</a>.</li>
+<li><strong>Automatic Contrail Detection Using Integrated Satellite Observation, Meteorological Indicators, and Air Traffic Data in the United Kingdom</strong>. Fathurrahman Yahyasatrio, Tamer Elboghdadly, Shikun Zhou, and Nasreen Anjum. <em>Proceedings of the 49th Annual Computers, Software, and Applications Conference (COMPSAC)</em>. pp. 2245—2249. <a href="https://doi.org/10.1109/compsac65507.2025.00315">10.1109/compsac65507.2025.00315</a>.</li>
+<li><strong>Distributed Conflict Detection and Optimal Four-Dimensional Trajectory Resolution Leveraging Polynomial-Based Methods</strong>. Michael Klinefelter et al. <em>Journal of Air Transportation</em>. 33 (3) pp. 262—273. <a href="https://doi.org/10.2514/1.D0450">10.2514/1.D0450</a>.</li>
+<li><strong>On the Generalization Properties of Deep Learning for Aircraft Fuel Flow Estimation Models</strong>. Gabriel Jarry, Ramon Dalmau, Philippe Very, and Junzi Sun. <em>Transportation Research Part C: Emerging Technologies</em>. 176 pp. 105143. <a href="https://doi.org/10.1016/j.trc.2025.105143">10.1016/j.trc.2025.105143</a>.</li>
+<li><strong>Improved Aircraft Environmental Impact Segmentation via Metric Learning</strong>. Zhenyu Gao, Ameya Behere, and Dimitri N. Mavris. <em>Journal of Air Transportation</em>. 33 (3) pp. 205—220. <a href="https://doi.org/10.2514/1.D0402">10.2514/1.D0402</a>.</li>
+<li><strong>Contrail, or Not Contrail, That Is the Question: The "Feasibility" of Climate-Optimal Routing</strong>. Junzi Sun and Xavier Olive. <em>Proceedings of the 1st Air Transportation Research and Development Symposium</em>. <a href="https://doi.org/10.48550/arXiv.2504.13907">10.48550/arXiv.2504.13907</a>.</li>
+<li><strong>Experiments on Geospatial Data Modelling for Long-Term Trajectory Prediction of Aircrafts</strong>. Natália Soares, Paul Walther, and Martin Werner. <em>AGILE: GIScience Series</em>. 6 pp. 1—7. <a href="https://doi.org/10.5194/agile-giss-6-46-2025">10.5194/agile-giss-6-46-2025</a>.</li>
+<li><strong>Assessing Airport Surface Traffic Performance from Open Sources of Aviation Data</strong>. Xavier Olive, Manuel Waltert, and Michael Schultz. <em>Proceedings of the 1st Air Transportation Research and Development Symposium</em>. <a href="https://drive.google.com/file/d/1MaVcoBTJreht4Ij0AM_PkYSl-u1G4VyM/view?usp=sharing">↗</a>.</li>
+<li><strong>Evaluating Potential Fuel Savings of External Alternative Ground Propulsion Systems</strong>. Manuel Waltert, Benoit Figuet, and Michael Felux. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7888">10.59490/joas.2024.7888</a>.</li>
+<li><strong>Open Loop Aircraft Take-off Mass Estimation: An Optimal Trajectory Approach</strong>. Aidana Tassanbi, Junzi Sun, and Jacco Hoekstra. <em>Proceedings of the 25th Integrated Communications, Navigation, and Surveillance (ICNS) Conference</em>. pp. 1—9. <a href="https://doi.org/10.1109/icns65417.2025.10976871">10.1109/icns65417.2025.10976871</a>.</li>
+<li><strong>OpenSky Report 2025: Improving Crowdsourced Flight Trajectories with ADS-C Data</strong>. Junzi Sun, Xavier Olive, Martin Strohmeier, and Vincent Lenders. <em>Proceedings of the 25th Integrated Communications, Navigation, and Surveillance (ICNS) Conference</em>. <a href="https://doi.org/10.1109/ICNS65417.2025.10976963">10.1109/ICNS65417.2025.10976963</a>.</li>
+<li><strong>Automating the Estimation of Noise and Emissions near Airports with ADS-B Data</strong>. Gonçalo Soares Roque and Johannes Reichmuth. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7901">10.59490/joas.2024.7901</a>.</li>
+<li><strong>Effectiveness of Detection Methods for GNSS Spoofing Signals in the Eastern Mediterranean Airspace: A Flight Study</strong>. Philipp Rudnik, Manuel Cuntz, and Michael Meurer. <em>Proceedings of the Position, Location and Navigation Symposium (PLANS)</em>. pp. 258—267. <a href="https://doi.org/10.1109/PLANS61210.2025.11028279">10.1109/PLANS61210.2025.11028279</a>.</li>
+<li><strong>Modeling Probabilistic Safety Margins in Convective Weather Avoidance Within European Airspace</strong>. Juan Nunez-Portillo, Antonio Franco, and Alfonso Valenzuela. <em>Aerospace</em>. 12 (4) pp. 267. <a href="https://doi.org/10.3390/aerospace12040267">10.3390/aerospace12040267</a>.</li>
+<li><strong>Filtering Techniques for ADS-B Trajectory Preprocessing</strong>. Xavier Olive, Jan Krummer, Benoit Figuet, and Richard Alligier. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7882">10.59490/joas.2024.7882</a>.</li>
+<li><strong>Training a Machine Learning Model to Detect Holding Patterns in Aircraft Trajectories</strong>. Xavier Olive, Luis Basora, Junzi Sun, and Enrico Spinielli. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7943">10.59490/joas.2024.7943</a>.</li>
+<li><strong>Uncovering Hidden Inefficiencies in the Route Availability Document</strong>. Raphael Monstein and Jan Krummen. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7892">10.59490/joas.2024.7892</a>.</li>
+<li><strong>Improving Efficiency Through the Publication of Expected Distances for Standard Terminal Arrival Routes</strong>. Jan Krummen, Timothé Krauth, Jan Allendorf, and Raphael Monstein. <em>Journal of Open Aviation Science</em>. 2 (2). <a href="https://doi.org/10.59490/joas.2024.7894">10.59490/joas.2024.7894</a>.</li>
+<li><strong>Modeling the Physical Layer of Air-to-Space Optical Communication Networks Using the Modified Multi-Scale Method</strong>. Wieger Helsdingen, Remco den Breeje, and Rudolf Saathof. <em>Journal of Optical Communications and Networking</em>. 17 (3) pp. 178. <a href="https://doi.org/10.1364/jocn.551182">10.1364/jocn.551182</a>.</li>
+<li><strong>Investigation of Point Merge Utilization Worldwide Using Opensky Network Data</strong>. Henrik Hardell, Tatiana Polishchuk, and Lucie Smetanová. <em>Journal of Open Aviation Science</em>. 3 (1). <a href="https://doi.org/10.59490/joas.2025.7729">10.59490/joas.2025.7729</a>.</li>
+<li><strong>A Collection of Machine Learning Models for Improved Airport Operations Amidst Adverse Weather Conditions</strong>. Ramon Dalmau and Jonathan Attia. <em>European Journal of Transport and Infrastructure Research</em>. 25 (1) pp. 133—159. <a href="https://doi.org/10.59490/ejtir.2025.25.1.7487">10.59490/ejtir.2025.25.1.7487</a>.</li>
+<li><strong>Research on Collection and Preprocessing Strategies of Traffic Data Driven by Big Data</strong>. Hongyu Shi. <em>Applied Mathematics and Nonlinear Sciences</em>. 10 (1). <a href="https://doi.org/10.2478/amns-2025-0613">10.2478/amns-2025-0613</a>.</li>
+<li><strong>Spatial Data Science Languages: Commonalities and Needs</strong>. Edzer Pebesma et al. <em>arXiv</em>. <a href="https://doi.org/10.48550/ARXIV.2503.16686">10.48550/ARXIV.2503.16686</a>.</li>
+<li><strong>Learning to Land Anywhere: Transferable Generative Models for Aircraft Trajectories</strong>. Olav Finne Praesteng Larsen et al. <em>arXiv</em>. <a href="https://doi.org/10.48550/ARXIV.2511.04155">10.48550/ARXIV.2511.04155</a>.</li>
+</ul>
+<h2 id="2024">2024<a class="headerlink" href="#2024" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>What Explains Temporal and Geographic Variation in the Early US COVID-19 Pandemic?</strong>. Hunt Allcott et al. <em>Review of Economic Design</em>. 29 (1) pp. 45—85. <a href="https://doi.org/10.1007/s10058-024-00375-9">10.1007/s10058-024-00375-9</a>.</li>
+<li><strong>Generation of Synthetic Aircraft Landing Trajectories Using Generative Adversarial Networks</strong>. Sebastiaan Wijnands, Alexei Sharpanskykh, and Karim Aly. <em>Proceedings of the 14th SESAR Innovation Days</em>. <a href="https://doi.org/10.5281/ZENODO.14774664">10.5281/ZENODO.14774664</a>.</li>
+<li><strong>Roadmap for a European Open Science Alliance for ATM Research</strong>. Tatjana Bolic et al. <em>European Journal of Transport and Infrastructure Research</em>. 24 (4) pp. 18—40. <a href="https://doi.org/10.59490/ejtir.2024.24.4.7517">10.59490/ejtir.2024.24.4.7517</a>.</li>
+<li><strong>OpenSky Report 2024: Analysis of Global Flight Contrail Formation and Mitigation Potential</strong>. Junzi Sun et al. <em>Proceedings of the 43th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC62030.2024.10748832">10.1109/DASC62030.2024.10748832</a>.</li>
+<li><strong>Aircraft Operation Reconstruction and Airport Noise Prediction from High-Resolution Flight Tracking Data</strong>. Marco Pretto, Lorenzo Dorbolò, Pietro Giannattasio, and Alessandro Zanon. <em>Transportation Research Part D: Transport and Environment</em>. 135 pp. 104397. <a href="https://doi.org/10.1016/j.trd.2024.104397">10.1016/j.trd.2024.104397</a>.</li>
+<li><strong>Enhancing Geographic Greedy Routing in Sparse LDACS Air-to-Air Networks through k-Hop Neighborhood Exploitation</strong>. Musab Ahmed, Konrad Fuger, Koojana Kuladinithi, and Andreas Timm-Giel. <em>Proceedings of the 49th Conference on Local Computer Networks (LCN)</em>. pp. 1—7. <a href="https://doi.org/10.1109/LCN60385.2024.10639650">10.1109/LCN60385.2024.10639650</a>.</li>
+<li><strong>Survey of Federated Learning Models for Spatial-Temporal Mobility Applications</strong>. Yacine Belal et al. <em>ACM Transactions on Spatial Algorithms and Systems</em>. 10 (3) pp. 1—39. <a href="https://doi.org/10.1145/3666089">10.1145/3666089</a>.</li>
+<li><strong>Filtering Aircraft Surface Trajectories Using Information on the Taxiway Structure of Airports</strong>. Xavier Olive, Manuel Waltert, Ryota Mori, and Philippe Mouyon. <em>Proceedings of the 11th International Conference for Research in Air Transportation</em>. <a href="https://drive.google.com/file/d/1mybTugexAsCwKeyt52G_U37swaER_dmC/view?usp=sharing">↗</a>.</li>
+<li><strong>A Universal Machine Learning Model for Better Runway Allocation Predictions</strong>. Mohamed Heffar and Ramon Dalmau. <em>Proceedings of the 11th International Conference for Research in Air Transportation</em>.</li>
+<li><strong>Extracting Lateral Deconfliction Actions from Historical ADS-B Data with Median Regression</strong>. Kim Gaume et al. <em>Proceedings of the 11th International Conference for Research in Air Transportation</em>. <a href="https://drive.google.com/file/d/1F6FOorwkBUkjuKdGE4i2uiYnBODL4Y0d/view?usp=sharing">↗</a>.</li>
+<li><strong>Challenges of Spatio-Temporal Trajectory Datasets</strong>. Muhammad Arslan and Christophe Cruz. <em>Journal of Location Based Services</em>. 18 (3) pp. 302—333. <a href="https://doi.org/10.1080/17489725.2024.2371311">10.1080/17489725.2024.2371311</a>.</li>
+<li><strong>Identification of Traffic Flow Spatio-Temporal Patterns and Their Associated Weather Factors: A Case Study in the Terminal Airspace of Hong Kong</strong>. Weining Zhang et al. <em>Aerospace</em>. 11 (7) pp. 531. <a href="https://doi.org/10.3390/aerospace11070531">10.3390/aerospace11070531</a>.</li>
+<li><strong>Impacts of Global Navigation Satellite System Jamming on Aviation</strong>. Michael Felux et al. <em>Navigation</em>. 71 (3). <a href="https://doi.org/10.33012/navi.657">10.33012/navi.657</a>.</li>
+<li><strong>Advanced Collision Risk Estimation in Terminal Manoeuvring Areas Using a Disentangled Variational Autoencoder for Uncertainty Quantification</strong>. Timothé Krauth, Jérôme Morio, Xavier Olive, and Benoit Figuet. <em>Engineering Applications of Artificial Intelligence</em>. 133 pp. 108137. <a href="https://doi.org/10.1016/j.engappai.2024.108137">10.1016/j.engappai.2024.108137</a>.</li>
+<li><strong>The Effectiveness of Supervised Clustering for Characterising Flight Diversions Due to Weather</strong>. Ramon Dalmau and Gilles Gawinowski. <em>Expert Systems with Applications</em>. 237 pp. 121652. <a href="https://doi.org/10.1016/j.eswa.2023.121652">10.1016/j.eswa.2023.121652</a>.</li>
+<li><strong>Fuel Burn Method Assessment Using Automatic Dependent Surveillance—Broadcast and European Reanalysis Data: Limited Flight Sample Analysis</strong>. Karolina Krajček Nikolić, Petar Papoči, Dario Nikolić, and Bruno Antulov-Fantulin. <em>Aerospace</em>. 11 (2) pp. 154. <a href="https://doi.org/10.3390/aerospace11020154">10.3390/aerospace11020154</a>.</li>
+<li><strong>Air Traffic Flow Identification and Recognition in Terminal Airspace through Machine Learning Approaches</strong>. Wenxin Zhang, Alexia Payan, and Dimitri N. Mavris. <em>AIAA SCITECH 2024 Forum</em>. <a href="https://doi.org/10.2514/6.2024-0536">10.2514/6.2024-0536</a>.</li>
+<li><strong>SR-GNN: Spectral Residuals with Graph Neural Networks for Anomaly Detection in ADS-B Data</strong>. Xiaolei Zhang and Jiasheng Li. <em>Frontiers in Cyber Security</em>. pp. 503—516. <a href="https://doi.org/10.1007/978-981-99-9331-4_33">10.1007/978-981-99-9331-4_33</a>.</li>
+<li><strong>Sensitivity Analysis of Mixed Analysis-Synthesis Flight Profile Reconstruction</strong>. James H. Page et al. <em>Metascience in Aerospace</em>. 1 (4) pp. 401—415. <a href="https://doi.org/10.3934/mina.2024019">10.3934/mina.2024019</a>.</li>
+<li><strong>On the Detection of Aircraft Single Engine Taxi Using Deep Learning Models</strong>. Gabriel Jarry et al. <em>Proceedings of the 14th SESAR Innovation Days</em>. <a href="https://doi.org/10.13140/RG.2.2.10213.61921">10.13140/RG.2.2.10213.61921</a>.</li>
+<li><strong>The Effectiveness of Large Language Models for Textual Analysis in Air Transportation. A Case Study for Categorising Weather-Related Air Traffic Flow Management Regulations</strong>. Gabriel Jarry, Philippe Very, and Ramon Dalmau. <em>Proceedings of the Conference in Emerging Technologies in Transportation Systems (TRC-30)</em>. <a href="https://doi.org/10.13140/RG.2.2.35223.38569">10.13140/RG.2.2.35223.38569</a>.</li>
+</ul>
+<h2 id="2023">2023<a class="headerlink" href="#2023" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Measuring Node Importance in Air Transportation Systems: On the Quality of Complex Network Estimations</strong>. Sebastian Wandelt, Yifan Xu, and Xiaoqian Sun. <em>Reliability Engineering &amp; System Safety</em>. 240 pp. 109596. <a href="https://doi.org/10.1016/j.ress.2023.109596">10.1016/j.ress.2023.109596</a>.</li>
+<li><strong>Evaluating Impact of Non-Nominal Space Mission Event on Conventional Air Traffic</strong>. Juan Nunez-Portillo, Tatiana Polishchuk, Valentin Polishchuk, and Henrik Hardell. <em>Proceedings of the 13th SESAR Innovation Days</em>.</li>
+<li><strong>Data-Driven Mid-Air Collision Risk Modelling Using Extreme-Value Theory</strong>. Benoit Figuet, Raphael Monstein, Manuel Waltert, and Jérôme Morio. <em>Aerospace Science and Technology</em>. 142 pp. 108646. <a href="https://doi.org/10.1016/j.ast.2023.108646">10.1016/j.ast.2023.108646</a>.</li>
+<li><strong>Bringing Explainability to Autoencoding Neural Networks Encoding Aircraft Trajectories</strong>. Zakaria Ezzahed, Antoine Chevrot, Christophe Hurter, and Xavier Olive. <em>Proceedings of the 13th SESAR Innovation Days</em>. <a href="https://doi.org/10.61009/SID.2023.1.23">10.61009/SID.2023.1.23</a>.</li>
+<li><strong>Using ADS-B Trajectories to Measure How Rapid Exit Taxiways Affect Airport Capacity</strong>. Manuel Waltert and Benoit Figuet. <em>Journal of Open Aviation Science</em>. 1 (2). <a href="https://doi.org/10.59490/joas.2023.7207">10.59490/joas.2023.7207</a>.</li>
+<li><strong>Investigation of Point Merge Utilization Worldwide Using Opensky Network Data</strong>. Lucie Smetanová, Tatiana Polishchuk, and Henrik Hardell. <em>Journal of Open Aviation Science</em>. 1 (2). <a href="https://doi.org/10.59490/joas.2023.7218">10.59490/joas.2023.7218</a>.</li>
+<li><strong>OpenSky Report 2023: Low Altitude Traffic Awareness for Light Aircraft with FLARM</strong>. Xavier Olive, Junzi Sun, Martin Strohmeier, and Giorgio Tresoldi. <em>Proceedings of the 42th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC58513.2023.10311202">10.1109/DASC58513.2023.10311202</a>.</li>
+<li><strong>Aircraft Wake Vortices Affecting Airport Wind Measurements</strong>. Jan Krummen, Lena Noelke, and Raphael Monstein. <em>Journal of Open Aviation Science</em>. 1 (2). <a href="https://doi.org/10.59490/joas.2023.7212">10.59490/joas.2023.7212</a>.</li>
+<li><strong>A Catalogue of Deconfliction Actions Extracted from Historical ADS-B Data</strong>. Kim Gaume et al. <em>Proceedings of the 11th OpenSky Symposium</em>. <a href="https://doi.org/10.59490/joas.2023.7222">10.59490/joas.2023.7222</a>.</li>
+<li><strong>Analysing the Impact of Go-Around Occurrences at Large European Airports</strong>. Benoit Figuet, Rainer Koelle, Esther Calvo Fernández, and Manuel Waltert. <em>Journal of Open Aviation Science</em>. 1 (2). <a href="https://doi.org/10.59490/joas.2023.7219">10.59490/joas.2023.7219</a>.</li>
+<li><strong>On the Causes and Environmental Impact of Airborne Holdings at Major European Airports</strong>. Ramon Dalmau, Philippe Very, and Gabriel Jarry. <em>Journal of Open Aviation Science</em>. 1 (2). <a href="https://doi.org/10.59490/joas.2023.7198">10.59490/joas.2023.7198</a>.</li>
+<li><strong>Modelling the Impact of Adverse Weather on Airport Peak Service Rate with Machine Learning</strong>. Ramon Dalmau, Jonathan Attia, and Gilles Gawinowski. <em>Atmosphere</em>. 14 (10) pp. 1476. <a href="https://doi.org/10.3390/atmos14101476">10.3390/atmos14101476</a>.</li>
+<li><strong>Impunity: Enforcing Physical Unit Consistency at Definition Time in Python</strong>. Antoine Chevrot and Xavier Olive. <em>Journal of Open Aviation Science</em>. 1. <a href="https://doi.org/10.59490/joas.2023.7071">10.59490/joas.2023.7071</a>.</li>
+<li><strong>New Insight Towards Characterization of the Terminal Areas</strong>. Tatiana Polishchuk and Lucie Smetanová. <em>AIAA Aviation 2023 Forum</em>. <a href="https://doi.org/10.2514/6.2023-3971">10.2514/6.2023-3971</a>.</li>
+<li><strong>Quantifying Specific Operation Airborne Collision Risk through Monte Carlo Simulation</strong>. Aliaksei Pilko, Mario Ferraro, and James Scanlan. <em>Aerospace</em>. 10 (7) pp. 593. <a href="https://doi.org/10.3390/aerospace10070593">10.3390/aerospace10070593</a>.</li>
+<li><strong>Environmental Inefficiencies for Arrival Flights at European Airports</strong>. Xavier Olive, Junzi Sun, Luis Basora, and Enrico Spinielli. <em>PLoS ONE</em>. 18 (6). <a href="https://doi.org/10.1371/journal.pone.0287612">10.1371/journal.pone.0287612</a>.</li>
+<li><strong>Quantitative Air Risk Assessment for a Drone Inspection Mission along Fast-Train Lines</strong>. Xavier Olive, Patrick Le Blaye, Leonid Sedov, and Timothé Krauth. <em>Proceedings of the 15th USA/Europe Air Traffic Management Research and Development Seminar</em>. <a href="https://drive.google.com/file/d/14ofMEuL0c49uKfu2JT3-IWcYyonkACNl/view?usp=sharing">↗</a>.</li>
+<li><strong>Collision Risk Assessment in Terminal Manoeuvring Areas Based on Trajectory Generation Methods</strong>. Timothé Krauth, Benoit Figuet, Xavier Olive, and Jérôme Morio. <em>Proceedings of the 15th USA/Europe Air Traffic Management Research and Development Seminar</em>. <a href="https://drive.google.com/file/d/1_p29ozJS46VO8VtRo2JxWoTta6UmC4vw/view?usp=sharing">↗</a>.</li>
+<li><strong>Analysis of GNSS Disruptions in European Airspace</strong>. Michael Felux et al. <em>Proceedings of the 2023 International Technical Meeting of The Institute of Navigation</em>. pp. 315—326. <a href="https://doi.org/10.33012/2023.18626">10.33012/2023.18626</a>.</li>
+<li><strong>A Method for Managing ADS-B Data Based on a 4D Airspace-Temporal Grid (GeoSOT-AS)</strong>. Chen Deng et al. <em>Aerospace</em>. 10 (3) pp. 217. <a href="https://doi.org/10.3390/aerospace10030217">10.3390/aerospace10030217</a>.</li>
+<li><strong>Using MobilityDB and Grafana for Aviation Trajectory Analysis</strong>. Adam Broniewski, Mohammad Ismail Tirmizi, Esteban Zimányi, and Mahmoud Sakr. <em>Proceedings of the 10th OpenSky Symposium</em>. pp. 17. <a href="https://doi.org/10.3390/engproc2022028017">10.3390/engproc2022028017</a>.</li>
+<li><strong>Fast and Attributed Change Detection on Dynamic Graphs with Density of States</strong>. Shenyang Huang, Jacob Danovitch, Guillaume Rabusseau, and Reihaneh Rabbany. <em>Advances in Knowledge Discovery and Data Mining</em>. 13935 pp. 15—26. <a href="https://doi.org/10.1007/978-3-031-33374-3_2">10.1007/978-3-031-33374-3_2</a>.</li>
+</ul>
+<h2 id="2022">2022<a class="headerlink" href="#2022" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Investigating the Occurrence of Aircraft Exhaust Plume Intersections Using Open-Source Air Traffic Data</strong>. Kieran N. Tait, Stephen Roome, and Joshua Hoole. <em>Proceedings of the 10th OpenSky Symposium</em>. pp. 16. <a href="https://doi.org/10.3390/engproc2022028016">10.3390/engproc2022028016</a>.</li>
+<li><strong>Environmental Footprint of Private and Business Jets</strong>. Junzi Sun, Xavier Olive, and Martin Strohmeier. <em>Proceedings of the 10th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/engproc2022028013">10.3390/engproc2022028013</a>.</li>
+<li><strong>Evaluating Aviation Emission Inefficiencies and Reduction Challenges with Electric Flights</strong>. Junzi Sun, Xavier Olive, and Daniel Delahaye. <em>Proceedings of the 12th SESAR Innovation Days</em>. <a href="https://whova.com/xems/whova_backend/get_event_s3_file_api/?event_id=sesar_202212&amp;file_url=https://d1keuthy5s86c8.cloudfront.net/static/ems/upload/files/1669996947_qhlsf_SIDs_2022_paper_106_final.pdf&amp;eventkey=4c68ac23dcb73ce4b5be87ca1b5b0ccaed6016dfcefe0c4b6af300caca061224">↗</a>.</li>
+<li><strong>Terminal Manoeuvre Area Effects on Aircraft Engine Dust Ingestion</strong>. Daniel Rotherham, Nicholas Bojdo, Antonio Filippone, and Ben Parkes. <em>Proceedings of the 10th OpenSky Symposium</em>. pp. 11. <a href="https://doi.org/10.3390/engproc2022028011">10.3390/engproc2022028011</a>.</li>
+<li><strong>Using OpenSky Data for Teaching Software Engineering to Undergraduates</strong>. Kai Renz. <em>Proceedings of the 10th OpenSky Symposium</em>. pp. 3. <a href="https://doi.org/10.3390/engproc2022028003">10.3390/engproc2022028003</a>.</li>
+<li><strong>Large Landing Trajectory Dataset for Go-Around Analysis</strong>. Raphael Monstein et al. <em>Proceedings of the 10th OpenSky Symposium</em>. pp. 2. <a href="https://doi.org/10.3390/engproc2022028002">10.3390/engproc2022028002</a>.</li>
+<li><strong>Deep Generative Modelling of Aircraft Trajectories in Terminal Maneuvering Areas</strong>. Timothé Krauth et al. <em>Machine Learning with Applications</em>. 11 pp. 100446. <a href="https://doi.org/10.1016/j.mlwa.2022.100446">10.1016/j.mlwa.2022.100446</a>.</li>
+<li><strong>GNSS Jamming and Its Effect on Air Traffic in Eastern Europe</strong>. Benoit Figuet, Manuel Waltert, Michael Felux, and Xavier Olive. <em>Proceedings of the 10th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/engproc2022028012">10.3390/engproc2022028012</a>.</li>
+<li><strong>A Quantitative Approach to Air Traffic Safety at Very Low Levels</strong>. Xavier Olive and Patrick Le Blaye. <em>Proceedings of the 10th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/engproc2022028001">10.3390/engproc2022028001</a>.</li>
+<li><strong>Statistics and Machine Learning in Aviation Environmental Impact Analysis: A Survey of Recent Progress</strong>. Zhenyu Gao and Dimitri N. Mavris. <em>Aerospace</em>. 9 (12) pp. 750. <a href="https://doi.org/10.3390/aerospace9120750">10.3390/aerospace9120750</a>.</li>
+<li><strong>Usage Monitoring of Helicopter Gearboxes with ADS-B Flight Data</strong>. David Hünemohr, Jörg Litzba, and Farid Rahimi. <em>Aerospace</em>. 9 (11) pp. 647. <a href="https://doi.org/10.3390/aerospace9110647">10.3390/aerospace9110647</a>.</li>
+<li><strong>OpenSky Report 2022: Evaluating Aviation Emissions Using Crowdsourced Open Flight Data</strong>. Junzi Sun et al. <em>Proceedings of the 41th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC55683.2022.9925852">10.1109/DASC55683.2022.9925852</a>.</li>
+<li><strong>Towards Better Evaluation for Dynamic Link Prediction</strong>. Farimah Poursafaei, Shenyang Huang, Kellin Pelrine, and Reihaneh Rabbany. <em>Proceedings of the Advances in Neural Information Processing Systems 35</em>. <a href="https://doi.org/10.48550/arXiv.2207.10128">10.48550/arXiv.2207.10128</a>.</li>
+<li><strong>An End-to-End Framework for Flight Trajectory Data Analysis Based on Deep Autoencoder Network</strong>. Weining Zhang, Minghua Hu, and Jinghan Du. <em>Aerospace Science and Technology</em>. 127 pp. 107726. <a href="https://doi.org/10.1016/j.ast.2022.107726">10.1016/j.ast.2022.107726</a>.</li>
+<li><strong>Performance Data and Analysis</strong>. Antonio Filippone. <em>Advanced Aircraft Flight Performance</em>. pp. 15—28. <a href="https://doi.org/10.2514/5.9781624106408.0015.0028">10.2514/5.9781624106408.0015.0028</a>.</li>
+<li><strong>Analyzing Sequences of Airspace States to Detect Anomalous Traffic Conditions</strong>. Edan Habler and Asaf Shabtai. <em>IEEE Transactions on Aerospace and Electronic Systems</em>. 58 (3) pp. 1843—1857. <a href="https://doi.org/10.1109/TAES.2021.3124199">10.1109/TAES.2021.3124199</a>.</li>
+<li><strong>CAE: Contextual Auto-Encoder for Multivariate Time-Series Anomaly Detection in Air Transportation</strong>. Antoine Chevrot, Alexandre Vernotte, and Bruno Legeard. <em>Computers &amp; Security</em>. 116 pp. 102652. <a href="https://doi.org/10.1016/j.cose.2022.102652">10.1016/j.cose.2022.102652</a>.</li>
+<li><strong>TransBigData: A Python Package for Transportationspatio-Temporal Big Data Processing, Analysis and Visualization</strong>. Qing Yu and Jian Yuan. <em>Journal of Open Source Software</em>. 7 (71) pp. 4021. <a href="https://doi.org/10.21105/joss.04021">10.21105/joss.04021</a>.</li>
+<li><strong>Data-Driven Airport Management Enabled by Operational Milestones Derived from ADS-B Messages</strong>. Michael Schultz, Judith Rosenow, and Xavier Olive. <em>Journal of Air Transport Management</em>. 99 pp. 102164. <a href="https://doi.org/10.1016/j.jairtraman.2021.102164">10.1016/j.jairtraman.2021.102164</a>.</li>
+<li><strong>Application of Isolation Forest for Detection of Energy Anomalies in ADS-b Trajectory Data</strong>. Satvik G. Kumar, Samantha J. Corrado, Tejas G. Puranik, and Dimitri N. Mavris. <em>AIAA SCITECH 2022 Forum</em>. <a href="https://doi.org/10.2514/6.2022-2441">10.2514/6.2022-2441</a>.</li>
+<li><strong>Impact of GNSS Outage on Mid-Air Collision Risk</strong>. Benoit Figuet, Manuel Waltert, Raphael Monstein, and Michael Felux. <em>Electronic Navigation Research Institute</em>. (0). <a href="https://doi.org/10.57358/iwac.1.0_41">10.57358/iwac.1.0_41</a>.</li>
+</ul>
+<h2 id="2021">2021<a class="headerlink" href="#2021" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Evaluation of Aviation Emissions and Environmental Costs in Europe Using OpenSky and OpenAP</strong>. Junzi Sun and Irene Dedoussi. <em>Proceedings of the 9th OpenSky Symposium</em>. pp. 5. <a href="https://doi.org/10.3390/engproc2021013005">10.3390/engproc2021013005</a>.</li>
+<li><strong>Impact of Chinese and European Airspace Constraints on Trajectory Optimization</strong>. Judith Rosenow et al. <em>Aerospace</em>. 8 (11) pp. 338. <a href="https://doi.org/10.3390/aerospace8110338">10.3390/aerospace8110338</a>.</li>
+<li><strong>Societal Shifts Due to COVID-19 Reveal Large-Scale Complexities and Feedbacks between Atmospheric Chemistry and Climate Change</strong>. Joshua L. Laughner et al. <em>Proceedings of the National Academy of Sciences</em>. 118 (46) pp. e2109481118. <a href="https://doi.org/10.1073/pnas.2109481118">10.1073/pnas.2109481118</a>.</li>
+<li><strong>Synthetic Aircraft Trajectories Generated with Multivariate Density Models</strong>. Timothé Krauth et al. <em>Proceedings of the 9th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/engproc2021013007">10.3390/engproc2021013007</a>.</li>
+<li><strong>Aircraft Go-around Detection Employing Open Source ADS-B Data</strong>. Zhongrui Xu, Xiaoguang Lu, and Zhe Zhang. <em>Proceedings of the 3rd International Conference on Civil Aviation Safety and Information Technology (ICCASIT)</em>. pp. 259—262. <a href="https://doi.org/10.1109/iccasit53235.2021.9633714">10.1109/iccasit53235.2021.9633714</a>.</li>
+<li><strong>Application of Trajectory Clustering for Aircraft Conflict Detection</strong>. Sasha Madar, Tejas G. Puranik, and Dimitri N. Mavris. <em>Proceedings of the 40th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. pp. 1—9. <a href="https://doi.org/10.1109/dasc52595.2021.9594344">10.1109/dasc52595.2021.9594344</a>.</li>
+<li><strong>Classification and Analysis of Go-Arounds in Commercial Aviation Using ADS-B Data</strong>. Satvik G. Kumar, Samantha J. Corrado, Tejas G. Puranik, and Dimitri N. Mavris. <em>Aerospace</em>. 8 (10) pp. 291. <a href="https://doi.org/10.3390/aerospace8100291">10.3390/aerospace8100291</a>.</li>
+<li><strong>Building Back Better — Democratization of Performance Monitoring with Open Data</strong>. Rainer Koelle, Sam Peeters, and Enrico Spinielli. <em>Proceedings of the 40th Digital Avionics Systems Conference (DASC)</em>. pp. 1—8. <a href="https://doi.org/10.1109/DASC52595.2021.9594320">10.1109/DASC52595.2021.9594320</a>.</li>
+<li><strong>A Clustering-Based Quantitative Analysis of the Interdependent Relationship between Spatial and Energy Anomalies in ADS-B Trajectory Data</strong>. Samantha J. Corrado, Tejas G. Puranik, Olivia Pinon Fischer, and Dimitri N. Mavris. <em>Transportation Research Part C: Emerging Technologies</em>. 131 pp. 103331. <a href="https://doi.org/10.1016/j.trc.2021.103331">10.1016/j.trc.2021.103331</a>.</li>
+<li><strong>Evaluation of Commuter Airplane Emissions: A European Case Study</strong>. Antonio Filippone and Ben Parkes. <em>Transportation Research Part D: Transport and Environment</em>. 98 pp. 102979. <a href="https://doi.org/10.1016/j.trd.2021.102979">10.1016/j.trd.2021.102979</a>.</li>
+<li><strong>The 2020 COVID-19 Pandemic and Atmospheric Composition: Back to the Future</strong>. Joshua L. Laughner et al. <em>Atmospheric Sciences</em>. <a href="https://doi.org/10.1002/essoar.10506081.2">10.1002/essoar.10506081.2</a>.</li>
+<li><strong>Deep Autoencoder for Anomaly Detection in Terminal Airspace Operations</strong>. Samantha J. Corrado et al. <em>AIAA Aviation 2021 Forum</em>. <a href="https://doi.org/10.2514/6.2021-2405">10.2514/6.2021-2405</a>.</li>
+<li><strong>The 1090 Megahertz Riddle: A Guide to Decoding Mode S and ADS-B Signals</strong>. Junzi Sun. <em>TU Delft OPEN Publishing</em>. <a href="https://doi.org/10.34641/mg.11">10.34641/mg.11</a>.</li>
+<li><strong>Crowdsourced Air Traffic Data from the OpenSky Network 2019—2020</strong>. Martin Strohmeier et al. <em>Earth System Science Data</em>. 13 (2) pp. 357—366. <a href="https://doi.org/10.5194/essd-13-357-2021">10.5194/essd-13-357-2021</a>.</li>
+<li><strong>Prediction of Aircraft Engine Emissions Using ADS-B Flight Data</strong>. A. Filippone, B. Parkes, N. Bojdo, and T. Kelly. <em>The Aeronautical Journal</em>. 125 (1288) pp. 988—1012. <a href="https://doi.org/10.1017/aer.2021.2">10.1017/aer.2021.2</a>.</li>
+<li><strong>OpenSky Report 2021: Insights on ADS-B Mandate and Fleet Deployment in Times of Crisis</strong>. Junzi Sun et al. <em>Proceedings of the 40th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC52595.2021.9594361">10.1109/DASC52595.2021.9594361</a>.</li>
+<li><strong>A Framework to Evaluate Aircraft Trajectory Generation Methods</strong>. Xavier Olive, Junzi Sun, Mayara Conde Rocha Murça, and Timothé Krauth. <em>Proceedings of the 14th USA/Europe Air Traffic Management Research and Development Seminar</em>. <a href="https://drive.google.com/file/d/1xnFSDl074UQRcyW9Ij3FodO7EBHD_5CI/view?usp=sharing">↗</a>.</li>
+<li><strong>DAE : Discriminatory Auto-Encoder for Multivariate Time-Series Anomaly Detection in Air Transportation</strong>. Antoine Chevrot, Alexandre Vernotte, and Bruno Legeard. <em>arXiv</em>. <a href="https://doi.org/10.48550/ARXIV.2109.04247">10.48550/ARXIV.2109.04247</a>.</li>
+</ul>
+<h2 id="2020">2020<a class="headerlink" href="#2020" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Improved Testing of AI-Based Anomaly Detection Systems Using Synthetic Surveillance Data</strong>. Antoine Chevrot et al. <em>Proceedings of the 8th OpenSky Symposium</em>. pp. 9. <a href="https://doi.org/10.3390/proceedings2020059009">10.3390/proceedings2020059009</a>.</li>
+<li><strong>Using Open Source Data for Landing Time Prediction with Machine Learning Methods</strong>. Gong Chen, Judith Rosenow, Michael Schultz, and Ostap Okhrin. <em>Proceedings</em>. 59 (1) pp. 5. <a href="https://doi.org/10.3390/proceedings2020059005">10.3390/proceedings2020059005</a>.</li>
+<li><strong>Detecting Events in Aircraft Trajectories: Rule-Based and Data-Driven Approaches</strong>. Xavier Olive, Junzi Sun, Adrien Lafage, and Luis Basora. <em>Proceedings of the 8th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/proceedings2020059008">10.3390/proceedings2020059008</a>.</li>
+<li><strong>Trajectory Clustering within the Terminal Airspace Utilizing a Weighted Distance Function</strong>. Samantha J. Corrado, Tejas G. Puranik, Oliva J. Pinon, and Dimitri N. Mavris. <em>Proceedings of the 8th OpenSky Symposium</em>. <a href="https://doi.org/10.3390/proceedings2020059007">10.3390/proceedings2020059007</a>.</li>
+<li><strong>Detection and Identification of Significant Events in Historical Aircraft Trajectory Data</strong>. Xavier Olive and Luis Basora. <em>Transportation Research Part C: Emerging Technologies</em>. 119 pp. 102737. <a href="https://doi.org/10.1016/j.trc.2020.102737">10.1016/j.trc.2020.102737</a>.</li>
+<li><strong>What Explains Temporal and Geographic Variation in the Early US Coronavirus Pandemic?</strong>. Hunt Allcott et al. <em>National Bureau of Economic Research</em>. <a href="https://doi.org/10.3386/w27965">10.3386/w27965</a>.</li>
+<li><strong>OpenSky Report 2020: Analysing in-Flight Emergencies Using Big Data</strong>. Xavier Olive et al. <em>Proceedings of the 39th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC50938.2020.9256787">10.1109/DASC50938.2020.9256787</a>.</li>
+<li><strong>Towards Understanding the Impact of Convective Weather on Aircraft Arrival Traffic at the Hong Kong International Airport</strong>. Go Nam Lui, Rhea P. Liem, and Kaikwong Hon. <em>IOP Conference Series: Earth and Environmental Science</em>. 569 (1) pp. 012067. <a href="https://doi.org/10.1088/1755-1315/569/1/012067">10.1088/1755-1315/569/1/012067</a>.</li>
+<li><strong>Data-Driven Approach for Aircraft Arrival Flow Investigation at Terminal Maneuvering Area</strong>. Go Nam Lui, Thierry Klein, and Rhea P. Liem. <em>AIAA Aviation 2020 Forum</em>. <a href="https://doi.org/10.2514/6.2020-2869">10.2514/6.2020-2869</a>.</li>
+<li><strong>Go-Around Detection Using Crowd-Sourced ADS-B Position Data</strong>. Simon R. Proud. <em>Aerospace</em>. 7 (2) pp. 16. <a href="https://doi.org/10.3390/aerospace7020016">10.3390/aerospace7020016</a>.</li>
+<li><strong>Analysis of Airport Ground Operations Based on ADS-B Data</strong>. Michael Schultz et al. <em>Proceedings of the 1st Conference on Artificial Intelligence and Data Analytics in Air Transportation</em>. <a href="https://doi.org/10.1109/AIDA-AT48540.2020.9049212">10.1109/AIDA-AT48540.2020.9049212</a>.</li>
+<li><strong>Simulation-Based Evolutionary Optimization of Air Traffic Management</strong>. Alessandro Pellegrini et al. <em>IEEE access : practical innovations, open solutions</em>. 8 pp. 161551—161570. <a href="https://doi.org/10.1109/access.2020.3021192">10.1109/access.2020.3021192</a>.</li>
+<li><strong>Economic and Health Impacts of Social Distancing Policies during the Coronavirus Pandemic</strong>. Hunt Allcott et al. <em>SSRN Electronic Journal</em>. <a href="https://doi.org/10.2139/ssrn.3610422">10.2139/ssrn.3610422</a>.</li>
+</ul>
+<h2 id="2019">2019<a class="headerlink" href="#2019" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Integrating pyModeS and OpenSky Historical Database</strong>. Junzi Sun and Jacco Hoekstra. <em>Proceedings of the 7th OpenSky Workshop 2019</em>. pp. 63—52. <a href="https://doi.org/10.29007/mmsb">10.29007/mmsb</a>.</li>
+<li><strong>A Python Toolbox for Processing Air Traffic Data: A Use Case with Trajectory Clustering</strong>. Xavier Olive and Luis Basora. <em>Proceedings of the 7th OpenSky Workshop</em>. pp. 73—60. <a href="https://doi.org/10.29007/sf1f">10.29007/sf1f</a>.</li>
+<li><strong>OpenSky Report 2019: Analysing TCAS in the Real World Using Big Data</strong>. Matthias Schafer et al. <em>Proceedings of the 38th IEEE/AIAA Digital Avionics Systems Conference (DASC)</em>. <a href="https://doi.org/10.1109/DASC43569.2019.9081686">10.1109/DASC43569.2019.9081686</a>.</li>
+<li><strong>Identifying Anomalies in Past En-Route Trajectories with Clustering and Anomaly Detection Methods</strong>. Xavier Olive and Luis Basora. <em>Proceedings of the 13th USA/Europe Air Traffic Management Research and Development Seminar</em>. <a href="https://drive.google.com/file/d/1vsUmxT7FYRmfxhef3CpekvBZ3bU2Ksr0/view?usp=sharing">↗</a>.</li>
+<li><strong>Trajectory Clustering of Air Traffic Flows around Airports</strong>. Xavier Olive and Jérôme Morio. <em>Aerospace Science and Technology</em>. 84 pp. 776—781. <a href="https://doi.org/10.1016/j.ast.2018.11.031">10.1016/j.ast.2018.11.031</a>.</li>
+<li><strong>A-CDM Lite: Situation Awareness and Decision- Making for Small Airports Based on ADS-B Data</strong>. Michael Schultz, Judith Rosenow, and Xavier Olive. <em>Proceedings of the 9th SESAR Innovation Days</em>. <a href="https://www.sesarju.eu/sites/default/files/documents/sid/2019/papers/SIDs_2019_paper_76.pdf">↗</a>.</li>
+</ul>
+<h2 id="2018">2018<a class="headerlink" href="#2018" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Detecting Controllers' Actions in Past Mode S Data by Autoencoder-Based Anomaly Detection</strong>. Xavier Olive, Jeremy Grignard, Thomas Dubot, and Julie Saint-Lot. <em>Proceedings of the 8th SESAR Innovation Days</em>. <a href="https://www.sesarju.eu/sites/default/files/documents/sid/2018/papers/SIDs_2018_paper_17.pdf">↗</a>.</li>
+<li><strong>Quantitative Assessments of Runway Excursion Precursors Using Mode S Data</strong>. Xavier Olive and Pierre Bieber. <em>Proceedings of the 8th International Conference for Research in Air Transportation</em>. <a href="https://drive.google.com/file/d/1UyVM26OGG-H0gjCIT1b5PbrVOHbqiDGl/view?usp=sharing">↗</a>.</li>
+</ul>
+
+<!-- Source file information -->
+
+
+
+
+
+
+
+
+
+<!-- Was this page helpful? -->
+
+
+
+
+<!-- Comment system -->
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.sections","navigation.path","navigation.top","content.code.edit","content.code.view","content.code.copy","content.code.annotate","content.footnote.tooltips","content.tooltips","search.suggest"],"search":"../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.6970bfe9.min.js"></script>
+      
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-lite@6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+      
+        <script src="../assets/javascripts/vega-charts.js"></script>
+      
+        <script src="../assets/javascripts/leaflet-maps.js"></script>
+      
+        <script src="../assets/javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

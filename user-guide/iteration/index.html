@@ -324,7 +324,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../publications.md" class="md-nav__link">
+      <a href="../../publications/" class="md-nav__link">
         
   
   
@@ -4062,7 +4062,7 @@ points, evenly spaced in time:</p>
     <span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># a Traffic with 27 flights of 30 points</span>
 <span class="p">)</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/iteration-landing.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/iteration-landing.json"></div>
 
 <p>The x-axis is the distance to the runway threshold: the points are evenly spaced
 in time, but not in distance, because the aircraft fly at different speeds.</p>
@@ -4129,7 +4129,7 @@ then sidesteps to runway 08L:</p>
 <span class="c1"># 2021-10-07 13:34:17+00:00 0 days 00:02:16 08R</span>
 <span class="c1"># 2021-10-07 13:36:35+00:00 0 days 00:03:24 08L</span>
 </code></pre></div>
-<div class="leaflet-map" data-src="../../../assets/maps/iteration-runway-change.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/iteration-runway-change.json"></div>
 
 <h3 id="getting-results-out-of-a-flightiterator">Getting results out of a <code>FlightIterator</code><a class="headerlink" href="#getting-results-out-of-a-flightiterator" title="Permanent link">&para;</a></h3>
 <p>A <code>FlightIterator</code> is not a <code>Flight</code>. Its methods answer the usual questions:</p>
@@ -4211,7 +4211,7 @@ at each approach, and <code>split()</code> returns one part between each two gap
 <span class="n">above</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>  <span class="c1"># 7 parts</span>
 <span class="n">above</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>  <span class="c1"># the longest part, 52 minutes</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/iteration-split.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/iteration-split.json"></div>
 
 <p>The gap is expressed in the pandas style (<code>"10 min"</code>) or in the NumPy style
 (<code>split(10, "m")</code>). <code>max_split()</code> is equivalent to <code>split().max()</code>, and is
@@ -4242,7 +4242,7 @@ selection on a whole collection:</p>
 <div class="highlight"><pre><span></span><code><span class="n">quickstart</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># the 48 flights landing at LFPG</span>
 <span class="n">quickstart</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'landing("LFPG")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># their first landing segment</span>
 </code></pre></div>
-<div class="leaflet-map" data-src="../../../assets/maps/iteration-landings.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/iteration-landings.json"></div>
 
 <h3 id="pitfalls">Pitfalls<a class="headerlink" href="#pitfalls" title="Permanent link">&para;</a></h3>
 <ul>

@@ -324,7 +324,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../publications.md" class="md-nav__link">
+      <a href="../../publications/" class="md-nav__link">
         
   
   
@@ -3710,11 +3710,11 @@ unwrapped angles are kept in the result, in the <code>track_unwrapped</code> and
 <code>heading_unwrapped</code> columns: they grow or decrease continuously, beyond 360° or
 below 0°, without the jump from 359° to 0°. Use them to plot a turn, or to
 compute a rate of turn with a difference between two points.</p>
-<div class="vega-chart" data-src="../../../assets/charts/resampling-altitude.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/resampling-altitude.json"></div>
 
 <p>At 1 minute, the altitude profile is preserved. At 5 minutes, only the general
 trend remains: the variations shorter than 5 minutes are lost.</p>
-<div class="leaflet-map" data-src="../../../assets/maps/resampling-map.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/resampling-map.json"></div>
 
 <p>On the map, the flight draws the outline of Texas. At 1 minute, the resampled
 trajectory follows the drawing. At 5 minutes, the straight lines
@@ -3777,7 +3777,7 @@ with a continuous descent:</p>
 <span class="n">filled</span> <span class="o">=</span> <span class="n">with_gap</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">)</span>  <span class="c1"># a descent through the gap</span>
 <span class="n">kept</span> <span class="o">=</span> <span class="n">with_gap</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"1s"</span><span class="p">,</span> <span class="n">how</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># missing values in the gap</span>
 </code></pre></div>
-<div class="vega-chart" data-src="../../../assets/charts/resampling-gap.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/resampling-gap.json"></div>
 
 <p>With <code>how=None</code>, the points of the gap are still created, at regular times,
 but their values stay missing. The reports before and after the gap keep their
@@ -3815,7 +3815,7 @@ projected back to latitudes and longitudes. With <code>projection="lcc"</code>, 
 <a href="https://en.wikipedia.org/wiki/Lambert_conformal_conic_projection">Lambert conformal conic</a>
 projection is centred on the trajectory. Any other projection can be passed,
 from <code>pyproj</code> or <code>cartopy</code>.</p>
-<div class="leaflet-map" data-src="../../../assets/maps/resampling-great-circle.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/resampling-great-circle.json"></div>
 
 <p>Over the Atlantic, the straight line in longitude and latitude (dashed) is up
 to 310 km from the great circle. With <code>projection="lcc"</code> (solid), the

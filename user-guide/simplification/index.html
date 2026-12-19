@@ -324,7 +324,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../publications.md" class="md-nav__link">
+      <a href="../../publications/" class="md-nav__link">
         
   
   
@@ -3674,7 +3674,7 @@ kept:</p>
 <div class="highlight"><pre><span></span><code><span class="n">texas_longhorn</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">1e3</span><span class="p">)</span>  <span class="c1"># 1 km tolerance: 51 points</span>
 <span class="n">texas_longhorn</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">1e4</span><span class="p">)</span>  <span class="c1"># 10 km tolerance: 10 points</span>
 </code></pre></div>
-<div class="leaflet-map" data-src="../../../assets/maps/simplification-map.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/simplification-map.json"></div>
 
 <p>With a 1 km tolerance, the shape of the trajectory is still recognisable with
 only 5% of the points. With a 10 km tolerance, only the main turns remain.</p>
@@ -3699,7 +3699,7 @@ compared with the tolerance in meters:</p>
   300 m lateral deviation;</li>
 <li>with 30.48, it weighs as much as a 3 km lateral deviation.</li>
 </ul>
-<div class="vega-chart" data-src="../../../assets/charts/simplification-altitude.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/simplification-altitude.json"></div>
 
 <p>In the first chart, the 2D simplification keeps 10 points and misses most of
 the altitude changes. In the second one, the 3D simplification keeps 17 points
@@ -3748,7 +3748,7 @@ between 8000 and 10000 ft. With a 500 m tolerance everywhere, 50 points are
 kept and the loops become polygons. With 50, 150 and 500 m per band, 133
 points are kept: nearly all of them below FL100, where the loops keep their
 shape.</p>
-<div class="leaflet-map" data-src="../../../assets/maps/simplification-bands.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/simplification-bands.json"></div>
 
 <p>On a whole day of traffic, the gain adds up: over Europe, on 15 July 2026
 between 12:00 and 14:00 UTC, these tolerances kept 318,586 points out of
