@@ -3392,6 +3392,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#traffic.data.resolver.ResolutionResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ResolutionResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ResolutionResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.resolver.ResolutionResult.to_frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        to_frame
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#traffic.data.resolver.ResolvedRoute" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3698,6 +3726,34 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         parse_route
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#traffic.data.resolver.ResolutionResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ResolutionResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ResolutionResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.resolver.ResolutionResult.to_frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        to_frame
       </span>
     </span>
   </a>
@@ -4115,6 +4171,83 @@ STAR procedures published for several airports.</p>
 - <code>start</code>: <code>{latitude, longitude, name?}</code>
 - <code>end</code>:   <code>{latitude, longitude, name?}</code>
 - <code>name</code>:  airway or connector name, or <code>None</code> for direct routings</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="traffic.data.resolver.ResolutionResult" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">ResolutionResult</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#traffic.data.resolver.ResolutionResult" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">ResolutionResult</span><span class="p">(</span>
+    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">kind</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">EntityKind</span><span class="p">,</span>
+    <span class="n">selected</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">ResolutionCandidate</span><span class="p">,</span>
+    <span class="n">alternatives</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ResolutionCandidate</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(),</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.data.resolver.ResolutionResult.to_frame" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">to_frame</span>
+
+
+<a href="#traffic.data.resolver.ResolutionResult.to_frame" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">to_frame</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The selected candidate, then the alternatives, one per row: their
+source, confidence and payload (the number of points of an
+airway).</p>
 
 
     </div>
