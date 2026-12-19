@@ -54,7 +54,11 @@ class MLHoldingDetection:
         model_path: None | str | Path = None,
         vertical_rate: bool = False,
     ) -> None:
-        import onnxruntime as rt
+        try:
+            import onnxruntime as rt
+        except ImportError as e:  # no wheels for Python 3.15 yet
+            msg = "MLHoldingDetection requires onnxruntime"
+            raise ImportError(msg) from e
 
         self.duration = duration
         self.step = step
