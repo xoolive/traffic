@@ -479,13 +479,22 @@ class AIXMField15Provider:
 
     def __init__(
         self,
-        path: str | Path | Sequence[str | Path],
+        path: str | Path | Sequence[str | Path | tuple[str, ...]],
     ) -> None:
-        paths = [path] if isinstance(path, (str, Path)) else list(path)
-        self.paths = [Path(p) for p in paths]
+        """``path``: AIXM data sets (paths), or tuples ``("aixm", path)``,
+        ``("aiploader", root, when)``, ``("nasr", zip)``, merged in order."""
+        entries = [path] if isinstance(path, (str, Path)) else list(path)
+        specs = [
+            tuple(e) if isinstance(e, tuple) else ("aixm", Path(e).as_posix())
+            for e in entries
+        ]
+        self.specs = specs
+        self.paths = [Path(spec[1]) for spec in specs]
         self.path = self.paths[0]
         self.source = "aixm"
-        self.name = "aixm_field15:" + ",".join(p.as_posix() for p in self.paths)
+        self.name = "aixm_field15:" + ",".join(
+            f"{spec[0]}:{spec[1]}" for spec in specs
+        )
         self.priority = 100
         try:
             from thrust.core.field15 import AiracDatabase
@@ -494,12 +503,21 @@ class AIXMField15Provider:
                 "thrust Python bindings are required for AIXM field15 route enrichment"
             ) from exc
 
+        def load(spec: tuple[str, ...]) -> Any:
+            kind, location, *rest = spec
+            location = Path(location).expanduser().as_posix()
+            if kind == "aiploader":
+                return AiracDatabase.from_aiploader(location, *rest)
+            if kind == "nasr":
+                return AiracDatabase.from_nasr(location)
+            return AiracDatabase(location)
+
         # several data sets are merged, so that a route crossing them
-        # (EUROCONTROL, then China) is resolved
-        first, *others = (p.expanduser().as_posix() for p in self.paths)
-        self._db = AiracDatabase(first)
+        # (EUROCONTROL, then China, Japan, the United States) is resolved
+        first, *others = specs
+        self._db = load(first)
         for other in others:
-            self._db.merge(AiracDatabase(other))
+            self._db.merge(load(other))
 
     def parse_route(
         self,

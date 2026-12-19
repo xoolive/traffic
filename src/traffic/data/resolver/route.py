@@ -112,7 +112,21 @@ def complete(
         if match and tracks is not None and when is not None:
             points = _track(tracks, match[1], when)
             if points:
-                inner = [p for p in points if p["name"] not in (start, end)]
+                # the points between the entry and exit points (the whole
+                # track when they are not on it): DOGAL NATX BEXET is the
+                # last segment of the track only
+                names = [p["name"] for p in points]
+                first = names.index(start) + 1 if start in names else 0
+                last = (
+                    len(names) - 1 - names[::-1].index(end)
+                    if end in names
+                    else len(names)
+                )
+                inner = [
+                    _point(p["name"], p["latitude"], p["longitude"])
+                    for p in points[first : max(last, first)]
+                    if p.get("latitude") is not None
+                ]
                 path = [segments[j]["start"], *inner, segments[j]["end"]]
                 segments[j : j + 1] = [
                     {"start": a, "end": b, "name": connector}
@@ -156,11 +170,8 @@ def _track(
     if selected.empty:
         _log.warning(f"No North Atlantic Track {ident} at {when}")
         return []
-    return [
-        _point(p["name"], p["latitude"], p["longitude"])
-        for p in selected.iloc[0].points
-        if p.get("latitude") is not None
-    ]
+    # all the points, named ones without coordinates included
+    return list(selected.iloc[0].points)
 
 
 def _navaid(name: str, reference: tuple[float, float]) -> Any:

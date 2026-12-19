@@ -104,14 +104,17 @@ resolved.map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/flight-plans-3.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/flight-plans-3.json"></div>
 <!-- /output -->
 
 A transatlantic route crosses the North Atlantic on a track of the day
 (`NATD`), and enters North America on a North American Route (`N756C`). The
 departure `ELCOB6B` from Paris-Charles de Gaulle is expanded from the
 EUROCONTROL data; the tracks and the North American routes are not in these
-data. The tracks are published every day for a few hours (see
+data. The North American Routes are in the NASR of the FAA, with the airways,
+departure and arrival procedures of the United States: with
+`resolver.faa(nasr=...)`, `N756C` goes from `HOIST` to `ANATI` through the
+`YYR` VOR. The tracks are published every day for a few hours (see
 [North Atlantic Tracks](navigation.md#north-atlantic-tracks)): the route is
 resolved with the tracks registered with `resolver.nat()`, valid at the date
 of the flight (`when`).
@@ -136,16 +139,17 @@ resolver.parse_route(
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/flight-plans-4.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/flight-plans-4.json"></div>
 <!-- /output -->
 
 Without a date, the track is not expanded (with a warning). `XORLO` and the
 arrival procedure `ROCKT2` to Montréal are neither in the EUROCONTROL data nor
-in the open navigation data: the route goes direct from `OBTEK` to the
-destination airport (`destination`).
+in the NASR, nor in the open navigation data (the Canadian procedures are
+published in the Canada Air Pilot, which is not free): the route goes direct
+from `OBTEK` to the destination airport (`destination`).
 
 Routes crossing several data sets (e.g. entering China from the EUROCONTROL
-area) are resolved on all of them: see
+area, or crossing Central Asia to Japan) are resolved on all of them: see
 [Other AIXM data](navigation.md#other-aixm-data) to add these data, and to
 select the AIRAC cycle by date.
 

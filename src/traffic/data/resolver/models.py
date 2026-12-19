@@ -18,7 +18,7 @@ EntityKind = Literal[
 
 @dataclass(frozen=True)
 class ResolverSource:
-    family: Literal["eurocontrol", "eaipchina", "faa", "other"]
+    family: Literal["eurocontrol", "eaipchina", "faa", "aiploader", "other"]
     label: str
     path: None | str = None
     airac: None | str = None

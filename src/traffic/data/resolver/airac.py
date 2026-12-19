@@ -13,6 +13,12 @@ One section per provider, under ``airac``: the folder of all the cycles
     [airac.eaipchina]
     root = ~/Documents/data/airac/eaipchina/
 
+    [airac.faa.nasr]
+    root = ~/.cache/traffic/nasr/  # 28DaySubscription_Effective_*.zip
+
+    [airac.aiploader]
+    root = ~/Documents/data/airac/aiploader/  # <country>/<date>.tar.zst
+
 In a ``root`` folder, the cycle of each file or folder is read in its name
 (``AIRAC_2612``, ``AIRAC 1903``, ``_AIRAC2612_``). A cycle given by its own
 key comes first. A section written ``[[...]]`` is read as ``[...]``.
@@ -32,6 +38,8 @@ SECTIONS = {
     "airac.eurocontrol.aixm": "eurocontrol.aixm",
     "airac.eurocontrol.ddr": "eurocontrol.ddr",
     "airac.eaipchina": "eaipchina",
+    "airac.faa.nasr": "faa.nasr",
+    "airac.aiploader": "aiploader",
 }
 
 _CYCLE = re.compile(r"AIRAC[ _]?(\d{4})(?!\d)", re.IGNORECASE)

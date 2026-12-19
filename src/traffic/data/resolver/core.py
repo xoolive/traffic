@@ -97,6 +97,26 @@ def _airac_folder(
     return selected.as_posix(), cycle
 
 
+def _nasr_archive(path: str, effective_date: None | str = None) -> None | str:
+    """A NASR subscription file: the path itself, or in a folder the file
+    (``28DaySubscription_Effective_YYYY-MM-DD.zip``) in effect at a date,
+    or the latest one."""
+    folder = Path(path).expanduser()
+    if not folder.is_dir():
+        return folder.as_posix() if folder.suffix == ".zip" else None
+    dated = sorted(
+        (m.group(1), child)
+        for child in folder.glob("*.zip")
+        if (m := re.search(r"(\d{4}-\d{2}-\d{2})", child.name))
+    )
+    if not dated:
+        return None
+    before = [
+        d for d in dated if effective_date is None or d[0] <= effective_date
+    ]
+    return (before or dated)[-1][1].as_posix()
+
+
 def _eaipchina_archive(
     path: str, when: None | pd.Timestamp
 ) -> tuple[str, None | str]:
@@ -146,8 +166,9 @@ class Resolver:
             ResolverSource(family="other", label="xplane"),
         ]
         self._field15_provider: None | AIXMField15Provider = None
-        # AIXM data sets for routes, merged, by family (one each)
-        self._field15_paths: dict[str, str] = {}
+        # data sets for routes, merged, by family (one each): AIXM paths, or
+        # ("aiploader", root, when), ("nasr", zip)
+        self._field15_paths: dict[str, str | tuple[str, ...]] = {}
         self._nat: Any = None
 
     def register(self, provider: ResolverProvider) -> "Resolver":
@@ -226,8 +247,9 @@ class Resolver:
         """Add the AIRAC data listed in the configuration file, the cycles
         in effect at ``when`` (or ``airac``, or the latest ones).
 
-        Sections ``[airac.eurocontrol.aixm]``, ``[airac.eurocontrol.ddr]``
-        and ``[airac.eaipchina]`` give the folder of the cycles
+        Sections ``[airac.eurocontrol.aixm]``, ``[airac.eurocontrol.ddr]``,
+        ``[airac.eaipchina]``, ``[airac.faa.nasr]`` and ``[airac.aiploader]``
+        give the folder of the cycles
         (``root``) and/or the path of each cycle (``2612 = ...``); see
         :mod:`traffic.data.resolver.airac`.
         """
@@ -256,6 +278,15 @@ class Resolver:
         ddr = pick("eurocontrol.ddr")
         if aixm is not None or ddr is not None:
             self.eurocontrol(aixm=aixm, ddr=ddr)
+        day = None if timestamp is None else timestamp.strftime("%Y-%m-%d")
+        nasr = entries.get("faa.nasr")
+        if nasr is not None:
+            location = nasr.root or next(iter(nasr.cycles.values()), None)
+            if location is not None:
+                self.faa(nasr=location, effective_date=day)
+        local = entries.get("aiploader")
+        if local is not None and local.root is not None:
+            self.aiploader(local.root, when=timestamp)
         china = entries.get("eaipchina")
         if china is not None:
             if china.root is not None and not china.cycles:
@@ -300,6 +331,33 @@ class Resolver:
         self.register(AIXMAirspacesProvider(archive, source=label))
         # one archive of China at a time
         self._field15_paths["eaipchina"] = archive
+        self._update_field15()
+        return self
+
+    def aiploader(
+        self,
+        root: str | Path,
+        *,
+        when: None | str | pd.Timestamp = None,
+    ) -> "Resolver":
+        """Add the archives written by aiploader (``<root>/<country>/<date>.tar.zst``:
+        Japan, Korea, Kazakhstan…), in effect at ``when`` (or today), to
+        resolve routes (``parse_route()``) across them and the other data
+        sets."""
+        normalized = _normalize_path(root)
+        if normalized is None:
+            return self
+        timestamp = _utc(when)
+        day = None if timestamp is None else timestamp.strftime("%Y-%m-%d")
+        self._sources.append(
+            ResolverSource(
+                family="aiploader", label="aiploader", path=normalized
+            )
+        )
+        # without a date, the archives in effect today
+        self._field15_paths["aiploader"] = ("aiploader", normalized) + (
+            () if day is None else (day,)
+        )
         self._update_field15()
         return self
 
@@ -358,6 +416,11 @@ class Resolver:
                         effective_date=effective_date,
                     )
                 )
+                if (
+                    archive := _nasr_archive(normalized, effective_date)
+                ) is not None:
+                    self._field15_paths["faa_nasr"] = ("nasr", archive)
+                    self._update_field15()
         if arcgis is not None:
             normalized_arcgis = _normalize_path(arcgis)
             if normalized_arcgis is None:

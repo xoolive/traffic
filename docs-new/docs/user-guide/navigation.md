@@ -50,7 +50,7 @@ navaids["TOU"].map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/navigation-2.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-2.json"></div>
 <!-- /output -->
 
 Identifiers are not unique in the world: `KLO` is a VOR-DME in Zurich
@@ -115,7 +115,7 @@ airways["L888"].map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/navigation-6.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-6.json"></div>
 <!-- /output -->
 
 `UN869` has 52 points, from Fuerteventura (`FTV`, Canary Islands) to Cheb
@@ -126,7 +126,7 @@ airways["UN869"].map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/navigation-7.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-7.json"></div>
 <!-- /output -->
 
 ## North Atlantic Tracks
@@ -203,7 +203,7 @@ m
 <!-- style {"layers": [{"name": "eastbound (Gander)"}, {"name": "westbound (Shanwick)"}, {"name": "named points"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/navigation-9.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-9.json"></div>
 <!-- /output -->
 
 Flight plans refer to the tracks by their letter (e.g. `NATD`): see
@@ -405,6 +405,30 @@ resolver.resolve(airport="ZBAA")
 resolver.parse_route(route, when="2026-11-15", origin="LFPG", destination="ZBAA")
 ```
 
+Elsewhere, ATS routes come from the AIPs of each state. The
+aiploader tool writes them in a
+common format, one archive per edition (`<root>/<country>/<date>.tar.zst`,
+with the points, airports, routes and procedures of the edition): Japan (with
+the SIDs and STARs of its aerodromes), Korea, Kazakhstan, Uzbekistan,
+Turkmenistan, Thailand, Malaysia and Singapore. `resolver.aiploader()` reads,
+for each country, the edition in effect at `when`:
+
+```py
+resolver.aiploader("~/Documents/data/airac/aiploader", when="2026-11-15")
+resolver.parse_route(route, when="2026-11-15", origin="LFPG", destination="RJTT")
+```
+
+A route published in parts by two states (`N147`, from Uzbekistan to
+Kazakhstan) is resolved across them; in their countries, the data of the
+states are preferred to those of the EUROCONTROL data, which only cover
+parts of them.
+
+The NASR of the FAA (`resolver.faa(nasr=...)`) also resolves routes: the
+airways of the United States (including Alaska: `R338`), the North American
+Routes between an inland fix and the oceanic airspace (`N431B`: `ALLEX`
+direct `ELSIR`), and the departure and arrival procedures (`LBSTA8` from
+Boston).
+
 ### In the configuration file
 
 The AIRAC data of each provider can be listed in the configuration file
@@ -423,7 +447,17 @@ root = ~/Documents/data/airac/eurocontrol_ddr/
 
 [airac.eaipchina]
 root = ~/Documents/data/airac/eaipchina/
+
+[airac.faa.nasr]
+root = ~/.cache/traffic/nasr/
+
+[airac.aiploader]
+root = ~/Documents/data/airac/aiploader/
 ```
+
+The NASR archives (`28DaySubscription_Effective_2026-11-26.zip`) are named
+after their effective date; the archives of aiploader are selected by
+country.
 
 `resolver.from_config()` then adds the cycle of each provider in effect at
 `when` (or `airac`, or the latest one; when it is missing, the closest one,
