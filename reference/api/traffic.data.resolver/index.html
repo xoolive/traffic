@@ -3476,6 +3476,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#traffic.data.resolver.Resolver.aiploader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aiploader
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.resolver.Resolver.eaipchina" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3783,6 +3794,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#traffic.data.resolver.Resolver.aiploader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aiploader
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.resolver.Resolver.eaipchina" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4029,7 +4051,9 @@
 
 <a href="#traffic.data.resolver.AIXMField15Provider" class="headerlink" title="Permanent link">&para;</a></h2>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">AIXMField15Provider</span><span class="p">(</span>
-    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">],</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="o">|</span> <span class="n">Path</span>
+    <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span>
 <span class="p">)</span>
 </code></pre></div>
 
@@ -4042,6 +4066,9 @@
 route string and returns a list of resolved geographic segments.  It does not implement
 the <code>ResolverProvider</code> protocol (it has no <code>resolve(code)</code> method) and is used
 exclusively via <code>Resolver.parse_route()</code>.</p>
+
+        <p><code>path</code>: AIXM data sets (paths), or tuples <code>("aixm", path)</code>,
+<code>("aiploader", root, when)</code>, <code>("nasr", zip)</code>, merged in order.</p>
 
 
 
@@ -4310,6 +4337,31 @@ after it.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="traffic.data.resolver.Resolver.aiploader" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">aiploader</span>
+
+
+<a href="#traffic.data.resolver.Resolver.aiploader" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">aiploader</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Resolver"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add the archives written by aiploader (<code>&lt;root&gt;/&lt;country&gt;/&lt;date&gt;.tar.zst</code>:
+Japan, Korea, Kazakhstan…), in effect at <code>when</code> (or today), to
+resolve routes (<code>parse_route()</code>) across them and the other data
+sets.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="traffic.data.resolver.Resolver.eaipchina" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">eaipchina</span>
 
@@ -4386,8 +4438,9 @@ of such folders: the cycle <code>airac</code> is read, or the one in effect at
 
         <p>Add the AIRAC data listed in the configuration file, the cycles
 in effect at <code>when</code> (or <code>airac</code>, or the latest ones).</p>
-<p>Sections <code>[airac.eurocontrol.aixm]</code>, <code>[airac.eurocontrol.ddr]</code>
-and <code>[airac.eaipchina]</code> give the folder of the cycles
+<p>Sections <code>[airac.eurocontrol.aixm]</code>, <code>[airac.eurocontrol.ddr]</code>,
+<code>[airac.eaipchina]</code>, <code>[airac.faa.nasr]</code> and <code>[airac.aiploader]</code>
+give the folder of the cycles
 (<code>root</code>) and/or the path of each cycle (<code>2612 = ...</code>); see
 :mod:<code>traffic.data.resolver.airac</code>.</p>
 

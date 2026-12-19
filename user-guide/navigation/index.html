@@ -3765,7 +3765,7 @@ Fixes are named positions, with no radio signal. Both are used as waypoints
 <div class="highlight"><pre><span></span><code><span class="n">navaids</span><span class="p">[</span><span class="s2">"TOU"</span><span class="p">]</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">()</span>
 </code></pre></div>
 <!-- output -->
-<div class="leaflet-map" data-src="../../../assets/maps/navigation-2.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/navigation-2.json"></div>
 <!-- /output -->
 
 <p>Identifiers are not unique in the world: <code>KLO</code> is a VOR-DME in Zurich
@@ -3864,7 +3864,7 @@ Himalayas:</p>
 <div class="highlight"><pre><span></span><code><span class="n">airways</span><span class="p">[</span><span class="s2">"L888"</span><span class="p">]</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">()</span>
 </code></pre></div>
 <!-- output -->
-<div class="leaflet-map" data-src="../../../assets/maps/navigation-6.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/navigation-6.json"></div>
 <!-- /output -->
 
 <p><code>UN869</code> has 52 points, from Fuerteventura (<code>FTV</code>, Canary Islands) to Cheb
@@ -3872,7 +3872,7 @@ Himalayas:</p>
 <div class="highlight"><pre><span></span><code><span class="n">airways</span><span class="p">[</span><span class="s2">"UN869"</span><span class="p">]</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">()</span>
 </code></pre></div>
 <!-- output -->
-<div class="leaflet-map" data-src="../../../assets/maps/navigation-7.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/navigation-7.json"></div>
 <!-- /output -->
 
 <h2 id="north-atlantic-tracks">North Atlantic Tracks<a class="headerlink" href="#north-atlantic-tracks" title="Permanent link">&para;</a></h2>
@@ -4027,7 +4027,7 @@ tracks = NATracks.from_json("../assets/data/nat-2026-12-16.json").resolve()
 <!-- style {"layers": [{"name": "eastbound (Gander)"}, {"name": "westbound (Shanwick)"}, {"name": "named points"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../../assets/maps/navigation-9.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/navigation-9.json"></div>
 <!-- /output -->
 
 <p>Flight plans refer to the tracks by their letter (e.g. <code>NATD</code>): see
@@ -4251,6 +4251,25 @@ route entering China from the EUROCONTROL area is resolved on both (see
 <span class="n">resolver</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"ZBAA"</span><span class="p">)</span>
 <span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-11-15"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"LFPG"</span><span class="p">,</span> <span class="n">destination</span><span class="o">=</span><span class="s2">"ZBAA"</span><span class="p">)</span>
 </code></pre></div>
+<p>Elsewhere, ATS routes come from the AIPs of each state. The
+aiploader tool writes them in a
+common format, one archive per edition (<code>&lt;root&gt;/&lt;country&gt;/&lt;date&gt;.tar.zst</code>,
+with the points, airports, routes and procedures of the edition): Japan (with
+the SIDs and STARs of its aerodromes), Korea, Kazakhstan, Uzbekistan,
+Turkmenistan, Thailand, Malaysia and Singapore. <code>resolver.aiploader()</code> reads,
+for each country, the edition in effect at <code>when</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">resolver</span><span class="o">.</span><span class="n">aiploader</span><span class="p">(</span><span class="s2">"~/Documents/data/airac/aiploader"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-11-15"</span><span class="p">)</span>
+<span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-11-15"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"LFPG"</span><span class="p">,</span> <span class="n">destination</span><span class="o">=</span><span class="s2">"RJTT"</span><span class="p">)</span>
+</code></pre></div>
+<p>A route published in parts by two states (<code>N147</code>, from Uzbekistan to
+Kazakhstan) is resolved across them; in their countries, the data of the
+states are preferred to those of the EUROCONTROL data, which only cover
+parts of them.</p>
+<p>The NASR of the FAA (<code>resolver.faa(nasr=...)</code>) also resolves routes: the
+airways of the United States (including Alaska: <code>R338</code>), the North American
+Routes between an inland fix and the oceanic airspace (<code>N431B</code>: <code>ALLEX</code>
+direct <code>ELSIR</code>), and the departure and arrival procedures (<code>LBSTA8</code> from
+Boston).</p>
 <h3 id="in-the-configuration-file">In the configuration file<a class="headerlink" href="#in-the-configuration-file" title="Permanent link">&para;</a></h3>
 <p>The AIRAC data of each provider can be listed in the configuration file
 (<code>traffic.conf</code>), one section per provider: the folder of all the cycles
@@ -4266,7 +4285,16 @@ its own line (<code>2612 = ...</code>):</p>
 
 <span class="k">[airac.eaipchina]</span>
 <span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/eaipchina/</span>
+
+<span class="k">[airac.faa.nasr]</span>
+<span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/.cache/traffic/nasr/</span>
+
+<span class="k">[airac.aiploader]</span>
+<span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/aiploader/</span>
 </code></pre></div>
+<p>The NASR archives (<code>28DaySubscription_Effective_2026-11-26.zip</code>) are named
+after their effective date; the archives of aiploader are selected by
+country.</p>
 <p><code>resolver.from_config()</code> then adds the cycle of each provider in effect at
 <code>when</code> (or <code>airac</code>, or the latest one; when it is missing, the closest one,
 with a warning):</p>
