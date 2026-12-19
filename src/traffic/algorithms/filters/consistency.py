@@ -322,12 +322,16 @@ class FilterConsistency(FilterBase):
     def compute_ddtrack(
         self, data: pd.DataFrame, dt: ArrayFloat, horizon: int
     ) -> ArrayBool:
-        lat = data.latitude.values.astype(np.float64)
-        lon = data.longitude.values.astype(np.float64)
+        lat = data.latitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        lon = data.longitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
         t = (
             (data.timestamp - data.timestamp.iloc[0])
             / pd.to_timedelta(1, unit="s")
-        ).values.astype(np.float64)
+        ).to_numpy(dtype=np.float64)
         assert t.min() >= 0
         dt = (lag(horizon, t) - t) / 3600.0
         assert np.nanmin(dt) >= 0.0
@@ -338,7 +342,9 @@ class FilterConsistency(FilterBase):
         dlat = lag_lat_rad - lat_rad
         dlon = lag_lon_rad - lon_rad
         dx, dy = dxdy_from_dlat_dlon(lat_rad, lon_rad, dlat, dlon)
-        track_rad = np.radians(data.track.values)
+        track_rad = np.radians(
+            data.track.to_numpy(dtype=np.float64, na_value=np.nan, copy=True)
+        )
         isupdated = np.ones(track_rad.shape, dtype=bool)
         track_rad[np.logical_not(isupdated)] = np.nan
         lag_track_rad = lag(horizon, track_rad)
@@ -360,9 +366,15 @@ class FilterConsistency(FilterBase):
     def compute_ddspeed(
         self, data: pd.DataFrame, dt: ArrayFloat, horizon: int
     ) -> ArrayBool:
-        lat = data.latitude.to_numpy().astype(np.float64)
-        lon = data.longitude.to_numpy().astype(np.float64)
-        gspeed = data.groundspeed.to_numpy().astype(np.float64)
+        lat = data.latitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        lon = data.longitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        gspeed = data.groundspeed.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
         dt = self.compute_dt(data, horizon)
         lat_rad = np.radians(lat)
         lon_rad = np.radians(lon)
@@ -380,10 +392,18 @@ class FilterConsistency(FilterBase):
     def compute_ddverti(
         self, data: pd.DataFrame, dt: ArrayFloat, horizon: int
     ) -> ArrayBool:
-        alt = data.altitude.to_numpy().astype(np.float64)
-        rocd = data.vertical_rate.to_numpy().astype(np.float64)
-        lat = data.latitude.to_numpy().astype(np.float64)
-        lon = data.longitude.to_numpy().astype(np.float64)
+        alt = data.altitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        rocd = data.vertical_rate.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        lat = data.latitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
+        lon = data.longitude.to_numpy(
+            dtype=np.float64, na_value=np.nan, copy=True
+        )
         isupdated = np.ones(alt.shape, dtype=bool)
         isupdated[1:] = np.logical_or(alt[1:] != alt[:-1], lat[1:] != lat[:-1])
         isupdated[1:] = np.logical_or(isupdated[1:], lon[1:] != lon[:-1])
