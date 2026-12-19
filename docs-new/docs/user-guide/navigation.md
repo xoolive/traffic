@@ -107,7 +107,7 @@ airways["L888"]
 ```
 
 <!-- output -->
-<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7118521018 -1105576.768951851 1852549.012903124 2283502.379209087" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.84130538511)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.349194727249" points="-753616.5496591727,1093351.448064307 -501035.90604575677,897471.637466391 -276215.67869122844,720155.1758232313 -149754.0816956992,625830.2777315639 120641.11921881954,428139.4127975619 206119.1725498502,367974.9140900429 418286.4376208515,223647.8071272926 656576.9499250042,66815.5258958291 753966.3121102647,5812.1200533036745 762903.0862139926,-114287.43154820768 768306.6701733005,-186905.13487398427 787710.8795609041,-447674.4929873208 803874.847895839,-664898.8881207866 836666.757837788,-758774.3184416486 840131.1325767151,-768935.2049962755 875626.612126436,-869204.1101249733 929784.138858093,-1021002.6067589219" opacity="0.8" /></g></svg></div></div>
+<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7118521017 -1105576.7689518495 1852549.0129031236 2283502.379209084" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.84130538488)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.349194727227" points="-753616.5496591727,1093351.4480643054 -501035.9060457568,897471.6374663896 -276215.67869122844,720155.1758232327 -149754.0816956992,625830.2777315625 120641.11921881953,428139.4127975633 206119.1725498502,367974.9140900443 418286.4376208516,223647.80712729116 656576.9499250043,66815.5258958291 753966.3121102647,5812.120053305082 762903.0862139926,-114287.43154820628 768306.6701733007,-186905.1348739857 787710.879560904,-447674.49298731936 803874.847895839,-664898.8881207852 836666.757837788,-758774.3184416486 840131.1325767151,-768935.2049962756 875626.6121264357,-869204.110124972 929784.1388580927,-1021002.6067589205" opacity="0.8" /></g></svg></div></div>
 <!-- /output -->
 
 ```python
@@ -138,7 +138,7 @@ are valid for a few hours; flight plans refer to them by `NAT` followed by
 the letter (e.g. `NATD`).
 
 [`NATracks`](../reference/api/traffic.data.basic.nat.md) fetches the
-tracks in force from the public FAA feed, parsed by `thrust`; `resolve()`
+tracks in force from the public FAA feed; `resolve()`
 places the named points with the navigation data. The feed only contains the
 messages in force: the tracks of the past must be stored as they are
 published.
@@ -150,8 +150,8 @@ tracks = NATracks.fetch().resolve()  # (1)!
 ```
 
 1.  `fetch()` returns the tracks in force when the page is read. This page
-    shows the tracks published on 16 December 2026, stored in the JSON format
-    of `thrust`, and loaded with
+    shows the tracks published on 16 December 2026, stored as JSON, and
+    loaded with
     `NATracks.from_json("../assets/data/nat-2026-12-16.json")`.
 
 <!-- run
@@ -212,42 +212,127 @@ date.
 
 ## Sources of data
 
-Navigation data in `traffic` comes from several source families.
+By default, `traffic` uses open sources, independent of any AIRAC cycle and
+good enough for most uses: OurAirports for the airports, and the navigation
+data of X-Plane for the navaids, fixes and airways. They are not updated
+every cycle: when the data of a given date matter, add the AIRAC data of
+EUROCONTROL, of the FAA, or of the states, described below.
 
-- Open data sources (not AIRAC-bound): `flightradar24`, `ourairports`, `xplane`
-- AIRAC/cycle-oriented sources: `eurocontrol_aixm`, `eurocontrol_ddr`, `eaipchina_aixm`,
-  `faa_nasr` (see [Other AIXM data](#other-aixm-data))
-- FAA operational open data: `faa_arcgis` (cache-first, refreshed by expiration)
-- North Atlantic Tracks: the public FAA feed of the tracks in force
-  (`NATracks.fetch()`, see [North Atlantic Tracks](#north-atlantic-tracks)),
-  parsed by `thrust`; no history, the tracks must be stored as they are
-  published
+!!! note "AIXM"
 
-In practice, open sources are convenient defaults, while AIRAC sources are used when
-cycle-accurate resolution is required.
+    The Aeronautical Information Exchange Model (AIXM) is the XML format in
+    which aeronautical information services exchange their data: airports,
+    runways, navaids, designated points, routes, procedures and airspaces,
+    each with its period of validity. The data sets of EUROCONTROL and of
+    China are published in AIXM 5.1, one data set per AIRAC cycle.
 
-!!! TODO
+| Source             | Airports | Fix/Navaid | Airways | Airspaces |
+| ------------------ | -------- | ---------- | ------- | --------- |
+| `ourairports`      | yes      | no         | no      | no        |
+| `xplane`           | no       | yes        | yes     | no        |
+| `eurocontrol_aixm` | yes      | yes        | yes     | yes       |
+| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       |
+| `eaipchina_aixm`   | yes      | yes        | yes     | yes       |
+| `faa_nasr`         | yes      | yes        | yes     | yes       |
+| `faa_arcgis`       | yes      | yes        | yes     | yes       |
+| `aiploader`        | routes   | routes     | routes  | no        |
 
-    Parsing facilities for eAIP documents
+The data of `aiploader` are only used to resolve the routes of flight plans
+(see [flight plans](flight-plans.md)).
 
-We provide facilities with open sources (independent of any AIRAC), good enough for most easy use cases, and parsing facilities for Eurocontrol data, and FAA data.
+### EUROCONTROL: AIXM and DDR
 
-Current source coverage and backend stack:
+EUROCONTROL distributes two data sets to registered users, one per AIRAC
+cycle:
 
-| Source             | Airports | Fix/Navaid | Airways | Airspaces | Backend                      |
-| ------------------ | -------- | ---------- | ------- | --------- | ---------------------------- |
-| `flightradar24`    | yes      | no         | no      | no        | Python                       |
-| `ourairports`      | yes      | no         | no      | no        | Python                       |
-| `xplane`           | no       | yes        | yes     | no        | Python                       |
-| `eurocontrol_aixm` | yes      | yes        | yes     | yes       | Rust + Python binding        |
-| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       | Rust + Python binding        |
-| `eaipchina_aixm`   | yes      | yes        | yes     | yes       | Rust + Python binding        |
-| `faa_nasr`         | yes      | yes        | yes     | yes       | Rust + Python binding + WASM |
-| `faa_arcgis`       | yes      | yes        | yes     | yes       | Rust + Python binding + WASM |
+- `eurocontrol_aixm` is the AIRAC data set in AIXM 5.1, one archive per
+  feature (`AirportHeliport`, `Navaid`, `DesignatedPoint`, `Route`,
+  `Airspace`, the procedures…): the aeronautical data as published, in
+  detail over Europe and its neighbours. Airports and navaids of the rest of
+  the world are included, with less precise coordinates.
+- `eurocontrol_ddr` is the environment data of the Demand Data Repository
+  (DDR2), in the text formats of the tools of the Network Manager: points
+  (`.nnpt`), routes (`.routes`), airports (`.arp`), airspaces and sectors
+  (`.are`, `.sls`), free route areas (`.frp`). These are the airspaces and
+  sectors as used for air traffic flow management; the archives of past
+  cycles are kept, which helps when studying past traffic.
+
+`eurocontrol_aixm` is preferred when both are configured.
+
+### FAA: NASR and ArcGIS
+
+The FAA publishes the data of the United States in two forms:
+
+- `faa_nasr` is the National Airspace System Resources (NASR) subscription,
+  one archive per 28-day cycle, downloaded from the FAA for the cycle in
+  effect at a given date: airports, navaids, fixes, airways, preferred routes
+  and procedures (SID, STAR). The data of a past date can be read again.
+- `faa_arcgis` are the layers of the FAA open data portal (ArcGIS):
+  airports, navaids, designated points, airways and airspaces as GeoJSON,
+  for the current data only, cached and downloaded again when expired.
+
+### China
+
+The AIP data set of China, published by its civil aviation authority on
+[eaipchina.cn](https://www.eaipchina.cn/) as `CN_AIP-DS_*.zip` archives (one
+per AIRAC cycle, for registered users), is read as `eaipchina_aixm`.
+
+!!! warning "Terms of use"
+
+    The AIP data set of China is distributed to registered users, and marked
+    as a trial: it is not to be used for operations. Check its terms before
+    publishing data derived from it.
+
+### Other states: aiploader
+
+Elsewhere, the ATS routes are only published in the AIP of each state, as
+web pages (eAIP) or PDF documents.
+[aiploader](https://github.com/xoolive/aiploader) downloads them and parses
+them, the pages of eAIPs and the tables of the PDF documents, into a common
+format: one archive per edition (`<root>/<country>/<date>.tar.zst`), with
+the points, airports, routes and procedures of the edition. It covers Japan
+(with the SIDs and STARs of its aerodromes), Korea, Kazakhstan, Uzbekistan,
+Turkmenistan, Thailand, Malaysia and Singapore. For each country, the
+edition in effect at the date of the flight is read.
+
+### North Atlantic Tracks
 
 The North Atlantic Tracks are not an AIRAC source: they are published every
 day, valid for a few hours, and their points are placed with the sources
-above (`NATracks.resolve()`).
+above (see [North Atlantic Tracks](#north-atlantic-tracks)).
+
+### In the configuration file
+
+The AIRAC data of each provider can be listed in the configuration file
+(`traffic.conf`), one section per provider: the folder of all the cycles
+(`root`), where the cycle of each file or folder is read in its name
+(`AIRAC_2612`, `AIRAC 2111`, `_AIRAC2612_`), and/or the path of a cycle on
+its own line (`2612 = ...`):
+
+```ini
+[airac.eurocontrol.aixm]
+root = ~/Documents/data/airac/eurocontrol_aixm/
+# 2612 = ~/Documents/data/airac/eurocontrol_aixm/AIRAC_2612
+
+[airac.eurocontrol.ddr]
+root = ~/Documents/data/airac/eurocontrol_ddr/
+
+[airac.eaipchina]
+root = ~/Documents/data/airac/eaipchina/
+
+[airac.faa.nasr]
+root = ~/.cache/traffic/nasr/
+
+[airac.aiploader]
+root = ~/Documents/data/airac/aiploader/
+```
+
+The NASR archives (`28DaySubscription_Effective_2026-11-26.zip`) are named
+after their effective date; the archives of aiploader are selected by
+country. The latest cycles are also those of `airports`, `navaids`,
+`airways` and `airspaces` from EUROCONTROL (`aixm_airports`,
+`ddr_airspaces`, etc.). The `aixm_path` and `ddr_path` keys of the
+`[global]` section are no longer read.
 
 Source-constrained access:
 
@@ -297,52 +382,153 @@ airspaces.source("eurocontrol_aixm").free_route_areas()
 
 ## Resolver structure
 
-The existing bracket operators remain the most direct access for one source:
+The bracket operators (`airports["LFBO"]`, `navaids["NARAK"]`) remain the
+most direct access to one source. The `resolver` gathers all the sources
+configured, and returns for a code the candidate of each source, the best
+one first: `to_frame()` lists them.
 
-```py
-from traffic.data import airports, navaids
+With the open sources only, the fix `NARAK` comes from X-Plane:
 
-airports["LFBO"]
-navaids["NARAK"]
-```
-
-The resolver API is the place where multi-source and AIRAC-aware resolution
-is configured.
-
-```py
+```python
 from traffic.data import resolver
 
-resolver.eurocontrol(aixm="/data/AIRAC_2508").faa(
-    nasr="/data/faa/NASR_2508_2025-08-07.zip"
+resolver.resolve(fix="NARAK").to_frame()[
+    ["source", "confidence", "latitude", "longitude"]
+]
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| source   | confidence |    latitude |  longitude |
+| -------- | ---------: | ----------: | ---------: |
+| `xplane` |       0.65 | 44.29527778 | 1.74888889 |
+
+</div>
+<!-- /output -->
+
+The AIRAC data are added for a date, which selects the cycle in effect:
+
+```py
+resolver.eurocontrol(aixm="/data/airac/eurocontrol_aixm", when="2026-12-19")
+resolver.faa(
+    nasr="/data/airac/faa_nasr",
+    nasr_policy="effective_date",
+    effective_date="2026-11-26",
 )
 ```
 
-The AIP data set of China is added with `resolver.eaipchina()`, and the cycle
-of the data can be selected by date: see
-[Other AIXM data](#other-aixm-data).
+<!-- run
+from pathlib import Path
 
-The object model is designed to expose:
+_airac = Path.home() / "Documents/data/airac"
+resolver.eurocontrol(aixm=_airac / "eurocontrol_aixm", when="2026-12-19")
+resolver.faa(
+    nasr=_airac / "faa_nasr",
+    nasr_policy="effective_date",
+    effective_date="2026-11-26",
+)
+-->
 
-- configured sources as a DataFrame (`resolver.sources_frame()`),
-- a unified `resolve()` entry point,
-- structured outputs with source and confidence metadata.
-
-Resolution by entity type:
-
-```py
-resolver.resolve(airport="LFBO")
-resolver.resolve(navaid="BAF")
-resolver.resolve(fix="NARAK")
-resolver.resolve(airway="UN869")
-resolver.resolve(airspace="LFBBCTA")
+```python
+resolver.sources_frame().query("family != 'other'")[["family", "label", "airac"]]
 ```
 
-Explicit source selection:
+<!-- output -->
+<div class="dataframe" markdown>
 
-```py
-resolver.resolve(airway="Q448", source="faa_nasr")
-resolver.resolve(airspace="ANCHORAGE, ALASKA, TERMINAL AREA", source="faa_arcgis")
+| family        | label              | airac  |
+| ------------- | ------------------ | ------ |
+| `eurocontrol` | `eurocontrol_aixm` | `2612` |
+| `faa`         | `faa_nasr`         |        |
+
+</div>
+<!-- /output -->
+
+The data of EUROCONTROL now come first, and X-Plane is an alternative:
+
+```python
+resolver.resolve(fix="NARAK").to_frame()[
+    ["source", "confidence", "latitude", "longitude"]
+]
 ```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| source             | confidence |          latitude |         longitude |
+| ------------------ | ---------: | ----------------: | ----------------: |
+| `eurocontrol_aixm` |       0.95 | 44.29527777777778 | 1.748888888888889 |
+| `xplane`           |       0.65 |       44.29527778 |        1.74888889 |
+
+</div>
+<!-- /output -->
+
+The VORTAC `BAF` (Barnes, Massachusetts) is in the data of EUROCONTROL,
+of the FAA and of X-Plane (twice, as a VOR and as a DME):
+
+```python
+resolver.resolve(navaid="BAF").to_frame()[
+    ["source", "confidence", "latitude", "longitude", "description"]
+]
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| source             | confidence |           latitude |         longitude | description                           |
+| ------------------ | ---------: | -----------------: | ----------------: | ------------------------------------- |
+| `eurocontrol_aixm` |       0.95 | 42.161944444444444 | -72.7161111111111 | `BARNES`                              |
+| `faa_nasr`         |       0.85 |        42.16195908 |       -72.7161995 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
+| `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
+| `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
+
+</div>
+<!-- /output -->
+
+The sources may disagree. The airway `UN869` of X-Plane still runs from
+Fuerteventura (`FTV`) to Cheb (`OKG`); in the AIRAC cycle 2612 of
+EUROCONTROL, only its points in Morocco remain, around Agadir (`ADM`) and
+Rabat (`RBT`):
+
+```python
+result = resolver.resolve(airway="UN869")
+for candidate in (result.selected, *result.alternatives):
+    codes = {point["code"] for point in candidate.payload["points"]}
+    print(candidate.source, len(codes), "points")
+```
+
+<!-- output -->
+
+```text
+eurocontrol_aixm 7 points
+xplane 52 points
+```
+
+<!-- /output -->
+
+`source=` restricts the resolution to one source. Outside Europe, the
+coordinates of airports in the data of EUROCONTROL are rounded:
+
+```python
+import pandas as pd
+
+pd.concat(
+    resolver.resolve(airport="KLAX", source=source).to_frame()
+    for source in ["eurocontrol_aixm", "faa_nasr"]
+)[["source", "name", "latitude", "longitude"]]
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| source             | name               |    latitude |     longitude |
+| ------------------ | ------------------ | ----------: | ------------: |
+| `eurocontrol_aixm` | `LOS ANGELES`      |       33.95 |        -118.4 |
+| `faa_nasr`         | `LOS ANGELES INTL` | 33.94249638 | -118.40804861 |
+
+</div>
+<!-- /output -->
 
 FAA download policies for NASR source:
 
@@ -364,121 +550,16 @@ resolver.faa(
 )
 ```
 
-```py
-result = resolver.resolve("NARAK", kind="fix")
-
-result.selected
-result.alternatives
-```
+The data of China (`resolver.eaipchina()`) and the archives of aiploader
+(`resolver.aiploader()`) are added in the same way, and
+`resolver.from_config(when=...)` adds the cycle of each provider of the
+configuration file in effect at that date (or `airac=`, or the latest one;
+when it is missing, the closest one, with a warning).
 
 !!! note
 
     This resolver interface is currently in active development and the provider
     adapters are being migrated progressively.
-
-## Other AIXM data
-
-The EUROCONTROL data cover Europe and part of its neighbours. The AIP data
-set of China, published by its civil aviation authority on
-[eaipchina.cn](https://www.eaipchina.cn/) as `CN_AIP-DS_*.zip` archives (one
-per AIRAC cycle, for registered users), is read with `resolver.eaipchina()`:
-an archive, or a folder of archives, of which the one in effect at `when` is
-read (or the latest one).
-
-In the same way, the path of the EUROCONTROL data (`aixm`) may be a folder of
-AIRAC folders (`AIRAC_2611`, `AIRAC_2612`…): the cycle in effect at `when` is
-read, or `airac`, or the latest one. The cycle read is in the `airac` column
-of `resolver.sources_frame()`.
-
-Points, airports, airways and airspaces are resolved from all the data, and a
-route entering China from the EUROCONTROL area is resolved on both (see
-[flight plans](flight-plans.md)):
-
-```py
-from traffic.data import resolver
-
-resolver.eurocontrol(aixm="/data/airac", when="2026-11-15")
-resolver.eaipchina("/data/eaipchina", when="2026-11-15")
-
-resolver.sources_frame()
-resolver.resolve(airport="ZBAA")
-resolver.parse_route(route, when="2026-11-15", origin="LFPG", destination="ZBAA")
-```
-
-Elsewhere, ATS routes come from the AIPs of each state. The
-aiploader tool writes them in a
-common format, one archive per edition (`<root>/<country>/<date>.tar.zst`,
-with the points, airports, routes and procedures of the edition): Japan (with
-the SIDs and STARs of its aerodromes), Korea, Kazakhstan, Uzbekistan,
-Turkmenistan, Thailand, Malaysia and Singapore. `resolver.aiploader()` reads,
-for each country, the edition in effect at `when`:
-
-```py
-resolver.aiploader("~/Documents/data/airac/aiploader", when="2026-11-15")
-resolver.parse_route(route, when="2026-11-15", origin="LFPG", destination="RJTT")
-```
-
-A route published in parts by two states (`N147`, from Uzbekistan to
-Kazakhstan) is resolved across them; in their countries, the data of the
-states are preferred to those of the EUROCONTROL data, which only cover
-parts of them.
-
-The NASR of the FAA (`resolver.faa(nasr=...)`) also resolves routes: the
-airways of the United States (including Alaska: `R338`), the North American
-Routes between an inland fix and the oceanic airspace (`N431B`: `ALLEX`
-direct `ELSIR`), and the departure and arrival procedures (`LBSTA8` from
-Boston).
-
-### In the configuration file
-
-The AIRAC data of each provider can be listed in the configuration file
-(`traffic.conf`), one section per provider: the folder of all the cycles
-(`root`), where the cycle of each file or folder is read in its name
-(`AIRAC_2612`, `AIRAC 2111`, `_AIRAC2612_`), and/or the path of a cycle on
-its own line (`2612 = ...`):
-
-```ini
-[airac.eurocontrol.aixm]
-root = ~/Documents/data/airac/eurocontrol_aixm/
-# 2612 = ~/Documents/data/airac/eurocontrol_aixm/AIRAC_2612
-
-[airac.eurocontrol.ddr]
-root = ~/Documents/data/airac/eurocontrol_ddr/
-
-[airac.eaipchina]
-root = ~/Documents/data/airac/eaipchina/
-
-[airac.faa.nasr]
-root = ~/.cache/traffic/nasr/
-
-[airac.aiploader]
-root = ~/Documents/data/airac/aiploader/
-```
-
-The NASR archives (`28DaySubscription_Effective_2026-11-26.zip`) are named
-after their effective date; the archives of aiploader are selected by
-country.
-
-`resolver.from_config()` then adds the cycle of each provider in effect at
-`when` (or `airac`, or the latest one; when it is missing, the closest one,
-with a warning):
-
-```py
-from traffic.data import resolver
-
-resolver.from_config(when="2026-11-15")
-resolver.sources_frame()
-```
-
-The latest cycles are also those of `airports`, `navaids`, `airways` and
-`airspaces` from EUROCONTROL (`aixm_airports`, `ddr_airspaces`, etc.). The
-`aixm_path` and `ddr_path` keys of the `[global]` section are no longer read.
-
-!!! warning "Terms of use"
-
-    The AIP data set of China is distributed to registered users, and marked
-    as a trial: it is not to be used for operations. Check its terms before
-    publishing data derived from it.
 
 <!--
 The outputs of the code blocks are generated by

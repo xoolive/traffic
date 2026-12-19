@@ -44,6 +44,27 @@ class ResolutionResult:
     alternatives: tuple[ResolutionCandidate, ...] = tuple()
     reason: None | str = None
 
+    def to_frame(self) -> pd.DataFrame:
+        """The selected candidate, then the alternatives, one per row: their
+        source, confidence and payload (the number of points of an
+        airway)."""
+        candidates = ([self.selected] if self.selected else []) + list(
+            self.alternatives
+        )
+        return pd.DataFrame(
+            {
+                "source": c.source,
+                "confidence": c.confidence,
+                **{
+                    key: len(value)
+                    if isinstance(value, list | tuple)
+                    else value
+                    for key, value in c.payload.items()
+                },
+            }
+            for c in candidates
+        )
+
 
 class ResolverProvider(Protocol):
     source: str
