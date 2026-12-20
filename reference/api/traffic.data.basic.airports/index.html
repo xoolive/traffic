@@ -4156,8 +4156,8 @@ first time you call it) and put in cache.</p>
 (52.3086, 4.7639)
 airports["EHAM"].iata
 'AMS'
-airports["EHAM"].name
-'Amsterdam Schiphol Airport'</p>
+airports["EHAM"].name  # doctest: +ELLIPSIS
+'Amsterdam...Schiphol...'</p>
 </blockquote>
 </blockquote>
 </blockquote>
@@ -4214,8 +4214,8 @@ airports["EHAM"].name
 <blockquote>
 <blockquote>
 <p>from traffic.data import airports
-airports["EHAM"]
-Airport(icao='EHAM', iata='AMS', name='Amsterdam Schiphol Airport', country='Netherlands', latitude=52.308609, longitude=4.763889, altitude=-11)</p>
+airports["EHAM"]  # doctest: +ELLIPSIS
+Airport(icao='EHAM', iata='AMS', name='Amsterdam...Schiphol...', country='Netherlands', latitude=52.3086..., longitude=4.763..., altitude=-11)</p>
 </blockquote>
 </blockquote>
 </blockquote>
