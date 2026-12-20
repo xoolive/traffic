@@ -237,6 +237,8 @@ def map_layers(
             group = groups.setdefault(
                 key, {"name": layer.name or layer.color, "color": layer.color}
             )
+            if parent is not None and "lines" not in group:
+                group["color"] = layer.color  # a group takes its lines' color
             locations = layer.locations
             nested = locations and isinstance(locations[0][0], (list, tuple))
             lines = locations if nested else [locations]

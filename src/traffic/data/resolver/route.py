@@ -299,7 +299,7 @@ class ResolvedRoute(list):  # type: ignore[type-arg]
         from ...visualize.symbols import card_html, symbol_url
 
         group = LayerGroup(name=kwargs.pop("name", "route"))
-        style = {"color": "#4c78a8", "weight": 2, **kwargs}
+        style = {"color": "#d67195", "weight": 2, **kwargs}
         kinds: dict[str, str] = {}
         for segment in self:
             name = segment.get("name") or "DCT"
