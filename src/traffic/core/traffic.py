@@ -808,14 +808,26 @@ class Traffic(HBoxMixin, GeographyMixin):
 
     def aircraft_data(self) -> "Traffic":
         """
-        Add registration and aircraft typecode based on the `aircraft database
-        <aircraft.html>`_.
+        Add registration, aircraft typecode and type description (if available)
+        based on the `aircraft database <aircraft.html>`_.
+
+        The type description makes it possible to filter trajectories, e.g. to
+        remove helicopters:
+
+        >>> t.aircraft_data().query(
+        ...     "aircraft_description != 'Helicopter'"
+        ... )  # doctest: +SKIP
 
         """
         from ..data import aircraft
+        from ..data.basic.aircraft import TYPE_DESCRIPTION_COLUMNS
+
+        columns = ["icao24", "registration", "typecode"]
+        # not available in custom databases
+        columns += [c for c in TYPE_DESCRIPTION_COLUMNS if c in aircraft.data]
 
         return self.merge(
-            aircraft.data[["icao24", "registration", "typecode"]]
+            aircraft.data[columns]
             .query('typecode != ""')
             .drop_duplicates("icao24"),
             on="icao24",

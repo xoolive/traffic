@@ -29,6 +29,50 @@ registration_patterns = list(
     for elt in json.loads(json_path.read_text())["registers"]
 )
 
+# Meaning of the aircraft type description in ICAO Doc 8643, e.g. "L2J":
+# type of aircraft, number of engines ("C" for coupled engines), engine type
+AIRCRAFT_DESCRIPTIONS = {
+    "L": "LandPlane",
+    "S": "SeaPlane",
+    "A": "Amphibian",
+    "G": "Gyrocopter",
+    "H": "Helicopter",
+    "T": "Tiltrotor",
+}
+ENGINE_TYPES = {
+    "J": "Jet",
+    "T": "Turboprop/Turboshaft",
+    "P": "Piston",
+    "E": "Electric",
+    "R": "Rocket",
+}
+TYPE_DESCRIPTION_COLUMNS = [
+    "description",
+    "aircraft_description",
+    "engine_count",
+    "engine_type",
+]
+
+
+def add_type_description(df: pd.DataFrame) -> pd.DataFrame:
+    """Decodes the ``icaoaircrafttype`` column of the OpenSky database.
+
+    Missing and invalid codes result in empty strings, as everywhere else in
+    the database.
+    """
+    # decode each code once: there are few of them for many aircraft
+    codes = df[["icaoaircrafttype"]].drop_duplicates()
+    parts = codes["icaoaircrafttype"].str.extract(
+        r"^([LSAGHT])([1-9C])([JTPER])$"
+    )
+    codes = codes.assign(
+        description=codes["icaoaircrafttype"].where(parts[0].notna(), ""),
+        aircraft_description=parts[0].map(AIRCRAFT_DESCRIPTIONS).fillna(""),
+        engine_count=parts[1].fillna(""),
+        engine_type=parts[2].map(ENGINE_TYPES).fillna(""),
+    )
+    return df.merge(codes, on="icaoaircrafttype", how="left")
+
 
 def pia_candidate(df: pd.DataFrame) -> pd.DataFrame:
     """Returns subsets of dataframes which could be part of the PIA program.
@@ -155,6 +199,20 @@ class Aircraft(DataFrameMixin):
     >>> aircraft.get("F-GFKY")
     Tail(icao24='391558', registration='F-GFKY', typecode='A320', flag='🇫🇷')
 
+    The OpenSky database also describes the type of each aircraft, as defined
+    in `ICAO Doc 8643 <https://www.icao.int/publications/DOC8643/>`_:
+
+    - description: the code for the type of aircraft, e.g. L2J
+    - aircraft_description: LandPlane, SeaPlane, Amphibian, Gyrocopter,
+      Helicopter or Tiltrotor
+    - engine_count: the number of engines, as a string
+    - engine_type: Jet, Turboprop/Turboshaft, Piston, Electric or Rocket
+
+    These columns are empty when the type is unknown, and for categories
+    without a description, such as gliders or balloons.
+
+    >>> helicopters = aircraft.query("aircraft_description == 'Helicopter'")
+
     !!! tip
 
         Different custom databases may also be used as a replacement if you
@@ -228,13 +286,16 @@ class Aircraft(DataFrameMixin):
             keep_default_na=False,
         )
         self.data.to_parquet(self.cache_path / "opensky_db.parquet")
+        self.data = add_type_description(self.data)
 
     @property
     def opensky_db(self) -> pd.DataFrame:
         if not (self.cache_path / "opensky_db.parquet").exists():
             self.download_opensky()
         _log.info("Loading OpenSky aircraft database")
-        return pd.read_parquet(self.cache_path / "opensky_db.parquet")
+        return add_type_description(
+            pd.read_parquet(self.cache_path / "opensky_db.parquet")
+        )
 
     def __getitem__(self: T, key: Any) -> Any:
         """Requests an aircraft by icao24 or registration (exact match)."""

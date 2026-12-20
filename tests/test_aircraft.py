@@ -4,7 +4,7 @@ import pytest
 
 import pandas as pd
 from traffic.data import aircraft
-from traffic.data.basic.aircraft import Aircraft
+from traffic.data.basic.aircraft import Aircraft, add_type_description
 
 
 def test_getter() -> None:
@@ -69,3 +69,42 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_type_description() -> None:
+    data = pd.DataFrame(
+        {
+            "typecode": ["A320", "EC35", "DHC2", "UNKN", "G650"],
+            # the last value is a typecode in the wrong column: it happens
+            "icaoaircrafttype": ["L2J", "H2T", "A1P", "", "GLF6"],
+        }
+    )
+    df = add_type_description(data)
+
+    assert df.description.to_list() == ["L2J", "H2T", "A1P", "", ""]
+    assert df.aircraft_description.to_list() == [
+        "LandPlane",
+        "Helicopter",
+        "Amphibian",
+        "",
+        "",
+    ]
+    assert df.engine_type.to_list() == [
+        "Jet",
+        "Turboprop/Turboshaft",
+        "Piston",
+        "",
+        "",
+    ]
+    assert df.engine_count.to_list() == ["2", "2", "1", "", ""]
+    # the original data is left untouched
+    assert list(data.columns) == ["typecode", "icaoaircrafttype"]
+
+
+def test_query_type_description() -> None:
+    # a criterion of #176: only keep helicopters
+    df = aircraft.query("aircraft_description == 'Helicopter'")
+    assert df is not None
+    typecodes = set(df.data.typecode)
+    assert "EC35" in typecodes
+    assert "A320" not in typecodes

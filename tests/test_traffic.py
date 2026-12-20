@@ -8,6 +8,7 @@ from cartes.crs import Mercator
 import pandas as pd
 from traffic.core import Flight, Traffic
 from traffic.data import eurofirs
+from traffic.data.basic.aircraft import Aircraft
 from traffic.data.samples import switzerland
 
 
@@ -132,6 +133,45 @@ def test_aircraft() -> None:
     expected = {"A320", "B733"}
     assert subset is not None
     assert set(f.max("typecode") for f in subset.aircraft_data()) == expected
+
+
+def test_aircraft_type_description() -> None:
+    # the aircraft type is available to filter trajectories, see #176
+    subset = switzerland[["EXS33W", "4009f9"]]
+    assert subset is not None
+
+    t = subset.aircraft_data()
+    assert set(t.data.description) == {"L2J"}
+    assert set(t.data.aircraft_description) == {"LandPlane"}
+    assert set(t.data.engine_count) == {"2"}
+    assert set(t.data.engine_type) == {"Jet"}
+
+    assert t.query("aircraft_description == 'Helicopter'") is None
+    jets = t.query('description not in ["L1P", "L2P", "H1P", "H1T", "H2T"]')
+    assert jets is not None
+    assert len(jets) == len(t)
+
+
+def test_aircraft_data_custom_database(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # only four columns are required in a custom database
+    custom = Aircraft(
+        pd.DataFrame(
+            {
+                "icao24": ["4009f9"],
+                "registration": ["G-TEST"],
+                "typecode": ["B733"],
+                "model": ["Boeing 737-300"],
+            }
+        )
+    )
+    monkeypatch.setattr("traffic.data.aircraft", custom, raising=False)
+    subset = switzerland[["4009f9"]]
+    assert subset is not None
+    t = subset.aircraft_data()
+    assert set(t.data.typecode) == {"B733"}
+    assert "aircraft_description" not in t.data.columns
 
 
 def high_altitude(flight: Flight) -> bool:
