@@ -60,16 +60,15 @@ the `navaid` column.
 
 Over Europe, the route of `af162` is a series of directs between points
 (free route airspace). The aircraft flies to `TRA` and `GAMSA`, which lie on
-the same line, then to `INVED`, `NERDI` and `ASNEL`, from Hungary to
-Romania. After `ASNEL`, it leaves the route: it passes 24 NM from `UDROS`
-and 33 NM from `CRM`, and joins the airway `UM11` towards `REBLO`, thirteen
-points further down the route:
+the same line, but turns 12 NM before `GAMSA` and flies directly to `INVED`
+(Hungary), past `UMVEG` (11 NM away). From `INVED`, it flies along the route
+to `NERDI` and `ASNEL`:
 
 ```python
 import pandas as pd
 from traffic.data.samples import af162, af162_route
 
-europe = af162.between("2026-11-15 13:40", "2026-11-15 17:40")
+europe = af162.between("2026-11-15 13:40", "2026-11-15 15:50")
 pd.DataFrame(
     {
         "navaid": segment.navaid_max,
@@ -90,25 +89,22 @@ pd.DataFrame(
 | `GAMSA` | `14:17` | `14:25` |
 | `INVED` | `15:11` | `15:25` |
 | `NERDI` | `15:11` | `15:42` |
-| `ASNEL` | `15:11` | `15:51` |
-| `REBLO` | `16:54` | `17:24` |
-| `TABAS` | `16:55` | `17:25` |
-| `MATAL` | `17:24` | `17:33` |
+| `ASNEL` | `15:11` | `15:49` |
 
 </div>
 <!-- /output -->
 
-Over the Black Sea, the segments flown towards a point of the route (in
-orange), and the route (in pink):
+Over the Alps, the segments flown towards a point of the route (in orange),
+and the route (in pink):
 
 ```python
 def towards_the_route(flight):
     return flight.aligned(af162_route)
 
 
-black_sea = af162.between("2026-11-15 15:30", "2026-11-15 17:30")
-m = black_sea.map_leaflet(
-    zoom=5, center=(42.5, 34.0), highlight={"#f58518": towards_the_route}
+alps = af162.between("2026-11-15 14:00", "2026-11-15 15:20")
+m = alps.map_leaflet(
+    zoom=7, center=(47.5, 10.5), highlight={"#f58518": towards_the_route}
 )
 m.add(af162_route.leaflet())
 m
@@ -248,35 +244,46 @@ pd.DataFrame(
 </div>
 <!-- /output -->
 
-From Xinjiang to Inner Mongolia, `af162` flies 3 NM to the right of the
-airways (in orange), then on the centreline (in green) towards Beijing:
+Near `58/30`, the aircraft passes 0.5 NM to the right of the point, and turns
+onto the next leg with the same offset:
 
 ```python
-from traffic.data.samples import af162, af162_route
-
-
 def offset(flight):
-    for segment in flight.aligned(af162_route, method="offset"):
-        if segment.offset_max >= 1:
-            yield segment
+    return flight.aligned(af342_route, method="offset")
 
 
-def centreline(flight):
-    for segment in flight.aligned(af162_route, method="offset"):
-        if segment.offset_max < 1:
-            yield segment
+nat = af342.between("2025-09-14 11:45", "2025-09-14 12:05")
+m = nat.map_leaflet(zoom=12, center=(58.0, -30.0), highlight={"#f58518": offset})
+m.add(af342_route.leaflet())
+m
+```
+
+<!-- style {"layers": [{"name": "AF342"}, {"name": "0.5 NM offset"}, {"name": "route"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/aligned-7.json"></div>
+<!-- /output -->
+
+From Xinjiang to Inner Mongolia, `af162` flies 3 NM to the right of the
+airways, here along `W270` in the Gobi desert, at `NOLOM`:
+
+```python
+def offset(flight):
+    return flight.aligned(af162_route, method="offset")
 
 
-china = af162.between("2026-11-15 20:30", "2026-11-15 23:30")
-m = china.map_leaflet(zoom=5, highlight={"#f58518": offset, "#54a24b": centreline})
+gobi = af162.between("2026-11-15 22:20", "2026-11-15 22:50")
+m = gobi.map_leaflet(
+    zoom=10, center=(41.6, 103.0), highlight={"#f58518": offset}
+)
 m.add(af162_route.leaflet())
 m
 ```
 
-<!-- style {"layers": [{"name": "AF162"}, {"name": "3 NM offset"}, {"name": "centreline"}, {"name": "route"}]} -->
+<!-- style {"layers": [{"name": "AF162"}, {"name": "3 NM offset"}, {"name": "route"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/aligned-7.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/aligned-8.json"></div>
 <!-- /output -->
 
 The offset is only measured on the legs of the route: an aircraft on a
