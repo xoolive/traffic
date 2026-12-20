@@ -23,7 +23,8 @@ class BeaconTrackBearingAlignment:
     `navaid`.
 
     :param points: a set of point or identifiers constituting the flight plan.
-      A :class:`~traffic.core.FlightPlan` structure can also be provided.
+      A :class:`~traffic.core.FlightPlan` structure, or a route resolved by
+      ``resolver.parse_route()``, can also be provided.
 
     :param angle_precision: in degrees. The difference between the track angle
       and the bearing with respect to the point must be less than this
@@ -56,7 +57,11 @@ class BeaconTrackBearingAlignment:
 
     def __init__(
         self,
-        points: str | PointLike | Iterable[PointLike] | FlightPlan,
+        points: str
+        | PointLike
+        | Iterable[PointLike]
+        | Iterable[dict[str, Any]]
+        | FlightPlan,
         angle_precision: int = 1,
         time_precision: str = "2 min",
         min_time: str = "30s",
@@ -81,7 +86,11 @@ class BeaconTrackBearingAlignment:
         elif isinstance(points, FlightPlan):
             self.points = points.all_points
         else:
-            self.points = list(points)
+            elements: list[Any] = list(points)
+            if _is_route(elements):
+                self.points = _route_points(elements)
+            else:
+                self.points = elements
 
     def apply(self, flight: Flight) -> Iterator[Flight]:
         for navpoint in self.points:
@@ -103,6 +112,35 @@ class BeaconTrackBearingAlignment:
                         and segment.min("distance") < self.min_distance
                     ):
                         yield segment.assign(navaid=navpoint.name)
+
+
+def _is_route(points: list[Any]) -> bool:
+    """The segments of a route resolved by ``resolver.parse_route()``."""
+    return (
+        len(points) > 0 and isinstance(points[0], dict) and "start" in points[0]
+    )
+
+
+def _route_points(segments: list[dict[str, Any]]) -> list[PointLike]:
+    """The named points of a resolved route, in order, once each."""
+    from ...core.structure import Navaid
+
+    points: dict[str, PointLike] = {}
+    for segment in segments:
+        for point in (segment["start"], segment["end"]):
+            name = point.get("name")
+            if name and name not in points:
+                points[name] = Navaid(
+                    name,
+                    "FIX",
+                    float(point["latitude"]),
+                    float(point["longitude"]),
+                    0.0,
+                    None,
+                    None,
+                    None,
+                )
+    return list(points.values())
 
 
 @impunity(ignore_warnings=True)
@@ -217,7 +255,7 @@ class LateralOffsetAlignment:
         if isinstance(points, FlightPlan):
             points = points.all_points
         points = list(points)
-        if len(points) and isinstance(points[0], dict) and "start" in points[0]:
+        if _is_route(points):
             # a route resolved by resolver.parse_route(): its segments
             legs = []
             for s in points:

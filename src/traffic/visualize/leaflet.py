@@ -85,7 +85,7 @@ def flight_map_leaflet(
 
     :param highlight: is a dictionary mapping a color (the key) to a
       piece of the trajectory; the selection can be made with a Flight,
-      a function returning a Flight, a function returning a FlightIterator
+      a function returning a Flight, a function returning or yielding segments
       or a string describing the function (e.g. ``"holding_pattern"`` or
       ``"landing('EHAM')"``)
 
@@ -528,7 +528,8 @@ def map_add(
             for point in elt.navaids:
                 map_add(_map, point, **kwargs)
         return layer
-    if isinstance(elt, FlightIterator):
+    if isinstance(elt, (FlightIterator, Iterator)):
+        # segments of a flight, e.g. yielded by a generator function
         for segment in elt:
             map_add(_map, segment, **kwargs)
         return

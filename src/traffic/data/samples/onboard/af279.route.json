@@ -1,0 +1,444 @@
+{
+  "route": "M083F310 OPPAR DCT UTIBO Y803 POROT A590 PASRO/M083F310 A590 POWAL DCT HEDMI/M083F330 R338 MARCC/N0478F330 DCT JUJXI DCT BRW DCT AGMIF DCT 80N120W/N0476F350 80N090W/M083F350 DCT DEXUN DCT 79N060W 78N040W 74N020W/M083F370 69N010W DCT SOSAR/N0472F370 DCT OVDAN DCT ROKAN DCT GODOS DCT VICOT DCT NIK UY131 LERVO/N0456F330 UY131 NILEM DCT MOPIL MOPIL9W",
+  "origin": "RJTT",
+  "destination": "LFPG",
+  "when": "2026-11-21 00:24:00",
+  "segments": [
+    {
+      "start": {
+        "name": "RJTT",
+        "latitude": 35.549678,
+        "longitude": 139.786958
+      },
+      "end": {
+        "latitude": 35.37111111111111,
+        "longitude": 139.73444444444445,
+        "name": "OPPAR"
+      }
+    },
+    {
+      "start": {
+        "latitude": 35.37111111111111,
+        "longitude": 139.73444444444445,
+        "name": "OPPAR"
+      },
+      "end": {
+        "latitude": 34.94638888888889,
+        "longitude": 139.89555555555555,
+        "name": "UTIBO"
+      }
+    },
+    {
+      "start": {
+        "latitude": 34.94638888888889,
+        "longitude": 139.89555555555555,
+        "name": "UTIBO"
+      },
+      "end": {
+        "latitude": 35.07611111111111,
+        "longitude": 140.56916666666666,
+        "name": "EKIRA"
+      },
+      "name": "Y803"
+    },
+    {
+      "start": {
+        "latitude": 35.07611111111111,
+        "longitude": 140.56916666666666,
+        "name": "EKIRA"
+      },
+      "end": {
+        "latitude": 35.929722222222225,
+        "longitude": 143.22805555555556,
+        "name": "POROT"
+      },
+      "name": "Y803"
+    },
+    {
+      "start": {
+        "latitude": 35.929722222222225,
+        "longitude": 143.22805555555556,
+        "name": "POROT"
+      },
+      "end": {
+        "latitude": 37.03527777777778,
+        "longitude": 144.2575,
+        "name": "DOVIX"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 37.03527777777778,
+        "longitude": 144.2575,
+        "name": "DOVIX"
+      },
+      "end": {
+        "latitude": 38.3325,
+        "longitude": 145.5186111111111,
+        "name": "PUTER"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 38.3325,
+        "longitude": 145.5186111111111,
+        "name": "PUTER"
+      },
+      "end": {
+        "latitude": 41.084722222222226,
+        "longitude": 148.9425,
+        "name": "POXED"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 41.084722222222226,
+        "longitude": 148.9425,
+        "name": "POXED"
+      },
+      "end": {
+        "latitude": 44.85777777777778,
+        "longitude": 154.41666666666666,
+        "name": "PUGAL"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 44.85777777777778,
+        "longitude": 154.41666666666666,
+        "name": "PUGAL"
+      },
+      "end": {
+        "latitude": 48.278888888888886,
+        "longitude": 160.68138888888888,
+        "name": "PASRO"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 48.278888888888886,
+        "longitude": 160.68138888888888,
+        "name": "PASRO"
+      },
+      "end": {
+        "latitude": 50.17444444444445,
+        "longitude": 165.12333333333333,
+        "name": "POWAL"
+      },
+      "name": "A590"
+    },
+    {
+      "start": {
+        "latitude": 50.17444444444445,
+        "longitude": 165.12333333333333,
+        "name": "POWAL"
+      },
+      "end": {
+        "latitude": 53.25979722,
+        "longitude": 169.69238611,
+        "name": "HEDMI"
+      }
+    },
+    {
+      "start": {
+        "latitude": 53.25979722,
+        "longitude": 169.69238611,
+        "name": "HEDMI"
+      },
+      "end": {
+        "latitude": 54.93361111111111,
+        "longitude": 171.97472222222223,
+        "name": "NATES"
+      },
+      "name": "R338"
+    },
+    {
+      "start": {
+        "latitude": 54.93361111111111,
+        "longitude": 171.97472222222223,
+        "name": "NATES"
+      },
+      "end": {
+        "latitude": 57.49888888888889,
+        "longitude": 176.41416666666666,
+        "name": "MORLY"
+      },
+      "name": "R338"
+    },
+    {
+      "start": {
+        "latitude": 57.49888888888889,
+        "longitude": 176.41416666666666,
+        "name": "MORLY"
+      },
+      "end": {
+        "latitude": 60.193333333333335,
+        "longitude": -177.89333333333335,
+        "name": "MARCC"
+      },
+      "name": "R338"
+    },
+    {
+      "start": {
+        "latitude": 60.193333333333335,
+        "longitude": -177.89333333333335,
+        "name": "MARCC"
+      },
+      "end": {
+        "latitude": 64.975,
+        "longitude": -168.04166666666666,
+        "name": "JUJXI"
+      }
+    },
+    {
+      "start": {
+        "latitude": 64.975,
+        "longitude": -168.04166666666666,
+        "name": "JUJXI"
+      },
+      "end": {
+        "latitude": 71.27333333333333,
+        "longitude": -156.78805555555556,
+        "name": "BRW"
+      }
+    },
+    {
+      "start": {
+        "latitude": 71.27333333333333,
+        "longitude": -156.78805555555556,
+        "name": "BRW"
+      },
+      "end": { "latitude": 77.0, "longitude": -141.0, "name": "AGMIF" }
+    },
+    {
+      "start": { "latitude": 77.0, "longitude": -141.0, "name": "AGMIF" },
+      "end": { "name": "8", "latitude": 4.0747222, "longitude": 114.6686111 }
+    },
+    {
+      "start": { "latitude": 77.0, "longitude": -141.0, "name": "AGMIF" },
+      "end": { "latitude": 80.0, "longitude": -120.0 }
+    },
+    {
+      "start": { "latitude": 80.0, "longitude": -120.0 },
+      "end": { "latitude": 80.0, "longitude": -90.0 }
+    },
+    {
+      "start": { "latitude": 80.0, "longitude": -90.0 },
+      "end": { "latitude": 79.0, "longitude": -72.4, "name": "DEXUN" }
+    },
+    {
+      "start": { "latitude": 79.0, "longitude": -72.4, "name": "DEXUN" },
+      "end": { "name": "7", "latitude": 36.61233333, "longitude": 66.87716667 }
+    },
+    {
+      "start": { "latitude": 79.0, "longitude": -72.4, "name": "DEXUN" },
+      "end": { "latitude": 79.0, "longitude": -60.0 }
+    },
+    {
+      "start": { "latitude": 79.0, "longitude": -60.0 },
+      "end": { "latitude": 78.0, "longitude": -40.0 }
+    },
+    {
+      "start": { "latitude": 78.0, "longitude": -40.0 },
+      "end": { "latitude": 74.0, "longitude": -20.0 }
+    },
+    {
+      "start": { "latitude": 74.0, "longitude": -20.0 },
+      "end": { "latitude": 69.0, "longitude": -10.0 }
+    },
+    {
+      "start": { "latitude": 69.0, "longitude": -10.0 },
+      "end": { "latitude": 61.0, "longitude": -2.0, "name": "SOSAR" }
+    },
+    {
+      "start": { "latitude": 61.0, "longitude": -2.0, "name": "SOSAR" },
+      "end": {
+        "latitude": 57.88916666666667,
+        "longitude": 0.305,
+        "name": "OVDAN"
+      }
+    },
+    {
+      "start": {
+        "latitude": 57.88916666666667,
+        "longitude": 0.305,
+        "name": "OVDAN"
+      },
+      "end": {
+        "latitude": 53.663333333333334,
+        "longitude": 3.188888888888889,
+        "name": "ROKAN"
+      }
+    },
+    {
+      "start": {
+        "latitude": 53.663333333333334,
+        "longitude": 3.188888888888889,
+        "name": "ROKAN"
+      },
+      "end": {
+        "latitude": 53.24916666666667,
+        "longitude": 3.4297222222222223,
+        "name": "GODOS"
+      }
+    },
+    {
+      "start": {
+        "latitude": 53.24916666666667,
+        "longitude": 3.4297222222222223,
+        "name": "GODOS"
+      },
+      "end": {
+        "latitude": 51.48166666666667,
+        "longitude": 4.0505555555555555,
+        "name": "VICOT"
+      }
+    },
+    {
+      "start": {
+        "latitude": 51.48166666666667,
+        "longitude": 4.0505555555555555,
+        "name": "VICOT"
+      },
+      "end": {
+        "latitude": 51.165,
+        "longitude": 4.183888888888889,
+        "name": "NIK"
+      }
+    },
+    {
+      "start": {
+        "latitude": 51.165,
+        "longitude": 4.183888888888889,
+        "name": "NIK"
+      },
+      "end": {
+        "latitude": 51.003055555555555,
+        "longitude": 4.171666666666667,
+        "name": "BARTU"
+      },
+      "name": "UY131"
+    },
+    {
+      "start": {
+        "latitude": 51.003055555555555,
+        "longitude": 4.171666666666667,
+        "name": "BARTU"
+      },
+      "end": {
+        "latitude": 50.83305555555555,
+        "longitude": 4.158611111111111,
+        "name": "LERVO"
+      },
+      "name": "UY131"
+    },
+    {
+      "start": {
+        "latitude": 50.83305555555555,
+        "longitude": 4.158611111111111,
+        "name": "LERVO"
+      },
+      "end": {
+        "latitude": 50.29666666666667,
+        "longitude": 4.118888888888889,
+        "name": "NILEM"
+      },
+      "name": "UY131"
+    },
+    {
+      "start": {
+        "latitude": 50.29666666666667,
+        "longitude": 4.118888888888889,
+        "name": "NILEM"
+      },
+      "end": {
+        "latitude": 50.147777777777776,
+        "longitude": 4.107777777777778,
+        "name": "MOPIL"
+      }
+    },
+    {
+      "start": {
+        "latitude": 50.147777777777776,
+        "longitude": 4.107777777777778,
+        "name": "MOPIL"
+      },
+      "end": {
+        "latitude": 49.596666666666664,
+        "longitude": 4.067222222222222,
+        "name": "XERAM"
+      },
+      "name": "MOPIL9W"
+    },
+    {
+      "start": {
+        "latitude": 49.596666666666664,
+        "longitude": 4.067222222222222,
+        "name": "XERAM"
+      },
+      "end": {
+        "latitude": 49.47472222222222,
+        "longitude": 3.7780555555555555,
+        "name": "ENORI"
+      },
+      "name": "MOPIL9W"
+    },
+    {
+      "start": {
+        "latitude": 49.47472222222222,
+        "longitude": 3.7780555555555555,
+        "name": "ENORI"
+      },
+      "end": {
+        "latitude": 49.45027777777778,
+        "longitude": 3.632222222222222,
+        "name": "DEVIM"
+      },
+      "name": "MOPIL9W"
+    },
+    {
+      "start": {
+        "latitude": 49.45027777777778,
+        "longitude": 3.632222222222222,
+        "name": "DEVIM"
+      },
+      "end": {
+        "latitude": 49.419444444444444,
+        "longitude": 3.451388888888889,
+        "name": "LORNI"
+      },
+      "name": "MOPIL9W"
+    },
+    {
+      "start": {
+        "latitude": 49.419444444444444,
+        "longitude": 3.451388888888889,
+        "name": "LORNI"
+      },
+      "end": {
+        "latitude": 48.99888888888889,
+        "longitude": 2.9530555555555558,
+        "name": "485956N0025711E"
+      },
+      "name": "MOPIL9W"
+    },
+    {
+      "start": {
+        "latitude": 48.99888888888889,
+        "longitude": 2.9530555555555558,
+        "name": "485956N0025711E"
+      },
+      "end": {
+        "latitude": 49.00972222222222,
+        "longitude": 2.5477777777777777,
+        "name": "LFPG"
+      },
+      "name": "MOPIL9W"
+    }
+  ]
+}
