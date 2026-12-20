@@ -59,15 +59,16 @@ and the airways of a route. For flight plans in Europe, AIRAC data from
 EUROCONTROL (see [EUROCONTROL data](eurocontrol.md)) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
 data are not public. With their path set in the configuration file (see
-[Other AIXM data](navigation.md#in-the-configuration-file)), and the `thrust`
-extra installed, `resolver.parse_route()` returns the segments of the route:
+[the configuration file](navigation.md#in-the-configuration-file)), and the
+`thrust` extra installed, `resolver.parse_route()` returns the segments of the
+route, on the AIRAC cycle in effect at the date of the flight (`when=`):
 
 ```python
 from traffic.data import resolver
 
-resolver.from_config(airac="2508")
-
-resolved = resolver.parse_route(route, origin="LFBO", destination="LFPG")
+resolved = resolver.parse_route(
+    route, when="2025-08-15", origin="LFBO", destination="LFPG"
+)
 resolved.data
 ```
 
@@ -112,9 +113,9 @@ A transatlantic route crosses the North Atlantic on a track of the day
 departure `ELCOB6B` from Paris-Charles de Gaulle is expanded from the
 EUROCONTROL data; the tracks and the North American routes are not in these
 data. The North American Routes are in the NASR of the FAA, with the airways,
-departure and arrival procedures of the United States: with
-`resolver.faa(nasr=...)`, `N756C` goes from `HOIST` to `ANATI` through the
-`YYR` VOR. The tracks are published every day for a few hours (see
+departure and arrival procedures of the United States: with these data (in
+the configuration file, or added with `resolver.faa(nasr=...)`), `N756C` goes
+from `HOIST` to `ANATI` through the `YYR` VOR. The tracks are published every day for a few hours (see
 [North Atlantic Tracks](navigation.md#north-atlantic-tracks)): the route is
 resolved with the tracks registered with `resolver.nat()`, valid at the date
 of the flight (`when`).
@@ -150,7 +151,7 @@ from `OBTEK` to the destination airport (`destination`).
 
 Routes crossing several data sets (e.g. entering China from the EUROCONTROL
 area, or crossing Central Asia to Japan) are resolved on all of them: see
-[Other AIXM data](navigation.md#other-aixm-data) to add these data, and to
+[Other AIXM data](navigation.md#in-the-configuration-file) to add these data, and to
 select the AIRAC cycle by date.
 
 <!--

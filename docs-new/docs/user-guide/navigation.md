@@ -40,7 +40,7 @@ navaids["TOU"]
 <!-- output -->
 
 ```text
-Navaid('TOU', type='VOR', latitude=43.68083333, longitude=1.30980556, altitude=574.0, description='TOULOUSE BLAGNAC VOR-DME', frequency='117.7MHz')
+Navaid('TOU', type='VOR-DME', latitude=43.68083333333333, longitude=1.3097222222222222, altitude=574.0, description='TOULOUSE', frequency='117.7MHz')
 ```
 
 <!-- /output -->
@@ -73,23 +73,18 @@ navaids.search("KLO")
 </div>
 <!-- /output -->
 
-Without more information, the `resolver` picks one of them, Kalibo here, and
-lists the others as alternatives:
+Without more information, the `resolver` picks one of them, Kloten here (in
+the data of EUROCONTROL, ranked first), and lists the others as
+alternatives:
 
-```python
-from traffic.data import resolver
-
-result = resolver.resolve(navaid="KLO")
-print(result.selected.payload["description"], len(result.alternatives))
+```pycon
+>>> from traffic.data import resolver
+>>> result = resolver.resolve(navaid="KLO")
+>>> result.selected.payload["description"]
+'KLOTEN'
+>>> len(result.alternatives)
+6
 ```
-
-<!-- output -->
-
-```text
-KALIBO VOR-DME 3
-```
-
-<!-- /output -->
 
 ## Airways
 
@@ -107,7 +102,7 @@ airways["L888"]
 ```
 
 <!-- output -->
-<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7118521017 -1105576.7689518495 1852549.0129031236 2283502.379209084" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.84130538488)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.349194727227" points="-753616.5496591727,1093351.4480643054 -501035.9060457568,897471.6374663896 -276215.67869122844,720155.1758232327 -149754.0816956992,625830.2777315625 120641.11921881953,428139.4127975633 206119.1725498502,367974.9140900443 418286.4376208516,223647.80712729116 656576.9499250043,66815.5258958291 753966.3121102647,5812.120053305082 762903.0862139926,-114287.43154820628 768306.6701733007,-186905.1348739857 787710.879560904,-447674.49298731936 803874.847895839,-664898.8881207852 836666.757837788,-758774.3184416486 840131.1325767151,-768935.2049962756 875626.6121264357,-869204.110124972 929784.1388580927,-1021002.6067589205" opacity="0.8" /></g></svg></div></div>
+<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7117233184 -1105576.7685553897 1852549.012552082 2283502.3783898954" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.841279116)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.34918926597" points="929784.1386661748,-1021002.606392801 920368.0897425212,-994735.7074787436 875540.0081833728,-869180.0288247431 859107.7125824743,-822667.6430762578 840131.1327494386,-768935.2049810245 836583.4460603026,-758780.7143964604 803874.8477396462,-664898.8881314402 791914.8553130626,-504170.89935203135 787706.2629127771,-447612.4528277135 768302.0409000835,-186842.9249978146 762898.4546098621,-114225.19033329713 753966.3119641445,5812.120037062993 656576.9498030446,66815.52551005507 600677.9599211379,103153.79468911937 418286.4374592482,223647.80748407633 206096.24815754074,367880.7890798853 120641.11936702087,428139.4127895747 -149754.0815474146,625830.2780872377 -190201.66043344047,656092.7797670361 -276215.6785515103,720155.1758063661 -501035.90621082776,897471.6370921587 -623449.4353731073,992947.9678325342 -753616.5495607298,1093351.447671917" opacity="0.8" /></g></svg></div></div>
 <!-- /output -->
 
 ```python
@@ -115,18 +110,17 @@ airways["L888"].map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/navigation-6.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-5.json"></div>
 <!-- /output -->
 
-`UN869` has 52 points, from Fuerteventura (`FTV`, Canary Islands) to Cheb
-(`OKG`, Czechia):
+`UN869` runs from Tangier (`GALTO`) to `RUSIK`, off the Canary Islands:
 
 ```python
 airways["UN869"].map_leaflet()
 ```
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/navigation-7.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-6.json"></div>
 <!-- /output -->
 
 ## North Atlantic Tracks
@@ -203,7 +197,7 @@ m
 <!-- style {"layers": [{"name": "eastbound (Gander)"}, {"name": "westbound (Shanwick)"}, {"name": "named points"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/navigation-9.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-8.json"></div>
 <!-- /output -->
 
 Flight plans refer to the tracks by their letter (e.g. `NATD`): see
@@ -226,24 +220,21 @@ EUROCONTROL, of the FAA, or of the states, described below.
     each with its period of validity. The data sets of EUROCONTROL and of
     China are published in AIXM 5.1, one data set per AIRAC cycle.
 
-| Source             | Airports | Fix/Navaid | Airways | Airspaces |
-| ------------------ | -------- | ---------- | ------- | --------- |
-| `ourairports`      | yes      | no         | no      | no        |
-| `xplane`           | no       | yes        | yes     | no        |
-| `eurocontrol_aixm` | yes      | yes        | yes     | yes       |
-| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       |
-| `eaipchina_aixm`   | yes      | yes        | yes     | yes       |
-| `faa_nasr`         | yes      | yes        | yes     | yes       |
-| `faa_arcgis`       | yes      | yes        | yes     | yes       |
-| `aiploader`        | routes   | routes     | routes  | no        |
+| Source             | Airports | Fix/Navaid | Airways | Airspaces | Access            |
+| ------------------ | -------- | ---------- | ------- | --------- | ----------------- |
+| `ourairports`      | yes      | no         | no      | no        | open              |
+| `xplane`           | no       | yes        | yes     | no        | open              |
+| `eurocontrol_aixm` | yes      | yes        | yes     | yes       | limited           |
+| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       | limited           |
+| `eaipchina_aixm`   | yes      | yes        | yes     | yes       | upon registration |
+| `faa_nasr`         | yes      | yes        | yes     | yes       | open              |
+| `faa_arcgis`       | yes      | yes        | yes     | yes       | open              |
+| `aiploader`        | depends  | depends    | depends | depends   | depends           |
 
-The data of `aiploader` are only used to resolve the routes of flight plans
-(see [flight plans](flight-plans.md)).
+### EUROCONTROL
 
-### EUROCONTROL: AIXM and DDR
-
-EUROCONTROL distributes two data sets to registered users, one per AIRAC
-cycle:
+EUROCONTROL distributes two data sets, one per AIRAC cycle, to the users
+it grants access to:
 
 - `eurocontrol_aixm` is the AIRAC data set in AIXM 5.1, one archive per
   feature (`AirportHeliport`, `Navaid`, `DesignatedPoint`, `Route`,
@@ -257,9 +248,7 @@ cycle:
   sectors as used for air traffic flow management; the archives of past
   cycles are kept, which helps when studying past traffic.
 
-`eurocontrol_aixm` is preferred when both are configured.
-
-### FAA: NASR and ArcGIS
+### Federal Aviation Administration (FAA)
 
 The FAA publishes the data of the United States in two forms:
 
@@ -290,10 +279,12 @@ web pages (eAIP) or PDF documents.
 [aiploader](https://github.com/xoolive/aiploader) downloads them and parses
 them, the pages of eAIPs and the tables of the PDF documents, into a common
 format: one archive per edition (`<root>/<country>/<date>.tar.zst`), with
-the points, airports, routes and procedures of the edition. It covers Japan
-(with the SIDs and STARs of its aerodromes), Korea, Kazakhstan, Uzbekistan,
-Turkmenistan, Thailand, Malaysia and Singapore. For each country, the
-edition in effect at the date of the flight is read.
+the points, airports, routes and procedures of the edition. Each country is
+a source of its own (`aiploader_japan`, `aiploader_korea`…), with the
+edition in effect at the date.
+
+See its [documentation](https://github.com/xoolive/aiploader) for the
+states covered and the way to build the archives.
 
 ### North Atlantic Tracks
 
@@ -321,151 +312,228 @@ root = ~/Documents/data/airac/eurocontrol_ddr/
 root = ~/Documents/data/airac/eaipchina/
 
 [airac.faa.nasr]
-root = ~/.cache/traffic/nasr/
+root = ~/Documents/data/airac/faa_nasr/
 
 [airac.aiploader]
 root = ~/Documents/data/airac/aiploader/
 ```
 
-The NASR archives (`28DaySubscription_Effective_2026-11-26.zip`) are named
-after their effective date; the archives of aiploader are selected by
-country. The latest cycles are also those of `airports`, `navaids`,
-`airways` and `airspaces` from EUROCONTROL (`aixm_airports`,
-`ddr_airspaces`, etc.). The `aixm_path` and `ddr_path` keys of the
-`[global]` section are no longer read.
-
-Source-constrained access:
-
-```py
-airports.source("faa_nasr")["KLAX"]
-airports.get("LFBO", source="eurocontrol_aixm")
-```
-
-`traffic` keeps a unified `Navaid` structure; fixes are represented as
-`Navaid(type="FIX", ...)`.
-
-```py
-from traffic.data import navaids, fixes
-
-navaids["BAF"]
-fixes["NARAK"]
-
-navaids.source("faa_nasr")["BAF"]
-navaids.get_fix("NARAK")
-navaids.get_navaid("BAF")
-```
-
-```py
-airways.source("faa_nasr")["Q448"]
-```
-
-Airspaces:
-
-```py
-from traffic.data import airspaces
-
-airspaces.source("eurocontrol_aixm")["LFBBCTA"]
-airspaces.source("faa_arcgis")["ANCHORAGE, ALASKA, TERMINAL AREA"]
-airspaces.type("fra")
-airspaces.fra
-airspaces.search("LFBB")
-```
-
-Free route area shortcut:
-
-```py
-from traffic.data import freeroute
-
-freeroute
-airspaces.source("eurocontrol_aixm").free_route_areas()
-```
+All the data found in the configuration file are added to the
+[resolver](#resolver-structure) at its first use, every cycle of every
+source; the data of a cycle are only read when a query needs them. Other
+data can then be [added by hand](#adding-sources).
 
 ## Resolver structure
 
-The bracket operators (`airports["LFBO"]`, `navaids["NARAK"]`) remain the
-most direct access to one source. The `resolver` gathers all the sources
-configured, and returns for a code the candidate of each source, the best
-one first: `to_frame()` lists them.
-
-With the open sources only, the fix `NARAK` comes from X-Plane:
-
-```python
-from traffic.data import resolver
-
-resolver.resolve(fix="NARAK").to_frame()[
-    ["source", "confidence", "latitude", "longitude"]
-]
-```
-
-<!-- output -->
-<div class="dataframe" markdown>
-
-| source   | confidence |    latitude |  longitude |
-| -------- | ---------: | ----------: | ---------: |
-| `xplane` |       0.65 | 44.29527778 | 1.74888889 |
-
-</div>
-<!-- /output -->
-
-The AIRAC data are added for a date, which selects the cycle in effect:
+The `resolver` gathers the sources: the open sources (`ourairports`,
+`xplane`…), and the AIRAC data of the configuration file, with all their
+cycles. `sources_frame()` lists them, with their AIRAC cycle and the first
+day of their data (`effective`); here, those of EUROCONTROL (AIXM), of the
+FAA, and of aiploader for Japan, Korea and Singapore:
 
 ```py
-resolver.eurocontrol(aixm="/data/airac/eurocontrol_aixm", when="2026-12-19")
-resolver.faa(
-    nasr="/data/airac/faa_nasr",
-    nasr_policy="effective_date",
-    effective_date="2026-11-26",
-)
+from traffic.data import resolver
+
+resolver.sources_frame()  # (1)!
 ```
 
-<!-- run
-from pathlib import Path
+1.  The page shows the cycles 2606 and 2612 of EUROCONTROL (AIXM), the
+    NASR of the FAA, and aiploader for Japan, Korea and Singapore:
+    `resolver.sources_frame().query("(label == 'eurocontrol_aixm' and airac in ['2606', '2612']) or label in ['faa_nasr', 'aiploader_japan', 'aiploader_korea', 'aiploader_singapore']")[["family", "label", "airac", "effective"]]`
 
-_airac = Path.home() / "Documents/data/airac"
-resolver.eurocontrol(aixm=_airac / "eurocontrol_aixm", when="2026-12-19")
-resolver.faa(
-    nasr=_airac / "faa_nasr",
-    nasr_policy="effective_date",
-    effective_date="2026-11-26",
-)
+<!-- run with output
+from traffic.data import resolver
+
+resolver.sources_frame().query(
+    "(label == 'eurocontrol_aixm' and airac in ['2606', '2612']) "
+    "or label in ['faa_nasr', 'aiploader_japan', 'aiploader_korea', "
+    "'aiploader_singapore']"
+)[["family", "label", "airac", "effective"]]
 -->
 
+<!-- output -->
+<div class="dataframe" markdown>
+
+| family        | label                 | airac  | effective    |
+| ------------- | --------------------- | ------ | ------------ |
+| `eurocontrol` | `eurocontrol_aixm`    | `2606` | `2026-06-11` |
+| `eurocontrol` | `eurocontrol_aixm`    | `2612` | `2026-11-26` |
+| `faa`         | `faa_nasr`            | `2608` | `2026-08-06` |
+| `faa`         | `faa_nasr`            | `2612` | `2026-11-26` |
+| `aiploader`   | `aiploader_japan`     | `2612` | `2026-11-26` |
+| `aiploader`   | `aiploader_japan`     | `2613` | `2026-12-24` |
+| `aiploader`   | `aiploader_korea`     |        | `2026-12-10` |
+| `aiploader`   | `aiploader_singapore` |        | `2026-12-10` |
+
+</div>
+<!-- /output -->
+
+For a code, the resolver returns the candidate of each source, the best one
+first: the sources are ranked by confidence, from 0.95 for the AIXM data
+sets of EUROCONTROL and of China to 0.65 for X-Plane. `to_frame()` lists
+the candidates, with the columns filled by at least one of them:
+
 ```python
-resolver.sources_frame().query("family != 'other'")[["family", "label", "airac"]]
+resolver.resolve(fix="NARAK").to_frame()
 ```
 
 <!-- output -->
 <div class="dataframe" markdown>
 
-| family        | label              | airac  |
-| ------------- | ------------------ | ------ |
-| `eurocontrol` | `eurocontrol_aixm` | `2612` |
-| `faa`         | `faa_nasr`         |        |
+| source             | airac  | confidence | name    |          latitude |         longitude | identifier | point_type | type  |
+| ------------------ | ------ | ---------: | ------- | ----------------: | ----------------: | ---------- | ---------- | ----- |
+| `eurocontrol_aixm` | `2612` |       0.95 |         | 44.29527777777778 | 1.748888888888889 | `NARAK`    | `ICAO`     |       |
+| `xplane`           |        |       0.65 | `NARAK` |       44.29527778 |        1.74888889 |            |            | `FIX` |
 
 </div>
 <!-- /output -->
 
-The data of EUROCONTROL now come first, and X-Plane is an alternative:
+With a reference position (`reference=(latitude, longitude)`), the
+candidates close to it come first, as there are fixes of the same name in
+different parts of the world.
+
+### Resolution
+
+The result of `resolve()` holds the best candidate (`selected`), and the
+other ones (`alternatives`):
+
+```pycon
+>>> result = resolver.resolve(fix="NARAK")
+>>> result.selected.source
+'eurocontrol_aixm'
+>>> result.selected.payload
+{'name': None, 'latitude': 44.29527777777778, 'longitude': 1.748888888888889, 'identifier': 'NARAK', 'point_type': 'ICAO', 'description': None, 'region': None}
+```
+
+In practice, the bracket operators of the collections of `traffic.data`
+resolve a code in the same way, and build an object from the best
+candidate: a `Navaid` for `navaids` and `fixes`, an `Airport` for
+`airports`, a `Route` for `airways`, an `Airspace` for `airspaces`. The
+fields missing in the best candidate are completed with those of the other
+sources at the same place: the navaids of EUROCONTROL have no frequency,
+which X-Plane has.
+
+```pycon
+>>> from traffic.data import airports, airways, fixes, navaids
+>>> fixes["NARAK"]
+Navaid('NARAK', type='FIX', latitude=44.29527777777778, longitude=1.748888888888889)
+>>> navaids["TOU"]
+Navaid('TOU', type='VOR-DME', latitude=43.68083333333333, longitude=1.3097222222222222, altitude=574.0, description='TOULOUSE', frequency='117.7MHz')
+>>> airports["LFBO"]
+Airport(icao='LFBO', iata='TLS', name='Toulouse Blagnac Airport', country='France', latitude=43.635, longitude=1.3677777777777778, altitude=490)
+>>> airways["UN869"]
+Route('UN869', navaids=['GALTO', 'RBT', 'SLK', 'PELAX', 'MABAP', 'ADM', 'RUSIK'])
+```
+
+### AIRAC cycles
+
+For each source, a query uses the cycle in effect at its date (`when=`),
+or the most recent cycle without a date. The VOR of Agen (`AGN`) was
+decommissioned between the cycles 2202 and 2404 of EUROCONTROL: only its
+DME remains.
+
+```pycon
+>>> resolver.resolve(navaid="AGN", when="2022-03-01").selected.payload["point_type"]
+'VOR_DME'
+>>> resolver.resolve(navaid="AGN").selected.payload["point_type"]
+'DME'
+>>> navaids.get("AGN", when="2022-03-01")
+Navaid('AGN', type='VOR-DME', latitude=43.88805555555555, longitude=0.8727777777777778, altitude=896.0, description='AGEN', frequency='114.8MHz')
+>>> navaids["AGN"]
+Navaid('AGN', type='DME', latitude=43.88805555555555, longitude=0.8727777777777778, altitude=896.0, description='AGEN', frequency='114.8MHz')
+```
+
+The symbol of the navaid changes with the date:
 
 ```python
-resolver.resolve(fix="NARAK").to_frame()[
-    ["source", "confidence", "latitude", "longitude"]
-]
+{
+    "2022-03-01 (AIRAC 2202)": navaids.get("AGN", when="2022-03-01"),
+    "2024-05-01 (AIRAC 2404)": navaids.get("AGN", when="2024-05-01"),
+}
+```
+
+<!-- style {"exclusive": true} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/navigation-11.json"></div>
+<!-- /output -->
+
+Flight plans are resolved in the same way, on the cycle in effect at the
+date of the flight (see [flight plans](flight-plans.md)).
+
+### Adding sources
+
+Each method of the resolver adds a source: `eurocontrol()`, `faa()`,
+`eaipchina()`, `aiploader()`. With a folder, all the cycles in the folder
+are added, or with `when=`, the cycle in effect at that date only:
+
+```py
+resolver.eurocontrol(aixm="~/Documents/data/airac/eurocontrol_aixm")
+resolver.eurocontrol(
+    aixm="~/Documents/data/airac/eurocontrol_aixm", when="2026-07-01"
+)
+resolver.aiploader("~/Documents/data/airac/aiploader", when="2026-12-19")
+```
+
+`resolver.from_config()` adds the data of the configuration file again,
+after a change of the file.
+
+### NASR downloads
+
+`faa(nasr=...)` adds all the NASR subscription files of the folder; with
+`when=`, the file of the cycle in effect at that date, downloaded if it is
+missing. The current cycle is downloaded into an empty folder. With
+`nasr_policy="latest_cached_only"`, nothing is downloaded:
+
+```py
+resolver.faa(nasr="~/Documents/data/airac/faa_nasr", when="2026-02-19")
+resolver.faa(
+    nasr="~/Documents/data/airac/faa_nasr",
+    when="2026-02-19",
+    nasr_policy="latest_cached_only",
+)
+```
+
+### Restricting to one source
+
+`source=` restricts the resolution to one source:
+
+```python
+resolver.resolve(airport="KLAX", source="faa_nasr").to_frame()
 ```
 
 <!-- output -->
 <div class="dataframe" markdown>
 
-| source             | confidence |          latitude |         longitude |
-| ------------------ | ---------: | ----------------: | ----------------: |
-| `eurocontrol_aixm` |       0.95 | 44.29527777777778 | 1.748888888888889 |
-| `xplane`           |       0.65 |       44.29527778 |        1.74888889 |
+| source     | airac  | confidence | name               | icao   |    latitude |     longitude |
+| ---------- | ------ | ---------: | ------------------ | ------ | ----------: | ------------: |
+| `faa_nasr` | `2612` |       0.85 | `LOS ANGELES INTL` | `KLAX` | 33.94249638 | -118.40804861 |
 
 </div>
 <!-- /output -->
 
-The VORTAC `BAF` (Barnes, Massachusetts) is in the data of EUROCONTROL,
-of the FAA and of X-Plane (twice, as a VOR and as a DME):
+The collections of `traffic.data` do the same with `source()`, or the
+`source=` argument of `get()`; the candidate of this source is then
+returned as it is:
+
+```pycon
+>>> airports.get("LFBO", source="eurocontrol_aixm")
+Airport(icao='LFBO', iata='TLS', name='TOULOUSE', latitude=43.635, longitude=1.3677777777777778)
+>>> airports.source("faa_nasr")["KLAX"]
+Airport(icao='KLAX', name='LOS ANGELES INTL', latitude=33.94249638, longitude=-118.40804861)
+>>> navaids.source("faa_nasr")["BAF"]
+Navaid('BAF', type='VORTAC', latitude=42.16195908, longitude=-72.7161995, altitude=0.0, description='BARNES WESTFIELD/SPRINGFIELD VORTAC', frequency='113.0MHz')
+>>> navaids.get("BAF", source="xplane")
+Navaid('BAF', type='VOR', latitude=42.16195833, longitude=-72.7162, altitude=267.0, description='BARNES WESTFIELD/SPRINGFIELD VORTAC', frequency='113.0MHz')
+>>> airways.source("faa_nasr")["Q448"]
+Route('Q448', navaids=['PTW', 'LANNA', 'DBABE', 'BASYE', 'TRIBS', 'BIGGO', 'BAF'])
+```
+
+## Differences between sources
+
+The sources may give different candidates for the same code. The VORTAC
+`BAF` (Barnes, Massachusetts) is in the data of EUROCONTROL (AIXM and DDR),
+of the FAA and of X-Plane (twice):
 
 ```python
 resolver.resolve(navaid="BAF").to_frame()[
@@ -479,6 +547,7 @@ resolver.resolve(navaid="BAF").to_frame()[
 | source             | confidence |           latitude |         longitude | description                           |
 | ------------------ | ---------: | -----------------: | ----------------: | ------------------------------------- |
 | `eurocontrol_aixm` |       0.95 | 42.161944444444444 | -72.7161111111111 | `BARNES`                              |
+| `eurocontrol_ddr`  |        0.9 |   42.1619444444444 | -72.7161111111111 | `BARNES`                              |
 | `faa_nasr`         |       0.85 |        42.16195908 |       -72.7161995 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
 | `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
 | `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
@@ -486,75 +555,73 @@ resolver.resolve(navaid="BAF").to_frame()[
 </div>
 <!-- /output -->
 
-The sources may disagree. The airway `UN869` of X-Plane still runs from
-Fuerteventura (`FTV`) to Cheb (`OKG`); in the AIRAC cycle 2612 of
-EUROCONTROL, only its points in Morocco remain, around Agadir (`ADM`) and
-Rabat (`RBT`):
+!!! note "Navaids in X-Plane"
+
+    The navigation data of X-Plane list each component of a station as a
+    record of its own: a VOR-DME or a VORTAC is a VOR (with its magnetic
+    variation), and a DME at the same place, with the same frequency. For a
+    VORTAC, the DME is the distance part of the TACAN.
+
+The airway `UN869` of X-Plane still runs from Fuerteventura (`FTV`) to Cheb
+(`OKG`). In the DDR data of November 2021 (AIRAC 2111), it ran from
+Fuerteventura to `NINTU`, near Geneva; in the AIRAC cycle 2612 of
+EUROCONTROL, only its points in Morocco remain, from Tangier to the Canary
+Islands:
 
 ```python
+import textwrap
+
 result = resolver.resolve(airway="UN869")
 for candidate in (result.selected, *result.alternatives):
-    codes = {point["code"] for point in candidate.payload["points"]}
-    print(candidate.source, len(codes), "points")
+    codes = [point["code"] for point in candidate.payload["points"]]
+    source = candidate.source.split("_")[0]  # eurocontrol, xplane
+    cycle = f", AIRAC {candidate.airac}" if candidate.airac else ""
+    print(f"{source}{cycle} ({len(codes)} points)")
+    print(textwrap.fill(" ".join(codes), 76), end="\n\n")
 ```
 
 <!-- output -->
 
 ```text
-eurocontrol_aixm 7 points
-xplane 52 points
+eurocontrol, AIRAC 2612 (7 points)
+GALTO RBT SLK PELAX MABAP ADM RUSIK
+
+eurocontrol, AIRAC 2111 (35 points)
+NINTU MEBAK REPSI TITVA LERGA MOKDI MINSO ROMAK NASEP NARAK AGN MAQAB TIVLI
+XOMBO ELSAP *ZAR EXEMU PISUS EDIMU ADUXO NUSGO OBIBO NASOS ANZAN BLN MGA
+PIMOS GALTO *RBT1 SLK PELAX MABAP ADM RUSIK FTV
+
+xplane (52 points)
+FTV RUSIK ADM MABAP PELAX SLK RBT GALTO PIMOS MGA BLN ANZAN NASOS ADUXO
+EDIMU PISUS EXEMU ZAR ELSAP XOMBO TIVLI AGN NARAK NASEP ROMAK MINSO MOKDI
+LERGA TITVA REPSI MEBAK NINTU MILPA GVA10 VEROX NEMOS BENOT LUTIX OLBEN
+RINLI NATOR TEDGO GUPIN DKB ODEGU AMOSA KEGOS ANELA KEPOM NOGRA RONIG OKG
 ```
 
 <!-- /output -->
 
-`source=` restricts the resolution to one source. Outside Europe, the
-coordinates of airports in the data of EUROCONTROL are rounded:
+Outside Europe, the coordinates of airports in the data of EUROCONTROL are
+rounded:
 
 ```python
-import pandas as pd
-
-pd.concat(
-    resolver.resolve(airport="KLAX", source=source).to_frame()
-    for source in ["eurocontrol_aixm", "faa_nasr"]
-)[["source", "name", "latitude", "longitude"]]
+resolver.resolve(airport="KLAX").to_frame()[
+    ["source", "confidence", "name", "latitude", "longitude"]
+]
 ```
 
 <!-- output -->
 <div class="dataframe" markdown>
 
-| source             | name               |    latitude |     longitude |
-| ------------------ | ------------------ | ----------: | ------------: |
-| `eurocontrol_aixm` | `LOS ANGELES`      |       33.95 |        -118.4 |
-| `faa_nasr`         | `LOS ANGELES INTL` | 33.94249638 | -118.40804861 |
+| source             | confidence | name                                |    latitude |     longitude |
+| ------------------ | ---------: | ----------------------------------- | ----------: | ------------: |
+| `eurocontrol_aixm` |       0.95 | `LOS ANGELES`                       |       33.95 |        -118.4 |
+| `eurocontrol_ddr`  |        0.9 |                                     |       33.95 |        -118.4 |
+| `faa_nasr`         |       0.85 | `LOS ANGELES INTL`                  | 33.94249638 | -118.40804861 |
+| `flightradar24`    |        0.8 | `Los Angeles International Airport` |    33.94252 |   -118.406998 |
+| `ourairports`      |        0.7 | `Los Angeles International Airport` |   33.942501 |   -118.407997 |
 
 </div>
 <!-- /output -->
-
-FAA download policies for NASR source:
-
-```py
-resolver.faa(
-    nasr="~/.cache/traffic/nasr",
-    nasr_policy="auto_current",  # default
-)
-
-resolver.faa(
-    nasr="~/.cache/traffic/nasr",
-    nasr_policy="effective_date",
-    effective_date="2026-02-19",
-)
-
-resolver.faa(
-    nasr="~/.cache/traffic/nasr",
-    nasr_policy="latest_cached_only",
-)
-```
-
-The data of China (`resolver.eaipchina()`) and the archives of aiploader
-(`resolver.aiploader()`) are added in the same way, and
-`resolver.from_config(when=...)` adds the cycle of each provider of the
-configuration file in effect at that date (or `airac=`, or the latest one;
-when it is missing, the closest one, with a warning).
 
 !!! note
 
