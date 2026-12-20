@@ -137,9 +137,7 @@ nav:
           - Flight plans: user-guide/flight-plans.md
           - Airspace information: user-guide/airspace.md
           - OpenSky Network: user-guide/opensky.md
-          - Raw data: user-guide/raw-data.md
           - Loading your own data: user-guide/own-data.md
-          - EUROCONTROL data: user-guide/eurocontrol.md
       - Data processing:
           - Trajectory cleaning: user-guide/cleaning.md
           - Trajectory filtering: user-guide/filtering.md

@@ -56,7 +56,7 @@ for element in FlightPlan(route).decompose():
 
 Open data (the navaids and airways above) are enough to resolve the points
 and the airways of a route. For flight plans in Europe, AIRAC data from
-EUROCONTROL (see [EUROCONTROL data](eurocontrol.md)) are better: they also
+EUROCONTROL (see [EUROCONTROL](navigation.md#eurocontrol)) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
 data are not public. With their path set in the configuration file (see
 [the configuration file](navigation.md#in-the-configuration-file)), and the

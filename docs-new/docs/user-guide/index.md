@@ -15,7 +15,7 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
 ## Guide map (migration status)
 
 - **Data sources**
-  - `sample-trajectories`, `airports`, `aircraft`, `navigation`, `airspace`, `flight-plans`, `opensky`, `eurocontrol`, `raw-data`
+  - `sample-trajectories`, `airports`, `aircraft`, `navigation`, `airspace`, `flight-plans`, `opensky`
 - **Processing**
   - `cleaning`, `filtering`, `simplification`, `resampling`, `interpolation`, `arithmetic`, `iteration`, `generation`
 - **Navigation events**
