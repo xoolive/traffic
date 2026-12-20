@@ -12,7 +12,9 @@
 // label, card] (and tooltips, a label or a card per line), where the card ({kind, title, extra, subtitle, caption})
 // shows on hover;
 // labels are permanent when `labels` is true. A shape of the geojson shows
-// its card on hover (e.g. a taxiway with its sign), or its label.
+// its card on hover (e.g. a taxiway with its sign), or its label. With
+// "exclusive": true, one layer is shown at a time, chosen with buttons above
+// the map (e.g. the same navaid at two dates).
 const leafletMaps = new Map();
 
 // OpenStreetMap tiles; in dark mode, the tiles are inverted in CSS
@@ -206,11 +208,13 @@ function cardHtml(card) {
   return head + subtitle + caption;
 }
 
-function renderLayers(map, layers) {
+function renderLayers(map, layers, exclusive = false) {
   const overlays = {};
+  const groups = [];
   const bounds = L.latLngBounds([]);
   for (const layer of layers) {
     const group = L.layerGroup();
+    groups.push(group);
     if (layer.geojson) {
       const shape = L.geoJSON(layer.geojson, {
         style: (feature) =>
@@ -286,18 +290,20 @@ function renderLayers(map, layers) {
       marker.addTo(group);
       bounds.extend([lat, lon]);
     }
-    group.addTo(map);
+    if (!exclusive || groups.length === 1) {
+      group.addTo(map);
+    }
     const swatch = layer.lines
       ? `<span class="line" style="border-top: 3px solid ${layer.color}"></span>`
       : `<span style="color:${layer.color}">&#9679;</span>`;
     overlays[`${swatch} ${layer.name}`] = group;
   }
-  if (layers.length > 1) {
+  if (layers.length > 1 && !exclusive) {
     L.control
       .layers(null, overlays, { collapsed: false, position: "bottomright" })
       .addTo(map);
   }
-  return bounds;
+  return { bounds, groups };
 }
 
 function renderTracks(map, tracks) {
@@ -346,15 +352,48 @@ function renderTracks(map, tracks) {
   return bounds;
 }
 
+// One button per layer, above the map: the layer of the button pressed is
+// the only one shown
+function layerButtons(element, map, layers, groups) {
+  const bar = document.createElement("div");
+  bar.className = "leaflet-choice";
+  const buttons = layers.map((layer, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "md-button" + (i === 0 ? " md-button--primary" : "");
+    button.textContent = layer.name;
+    button.addEventListener("click", () => {
+      groups.forEach((group, j) => {
+        if (j === i) {
+          group.addTo(map);
+        } else {
+          group.remove();
+        }
+      });
+      buttons.forEach((other, j) =>
+        other.classList.toggle("md-button--primary", j === i),
+      );
+    });
+    bar.appendChild(button);
+    return button;
+  });
+  element.before(bar);
+  return bar;
+}
+
 async function renderLeafletMap(element) {
   leafletMaps.get(element)?.map.remove();
+  leafletMaps.get(element)?.bar?.remove();
   const response = await fetch(element.dataset.src);
   const data = await response.json();
   const map = L.map(element, { preferCanvas: true });
   tileLayer().addTo(map);
 
   if (data.layers) {
-    const bounds = renderLayers(map, data.layers);
+    const { bounds, groups } = renderLayers(map, data.layers, data.exclusive);
+    const bar = data.exclusive
+      ? layerButtons(element, map, data.layers, groups)
+      : null;
     if (data.view) {
       map.setView(data.view.center, data.view.zoom);
     } else {
@@ -362,7 +401,7 @@ async function renderLeafletMap(element) {
       const maxZoom = data.layers.some((layer) => layer.geojson) ? 13 : 9;
       map.fitBounds(bounds, { padding: [30, 30], maxZoom });
     }
-    leafletMaps.set(element, { map });
+    leafletMaps.set(element, { map, bar });
     return;
   }
 

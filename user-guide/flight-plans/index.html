@@ -1420,33 +1420,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../raw-data/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Raw data
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../own-data/" class="md-nav__link">
         
   
@@ -1455,33 +1428,6 @@
     
   
   Loading your own data
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../eurocontrol/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  EUROCONTROL data
 
     
   </span>
@@ -3648,18 +3594,21 @@ procedure, point, airway or direct segment.
 <h2 id="resolution">Resolution<a class="headerlink" href="#resolution" title="Permanent link">&para;</a></h2>
 <p>Open data (the navaids and airways above) are enough to resolve the points
 and the airways of a route. For flight plans in Europe, AIRAC data from
-EUROCONTROL (see <a href="../eurocontrol/">EUROCONTROL data</a>) are better: they also
+EUROCONTROL (see <a href="../navigation/#eurocontrol">EUROCONTROL</a>) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
 data are not public. With their path set in the configuration file (see
-<a href="../navigation/#in-the-configuration-file">Other AIXM data</a>), and the <code>thrust</code>
-extra installed, <code>resolver.parse_route()</code> returns the segments of the route:</p>
+<a href="../navigation/#in-the-configuration-file">the configuration file</a>), and the
+<code>thrust</code> extra installed, <code>resolver.parse_route()</code> returns the segments of the
+route, on the AIRAC cycle in effect at the date of the flight (<code>when=</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolver</span>
 
-<span class="n">resolver</span><span class="o">.</span><span class="n">from_config</span><span class="p">(</span><span class="n">airac</span><span class="o">=</span><span class="s2">"2508"</span><span class="p">)</span>
-
-<span class="n">resolved</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span><span class="n">route</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">destination</span><span class="o">=</span><span class="s2">"LFPG"</span><span class="p">)</span>
+<span class="n">resolved</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span>
+    <span class="n">route</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2025-08-15"</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">destination</span><span class="o">=</span><span class="s2">"LFPG"</span>
+<span class="p">)</span>
 <span class="n">resolved</span><span class="o">.</span><span class="n">data</span>
 </code></pre></div>
+<!-- style {"rows": 30} -->
+
 <!-- output -->
 <div class="dataframe">
 <table>
@@ -3731,6 +3680,31 @@ extra installed, <code>resolver.parse_route()</code> returns the segments of the
 <td><code>FF501</code></td>
 <td><code>NERKI</code></td>
 </tr>
+<tr>
+<td><code>KEPER9E</code></td>
+<td><code>NERKI</code></td>
+<td><code>BANOX</code></td>
+</tr>
+<tr>
+<td><code>KEPER9E</code></td>
+<td><code>BANOX</code></td>
+<td><code>SUBOX</code></td>
+</tr>
+<tr>
+<td><code>KEPER9E</code></td>
+<td><code>SUBOX</code></td>
+<td><code>PG556</code></td>
+</tr>
+<tr>
+<td><code>KEPER9E</code></td>
+<td><code>PG556</code></td>
+<td><code>490032N0021007E</code></td>
+</tr>
+<tr>
+<td><code>KEPER9E</code></td>
+<td><code>490032N0021007E</code></td>
+<td><code>LFPG</code></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -3753,9 +3727,9 @@ their names; <code>leaflet()</code> gives the layer alone, to add to another map
 departure <code>ELCOB6B</code> from Paris-Charles de Gaulle is expanded from the
 EUROCONTROL data; the tracks and the North American routes are not in these
 data. The North American Routes are in the NASR of the FAA, with the airways,
-departure and arrival procedures of the United States: with
-<code>resolver.faa(nasr=...)</code>, <code>N756C</code> goes from <code>HOIST</code> to <code>ANATI</code> through the
-<code>YYR</code> VOR. The tracks are published every day for a few hours (see
+departure and arrival procedures of the United States: with these data (in
+the configuration file, or added with <code>resolver.faa(nasr=...)</code>), <code>N756C</code> goes
+from <code>HOIST</code> to <code>ANATI</code> through the <code>YYR</code> VOR. The tracks are published every day for a few hours (see
 <a href="../navigation/#north-atlantic-tracks">North Atlantic Tracks</a>): the route is
 resolved with the tracks registered with <code>resolver.nat()</code>, valid at the date
 of the flight (<code>when</code>).</p>
@@ -3786,7 +3760,7 @@ published in the Canada Air Pilot, which is not free): the route goes direct
 from <code>OBTEK</code> to the destination airport (<code>destination</code>).</p>
 <p>Routes crossing several data sets (e.g. entering China from the EUROCONTROL
 area, or crossing Central Asia to Japan) are resolved on all of them: see
-<a href="../navigation/#other-aixm-data">Other AIXM data</a> to add these data, and to
+<a href="../navigation/#in-the-configuration-file">Other AIXM data</a> to add these data, and to
 select the AIRAC cycle by date.</p>
 <!--
 The outputs of the code blocks are generated by
