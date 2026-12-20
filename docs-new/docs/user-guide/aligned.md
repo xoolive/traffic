@@ -158,7 +158,9 @@ takes the route: the flight plan resolved by
 [`FlightPlan`](../reference/api/traffic.core.flightplan.md), or a sequence of
 points. A segment is aligned on a leg (two consecutive points of the route)
 when the aircraft is between the two points, flies parallel to the leg, and
-stays at a constant distance from it. The segments get the columns `previous`
+stays at a constant distance from it. Legs are geodesics: over the North
+Atlantic, a straight line between two points on a Mercator map departs from
+the leg by about 6 NM halfway, so the maps draw the legs along the geodesic. The segments get the columns `previous`
 and `navaid` (the points at both ends of the leg), `xtd` (the distance to the
 leg, in NM, positive to the right) and `offset` (its median, rounded to
 0.1 NM).

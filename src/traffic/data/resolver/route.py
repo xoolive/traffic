@@ -183,6 +183,22 @@ def _navaid(name: str, reference: tuple[float, float]) -> Any:
         return None
 
 
+def _geodesic_line(
+    start: dict[str, Any], end: dict[str, Any], step: float = 20.0
+) -> list[tuple[float, float]]:
+    """The points of the geodesic from start to end, every ``step`` NM: a
+    straight line between both ends on a Mercator map is a rhumb line, which
+    departs from the geodesic on long legs (by 6 NM over 10 degrees of
+    longitude around 57°N)."""
+    from pitot import geodesy as geo
+
+    a = (float(start["latitude"]), float(start["longitude"]))
+    b = (float(end["latitude"]), float(end["longitude"]))
+    n = int(geo.distance(*a, *b) / 1852 / step)
+    middle = geo.greatcircle(*a, *b, n) if n > 0 else []
+    return [a, *((float(lat), float(lon)) for lat, lon in middle), b]
+
+
 class ResolvedRoute(list):  # type: ignore[type-arg]
     """The segments of a route, as returned by ``resolver.parse_route()``.
 
@@ -289,9 +305,7 @@ class ResolvedRoute(list):  # type: ignore[type-arg]
             name = segment.get("name") or "DCT"
             start, end = segment["start"], segment["end"]
             line = Polyline(
-                locations=[
-                    (p["latitude"], p["longitude"]) for p in (start, end)
-                ],
+                locations=_geodesic_line(start, end),
                 fill=False,
                 **style,
             )
