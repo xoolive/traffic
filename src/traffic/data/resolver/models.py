@@ -22,6 +22,8 @@ class ResolverSource:
     label: str
     path: None | str = None
     airac: None | str = None
+    # the first day of the data (YYYY-MM-DD)
+    effective: None | str = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -34,6 +36,8 @@ class ResolutionCandidate:
     valid_from: None | pd.Timestamp = None
     valid_to: None | pd.Timestamp = None
     payload: dict[str, Any] = field(default_factory=dict)
+    # the AIRAC cycle of the data set of the candidate, if any
+    airac: None | str = None
 
 
 @dataclass(frozen=True)
@@ -47,13 +51,14 @@ class ResolutionResult:
     def to_frame(self) -> pd.DataFrame:
         """The selected candidate, then the alternatives, one per row: their
         source, confidence and payload (the number of points of an
-        airway)."""
+        airway), without the columns empty for all of them."""
         candidates = ([self.selected] if self.selected else []) + list(
             self.alternatives
         )
         return pd.DataFrame(
             {
                 "source": c.source,
+                "airac": c.airac,
                 "confidence": c.confidence,
                 **{
                     key: len(value)
@@ -63,7 +68,7 @@ class ResolutionResult:
                 },
             }
             for c in candidates
-        )
+        ).dropna(axis=1, how="all")
 
 
 class ResolverProvider(Protocol):

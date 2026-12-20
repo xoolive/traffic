@@ -1,3 +1,8 @@
+from .aiploader import (
+    AiploaderAirportsProvider,
+    AiploaderAirwaysProvider,
+    AiploaderNavpointsProvider,
+)
 from .basic import BasicAirwaysProvider, BasicNavaidsProvider
 from .eurocontrol import (
     AIXMAirportsProvider,
@@ -30,6 +35,9 @@ __all__ = [
     "AIXMAirwaysProvider",
     "AIXMField15Provider",
     "AIXMNavpointsProvider",
+    "AiploaderAirportsProvider",
+    "AiploaderAirwaysProvider",
+    "AiploaderNavpointsProvider",
     "BasicAirwaysProvider",
     "BasicNavaidsProvider",
     "DDRAirportsProvider",

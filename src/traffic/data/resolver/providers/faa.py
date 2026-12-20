@@ -46,13 +46,31 @@ def _parse_effective_date(value: str | date) -> date:
     return date.fromisoformat(value)
 
 
-def _pick_existing_nasr_zip(folder: Path) -> None | Path:
-    candidates = list(folder.glob("28DaySubscription_Effective_*.zip"))
-    if len(candidates) == 0:
-        candidates = list(folder.glob("NASR_*.zip"))
+def _pick_existing_nasr_zip(
+    folder: Path, effective_date: None | date = None
+) -> None | Path:
+    """The file of the cycle in effect at a date (the latest one before
+    it, or the earliest one), or the latest one."""
+    dated = sorted(
+        (date.fromisoformat(m.group(1)), child)
+        for child in folder.glob("*.zip")
+        if (m := re.search(r"(\d{4}-\d{2}-\d{2})", child.name))
+    )
+    if len(dated) > 0:
+        before = [
+            d for d in dated if effective_date is None or d[0] <= effective_date
+        ]
+        return (before or dated)[-1][1]
+    candidates = list(folder.glob("NASR_*.zip"))
     if len(candidates) == 0:
         return None
     return sorted(candidates, key=lambda p: p.name)[-1]
+
+
+def nasr_effective_date(path: str | Path) -> None | date:
+    """The effective date in the name of a NASR file, if any."""
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", Path(path).name)
+    return date.fromisoformat(m.group(1)) if m else None
 
 
 def _download_nasr_zip(folder: Path, target: Path) -> Path:
@@ -128,7 +146,19 @@ def _resolve_nasr_zip_path(
         return _download_nasr_zip(requested.parent, requested)
 
     requested.mkdir(parents=True, exist_ok=True)
-    existing = _pick_existing_nasr_zip(requested)
+    if policy == "effective_date":
+        if effective_date is None:
+            raise ValueError(
+                "effective_date policy requires effective_date=YYYY-MM-DD"
+            )
+        # the cycle in effect at the date, downloaded if missing
+        cycle = _current_airac_effective_date(effective_date)
+        target = requested / f"28DaySubscription_Effective_{cycle:%Y-%m-%d}.zip"
+        if target.exists():
+            return target
+        return _download_exact_nasr_zip(target, cycle)
+
+    existing = _pick_existing_nasr_zip(requested, effective_date)
     if existing is not None:
         return existing
 
@@ -136,16 +166,6 @@ def _resolve_nasr_zip_path(
         raise FileNotFoundError(
             f"No NASR zip found in {requested} (policy=latest_cached_only)"
         )
-
-    if policy == "effective_date":
-        if effective_date is None:
-            raise ValueError(
-                "effective_date policy requires effective_date=YYYY-MM-DD"
-            )
-        target = requested / (
-            f"28DaySubscription_Effective_{effective_date:%Y-%m-%d}.zip"
-        )
-        return _download_exact_nasr_zip(target, effective_date)
 
     effective = _current_airac_effective_date()
     target = requested / f"28DaySubscription_Effective_{effective:%Y-%m-%d}.zip"

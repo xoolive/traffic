@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import pandas as pd
 from traffic.data.resolver import Resolver
 
 pytest.importorskip("thrust")
@@ -240,12 +241,35 @@ root = {china}
     assert set(entries["eurocontrol.aixm"].all()) == {"2611", "2612", "2613"}
 
     monkeypatch.setattr(traffic, "config", config)
-    resolver = Resolver().from_config(when="2026-11-01")
-    sources = {s.label: s for s in resolver.sources}
-    assert sources["eurocontrol_aixm"].airac == "2611"
-    assert sources["eaipchina_aixm"].airac == "2612"  # the earliest one
-    latest = {s.label: s for s in Resolver().from_config().sources}
-    assert latest["eurocontrol_aixm"].path == elsewhere.as_posix()
+    # all the cycles are added
+    resolver = Resolver().from_config()
+    cycles = [
+        str(s.airac) for s in resolver.sources if s.label == "eurocontrol_aixm"
+    ]
+    assert sorted(cycles) == ["2611", "2612", "2613"]
+    assert [
+        s.airac for s in resolver.sources if s.label == "eaipchina_aixm"
+    ] == ["2612"]
+
+    def in_effect(when: None | str) -> set[str]:
+        moment = None
+        if when is not None:
+            moment = pd.Timestamp(when, tz="UTC")
+            assert isinstance(moment, pd.Timestamp)
+        return {
+            p.name.split(":")[-1]
+            for p in resolver._in_effect(moment)
+            if p.source in ("eurocontrol_aixm", "eaipchina_aixm")
+        }
+
+    # the cycle in effect at the date; without a date, the most recent one
+    assert in_effect("2026-11-01") == {
+        (aixm / "AIRAC_2611").as_posix(),
+        (china / "CN_AIP-DS_EFF202611251600_AIRAC2612_V0.zip").as_posix(),
+    }
+    assert elsewhere.as_posix() in in_effect(None)
     # a route on both
-    segments = resolver.parse_route("EEEEE B111 AAAAA A999 CCCCC").data
+    segments = resolver.parse_route(
+        "EEEEE B111 AAAAA A999 CCCCC", when="2026-11-01"
+    ).data
     assert segments["name"].tolist() == ["B111", "A999", "A999"]

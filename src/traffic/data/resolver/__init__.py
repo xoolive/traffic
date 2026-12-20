@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +70,7 @@ __all__ = [
     "Resolver",
     "ResolverProvider",
     "ResolverSource",
+    "aiploader",
     "data",
     "eaipchina",
     "eurocontrol",
@@ -82,13 +84,29 @@ __all__ = [
 ]
 
 
-_DEFAULT_RESOLVER = Resolver()
+_DEFAULT_RESOLVER: None | Resolver = None
+
+
+def _default() -> Resolver:
+    """The resolver of ``traffic.data``: the open sources, and the AIRAC
+    data of the configuration file (``[airac.*]`` sections, all the
+    cycles), added at the first use."""
+    global _DEFAULT_RESOLVER
+    if _DEFAULT_RESOLVER is None:
+        _DEFAULT_RESOLVER = Resolver()
+        try:
+            _DEFAULT_RESOLVER.from_config()
+        except Exception as exc:  # coverage: ignore
+            logging.getLogger(__name__).warning(
+                f"The AIRAC data of the configuration file are not added: {exc}"
+            )
+    return _DEFAULT_RESOLVER
 
 
 def register(provider: ResolverProvider) -> Resolver:
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.register(provider)
-    return _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().register(provider)
+    return _default()
 
 
 def eurocontrol(
@@ -100,26 +118,22 @@ def eurocontrol(
     **metadata: Any,
 ) -> Resolver:
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.eurocontrol(
+    _DEFAULT_RESOLVER = _default().eurocontrol(
         aixm=aixm,
         ddr=ddr,
         airac=airac,
         when=when,
         **metadata,
     )
-    return _DEFAULT_RESOLVER
+    return _default()
 
 
-def from_config(
-    *,
-    when: None | str | pd.Timestamp = None,
-    airac: None | str = None,
-) -> Resolver:
-    """Add the AIRAC data of the configuration file; see
+def from_config() -> Resolver:
+    """Add all the AIRAC data of the configuration file; see
     :meth:`Resolver.from_config`."""
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.from_config(when=when, airac=airac)
-    return _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().from_config()
+    return _default()
 
 
 def eaipchina(
@@ -130,8 +144,19 @@ def eaipchina(
 ) -> Resolver:
     """Add the AIP data set of China; see :meth:`Resolver.eaipchina`."""
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.eaipchina(path, when=when, **metadata)
-    return _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().eaipchina(path, when=when, **metadata)
+    return _default()
+
+
+def aiploader(
+    root: str | Path,
+    *,
+    when: None | str | pd.Timestamp = None,
+) -> Resolver:
+    """Add the archives written by aiploader; see :meth:`Resolver.aiploader`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().aiploader(root, when=when)
+    return _default()
 
 
 def faa(
@@ -139,28 +164,36 @@ def faa(
     nasr: None | str | Path = None,
     arcgis: None | str | Path = None,
     airac: None | str = None,
-    nasr_policy: NasrPolicy = "auto_current",
+    when: None | str | pd.Timestamp = None,
+    nasr_policy: None | NasrPolicy = None,
     effective_date: None | str = None,
     **metadata: Any,
 ) -> Resolver:
+    """Add the data of the FAA; see :meth:`Resolver.faa`."""
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _DEFAULT_RESOLVER.faa(
+    _DEFAULT_RESOLVER = _default().faa(
         nasr=nasr,
         arcgis=arcgis,
         airac=airac,
+        when=when,
         nasr_policy=nasr_policy,
         effective_date=effective_date,
         **metadata,
     )
-    return _DEFAULT_RESOLVER
+    return _default()
 
 
 def sources_frame() -> pd.DataFrame:
-    return _DEFAULT_RESOLVER.sources_frame()
+    return _default().sources_frame()
 
 
-def data(*, source: str, kind: None | EntityKind = None) -> pd.DataFrame:
-    return _DEFAULT_RESOLVER.data(source=source, kind=kind)
+def data(
+    *,
+    source: str,
+    kind: None | EntityKind = None,
+    when: None | str | pd.Timestamp = None,
+) -> pd.DataFrame:
+    return _default().data(source=source, kind=kind, when=when)
 
 
 def resolve(
@@ -174,10 +207,10 @@ def resolve(
     source: None | str = None,
     kind: None | EntityKind = None,
     reference: None | tuple[float, float] = None,
-    when: None | pd.Timestamp = None,
+    when: None | str | pd.Timestamp = None,
     **kwargs: object,
 ) -> ResolutionResult:
-    return _DEFAULT_RESOLVER.resolve(
+    return _default().resolve(
         code=code,
         airport=airport,
         navaid=navaid,
@@ -195,7 +228,7 @@ def resolve(
 def nat(tracks: Any) -> Resolver:
     """Registers North Atlantic Tracks (a ``NATracks``, or the path to a JSON
     file) to expand tracks (e.g. ``NATD``) in ``parse_route()``."""
-    return _DEFAULT_RESOLVER.nat(tracks)
+    return _default().nat(tracks)
 
 
 def parse_route(
@@ -218,6 +251,6 @@ def parse_route(
         for seg in segments:
             print(seg["start"]["name"], "->", seg["end"]["name"], "via", seg.get("name"))
     """
-    return _DEFAULT_RESOLVER.parse_route(
+    return _default().parse_route(
         route, when=when, origin=origin, destination=destination
     )

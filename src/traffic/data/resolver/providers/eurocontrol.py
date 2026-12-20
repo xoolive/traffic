@@ -202,19 +202,14 @@ class AIXMAirspacesProvider:
         self.kinds = ("airspace",)
         self.name = f"aixm_airspaces:{self.path.as_posix()}"
         try:
-            from thrust.airspaces import (
-                AixmAirspacesSource,
-                AixmFraAirspacesSource,
-            )
+            from thrust.airspaces import AixmAirspacesSource
         except ImportError as exc:  # coverage: ignore
             raise RuntimeError(
                 "thrust Python bindings are required for AIXM resolver source"
             ) from exc
 
+        # the free route areas are among them (see Airspaces.fra)
         self._source = AixmAirspacesSource(self.path.expanduser().as_posix())
-        self._fra_source = AixmFraAirspacesSource(
-            self.path.expanduser().as_posix()
-        )
 
     @staticmethod
     def _record_to_candidate(
@@ -250,27 +245,15 @@ class AIXMAirspacesProvider:
         if kind not in (None, "airspace"):
             return []
 
-        base_matches = self._source.resolve_airspace(code.upper())
-        fra_matches = self._fra_source.resolve_airspace(code.upper())
-        all_matches = [
-            *base_matches,
-            *fra_matches,
-        ]
         return [
             self._record_to_candidate(record, self.source)
-            for record in all_matches
+            for record in self._source.resolve_airspace(code.upper())
         ]
 
     def to_dataframe(self) -> pd.DataFrame:
-        rows = [record.to_dict() for record in self._source.list_airspaces()]
-        fra_rows = [
-            record.to_dict() for record in self._fra_source.list_airspaces()
-        ]
-        frame = pd.DataFrame.from_records([*rows, *fra_rows])
-        if frame.empty:
-            return frame
-        return frame.drop_duplicates(
-            subset=["designator", "name", "type", "lower", "upper"]
+        # one row per volume (LFBBCTA is made of 51 volumes)
+        return pd.DataFrame.from_records(
+            [record.to_dict() for record in self._source.list_airspaces()]
         )
 
 

@@ -13,6 +13,12 @@ def pytest_configure(config: Any) -> None:
 
     load_dotenv(Path(__file__).parent / "tests.env")
 
+    # the open sources only, not the AIRAC data of the configuration file
+    # of the machine the tests run on
+    from traffic.data import resolver
+
+    resolver._DEFAULT_RESOLVER = resolver.Resolver()  # type: ignore[attr-defined]
+
 
 @pytest.fixture(scope="session")
 def requires_network() -> None:

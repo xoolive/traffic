@@ -488,3 +488,42 @@ def test_resolver_falls_through_provider_errors() -> None:
     )
     assert result.selected is not None
     assert result.selected.source == "working"
+
+
+def test_completed_with_descriptive_fields() -> None:
+    from traffic.data.resolver.core import completed
+    from traffic.data.resolver.models import ResolutionCandidate
+
+    def airport(source: str, name: str, lat: float, **extra: object):
+        return ResolutionCandidate(
+            code="LFBO",
+            kind="airport",
+            source=source,
+            confidence=0.5,
+            payload={"name": name, "latitude": lat, "longitude": 1.37, **extra},
+        )
+
+    aixm = airport("eurocontrol_aixm", "TOULOUSE", 43.635)
+    fr24 = airport("flightradar24", "Toulouse Blagnac Airport", 43.629)
+    ourairports = airport(
+        "ourairports", "Toulouse-Blagnac", 43.628, altitude=490
+    )
+    elsewhere = airport("ourairports", "Elsewhere", 45.0)
+    sources = ("flightradar24", "ourairports")
+
+    payload = completed(
+        aixm,
+        [fr24, ourairports, elsewhere],
+        ("altitude",),
+        within_km=5,
+        descriptive={"name": sources},
+    )
+    # the name of the first open source, the altitude where it is missing
+    assert payload["name"] == "Toulouse Blagnac Airport"
+    assert payload["altitude"] == 490
+    assert payload["latitude"] == 43.635
+    # a candidate of a preferred source keeps its own name
+    payload = completed(
+        fr24, [ourairports], (), within_km=5, descriptive={"name": sources}
+    )
+    assert payload["name"] == "Toulouse Blagnac Airport"
