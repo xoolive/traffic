@@ -72,23 +72,30 @@ resolved = resolver.parse_route(
 resolved.data
 ```
 
+<!-- style {"rows": 30} -->
+
 <!-- output -->
 <div class="dataframe" markdown>
 
-| name      | start   | end     |
-| --------- | ------- | ------- |
-| `FISTO7B` | `LFBO`  | `BO320` |
-| `FISTO7B` | `BO320` | `BO322` |
-| `FISTO7B` | `BO322` | `BO324` |
-| `FISTO7B` | `BO324` | `FISTO` |
-| `DCT`     | `FISTO` | `POI`   |
-| `DCT`     | `POI`   | `PEPAX` |
-| `UT182`   | `PEPAX` | `NIMER` |
-| `UT182`   | `NIMER` | `KEPER` |
-| `KEPER9E` | `KEPER` | `LUMAN` |
-| `KEPER9E` | `LUMAN` | `ROMGO` |
-| `KEPER9E` | `ROMGO` | `FF501` |
-| `KEPER9E` | `FF501` | `NERKI` |
+| name      | start             | end               |
+| --------- | ----------------- | ----------------- |
+| `FISTO7B` | `LFBO`            | `BO320`           |
+| `FISTO7B` | `BO320`           | `BO322`           |
+| `FISTO7B` | `BO322`           | `BO324`           |
+| `FISTO7B` | `BO324`           | `FISTO`           |
+| `DCT`     | `FISTO`           | `POI`             |
+| `DCT`     | `POI`             | `PEPAX`           |
+| `UT182`   | `PEPAX`           | `NIMER`           |
+| `UT182`   | `NIMER`           | `KEPER`           |
+| `KEPER9E` | `KEPER`           | `LUMAN`           |
+| `KEPER9E` | `LUMAN`           | `ROMGO`           |
+| `KEPER9E` | `ROMGO`           | `FF501`           |
+| `KEPER9E` | `FF501`           | `NERKI`           |
+| `KEPER9E` | `NERKI`           | `BANOX`           |
+| `KEPER9E` | `BANOX`           | `SUBOX`           |
+| `KEPER9E` | `SUBOX`           | `PG556`           |
+| `KEPER9E` | `PG556`           | `490032N0021007E` |
+| `KEPER9E` | `490032N0021007E` | `LFPG`            |
 
 </div>
 <!-- /output -->
