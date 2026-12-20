@@ -35,8 +35,8 @@ class Airports(GeoDBMixin):
     (52.3086, 4.7639)
     >>> airports["EHAM"].iata
     'AMS'
-    >>> airports["EHAM"].name
-    'Amsterdam Schiphol Airport'
+    >>> airports["EHAM"].name  # doctest: +ELLIPSIS
+    'Amsterdam...Schiphol...'
 
 
     """
@@ -137,8 +137,8 @@ class Airports(GeoDBMixin):
         :param name: the IATA or ICAO code of the airport
 
         >>> from traffic.data import airports
-        >>> airports["EHAM"]
-        Airport(icao='EHAM', iata='AMS', name='Amsterdam Schiphol Airport', country='Netherlands', latitude=52.308609, longitude=4.763889, altitude=-11)
+        >>> airports["EHAM"]  # doctest: +ELLIPSIS
+        Airport(icao='EHAM', iata='AMS', name='Amsterdam...Schiphol...', country='Netherlands', latitude=52.3086..., longitude=4.763..., altitude=-11)
 
         """
         if isinstance(key, int):

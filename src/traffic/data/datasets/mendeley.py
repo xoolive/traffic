@@ -136,7 +136,14 @@ class Mendeley:
             )
             response = client.send(request)
             response.raise_for_status()
-            spec_file.write_text(json.dumps(response.json(), indent=2))
+            spec = response.json()
+            # not a list of files (an error message, a rate limit): not
+            # written to the cache, so that the next call asks again
+            if not isinstance(spec, list):
+                raise RuntimeError(
+                    f"Unexpected answer of Mendeley for {ident}: {spec!r:.200}"
+                )
+            spec_file.write_text(json.dumps(spec, indent=2))
 
         self.ident = ident
         self.version = version
