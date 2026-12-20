@@ -37,10 +37,12 @@ frames, and `af342_route` the resolved flight plan:
 ```python
 from traffic.data.samples import af342, af342_route
 
-m = af342.map_leaflet()
+m = af342.map_leaflet(zoom=3)
 m.add(af342_route.leaflet())
 m
 ```
+
+<!-- style {"layers": [{"name": "AF342"}, {"name": "route"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/aligned-1.json"></div>
@@ -56,25 +58,66 @@ yields the segments where the two angles differ by less than one degree
 comes within 80 NM of the point (`min_distance`). The name of the point is in
 the `navaid` column.
 
-The `elal747` sample flies from Tel Aviv to Amsterdam: over Western Europe,
-it flies to `KAVOS`, then to `PEDER`:
+Over Europe, the route of `af162` is a series of directs between points
+(free route airspace). The aircraft flies to `TRA` and `GAMSA`, which lie on
+the same line, then to `INVED`, `NERDI` and `ASNEL`, from Hungary to
+Romania. After `ASNEL`, it leaves the route: it passes 24 NM from `UDROS`
+and 33 NM from `CRM`, and joins the airway `UM11` towards `REBLO`, thirteen
+points further down the route:
 
 ```python
-from traffic.data import navaids
-from traffic.data.samples import elal747
+import pandas as pd
+from traffic.data.samples import af162, af162_route
 
-subset = elal747.skip("2h30min").first("2h30min")
-for segment in subset.aligned([navaids["KAVOS"], navaids["PEDER"]]):
-    print(f"aligned on {segment.navaid_max} for {segment.duration}")
+europe = af162.between("2026-11-15 13:40", "2026-11-15 17:40")
+pd.DataFrame(
+    {
+        "navaid": segment.navaid_max,
+        "start": segment.start.strftime("%H:%M"),
+        "stop": segment.stop.strftime("%H:%M"),
+    }
+    for segment in europe.aligned(af162_route)
+    if segment.longer_than("2 min")
+)
 ```
 
 <!-- output -->
+<div class="dataframe" markdown>
 
-```text
-aligned on KAVOS for 0 days 00:07:00
-aligned on PEDER for 0 days 00:05:40
+| navaid  | start   | stop    |
+| ------- | ------- | ------- |
+| `TRA`   | `14:17` | `14:25` |
+| `GAMSA` | `14:17` | `14:25` |
+| `INVED` | `15:11` | `15:25` |
+| `NERDI` | `15:11` | `15:42` |
+| `ASNEL` | `15:11` | `15:51` |
+| `REBLO` | `16:54` | `17:24` |
+| `TABAS` | `16:55` | `17:25` |
+| `MATAL` | `17:24` | `17:33` |
+
+</div>
+<!-- /output -->
+
+Over the Black Sea, the segments flown towards a point of the route (in
+orange), and the route (in pink):
+
+```python
+def towards_the_route(flight):
+    return flight.aligned(af162_route)
+
+
+black_sea = af162.between("2026-11-15 15:30", "2026-11-15 17:30")
+m = black_sea.map_leaflet(
+    zoom=5, center=(42.5, 34.0), highlight={"#f58518": towards_the_route}
+)
+m.add(af162_route.leaflet())
+m
 ```
 
+<!-- style {"layers": [{"name": "AF162"}, {"name": "towards a point"}, {"name": "route"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/aligned-3.json"></div>
 <!-- /output -->
 
 This approach does not need the flight plan: any set of points works, for
@@ -86,7 +129,6 @@ flies directly to the entry point of the track (`50/50`), without passing
 points further down the route:
 
 ```python
-import pandas as pd
 from traffic.data.samples import af333, af333_route
 
 segments = af333.aligned(af333_route)
@@ -123,17 +165,19 @@ pd.DataFrame(
 On the map, the segments flown towards a point of the route:
 
 ```python
-def towards_the_route(flight):
+def towards_its_route(flight):
     return flight.aligned(af333_route)
 
 
-m = af333.map_leaflet(highlight={"#f58518": towards_the_route})
+m = af333.map_leaflet(zoom=3, highlight={"#f58518": towards_its_route})
 m.add(af333_route.leaflet())
 m
 ```
 
+<!-- style {"layers": [{"name": "AF333"}, {"name": "towards a point"}, {"name": "route"}]} -->
+
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/aligned-4.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/aligned-5.json"></div>
 <!-- /output -->
 
 ## Along a route, with a lateral offset
@@ -224,13 +268,15 @@ def centreline(flight):
 
 
 china = af162.between("2026-11-15 20:30", "2026-11-15 23:30")
-m = china.map_leaflet(highlight={"#f58518": offset, "#54a24b": centreline})
+m = china.map_leaflet(zoom=5, highlight={"#f58518": offset, "#54a24b": centreline})
 m.add(af162_route.leaflet())
 m
 ```
 
+<!-- style {"layers": [{"name": "AF162"}, {"name": "3 NM offset"}, {"name": "centreline"}, {"name": "route"}]} -->
+
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/aligned-6.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/aligned-7.json"></div>
 <!-- /output -->
 
 The offset is only measured on the legs of the route: an aircraft on a
