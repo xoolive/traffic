@@ -24,7 +24,8 @@ each block, the output is written between two markers, replaced at each run:
 - `something.leaflet(...)` or `something.map_leaflet(...)` (the last line)
   as a Leaflet map of `something` (ipyleaflet is not needed): trajectories,
   or an Airport, a Navaid or a Route (an airway) as points, lines and shapes,
-  with an information card on hover; a dict {name: ...} of them as layers;
+  with an information card on hover; a dict {name: ...} of them (the value
+  of the last line, or with `.leaflet()`) as layers;
 - other objects of traffic as in a notebook: their HTML representation if
   any, the table of their data for collections, their text representation
   otherwise.
@@ -32,10 +33,16 @@ each block, the output is written between two markers, replaced at each run:
 A block followed by `<!-- no output -->` is executed, but its output is not
 shown. A block followed by `<!-- style {...} -->` passes options (JSON) to
 its map: "layers" is a list of {"color", "weight", "opacity"}, one per entry
-of the dict. Blocks marked ```py (instead of ```python) are not executed:
-use them for code that needs data which is not public. Code in a comment
-starting with `<!-- run` is executed, but not shown: use it with a ```py
-block, e.g. to load stored data where the page shows how to fetch them.
+of the dict, "exclusive" shows one layer at a time (buttons above the
+map), and "rows" is the number of rows of a table (12). Blocks marked
+```py (instead of ```python) are not executed: use them for code that
+needs data which is not public. In ```pycon
+blocks, the `>>>` statements are run as in an interactive session, each
+followed by what it prints or by the representation of its value. Code
+in a comment starting with `<!-- run` is executed, but not shown: use it
+with a ```py block, e.g. to load stored data where the page shows how to
+fetch them. With `<!-- run with output`, the output of this code is
+shown, e.g. after a ```py block showing an abridged version of it.
 """
 
 import ast
@@ -88,7 +95,10 @@ PAGES = [
 ]
 
 BLOCK = re.compile(
+    r"(?P<shown><!-- run with output\n(?P<shown_code>.*?)-->\n)"
+    r"(?P<shown_output>\n<!-- output -->\n.*?<!-- /output -->\n)?|"
     r"(?P<hidden><!-- run\n(?P<hidden_code>.*?)-->\n)|"
+    r"(?P<pycon>```pycon\n(?P<session>.*?)```\n)|"
     r"(?P<block>```python\n(?P<code>.*?)```\n"
     r"(?:\n<!-- style (?P<style>\{.*?\}) -->\n)?)"
     r"(?P<output>\n<!-- output -->\n.*?<!-- /output -->\n)?"
@@ -324,12 +334,18 @@ def map_layers(
 
 
 def save_layers(
-    name: str, layers: list[dict[str, Any]], view: None | dict[str, Any] = None
+    name: str,
+    layers: list[dict[str, Any]],
+    view: None | dict[str, Any] = None,
+    exclusive: bool = False,
 ) -> Path:
     path = DOCS / "assets" / "maps" / f"{name}.json"
     content: dict[str, Any] = {"layers": layers}
     if view is not None:
         content["view"] = view
+    if exclusive:
+        # one layer at a time, chosen with buttons above the map
+        content["exclusive"] = True
     path.write_text(json.dumps(content, separators=(",", ":")) + "\n")
     print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")
     return path
@@ -423,8 +439,8 @@ def cell(v: Any) -> str:
     return str(v)
 
 
-def table(df: pd.DataFrame) -> str:
-    df = df.head(12)
+def table(df: pd.DataFrame, rows: int = 12) -> str:
+    df = df.head(rows)
     header = "| " + " | ".join(map(str, df.columns)) + " |"
     align = "| " + " | ".join(
         "---:" if pd.api.types.is_numeric_dtype(df[c]) else "---"
@@ -569,21 +585,23 @@ def output(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
         )
     elif isinstance(value, pd.DataFrame) and leaflet is None:
-        parts.append(table(value))
-    elif leaflet is not None and (
-        geo_layer(value, "", BLUE)
-        or (
-            isinstance(value, dict)
-            and value
-            and all(geo_layer(v, "", BLUE) for v in value.values())
-        )
+        parts.append(table(value, (style or {}).get("rows", 12)))
+    elif (leaflet is not None and geo_layer(value, "", BLUE)) or (
+        # a dict {name: Navaid or Route}: one layer per entry
+        isinstance(value, dict)
+        and value
+        and all(geo_layer(v, "", BLUE) for v in value.values())
     ):
         items = value if isinstance(value, dict) else {None: value}
         layers = [
             geo_layer(v, str(k) if k is not None else type(v).__name__, c)
             for (k, v), c in zip(items.items(), COLORS)
         ]
-        path = save_layers(name, [x for x in layers if x])
+        path = save_layers(
+            name,
+            [x for x in layers if x],
+            exclusive=bool((style or {}).get("exclusive")),
+        )
         parts.append(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
         )
@@ -600,6 +618,36 @@ def output(
     if not parts:
         return ""
     return "\n<!-- output -->\n" + "\n\n".join(parts) + "\n<!-- /output -->\n"
+
+
+def session(text: str, ns: dict[str, Any]) -> str:
+    """Run the statements of a ```pycon block (``>>>`` and ``...`` lines),
+    and write after each one what it prints, or the representation of its
+    value, as in an interactive session."""
+    statements: list[list[str]] = []
+    for line in text.splitlines():
+        if line.startswith(">>> ") or line == ">>>":
+            statements.append([line[4:]])
+        elif (line.startswith("... ") or line == "...") and statements:
+            statements[-1].append(line[4:])
+        # other lines are the former outputs
+    lines = []
+    for statement in statements:
+        code = "\n".join(statement)
+        lines.extend(
+            [f">>> {statement[0]}", *(f"... {s}" for s in statement[1:])]
+        )
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            tree = ast.parse(code)
+            if len(tree.body) == 1 and isinstance(tree.body[0], ast.Expr):
+                value = eval(compile(code, "<pycon>", "eval"), ns)
+                if value is not None:
+                    print(repr(value))
+            else:
+                exec(compile(code, "<pycon>", "exec"), ns)
+        lines.extend(printed.getvalue().rstrip("\n").splitlines())
+    return "```pycon\n" + "\n".join(lines) + "\n```\n"
 
 
 def process(page: str) -> None:
@@ -619,6 +667,22 @@ def process(page: str) -> None:
             with contextlib.chdir(path.parent):
                 exec(compile(match["hidden_code"], "<block>", "exec"), ns)
             return match[0]
+        if match["shown"]:
+            # executed, not shown, but its output is (the code of a ```py
+            # block above, abridged, e.g. with an annotation)
+            i = next(counter)
+            printed = io.StringIO()
+            with (
+                contextlib.redirect_stdout(printed),
+                contextlib.chdir(path.parent),
+            ):
+                value, leaflet = run(match["shown_code"], ns)
+            return match["shown"] + output(
+                page, f"{stem}-{i}", value, leaflet, printed.getvalue(), None
+            )
+        if match["pycon"]:
+            with contextlib.chdir(path.parent):
+                return session(match["session"], ns)
         i = next(counter)
         printed = io.StringIO()
         # relative paths in the blocks are relative to the page

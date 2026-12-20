@@ -23,6 +23,20 @@
 }
 
 /* dark tiles from the OpenStreetMap ones */
+/* buttons above a map, to show one layer at a time */
+.leaflet-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1em 0 -0.6em;
+}
+
+.leaflet-choice .md-button {
+  padding: 0.2em 0.9em;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
 [data-md-color-scheme="slate"] .leaflet-map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
