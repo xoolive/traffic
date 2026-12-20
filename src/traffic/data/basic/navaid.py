@@ -54,6 +54,9 @@ class Navaids(GeoDBMixin):
 
     def __init__(self, data: None | pd.DataFrame = None) -> None:
         self._data: None | pd.DataFrame = data
+        # a selection of points (an extent), not the data loaded later by the
+        # X-Plane provider, which must not bypass the resolver
+        self._local = data is not None
         self._resolver_source: None | str = None
         if self.name not in Navaids.alternatives:
             Navaids.alternatives[self.name] = self
@@ -273,6 +276,7 @@ class Navaids(GeoDBMixin):
         reference: None | tuple[float, float] = None,
         source: None | str = None,
         kind: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Navaid:
         """Search for a navaid/fix through the resolver.
@@ -296,7 +300,7 @@ class Navaids(GeoDBMixin):
             source if source is not None else self._resolver_source
         )
 
-        if selected_source is None and self._data is not None:
+        if selected_source is None and self._local and self._data is not None:
             upper = name.upper()
             matches = self._data[
                 (self._data["description"] == upper)
@@ -334,6 +338,7 @@ class Navaids(GeoDBMixin):
                 kind=kind,  # type: ignore[arg-type]
                 code=name,
                 reference=reference,
+                when=when,
                 **kwargs,
             )
         else:
@@ -341,12 +346,14 @@ class Navaids(GeoDBMixin):
                 navaid=name,
                 source=selected_source,
                 reference=reference,
+                when=when,
                 **kwargs,
             )
             fix = resolver.resolve(
                 fix=name,
                 source=selected_source,
                 reference=reference,
+                when=when,
                 **kwargs,
             )
             candidates = [
@@ -355,13 +362,18 @@ class Navaids(GeoDBMixin):
             if len(candidates) == 0:
                 result = nav
             else:
-                best = sorted(
-                    candidates, key=lambda c: c.confidence, reverse=True
-                )[0]
+                from ..resolver.core import _rank
+
+                # the closest to the reference, if any (NEEKO of the North
+                # Atlantic Tracks, not the fix of Texas)
+                best = _rank(candidates, reference)[0]
                 result = resolver.resolve(
                     code=best.code,
                     source=best.source,
                     kind=best.kind,
+                    reference=reference,
+                    when=when,
+                    **kwargs,
                 )
 
         candidate = result.selected
@@ -369,12 +381,33 @@ class Navaids(GeoDBMixin):
             raise AttributeError(f"Point {name} not found")
 
         payload = candidate.payload
+        lat, lon = payload.get("latitude"), payload.get("longitude")
+        if selected_source is None and lat is not None and lon is not None:
+            from ..resolver.core import completed
+
+            # the fields missing in the best candidate (the frequency of the
+            # navaids of EUROCONTROL), from the other sources at the same place
+            others = resolver.resolve(
+                code=candidate.code,
+                kind=candidate.kind,
+                reference=(float(lat), float(lon)),
+                **kwargs,
+            )
+            payload = completed(
+                candidate,
+                [c for c in (others.selected, *others.alternatives) if c],
+                ("altitude", "frequency", "description"),
+            )
         navaid_name = str(candidate.code)
-        navaid_type = str(
-            payload.get("point_type")
-            or payload.get("type")
-            or ("FIX" if candidate.kind == "fix" else candidate.kind)
-        ).upper()
+        navaid_type = (
+            str(
+                payload.get("point_type")
+                or payload.get("type")
+                or ("FIX" if candidate.kind == "fix" else candidate.kind)
+            )
+            .upper()
+            .replace("_", "-")
+        )
         description = payload.get("description")
         if description is None and payload.get("region") is not None:
             description = f"{navaid_name} {payload.get('region')}"
@@ -397,17 +430,19 @@ class Navaids(GeoDBMixin):
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Navaid:
-        return self.get(name, source=source, kind="fix", **kwargs)
+        return self.get(name, source=source, kind="fix", when=when, **kwargs)
 
     def get_navaid(
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Navaid:
-        return self.get(name, source=source, kind="navaid", **kwargs)
+        return self.get(name, source=source, kind="navaid", when=when, **kwargs)
 
     def __iter__(self) -> Iterator[Navaid]:
         for _, x in self.data.iterrows():

@@ -52,6 +52,22 @@ class Airspaces:
     @staticmethod
     def _type_mask(frame: pd.DataFrame, name: str) -> pd.Series:
         query = name.strip().upper()
+        if query == "FRA" and {"designator", "type"} <= set(frame.columns):
+            # in AIXM, the free route areas are restricted airspaces (RAS)
+            # or groups of them (AUAG) named after FRA (EYFRA, LITHUANIA
+            # FREE ROUTE AIRSPACE), not the airspaces outside them (EPNFRA,
+            # POL NON FRA) or below them (LFBBFRAL, LFBB BELOW FRA)
+            types = frame["type"].fillna("").astype(str).str.upper()
+            designator = frame["designator"].fillna("").astype(str).str.upper()
+            name = frame.get("name", pd.Series("", index=frame.index))
+            name = name.fillna("").astype(str).str.upper()
+            group = types == "OTHER:__ADR__AUAG"
+            return types.str.contains("FRA", regex=False) | (
+                (group | (types == "RAS"))
+                & designator.str.contains("FRA", regex=False)
+                & (group | ~designator.str.contains(r"N(?:ON)?FRA", regex=True))
+                & ~name.str.contains(r"NON[ -]?FRA|BELOW", regex=True)
+            )
         if "type" in frame.columns:
             return (
                 frame["type"]
@@ -139,6 +155,7 @@ class Airspaces:
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Airspace:
         from .. import resolver
@@ -149,6 +166,7 @@ class Airspaces:
         result = resolver.resolve(
             airspace=name,
             source=selected_source,
+            when=when,
             **kwargs,
         )
         if result.selected is None:

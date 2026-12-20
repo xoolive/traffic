@@ -36,7 +36,7 @@ class Airports(GeoDBMixin):
     >>> airports["EHAM"].iata
     'AMS'
     >>> airports["EHAM"].name
-    'Amsterdam Airport Schiphol'
+    'Amsterdam Schiphol Airport'
 
 
     """
@@ -60,6 +60,9 @@ class Airports(GeoDBMixin):
 
     def __init__(self, data: None | pd.DataFrame = None) -> None:
         self._data: None | pd.DataFrame = data
+        # a collection of its own data (an extent), not the global one,
+        # whose data the providers of the resolver may also load
+        self._local = data is not None
         self._src = "open"
         self._resolver_source: None | str = None
 
@@ -135,7 +138,7 @@ class Airports(GeoDBMixin):
 
         >>> from traffic.data import airports
         >>> airports["EHAM"]
-        Airport(icao='EHAM', iata='AMS', name='Amsterdam Airport Schiphol', country='Netherlands', latitude=52.308601, longitude=4.76389, altitude=-11)
+        Airport(icao='EHAM', iata='AMS', name='Amsterdam Schiphol Airport', country='Netherlands', latitude=52.308609, longitude=4.763889, altitude=-11)
 
         """
         if isinstance(key, int):
@@ -159,13 +162,14 @@ class Airports(GeoDBMixin):
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Airport:
         selected_source = (
             source if source is not None else self._resolver_source
         )
 
-        if selected_source is None and self._data is not None:
+        if selected_source is None and self._local and self._data is not None:
             upper = name.upper()
             matches = self._data[
                 (self._data["icao"] == upper) | (self._data["iata"] == upper)
@@ -186,7 +190,7 @@ class Airports(GeoDBMixin):
         from .. import resolver
 
         result = resolver.resolve(
-            airport=name, source=selected_source, **kwargs
+            airport=name, source=selected_source, when=when, **kwargs
         )
         if result.selected is None:
             if source is None:
@@ -194,6 +198,22 @@ class Airports(GeoDBMixin):
             raise ValueError(f"Unknown airport {name} in source {source}")
 
         payload = result.selected.payload
+        if selected_source is None:
+            from ..resolver.core import completed
+
+            # the fields missing in the best candidate (the country of the
+            # airports of EUROCONTROL), from the other sources at the same
+            # place (the coordinates of EUROCONTROL may be rounded); the
+            # name and the country as written in the open sources ("Toulouse
+            # Blagnac Airport", not "TOULOUSE"; "Japan", not "japan")
+            open_sources = ("flightradar24", "ourairports")
+            payload = completed(
+                result.selected,
+                list(result.alternatives),
+                ("altitude", "country", "iata"),
+                within_km=5,
+                descriptive={"name": open_sources, "country": open_sources},
+            )
         return Airport(
             int(payload.get("altitude", 0) or 0),
             str(payload.get("country") or ""),

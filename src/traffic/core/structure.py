@@ -342,17 +342,17 @@ class Navaid(PointMixin):
         yield "type", self.type
         yield "latitude", self.latitude
         yield "longitude", self.longitude
-        if self.type in {"DME", "NDB", "TACAN", "VOR"}:
+        # radio navigation aids: VOR, VOR-DME, VORTAC, TACAN, DME, NDB...
+        if self.type != "FIX":
             yield "altitude", self.altitude
             if self.description is not None:
                 yield "description", self.description
-            yield (
-                "frequency",
-                f"{self.frequency}{'kHz' if self.type == 'NDB' else 'MHz'}",
-            )
+            if self.frequency is not None:
+                unit = "kHz" if self.type.startswith("NDB") else "MHz"
+                yield "frequency", f"{self.frequency}{unit}"
 
     def __repr__(self) -> str:
-        if self.type not in {"DME", "NDB", "TACAN", "VOR"}:
+        if self.type == "FIX":
             return (
                 f"{self.name} ({self.type}): {self.latitude} {self.longitude}"
             )
@@ -361,7 +361,8 @@ class Navaid(PointMixin):
                 f"{self.name} ({self.type}): {self.latitude} {self.longitude}"
                 f" {self.altitude:.0f} "
                 f"{self.description if self.description is not None else ''}"
-                f" {self.frequency}{'kHz' if self.type == 'NDB' else 'MHz'}"
+                f" {self.frequency}"
+                f"{'kHz' if self.type.startswith('NDB') else 'MHz'}"
             )
 
 

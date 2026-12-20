@@ -79,6 +79,9 @@ class Airways(GeoDBMixin):
 
     def __init__(self, data: None | pd.DataFrame = None) -> None:
         self._data = data
+        # a collection of its own data (an extent), not the global one,
+        # whose data the X-Plane provider of the resolver also loads
+        self._local = data is not None
         self._resolver_source: None | str = None
 
     def source(self, source: str) -> "Airways":
@@ -185,13 +188,14 @@ class Airways(GeoDBMixin):
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Route:
         selected_source = (
             source if source is not None else self._resolver_source
         )
 
-        if selected_source is None and self._data is not None:
+        if selected_source is None and self._local and self._data is not None:
             route = self._data[
                 self._data["route"].str.upper() == name.upper()
             ].sort_values("id")
@@ -218,7 +222,9 @@ class Airways(GeoDBMixin):
 
         from .. import resolver
 
-        result = resolver.resolve(airway=name, source=selected_source, **kwargs)
+        result = resolver.resolve(
+            airway=name, source=selected_source, when=when, **kwargs
+        )
         if result.selected is None:
             if source is None:
                 raise AttributeError(f"Route {name} not found")

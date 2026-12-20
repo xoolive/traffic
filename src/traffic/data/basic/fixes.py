@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pandas as pd
+
 from ...core.structure import Navaid
 
 
@@ -19,6 +21,7 @@ class Fixes:
         self,
         name: str,
         source: None | str = None,
+        when: None | str | pd.Timestamp = None,
         **kwargs: Any,
     ) -> Navaid:
         from .. import resolver
@@ -26,7 +29,9 @@ class Fixes:
         selected_source = (
             source if source is not None else self._resolver_source
         )
-        result = resolver.resolve(fix=name, source=selected_source, **kwargs)
+        result = resolver.resolve(
+            fix=name, source=selected_source, when=when, **kwargs
+        )
         if result.selected is None:
             raise AttributeError(f"Fix {name} not found")
 
