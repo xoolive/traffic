@@ -2351,7 +2351,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def aligned(
         self,
         *args: Any,
-        method: Literal["default", "beacon", "ils", "runway"]
+        method: Literal["default", "beacon", "offset", "ils", "runway"]
         | ApplyIteratorBase = "default",
         **kwargs: Any,
     ) -> Iterator["Flight"]:
@@ -2371,6 +2371,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
           :class:`~traffic.algorithms.navigation.alignment.BeaconTrackBearingAlignment`
           and compares the track angle of the aircraft with the bearing to
           a given point.
+
+        - ``"offset"`` uses
+          :class:`~traffic.algorithms.navigation.alignment.LateralOffsetAlignment`
+          and detects segments flown along the legs of a route, on the
+          centreline or with a lateral offset (measured).
 
         - ``"ils"`` uses
           :class:`~traffic.algorithms.navigation.landing.LandingAlignedOnILS`
@@ -2398,6 +2403,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         method_dict = dict(
             default=alignment.BeaconTrackBearingAlignment,
             beacon=alignment.BeaconTrackBearingAlignment,
+            offset=alignment.LateralOffsetAlignment,
             ils=landing.LandingAlignedOnILS,
             runway=runway.RunwayAlignment,
         )
