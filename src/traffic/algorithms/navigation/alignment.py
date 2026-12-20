@@ -1,10 +1,15 @@
 import logging
 from itertools import pairwise
-from typing import Any, Iterable, Iterator, Literal, Sequence
+from typing import Annotated, Any, Iterable, Iterator, Literal, Sequence
+
+from impunity import impunity
+from pitot import geodesy as geo
 
 import numpy as np
+import numpy.typing as npt
 
 from ...core import Flight, FlightPlan
+from ...core import types as tt
 from ...core.mixins import PointLike
 
 _log = logging.getLogger(__name__)
@@ -100,15 +105,37 @@ class BeaconTrackBearingAlignment:
                         yield segment.assign(navaid=navpoint.name)
 
 
-_NM = 3440.065  # radius of the Earth, in nautical miles
+@impunity(ignore_warnings=True)
+def _leg_geometry(
+    latitude: Annotated[npt.NDArray[np.float64], "degree"],
+    longitude: Annotated[npt.NDArray[np.float64], "degree"],
+    leg: tuple[str, float, float, str, float, float],
+) -> tuple[tt.distance_array, tt.distance_array, tt.distance, tt.angle_array]:
+    """For the positions of an aircraft and a leg from A to B: the distance
+    to the leg (positive to the right), the distance along the leg from A,
+    the length of the leg, and the direction of the leg at the positions."""
+    _, lat_a, lon_a, _, lat_b, lon_b = leg
+    n = len(latitude)
+    a_lat, a_lon = np.full(n, lat_a), np.full(n, lon_a)
+    b_lat, b_lon = np.full(n, lat_b), np.full(n, lon_b)
 
-
-def _xyz(latitude: Any, longitude: Any) -> np.ndarray:
-    lat, lon = np.radians(latitude), np.radians(longitude)
-    return np.stack(
-        [np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)],
-        axis=-1,
+    length: tt.distance = geo.distance(lat_a, lon_a, lat_b, lon_b)
+    to_aircraft: tt.distance_array = geo.distance(
+        a_lat, a_lon, latitude, longitude
     )
+    to_end: tt.distance_array = geo.distance(latitude, longitude, b_lat, b_lon)
+    angle = np.radians(
+        geo.bearing(a_lat, a_lon, latitude, longitude)
+        - geo.bearing(lat_a, lon_a, lat_b, lon_b)
+    )
+    xtd: tt.distance_array = to_aircraft * np.sin(angle)
+    along: tt.distance_array = to_aircraft * np.cos(angle)
+    # parallel to the leg: the bearing to B, turned by the offset seen from
+    # the aircraft
+    course: tt.angle_array = geo.bearing(
+        latitude, longitude, b_lat, b_lon
+    ) + np.degrees(np.arcsin(np.clip(xtd / np.maximum(to_end, 1e-9), -1, 1)))
+    return xtd, along, length, course
 
 
 class LateralOffsetAlignment:
@@ -214,33 +241,12 @@ class LateralOffsetAlignment:
         df = flight.data.dropna(subset=["latitude", "longitude", "track"])
         if df.empty:
             return
-        position = _xyz(df.latitude.to_numpy(), df.longitude.to_numpy())
-        lat = np.radians(df.latitude.to_numpy())
-        lon = np.radians(df.longitude.to_numpy())
-        east = np.stack([-np.sin(lon), np.cos(lon), np.zeros_like(lon)], -1)
-        north = np.stack(
-            [
-                -np.sin(lat) * np.cos(lon),
-                -np.sin(lat) * np.sin(lon),
-                np.cos(lat),
-            ],
-            -1,
-        )
+        latitude = df.latitude.to_numpy(dtype=np.float64)
+        longitude = df.longitude.to_numpy(dtype=np.float64)
         track = df.track.to_numpy()
 
-        for previous, lat_a, lon_a, navaid, lat_b, lon_b in self.legs:
-            a, b = _xyz(lat_a, lon_a), _xyz(lat_b, lon_b)
-            pole = np.cross(a, b)
-            pole /= np.linalg.norm(pole)
-            # the pole is on the left of the leg: positive to the right
-            xtd = -np.arcsin(np.clip(position @ pole, -1, 1)) * _NM
-            along = np.arctan2(np.cross(a, position) @ pole, position @ a)
-            length = np.arccos(np.clip(a @ b, -1, 1))
-            # the direction of the leg, at the position of the aircraft
-            tangent = np.cross(pole, position)
-            course = np.degrees(
-                np.arctan2((tangent * east).sum(-1), (tangent * north).sum(-1))
-            )
+        for leg in self.legs:
+            xtd, along, length, course = _leg_geometry(latitude, longitude, leg)
             delta = np.abs((track - course + 180) % 360 - 180)
             low = -self.max_offset if self.side == "both" else -self.tolerance
             mask = (
@@ -254,7 +260,7 @@ class LateralOffsetAlignment:
                 continue
             candidate = flight.__class__(df[mask].assign(xtd=xtd[mask]))
             for segment in candidate.split(self.time_precision):
-                yield from self._steady(segment, previous, navaid)
+                yield from self._steady(segment, leg[0], leg[3])
 
     def _steady(
         self, segment: Flight, previous: str, navaid: str

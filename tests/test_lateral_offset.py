@@ -5,15 +5,14 @@ from itertools import pairwise
 from typing import Any
 
 import pytest
+from pitot import geodesy as geo
 
 import numpy as np
 import pandas as pd
-from pyproj import Geod
 from traffic.algorithms.navigation.alignment import LateralOffsetAlignment
 from traffic.core import Flight
 
-NM = 3440.065
-geod = Geod(ellps="WGS84")
+NM = 1852  # in meters, as pitot.geodesy
 
 
 class Point:
@@ -27,53 +26,42 @@ ROUTE = [Point("ALPHA", 45.0, 0.0), Point("BRAVO", 46.0, 2.5)]
 ROUTE.append(Point("CHARL", 46.5, 5.5))
 
 
-def xyz(lat: float, lon: float) -> np.ndarray:
-    la, lo = np.radians(lat), np.radians(lon)
-    return np.array(
-        [np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
-    )
-
-
-def latlon(v: np.ndarray) -> tuple[float, float]:
-    v = v / np.linalg.norm(v)
-    return float(np.degrees(np.arcsin(v[2]))), float(
-        np.degrees(np.arctan2(v[1], v[0]))
-    )
-
-
 def fly(points: list[Point], offset: float = 0.0) -> Flight:
     """Positions every 4 s along the legs, `offset` NM to the right."""
-    rows: list[dict[str, Any]] = []
-    t = pd.Timestamp("2026-12-20 10:00", tz="utc")
-    step = 450 / 3600 * 4 / NM  # 4 s at 450 kts, in radians
+    latitude, longitude = [], []
+    step = 450 * NM / 3600 * 4  # 4 s at 450 kts
     for p, q in pairwise(points):
-        a, b = xyz(p.latitude, p.longitude), xyz(q.latitude, q.longitude)
-        pole = np.cross(a, b)
-        pole /= np.linalg.norm(pole)
-        tangent = np.cross(pole, a)
-        length = np.arccos(np.clip(a @ b, -1, 1))
-        for s in np.arange(0, length, step):
-            on_leg = np.cos(s) * a + np.sin(s) * tangent
-            d = offset / NM  # the pole is on the left
-            rows.append(
-                dict(
-                    zip(
-                        ("latitude", "longitude"),
-                        latlon(np.cos(d) * on_leg - np.sin(d) * pole),
-                    )
-                )
-            )
-            rows[-1]["timestamp"] = t
-            t += pd.Timedelta("4s")
-    df = pd.DataFrame(rows)
-    track, _, _ = geod.inv(
-        df.longitude.to_numpy()[:-1],
+        length = geo.distance(p.latitude, p.longitude, q.latitude, q.longitude)
+        course = geo.bearing(p.latitude, p.longitude, q.latitude, q.longitude)
+        s = np.arange(0, length, step)
+        lat, lon, back = geo.destination(
+            np.full_like(s, p.latitude),
+            np.full_like(s, p.longitude),
+            np.full_like(s, course),
+            s,
+        )
+        # the direction of the leg at each position: the back azimuth, turned
+        lat, lon, _ = geo.destination(
+            lat, lon, back + 180 + 90, np.full_like(s, offset * NM)
+        )
+        latitude.extend(lat)
+        longitude.extend(lon)
+    df = pd.DataFrame(
+        dict(
+            timestamp=pd.date_range(
+                "2026-12-20 10:00", periods=len(latitude), freq="4s", tz="utc"
+            ),
+            latitude=latitude,
+            longitude=longitude,
+        )
+    )
+    track = geo.bearing(
         df.latitude.to_numpy()[:-1],
-        df.longitude.to_numpy()[1:],
+        df.longitude.to_numpy()[:-1],
         df.latitude.to_numpy()[1:],
+        df.longitude.to_numpy()[1:],
     )
     df = df.iloc[:-1].assign(track=np.asarray(track) % 360)
-    # no segment across the turn: the last two samples of each leg
     return Flight(df.assign(icao24="abcdef", callsign="TEST", altitude=36000))
 
 
@@ -135,13 +123,11 @@ def test_method_name() -> None:
 def test_direct_close_to_a_point() -> None:
     # a direct from ALPHA to CHARL, 2 NM to the right of a point of the
     # route halfway: no false offset on the legs to and from this point
-    a = xyz(ROUTE[0].latitude, ROUTE[0].longitude)
-    c = xyz(ROUTE[2].latitude, ROUTE[2].longitude)
-    pole = np.cross(a, c)
-    pole /= np.linalg.norm(pole)
-    middle = (a + c) / np.linalg.norm(a + c)
-    d = 2 / NM
-    lat, lon = latlon(np.cos(d) * middle + np.sin(d) * pole)
+    a, c = ROUTE[0], ROUTE[2]
+    half = geo.distance(a.latitude, a.longitude, c.latitude, c.longitude) / 2
+    course = geo.bearing(a.latitude, a.longitude, c.latitude, c.longitude)
+    lat, lon, back = geo.destination(a.latitude, a.longitude, course, half)
+    lat, lon, _ = geo.destination(lat, lon, back + 180 - 90, 2 * NM)
     route = [ROUTE[0], Point("DELTA", lat, lon), ROUTE[2]]
     flight = fly([ROUTE[0], ROUTE[2]])
     found = [
