@@ -88,7 +88,7 @@ lonboard = ["lonboard>=0.10.3; python_version<'3.13'"]
 spark = ["pyspark>=4.0.1"]
 xarray = ["xarray>=2024.10.0"]
 learning = ["scikit-learn>=1.5.2"]
-thrust = ["traffic-thrust>=0.3.0"]
+thrust = ["traffic-thrust>=0.4.0"]
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]
