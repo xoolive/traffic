@@ -29,7 +29,7 @@ jobs:
 
       - name: Install the project
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
 
       - name: Style checking
         run: |
@@ -75,7 +75,7 @@ jobs:
       - name: Install project and fill cache
         if: steps.cache-folder.outputs.cache-hit != 'true'
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
           uv run traffic cache --fill
 
   tests_fast:
@@ -123,7 +123,7 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
 
       - name: Run tests
         env:
@@ -179,7 +179,7 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
 
       - name: Run tests
         env:
@@ -264,7 +264,7 @@ jobs:
 
       - name: Install project
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
 
       - name: AIRAC data in the configuration file
         run: |

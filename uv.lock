@@ -4585,6 +4585,7 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "rich" },
     { name = "rs1090" },
+    { name = "traffic-thrust" },
 ]
 
 [package.optional-dependencies]
@@ -4606,9 +4607,6 @@ plotly = [
 ]
 spark = [
     { name = "pyspark" },
-]
-thrust = [
-    { name = "traffic-thrust" },
 ]
 xarray = [
     { name = "xarray" },
@@ -4656,7 +4654,7 @@ requires-dist = [
     { name = "rich", specifier = ">=13.9.4" },
     { name = "rs1090", specifier = ">=0.4.4" },
     { name = "scikit-learn", marker = "extra == 'learning'", specifier = ">=1.5.2" },
-    { name = "traffic-thrust", marker = "extra == 'thrust'", specifier = ">=0.4.0" },
+    { name = "traffic-thrust", specifier = ">=0.4.0" },
     { name = "xarray", marker = "extra == 'xarray'", specifier = ">=2024.10.0" },
 ]
 provides-extras = ["altair", "leaflet", "learning", "lonboard", "plotly", "spark", "thrust", "xarray"]

@@ -85,7 +85,7 @@ jobs:
 
       - name: Install the project
         run: |
-          uv sync --dev --all-extras --no-extra thrust
+          uv sync --dev --all-extras
 
       - name: AIRAC data in the configuration file
         run: |

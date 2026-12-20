@@ -59,8 +59,8 @@ and the airways of a route. For flight plans in Europe, AIRAC data from
 EUROCONTROL (see [EUROCONTROL](navigation.md#eurocontrol)) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
 data are not public. With their path set in the configuration file (see
-[the configuration file](navigation.md#in-the-configuration-file)), and the
-`thrust` extra installed, `resolver.parse_route()` returns the segments of the
+[the configuration file](navigation.md#in-the-configuration-file)),
+`resolver.parse_route()` returns the segments of the
 route, on the AIRAC cycle in effect at the date of the flight (`when=`):
 
 ```python
