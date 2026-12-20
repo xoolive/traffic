@@ -149,6 +149,7 @@ nav:
           - Trajectory generation: user-guide/generation.md
       - Navigation and performance:
           - Flight phases: user-guide/flight-phases.md
+          - Following the flight plan: user-guide/aligned.md
           - Go-around: user-guide/go-around.md
           - Runway detection: user-guide/runway-detection.md
           - Holding patterns: user-guide/holding-patterns.md
