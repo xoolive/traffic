@@ -6,7 +6,9 @@ them to. Finding the points an aircraft flies to tells which route it
 follows, where it takes a shortcut, and which parts of the flight plan it
 skips.
 
-The route of a flight plan (its field 15) is the route as filed, before
+The route of a flight plan (its
+[Field 15](https://mode-s.org/aviationbook/chapters/data_sources/planned-route-encoding.html),
+see the aviation book) is the route as filed, before
 departure. It may change during the flight: air traffic control clears
 directs and reroutes, vectors aircraft around weather or traffic, and the
 crew may fly parallel to the route, with a lateral offset. The trajectory
