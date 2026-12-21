@@ -417,7 +417,10 @@ def fields(spec: Any) -> set[str]:
 def compact(chart: alt.TopLevelMixin) -> str:
     """The specification, with only the columns the chart uses."""
     spec = chart.to_dict()
-    used = fields(spec)
+    # a nested field (e.g. "properties.share" in a GeoJSON feature) is in a
+    # column named after its first part; features keep their geometry
+    used = {field.split(".")[0] for field in fields(spec)}
+    used |= {"type", "geometry"}
     datasets = spec.get("datasets", {})
     total = sum(len(rows) for rows in datasets.values())
     step = -(-total // MAX_ROWS)  # thin long time series
