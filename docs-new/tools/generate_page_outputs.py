@@ -423,9 +423,15 @@ def compact(chart: alt.TopLevelMixin) -> str:
     step = -(-total // MAX_ROWS)  # thin long time series
     for name, rows in datasets.items():
         spec["datasets"][name] = [
-            {k: v for k, v in row.items() if k in used} for row in rows[::step]
+            {k: null_nan(v) for k, v in row.items() if k in used}
+            for row in rows[::step]
         ]
     return json.dumps(spec, separators=(",", ":"))
+
+
+def null_nan(value: Any) -> Any:
+    """NaN is not valid JSON: missing values are null."""
+    return None if isinstance(value, float) and value != value else value
 
 
 def relative(page: str, path: Path) -> str:
