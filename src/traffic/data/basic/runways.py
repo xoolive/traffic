@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -34,6 +35,14 @@ if TYPE_CHECKING:
 
 __github_url = "https://raw.githubusercontent.com/"
 base_url = __github_url + "ProfHoekstra/bluesky/master/data/navdata"
+
+
+def _is_helipad(name: Any) -> bool:
+    """Helipads in OurAirports: H1, H2..., or a heading with a H (01H)."""
+    return (
+        isinstance(name, str)
+        and re.fullmatch(r"H.*|\d{1,2}H", name) is not None
+    )
 
 
 @dataclass
@@ -343,6 +352,11 @@ class Runways(object):
 
             if lat0 != lat0 or lat1 != lat1:
                 # some faulty records here...
+                continue
+
+            if _is_helipad(name0) or _is_helipad(name1):
+                # e.g. 01H/19H at LSZH: aircraft taxiing along them would
+                # be detected as aligned
                 continue
 
             brng0 = bearing(lat0, lon0, lat1, lon1)

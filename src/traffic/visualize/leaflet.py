@@ -543,8 +543,14 @@ def map_add(
 
 def _segment_label(segment: Any) -> Optional[str]:
     """What a segment is aligned on, e.g. ``→ MID``, or ``PIKIL → 57/20,
-    0.5 NM`` along a leg, with an offset (see ``Flight.aligned()``)."""
+    0.5 NM`` along a leg, with an offset (see ``Flight.aligned()``), or
+    ``runway 14`` (see ``Flight.landing()`` and ``Flight.takeoff()``)."""
     columns = segment.data.columns
+    if "ILS" in columns:  # Flight.landing()
+        runways = segment.data.ILS.dropna().unique()
+        return "runway " + " → ".join(map(str, runways))
+    if "runway" in columns:  # Flight.takeoff()
+        return f"runway {segment.runway_max}"
     if "navaid" not in columns:
         return None
     label = f"→ {segment.navaid_max}"
