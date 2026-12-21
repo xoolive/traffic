@@ -531,9 +531,28 @@ def map_add(
     if isinstance(elt, (FlightIterator, Iterator)):
         # segments of a flight, e.g. yielded by a generator function
         for segment in elt:
-            map_add(_map, segment, **kwargs)
+            layer = map_add(_map, segment, **kwargs)
+            label = _segment_label(segment)
+            if layer is not None and label is not None:
+                layer.popup = HTML(
+                    f'<span class="segment-label">{label}</span>'
+                )
         return
     return _old_add(_map, elt)
+
+
+def _segment_label(segment: Any) -> Optional[str]:
+    """What a segment is aligned on, e.g. ``→ MID``, or ``PIKIL → 57/20,
+    0.5 NM`` along a leg, with an offset (see ``Flight.aligned()``)."""
+    columns = segment.data.columns
+    if "navaid" not in columns:
+        return None
+    label = f"→ {segment.navaid_max}"
+    if "previous" in columns:
+        label = f"{segment.previous_max} {label}"
+    if "offset" in columns and round(segment.offset_max, 1) != 0:
+        label += f", {segment.offset_max:.1f} NM"
+    return label
 
 
 def monkey_patch() -> None:

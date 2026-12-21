@@ -339,7 +339,12 @@ class ResolvedRoute(list):  # type: ignore[type-arg]
         return group
 
     def map_leaflet(self, **kwargs: Any) -> "Map":
-        """A Leaflet map of the route."""
+        """A Leaflet map of the route, fitted to the route unless ``zoom`` and
+        ``center`` are given.
+
+        The route is the first layer: trajectories added to the map are
+        drawn above it.
+        """
         from ipyleaflet import Map
 
         from ...visualize.leaflet import fit
@@ -347,8 +352,9 @@ class ResolvedRoute(list):  # type: ignore[type-arg]
         lats = [p["latitude"] for p in self.points()]
         lons = [p["longitude"] for p in self.points()]
         view = fit(lats, lons)
-        if "zoom" in kwargs:
-            view["zoom"] = kwargs.pop("zoom")
+        for key in ("zoom", "center"):
+            if key in kwargs:
+                view[key] = kwargs.pop(key)
         m = Map(**view)
         m.add(self.leaflet(**kwargs))
         return m

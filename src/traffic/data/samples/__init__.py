@@ -3,11 +3,14 @@ from __future__ import annotations
 import types
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Union, cast
+from typing import TYPE_CHECKING, Any, Union, cast
 
 import pandas as pd
 
 from ...core import Airspace, Flight, Traffic
+
+if TYPE_CHECKING:
+    from ..resolver.route import ResolvedRoute
 
 _current_dir = Path(__file__).parent
 # flights recorded on board, with their resolved flight plans: the
@@ -18,7 +21,6 @@ __all__ = [
     *sorted(f.stem[:-5] for f in _current_dir.glob("**/*.json.gz")),
     *_onboard,
     *(f"{name}_raw" for name in _onboard),
-    *(f"{name}_route" for name in _onboard),
     "sample_dump1090",
 ]
 
@@ -67,10 +69,10 @@ def assign_id(t: Union[Traffic, Flight], name: str) -> Union[Traffic, Flight]:
         return t.assign(flight_id=name)
 
 
-af162: Flight  # Paris to Tokyo Haneda, 15 November 2026
-af279: Flight  # Tokyo Haneda to Paris, 20 November 2026
-af333: Flight  # Boston to Paris, 17 September 2026
-af342: Flight  # Paris to Montréal, 14 September 2025
+af162: OnboardFlight  # Paris to Tokyo Haneda, 15 November 2026
+af279: OnboardFlight  # Tokyo Haneda to Paris, 20 November 2026
+af333: OnboardFlight  # Boston to Paris, 17 September 2026
+af342: OnboardFlight  # Paris to Montréal, 14 September 2025
 airbus_tree: Flight
 belevingsvlucht: Flight
 elal747: Flight
@@ -86,7 +88,7 @@ texas_longhorn: Flight
 zurich_airport: Traffic
 
 
-def _onboard_route(name: str) -> Any:
+def _onboard_route(name: str) -> ResolvedRoute:
     import json
 
     from ..resolver.route import ResolvedRoute
@@ -105,13 +107,25 @@ def _onboard_raw(name: str) -> Any:
     )
 
 
-def _onboard_flight(name: str) -> Flight:
+class OnboardFlight(Flight):
+    """A flight recorded on board, with its flight plan resolved on the AIRAC
+    cycle of the day (``route``), for the examples of the documentation.
+
+    The flights derived from it (e.g. with ``.between()``) do not carry the
+    route."""
+
+    route: ResolvedRoute
+
+
+def _onboard_flight(name: str) -> OnboardFlight:
     """The frames decoded, resampled every second."""
     decoded = _onboard_raw(name).decode()
     if decoded is None:
         raise RuntimeError(f"No message decoded in sample {name}")
     flight = Flight(decoded.data.sort_values("timestamp"))
-    return flight.resample("1s").assign(flight_id=name)
+    sample = OnboardFlight(flight.resample("1s").assign(flight_id=name).data)
+    sample.route = _onboard_route(name)
+    return sample
 
 
 @lru_cache()
@@ -120,8 +134,6 @@ def __getattr__(name: str) -> Any:
         return _onboard_flight(name)
     if name.endswith("_raw") and name[:-4] in _onboard:
         return _onboard_raw(name[:-4])
-    if name.endswith("_route") and name[:-6] in _onboard:
-        return _onboard_route(name[:-6])
     if name == "sample_dump1090":
         return Path(_current_dir / "dump1090" / "sample_dump1090.bin")
     if name == "lfbo_tma":
