@@ -2042,7 +2042,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], PredictBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=StraightLinePredict,
@@ -2331,7 +2331,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], flightplan.FlightPlanBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=flightplan.FlightPlanInference,
@@ -2398,7 +2398,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=alignment.BeaconTrackBearingAlignment,
@@ -2433,7 +2433,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(default=go_around.GoAroundDetection)
 
@@ -2461,7 +2461,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(default=holding_pattern.MLHoldingDetection)
 
@@ -2544,7 +2544,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=landing.LandingAlignedOnILS,
@@ -2565,7 +2565,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def point_merge(
         self,
         *args: Any,
-        method: Literal["default", "alignment"] | ApplyIteratorBase,
+        method: Literal["default", "alignment"] | ApplyIteratorBase = "default",
         **kwargs: Any,
     ) -> Iterator["Flight"]:
         """Detects point-merge structures in trajectories.
@@ -2578,7 +2578,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=point_merge.PointMerge,
@@ -2643,7 +2643,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=takeoff.PolygonBasedRunwayDetection,
@@ -2697,7 +2697,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=parking_position.ParkingPositionGeometricIntersection,
@@ -2732,7 +2732,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyOptionalBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=movement.StartMoving,
@@ -2791,7 +2791,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyOptionalBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=pushback.ParkingPositionBasedPushback,
@@ -2910,7 +2910,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], EstimatorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=openap.FuelflowEstimation,
@@ -2946,7 +2946,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], EstimatorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=openap.PollutantEstimation,

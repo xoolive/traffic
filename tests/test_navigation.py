@@ -353,3 +353,19 @@ def test_label() -> None:
     assert ils == {"14", "28"}
     min_duration = labelled.data.duration.astype("timedelta64[s]").min()
     assert min_duration > pd.Timedelta("2 min 30 s")
+
+
+def test_point_merge() -> None:
+    from traffic.core.structure import Navaid
+    from traffic.data.samples import af162
+
+    # arrival to Tokyo Haneda: an arc around WEDGE, then direct to UMUKI
+    umuki = Navaid("UMUKI", "FIX", 35.205278, 139.813611, 0, None, None, None)
+    wedge = Navaid("WEDGE", "FIX", 35.15, 139.979722, 0, None, None, None)
+
+    segment = af162.point_merge(
+        umuki, secondary_point=wedge, distance_interval=(17, 21)
+    ).next()
+    assert segment is not None
+    assert f"{segment.start:%H:%M}" == "02:12"
+    assert f"{segment.stop:%H:%M}" == "02:24"
