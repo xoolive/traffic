@@ -23,10 +23,63 @@ adds a `phase` column to the trajectory, with one of the labels `GROUND`,
 The trajectory is cut in time windows of one minute (`twindow=60`, in
 seconds). In each window, the mean altitude, ground speed and vertical rate
 are compared with fuzzy sets: an altitude is _on the ground_, _low_ or
-_high_; a vertical rate is _zero_, _positive_ or _negative_; a speed is
-_low_, _medium_ or _high_. Each set has a degree of membership between 0
-and 1 rather than a hard threshold: 15,000 ft is somewhat low and somewhat
-high. Five rules combine them:
+_high_; a vertical rate is _negative_, _zero_ or _positive_; a speed is
+_low_, _medium_ or _high_.
+
+A fuzzy set replaces a hard threshold with a degree of membership between 0
+and 1. With a threshold, 9,999 ft would be low and 10,001 ft high; with
+fuzzy sets, 15,000 ft is low to a degree of 0.88 and high to a degree of
+0.61. The membership functions of OpenAP:
+
+```python
+import altair as alt
+import numpy as np
+import pandas as pd
+from openap.phase import FlightPhase
+
+fp = FlightPhase()
+sets = [
+    ("altitude (in ft)", "ground", fp.alt_range, fp.alt_gnd),
+    ("altitude (in ft)", "low", fp.alt_range, fp.alt_lo),
+    ("altitude (in ft)", "high", fp.alt_range, fp.alt_hi),
+    ("vertical rate (in ft/min)", "negative", fp.roc_range, fp.roc_minus),
+    ("vertical rate (in ft/min)", "zero", fp.roc_range, fp.roc_zero),
+    ("vertical rate (in ft/min)", "positive", fp.roc_range, fp.roc_plus),
+    ("ground speed (in kts)", "low", fp.spd_range, fp.spd_lo),
+    ("ground speed (in kts)", "medium", fp.spd_range, fp.spd_md),
+    ("ground speed (in kts)", "high", fp.spd_range, fp.spd_hi),
+]
+
+
+def function(variable, name, x, y):
+    idx = np.linspace(0, len(x) - 1, 500).astype(int)  # enough to draw it
+    return pd.DataFrame(
+        {"variable": variable, "set": name, "value": x[idx], "membership": y[idx]}
+    )
+
+
+data = pd.concat(function(*elt) for elt in sets)
+
+alt.Chart(data).mark_line().encode(
+    alt.X("value:Q").title(None),
+    alt.Y("membership:Q").title(None),
+    alt.Color("set:N")
+    .scale(
+        domain=["ground", "negative", "low", "zero", "medium", "positive", "high"],
+        range=["#bab0ac", "#54a24b", "#4c78a8", "#b279a2", "#f58518", "#f58518", "#e45756"],
+    )
+    .title("fuzzy set"),
+).properties(width=450, height=90).facet(
+    row=alt.Row("variable:N", sort=[v for v, *_ in sets[::3]]).title(None)
+).resolve_scale(x="independent")
+```
+
+<!-- output -->
+<div class="vega-chart" data-src="../assets/charts/flight-phases-1.json"></div>
+<!-- /output -->
+
+Five rules combine the sets. The degree of a rule is the smallest degree of
+its conditions (a fuzzy _and_):
 
 | phase     | altitude  | vertical rate | speed  |
 | --------- | --------- | ------------- | ------ |
@@ -40,12 +93,69 @@ The rule with the highest degree gives its label to all the points of the
 window. The last window of the trajectory, often incomplete, keeps the
 label `NA`.
 
-A training flight around Amsterdam, with many approaches and climbs:
+For instance, one minute of a training flight around Amsterdam, at 15:24:
 
 ```python
-import altair as alt
+from openap.extra import fuzzy
 from traffic.data.samples import belevingsvlucht
 
+window = belevingsvlucht.between("2018-05-30 15:24", "2018-05-30 15:25")
+altitude, speed, vrate = window.data[
+    ["altitude", "groundspeed", "vertical_rate"]
+].mean()
+print(f"{altitude:.0f} ft, {speed:.0f} kts, {vrate:.0f} ft/min")
+
+
+def degree(x, membership, value):
+    return fuzzy.interp_membership(x, membership, value)
+
+
+alt_ = {
+    "ground": degree(fp.alt_range, fp.alt_gnd, altitude),
+    "low": degree(fp.alt_range, fp.alt_lo, altitude),
+    "high": degree(fp.alt_range, fp.alt_hi, altitude),
+}
+roc = {
+    "zero": degree(fp.roc_range, fp.roc_zero, vrate),
+    "positive": degree(fp.roc_range, fp.roc_plus, vrate),
+    "negative": degree(fp.roc_range, fp.roc_minus, vrate),
+}
+spd = {
+    "low": degree(fp.spd_range, fp.spd_lo, speed),
+    "medium": degree(fp.spd_range, fp.spd_md, speed),
+    "high": degree(fp.spd_range, fp.spd_hi, speed),
+}
+rules = {
+    "GROUND": (alt_["ground"], roc["zero"], spd["low"]),
+    "CLIMB": (alt_["low"], roc["positive"], spd["medium"]),
+    "DESCENT": (alt_["low"], roc["negative"], spd["medium"]),
+    "CRUISE": (alt_["high"], roc["zero"], spd["high"]),
+    "LEVEL": (alt_["low"], roc["zero"], spd["medium"]),
+}
+for phase, degrees in rules.items():
+    print(f"{phase:<8}", " ".join(f"{d:.2f}" for d in degrees), f"→ {min(degrees):.2f}")
+```
+
+<!-- output -->
+
+```text
+5779 ft, 242 kts, 793 ft/min
+GROUND   0.00 0.00 0.00 → 0.00
+CLIMB    0.91 0.91 0.85 → 0.85
+DESCENT  0.91 0.00 0.85 → 0.00
+CRUISE   0.34 0.00 0.00 → 0.00
+LEVEL    0.91 0.00 0.85 → 0.00
+```
+
+<!-- /output -->
+
+Only the climb rule is active, with a degree of 0.85: the window is labelled
+`CLIMB`. OpenAP aggregates the rules and defuzzifies the result, which,
+with one active rule, amounts to taking the rule with the highest degree.
+
+The whole flight, with many approaches and climbs:
+
+```python
 belevingsvlucht.phases().resample("10s").chart().encode(
     alt.X("utchoursminutes(timestamp):T").title(None),
     alt.Y("altitude").scale(domainMin=0).title("altitude (in ft)"),
@@ -59,7 +169,7 @@ belevingsvlucht.phases().resample("10s").chart().encode(
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/flight-phases-1.json"></div>
+<div class="vega-chart" data-src="../assets/charts/flight-phases-3.json"></div>
 <!-- /output -->
 
 The labels depend on the data in each window: missing altitudes or vertical
@@ -92,7 +202,7 @@ af333.resample("10s").phases().chart().encode(
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/flight-phases-2.json"></div>
+<div class="vega-chart" data-src="../assets/charts/flight-phases-4.json"></div>
 <!-- /output -->
 
 ## Segments of a given phase
@@ -149,7 +259,7 @@ m
 <!-- style {"layers": [{"name": "belevingsvlucht", "weight": 1.5}, {"name": "climb", "weight": 4}, {"name": "descent", "weight": 4}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/flight-phases-4.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/flight-phases-6.json"></div>
 <!-- /output -->
 
 Phases combine with other methods. The intersection operator `&` returns
