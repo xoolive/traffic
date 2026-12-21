@@ -1727,6 +1727,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../user-guide/aligned/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the flight plan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../user-guide/go-around/" class="md-nav__link">
         
   
@@ -7209,7 +7236,9 @@ in the altitude column.</p>
 <a href="#traffic.core.flight.Flight.aligned" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">aligned</span><span class="p">(</span>
     <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="n">method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"default"</span><span class="p">,</span> <span class="s2">"beacon"</span><span class="p">,</span> <span class="s2">"ils"</span><span class="p">,</span> <span class="s2">"runway"</span><span class="p">]</span>
+    <span class="n">method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span>
+        <span class="s2">"default"</span><span class="p">,</span> <span class="s2">"beacon"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">,</span> <span class="s2">"ils"</span><span class="p">,</span> <span class="s2">"runway"</span>
+    <span class="p">]</span>
     <span class="o">|</span> <span class="n">ApplyIteratorBase</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="s2">"Flight"</span><span class="p">]</span>
@@ -7224,7 +7253,7 @@ in the altitude column.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>method</code></b>
-              (<code><span title="typing.Literal">Literal</span>[&#39;default&#39;, &#39;beacon&#39;, &#39;ils&#39;, &#39;runway&#39;] | <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;ApplyIteratorBase&lt;/span&gt;" href="../traffic.algorithms.navigation/#traffic.algorithms.navigation.ApplyIteratorBase">ApplyIteratorBase</a></code>, default:
+              (<code><span title="typing.Literal">Literal</span>[&#39;default&#39;, &#39;beacon&#39;, &#39;offset&#39;, &#39;ils&#39;, &#39;runway&#39;] | <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;ApplyIteratorBase&lt;/span&gt;" href="../traffic.algorithms.navigation/#traffic.algorithms.navigation.ApplyIteratorBase">ApplyIteratorBase</a></code>, default:
                   <code>&#39;default&#39;</code>
 )
           –
@@ -7242,6 +7271,12 @@ corresponding classes:</p>
   :class:<code>~traffic.algorithms.navigation.alignment.BeaconTrackBearingAlignment</code>
   and compares the track angle of the aircraft with the bearing to
   a given point.</p>
+</li>
+<li>
+<p><code>"offset"</code> uses
+  :class:<code>~traffic.algorithms.navigation.alignment.LateralOffsetAlignment</code>
+  and detects segments flown along the legs of a route, on the
+  centreline or with a lateral offset (measured).</p>
 </li>
 <li>
 <p><code>"ils"</code> uses

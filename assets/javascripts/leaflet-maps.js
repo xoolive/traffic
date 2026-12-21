@@ -208,10 +208,43 @@ function cardHtml(card) {
   return head + subtitle + caption;
 }
 
+// A permanent label on each segment (e.g. what it is aligned on), placed on
+// the point of the segment closest to the centre of the view, so that it
+// stays visible when the map is zoomed on a part of a long segment.
+function placeSegmentLabels(map, labels) {
+  const view = map.getBounds();
+  const centre = map.latLngToLayerPoint(map.getCenter());
+  for (const { line, tooltip, group } of labels) {
+    let best = null;
+    let distance = Infinity;
+    const points = line.map((p) => map.latLngToLayerPoint(p));
+    for (let i = 1; i < points.length; i++) {
+      const p = L.LineUtil.closestPointOnSegment(
+        centre,
+        points[i - 1],
+        points[i],
+      );
+      const d = p.distanceTo(centre);
+      if (d < distance) {
+        distance = d;
+        best = p;
+      }
+    }
+    const position = best && map.layerPointToLatLng(best);
+    if (position && map.hasLayer(group) && view.contains(position)) {
+      tooltip.setLatLng(position);
+      if (!map.hasLayer(tooltip)) tooltip.addTo(map);
+    } else if (map.hasLayer(tooltip)) {
+      tooltip.remove();
+    }
+  }
+}
+
 function renderLayers(map, layers, exclusive = false) {
   const overlays = {};
   const groups = [];
   const bounds = L.latLngBounds([]);
+  const labels = [];
   for (const layer of layers) {
     const group = L.layerGroup();
     groups.push(group);
@@ -265,6 +298,17 @@ function renderLayers(map, layers, exclusive = false) {
       }
       polyline.addTo(group);
       line.forEach((point) => bounds.extend(point));
+      const label = (layer.line_labels || [])[i];
+      if (label) {
+        const tooltip = L.tooltip({
+          permanent: true,
+          direction: "bottom",
+          offset: [0, 6],
+          className: "segment-label",
+          interactive: false,
+        }).setContent(escapeHtml(label));
+        labels.push({ line, tooltip, group });
+      }
     });
     for (const [lat, lon, label, card] of layer.points || []) {
       const text =
@@ -302,6 +346,11 @@ function renderLayers(map, layers, exclusive = false) {
     L.control
       .layers(null, overlays, { collapsed: false, position: "bottomright" })
       .addTo(map);
+  }
+  if (labels.length) {
+    const place = () => placeSegmentLabels(map, labels);
+    map.on("moveend zoomend overlayadd overlayremove", place);
+    map.whenReady(place);
   }
   return { bounds, groups };
 }

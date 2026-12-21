@@ -1800,6 +1800,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../aligned/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Following the flight plan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../go-around/" class="md-nav__link">
         
   
@@ -3597,8 +3624,8 @@ and the airways of a route. For flight plans in Europe, AIRAC data from
 EUROCONTROL (see <a href="../navigation/#eurocontrol">EUROCONTROL</a>) are better: they also
 contain the procedures, and they match the cycle of the flight plan. These
 data are not public. With their path set in the configuration file (see
-<a href="../navigation/#in-the-configuration-file">the configuration file</a>), and the
-<code>thrust</code> extra installed, <code>resolver.parse_route()</code> returns the segments of the
+<a href="../navigation/#in-the-configuration-file">the configuration file</a>),
+<code>resolver.parse_route()</code> returns the segments of the
 route, on the AIRAC cycle in effect at the date of the flight (<code>when=</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolver</span>
 

@@ -234,3 +234,19 @@
   max-width: 100%;
   height: auto;
 }
+
+.leaflet-tooltip.segment-label {
+  padding: 1px 6px;
+  border: none;
+  border-radius: 6px;
+  background: rgb(245 133 24 / 92%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.segment-label::before {
+  display: none;
+}
