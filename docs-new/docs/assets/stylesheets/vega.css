@@ -236,10 +236,16 @@
 }
 
 .leaflet-tooltip.segment-label {
-  padding: 1px 6px;
+  padding: 0;
   border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.segment-label .segment-text {
+  display: inline-block;
+  padding: 1px 6px;
   border-radius: 6px;
-  background: rgb(245 133 24 / 92%);
   box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
   color: white;
   font-size: 11px;

@@ -520,6 +520,11 @@ def map_add(
     ):
         layer = elt.leaflet(**kwargs)
         _old_add(_map, layer)
+        if isinstance(elt, Flight) and layer is not None:
+            label = _segment_label(elt)
+            if label is not None:
+                html = f'<span class="segment-label">{label}</span>'
+                layer.popup = HTML(html)
         return layer
     if isinstance(elt, Route):
         layer = elt.leaflet(**kwargs)
@@ -530,13 +535,8 @@ def map_add(
         return layer
     if isinstance(elt, (FlightIterator, Iterator)):
         # segments of a flight, e.g. yielded by a generator function
-        for segment in elt:
-            layer = map_add(_map, segment, **kwargs)
-            label = _segment_label(segment)
-            if layer is not None and label is not None:
-                layer.popup = HTML(
-                    f'<span class="segment-label">{label}</span>'
-                )
+        for segment in elt:  # labelled as a Flight, see above
+            map_add(_map, segment, **kwargs)
         return
     return _old_add(_map, elt)
 

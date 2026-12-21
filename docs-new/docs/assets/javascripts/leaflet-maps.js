@@ -306,7 +306,10 @@ function renderLayers(map, layers, exclusive = false) {
           offset: [0, 6],
           className: "segment-label",
           interactive: false,
-        }).setContent(escapeHtml(label));
+        }).setContent(
+          `<span class="segment-text" style="background: ${layer.color}">` +
+            `${escapeHtml(label)}</span>`,
+        );
         labels.push({ line, tooltip, group });
       }
     });
