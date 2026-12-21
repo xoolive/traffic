@@ -322,7 +322,10 @@ not appear in the cells where they lose them.
 
 Spoofed positions are harder to detect from their integrity: the aircraft
 may trust them. They show up as jumps, far from the trajectory, at
-impossible speeds.
+impossible speeds. Where enough receivers pick up the signals of an
+aircraft, multilateration gives an independent position, computed on the
+ground from the times of arrival of the messages: it does not depend on
+satellite navigation.
 
 ### Over the Caucasus
 
@@ -345,8 +348,11 @@ dru603 = raw.data.assign(
 )
 
 
-def spoofing_map(reports):
-    """Positions coloured by NIC, joined in time order to show the jumps."""
+def spoofing_map(reports, mlat=None):
+    """Positions coloured by NIC, joined in time order to show the jumps.
+
+    Positions computed by multilateration, if any, are drawn in white.
+    """
     reports = reports.dropna(subset=["lat", "lon"])
     lon = (reports.lon.min() + reports.lon.max()) / 2
     lat = (reports.lat.min() + reports.lat.max()) / 2
@@ -355,6 +361,14 @@ def spoofing_map(reports):
     height = np.radians(reports.lat.max() - reports.lat.min() + 1.2)
     scale = min(650 / (width * np.cos(np.radians(lat))), 400 / height)
     points = reports.sort_values("timestamp")
+    points = points.iloc[:: len(points) // 2500 + 1]  # at most 2,500 points
+    layers = []
+    if mlat is not None:
+        layers.append(
+            alt.Chart(mlat)
+            .mark_square(size=10, color="white", opacity=0.8)
+            .encode(longitude="lon", latitude="lat")
+        )
     return alt.layer(
         alt.Chart(countries).mark_geoshape(fill="#3b4049", stroke="#7f8691", strokeWidth=0.5),
         alt.Chart(points)
@@ -368,6 +382,7 @@ def spoofing_map(reports):
             color=alt.Color("nic:O").scale(scheme="viridis").title("NIC"),
             tooltip=[alt.Tooltip("timestamp:T", format="%H:%M:%S"), "nic"],
         ),
+        *layers,
     ).project(
         type="conicConformal", rotate=[-lon, 0], center=[0, lat], scale=scale
     ).properties(
@@ -447,3 +462,101 @@ spoofing_map(wuk7522)
 The positions before and after the outage line up, at the speed of the
 aircraft, south of Kaliningrad: the spoofed positions, with a NIC of 0,
 are those over Ukraine.
+
+### Checking with multilateration
+
+The OpenSky Network computes positions by multilateration (MLAT) for
+aircraft received by at least four of its receivers with synchronised
+clocks, mostly in central Europe. They are stored in the
+`readsb_mlat_sv` table, available since May 2026, with the time, the
+`icao24` address and the position:
+
+```python
+def multilateration(icao24, start, stop):
+    start = int(pd.Timestamp(start, tz="utc").timestamp())
+    stop = int(pd.Timestamp(stop, tz="utc").timestamp())
+    mlat = opensky.trino_client.query(
+        "SELECT time, lat, lon FROM minio.osky.readsb_mlat_sv "
+        f"WHERE icao24 = '{icao24}' AND hour >= {start - start % 3600} "
+        f"AND hour < {stop} AND time BETWEEN {start} AND {stop}"
+    )
+    return mlat.assign(timestamp=pd.to_datetime(mlat.time, unit="s", utc=True))
+```
+
+There is no MLAT coverage over Lithuania, where `WUK7522` was spoofed. On
+the same day, `BEL7PJ` flies from Vilnius to Brussels. Its positions
+degrade right after take-off, jump over Kaliningrad and Latvia, then stop.
+When they come back over Germany, at 12:05, they follow a route parallel
+to the real one, about 110 km further south, with a NIC of 0. MLAT
+positions (in white) show the actual route: at 12:22, the receiver of the
+aircraft recovers, and its positions join the MLAT positions with a NIC
+of 8.
+
+```python
+raw = opensky.rawdata(
+    "2026-11-15 11:00",
+    "2026-11-15 12:30",
+    icao24="44ce61",
+    Table=P,
+    extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
+)
+bel7pj = raw.data.assign(
+    timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
+)
+bel7pj_mlat = multilateration("44ce61", "2026-11-15 11:00", "2026-11-15 12:30")
+spoofing_map(bel7pj, bel7pj_mlat)
+```
+
+<!-- output -->
+<div class="vega-chart" data-src="../assets/charts/gnss-interference-11.json"></div>
+<!-- /output -->
+
+```python
+positions = bel7pj.dropna(subset=["lat", "lon"])
+adsb = positions.groupby(positions.timestamp.dt.floor("5min")).agg(
+    latitude=("lat", "median"), longitude=("lon", "median"), nic=("nic", "median")
+)
+mlat = bel7pj_mlat.groupby(bel7pj_mlat.timestamp.dt.floor("5min")).agg(
+    mlat_latitude=("lat", "median"), mlat_longitude=("lon", "median")
+)
+adsb.join(mlat, how="inner").round(2).reset_index().assign(
+    timestamp=lambda df: df.timestamp.dt.strftime("%H:%M")
+)
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| timestamp | latitude | longitude | nic | mlat_latitude | mlat_longitude |
+| --------- | -------: | --------: | --: | ------------: | -------------: |
+| `12:05`   |    51.86 |     13.33 | 0.0 |         52.85 |           14.0 |
+| `12:10`   |    51.69 |     12.63 | 0.0 |         52.68 |          13.05 |
+| `12:15`   |    51.48 |     11.81 | 0.0 |         52.52 |          12.21 |
+| `12:20`   |     51.3 |     11.18 | 0.0 |         52.33 |          11.38 |
+| `12:25`   |    52.09 |     10.33 | 8.0 |         52.19 |          10.75 |
+
+</div>
+<!-- /output -->
+
+Another aircraft, `SAS739`, flies from Vilnius to Stockholm a few hours
+later. Its positions freeze over Kaliningrad, and stay there while the
+aircraft crosses the Baltic Sea: MLAT positions show it already
+descending towards Stockholm Arlanda.
+
+```python
+raw = opensky.rawdata(
+    "2026-11-15 13:30",
+    "2026-11-15 14:50",
+    icao24="4aca73",
+    Table=P,
+    extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
+)
+sas739 = raw.data.assign(
+    timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
+)
+spoofing_map(sas739, multilateration("4aca73", "2026-11-15 13:30", "2026-11-15 14:50"))
+```
+
+<!-- output -->
+<div class="vega-chart" data-src="../assets/charts/gnss-interference-13.json"></div>
+<!-- /output -->
