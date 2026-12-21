@@ -246,10 +246,12 @@ def map_layers(
             # the popup of a line (e.g. the airway of a segment), on hover
             popup = getattr(layer, "popup", None)
             html = getattr(popup, "value", "") or ""
-            tooltip: Any = parse_card(html) or unescape(
-                re.sub(r"<[^>]+>", "", html)
-            )
+            text = unescape(re.sub(r"<[^>]+>", "", html))
+            # what a segment is aligned on: a permanent label
+            label = text if 'class="segment-label"' in html else ""
+            tooltip: Any = "" if label else (parse_card(html) or text)
             group.setdefault("tooltips", []).extend([tooltip] * len(lines))
+            group.setdefault("line_labels", []).extend([label] * len(lines))
         elif kind in ("GeoData", "GeoJSON"):
             key = parent if parent is not None else ("geo", id(layer))
             group = groups.setdefault(
@@ -320,15 +322,20 @@ def map_layers(
         total = sum(len(line) for line in lines)
         step = max(1, -(-total // MAX_POINTS))
         tooltips = layer.pop("tooltips", None) or [""] * len(lines)
+        labels = layer.pop("line_labels", None) or [""] * len(lines)
         kept = [
-            (line, tip) for line, tip in zip(lines, tooltips) if len(line) > 1
+            (line, tip, label)
+            for line, tip, label in zip(lines, tooltips, labels)
+            if len(line) > 1
         ]
         layer["lines"] = [
             [[round(lat, 5), round(lon, 5)] for lat, lon in line[::step]]
-            for line, _ in kept
+            for line, _, _ in kept
         ]
-        if any(tip for _, tip in kept):
-            layer["tooltips"] = [tip for _, tip in kept]
+        if any(tip for _, tip, _ in kept):
+            layer["tooltips"] = [tip for _, tip, _ in kept]
+        if any(label for _, _, label in kept):
+            layer["line_labels"] = [label for _, _, label in kept]
         if not layer["lines"]:
             del layer["lines"]  # points only
     view = {"center": list(m.center), "zoom": m.zoom}
