@@ -72,9 +72,18 @@ EHAM runway 06
 ## Runway changes
 
 An aircraft may change runways during its final approach, without climbing
-in between: air traffic control may clear it to land on the parallel runway
-(a sidestep), or the approach procedure may lead to another runway, where
-the aircraft lands after a visual manoeuvre. `method="runway_change"`
+in between. Two manoeuvres are common:
+
+- a **sidestep**: the aircraft is established on the instrument approach
+  (the localiser of the ILS) of a runway, and air traffic control clears it
+  to land on a parallel runway. The aircraft leaves the approach path and
+  lines up with the other runway, before or after it sees the runway;
+- a **circle-to-land** (circling approach): the aircraft follows the
+  instrument approach of a runway down to a minimum altitude, then
+  manoeuvres visually to land on another runway, which has no suitable
+  instrument approach or is better aligned with the wind.
+
+`method="runway_change"`
 ([`LandingWithRunwayChange`](../reference/api/traffic.algorithms.navigation.md))
 yields the pieces of trajectory aligned with two runways of the same
 airport, not separated by a climbing phase. The `ILS` column holds the
@@ -83,8 +92,10 @@ runway the aircraft aligns with at each instant.
 ### Parallel runways
 
 In the trajectories of the [getting started](../getting-started.md) page,
-`AFR17YC` comes aligned with runway 08R at Paris–Charles de Gaulle, and
-moves to the parallel runway 08L, 390 m north, two minutes later:
+`AFR17YC` is established on the approach to runway 08R at Paris–Charles
+de Gaulle, from 16.5 NM down to 9 NM from the threshold, at 2,900 ft. It
+then moves to the parallel runway 08L, 390 m to the north, within 0.6 NM,
+and follows its approach down to the runway:
 
 ```python
 from traffic.data.samples import quickstart
@@ -104,12 +115,14 @@ for segment in flight.landing("LFPG"):
 <!-- /output -->
 
 ```python
+first, second = flight.landing("LFPG")
 m = flight.map_leaflet(airport="LFPG", zoom=12, center=(48.99, 2.42))
-m.add(flight.landing("LFPG"), color="#f58518")
+m.add(first, color="#f58518")
+m.add(second, color="#54a24b")
 m
 ```
 
-<!-- style {"layers": [{"name": "LFPG"}, {"name": "AFR17YC"}, {"name": "aligned"}]} -->
+<!-- style {"layers": [{"name": "LFPG"}, {"name": "AFR17YC"}, {"name": "08R"}, {"name": "08L"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/runway-detection-4.json"></div>
@@ -117,9 +130,11 @@ m
 
 ### Circle-to-land
 
-At Zurich, `AFR67FP` follows the approach to runway 14, and turns to land on
-runway 16. Its final alignment with runway 16 is short (38 seconds): with
-the default `min_duration` of one minute, only runway 14 is detected.
+At Zurich, `AFR67FP` follows the approach to runway 14 down to 0.2 NM from
+its threshold, about 400 ft above the airport. It then turns right by 18° to
+line up with runway 16, whose threshold lies 840 m further south-east. Its
+final alignment with runway 16 is short (38 seconds, from 1.3 NM): with the
+default `min_duration` of one minute, only runway 14 is detected.
 
 ```python
 from traffic.data.datasets import landing_zurich_2019
@@ -139,12 +154,14 @@ for segment in flight.landing("LSZH", min_duration="15s"):
 <!-- /output -->
 
 ```python
-m = flight.map_leaflet(airport="LSZH", zoom=13, center=(47.475, 8.535))
-m.add(flight.landing("LSZH", min_duration="15s"), color="#f58518")
+first, second = flight.landing("LSZH", min_duration="15s")
+m = flight.map_leaflet(airport="LSZH", zoom=14, center=(47.478, 8.532))
+m.add(first, color="#f58518")
+m.add(second, color="#54a24b")
 m
 ```
 
-<!-- style {"layers": [{"name": "LSZH"}, {"name": "AFR67FP"}, {"name": "aligned"}]} -->
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "AFR67FP"}, {"name": "14"}, {"name": "16"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/runway-detection-6.json"></div>
