@@ -31,11 +31,7 @@ repos:
       - id: ty-check
         name: ty check
         description: Type check with ty.
-        entry: >-
-          uv run ty check --python-version 3.12
-          src/traffic/data/resolver src/traffic/data/basic
-          tests/test_resolver.py tests/test_field15.py
-          tests/test_airspace_migration.py
+        entry: uv run ty check --python-version 3.12 src tests
         language: system
         pass_filenames: false
         require_serial: true

@@ -252,7 +252,8 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
             raise TypeError(
                 "At least one of footprint, runways and labels must be True"
             )
-        return alt.layer(*cumul)
+        # no facet encoding in the layers, so not a FacetChart
+        return cast("alt.LayerChart", alt.layer(*cumul))
 
     def plot(  # type: ignore
         self,

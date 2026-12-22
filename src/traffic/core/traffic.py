@@ -59,9 +59,6 @@ if TYPE_CHECKING:
     from .airspace import Airspace
 
 
-# https://github.com/python/mypy/issues/2511
-# TrafficTypeVar = TypeVar("TrafficTypeVar", bound="Traffic")
-
 # The thing is that Iterable[str] causes issue sometimes...
 IterStr = Union[List[str], Set[str]]
 
@@ -889,7 +886,7 @@ class Traffic(HBoxMixin, GeographyMixin):
         self,
         /,
         shape: Union["Airspace", base.BaseGeometry],
-    ) -> bool: ...
+    ) -> bool: ...  # ty: ignore[empty-body]  # see lazy_evaluation
 
     @lazy_evaluation()
     def simplify(  # type: ignore
@@ -1071,7 +1068,7 @@ class Traffic(HBoxMixin, GeographyMixin):
     ) -> None | Traffic:
         # Corner cases when start or stop are None or NaT
         if start is None or start != start:
-            return self.before(stop, strict=strict)
+            return self.between(self.start_time, stop, strict=strict)
 
         if stop is None or stop != stop:
             return self.after(start, strict=strict)
@@ -1182,10 +1179,10 @@ class Traffic(HBoxMixin, GeographyMixin):
             .agg(count=("timestamp", "count"))
             .sort_values(by="count", ascending=False)
         )
-        return cast(pd.DataFrame, stats)
+        return stats
 
     @lazy_evaluation()
-    def summary(self, attributes: list[str]) -> pd.DataFrame: ...
+    def summary(self, attributes: list[str]) -> pd.DataFrame: ...  # ty: ignore[empty-body]  # see lazy_evaluation
 
     def geoencode(self, *args: Any, **kwargs: Any) -> NoReturn:
         """

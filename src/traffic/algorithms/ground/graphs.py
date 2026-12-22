@@ -34,7 +34,9 @@ class AirportGraph:
     wgs84 = Proj("EPSG:4326")
 
     @classmethod
-    def from_airport(cls, airport: Airport, projection: Projection) -> Self:
+    def from_airport(
+        cls, airport: Airport, projection: Projection | Proj
+    ) -> Self:
         graph = airport._openstreetmap().network_graph(
             "geometry",
             "aeroway",
@@ -46,7 +48,9 @@ class AirportGraph:
         )
         return cls(graph, projection).fix_airport_graph()
 
-    def __init__(self, graph: nx.MultiGraph, projection: Projection) -> None:
+    def __init__(
+        self, graph: nx.MultiGraph, projection: Projection | Proj
+    ) -> None:
         self.graph = graph
         self.projection = projection
         self.project = Transformer.from_proj(

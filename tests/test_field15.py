@@ -23,7 +23,9 @@ import pytest
 def _import_field15_parser():
     """Return Field15Parser, or skip if thrust is unavailable."""
     try:
-        from thrust.data.field15 import Field15Parser  # type: ignore[import]
+        from thrust.data.field15 import (  # ty: ignore[unresolved-import]
+            Field15Parser,
+        )
 
         return Field15Parser
     except ImportError:
@@ -54,7 +56,9 @@ def test_parse_speed_altitude_modifier():
     """A speed/altitude prefix should parse as a Modifier token."""
     pytest.importorskip("thrust")
     Field15Parser = _import_field15_parser()
-    from thrust.data.field15 import Modifier  # type: ignore[import]
+    from thrust.data.field15 import (  # ty: ignore[unresolved-import]
+        Modifier,
+    )
 
     # Typical field 15 with speed/level modifier
     tokens = Field15Parser.parse("N0450F350 LFPG DCT LACOU")

@@ -1,7 +1,7 @@
 from typing import Any
 
+import cartes.crs
 import pytest
-from cartes.crs import EuroPP, Lambert93  # type: ignore
 
 import numpy as np
 import pandas as pd
@@ -11,6 +11,10 @@ from traffic.algorithms.filters.kalman import KalmanFilter6D, KalmanSmoother6D
 from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
 from traffic.core import Flight
 from traffic.data.samples import full_flight_short
+
+# projections are classes built by a metaclass, which ty does not follow
+EuroPP: Any = cartes.crs.EuroPP
+Lambert93: Any = cartes.crs.Lambert93
 
 full_flight_short = full_flight_short.assign(callsign="AFR34ZG")
 

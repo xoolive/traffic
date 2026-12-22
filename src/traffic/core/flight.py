@@ -748,19 +748,21 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             if isinstance(method, str)
             else method
         )
+        from .traffic import Traffic
+
         if flight_id is None:
-            t = sum(
+            t = Traffic.from_flights(
                 flight.assign(index_=i) for i, flight in enumerate(fun(self))
             )
         else:
             template = str(flight_id)
-            t = sum(
+            t = Traffic.from_flights(
                 flight.assign(
                     flight_id=template.format_map({"self": flight, "i": i})
                 )
                 for i, flight in enumerate(fun(self))
             )
-        if t == 0:
+        if t is None:
             return None
         return Flight(t.data)
 
@@ -972,17 +974,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         self, value: Union[str, timedelta, pd.Timedelta], strict: bool = True
     ) -> bool:
         """Returns True if flight duration is shorter than value."""
-        if isinstance(value, str):
-            value = pd.Timedelta(value)
-        return self.feature_lt(attrgetter("duration"), value, strict)
+        delta = pd.Timedelta(value) if isinstance(value, str) else value
+        return self.feature_lt(attrgetter("duration"), delta, strict)
 
     def longer_than(
         self, value: Union[str, timedelta, pd.Timedelta], strict: bool = True
     ) -> bool:
         """Returns True if flight duration is longer than value."""
-        if isinstance(value, str):
-            value = pd.Timedelta(value)
-        return self.feature_gt(attrgetter("duration"), value, strict)
+        delta = pd.Timedelta(value) if isinstance(value, str) else value
+        return self.feature_gt(attrgetter("duration"), delta, strict)
 
     def abs(
         self, features: Union[None, str, List[str]] = None, **kwargs: Any
@@ -3493,7 +3493,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def intersects(  # type: ignore
         self,
         shape: Union[ShapelyMixin, base.BaseGeometry],
-    ) -> bool:
+    ) -> bool:  # ty: ignore[empty-body]
         # implemented and monkey-patched in airspace.py
         # given here for consistency in types
         ...

@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from pandas.testing import assert_frame_equal
 from traffic.algorithms.douglas_peucker import douglas_peucker
-from traffic.core import Flight
+from traffic.core import Flight, Traffic
 from traffic.data import airports, eurofirs, navaids
 from traffic.data.samples import (
     airbus_tree,
@@ -683,8 +683,10 @@ def test_flight_iterator_index_out_of_range() -> None:
 def test_traffic_sub_with_flight_id() -> None:
     from traffic.data.samples import switzerland
 
-    t = switzerland.assign_id().eval()
-    assert len(t - "EZY12VJ") == len(t) - 1
+    t = cast(Traffic, switzerland.assign_id().eval())
+    remaining = t - "EZY12VJ"
+    assert remaining is not None
+    assert len(remaining) == len(t) - 1
 
 
 def test_resample_preserves_gaps() -> None:

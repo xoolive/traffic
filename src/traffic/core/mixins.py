@@ -727,13 +727,12 @@ class GeographyMixin(DataFrameMixin):
         """
         import altair as alt
 
-        return (  # type: ignore
-            alt.Chart(
-                self.data.query("latitude.notnull() and longitude.notnull()")
-            )
-            .encode(latitude="latitude", longitude="longitude")
-            .mark_line(**kwargs)
+        chart = alt.Chart(
+            self.data.query("latitude.notnull() and longitude.notnull()")
         )
+        encoded = chart.encode(latitude="latitude", longitude="longitude")
+        # ty does not resolve the Self type returned by altair's encode()
+        return encoded.mark_line(**kwargs)  # ty: ignore[invalid-return-type]
 
     def interpolate_grib(
         self, wind: "xarray.Dataset", features: list[str] = ["u", "v"]

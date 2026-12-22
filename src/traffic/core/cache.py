@@ -155,7 +155,7 @@ def cache_results(
                 return loader(filepath)
 
             res = fun(*args, **kwargs)
-            res.to_pickle(filepath)  # ty: ignore[invalid-argument-type]
+            res.to_pickle(filepath)
             return res
 
         return newfun

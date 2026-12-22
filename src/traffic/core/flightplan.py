@@ -2,7 +2,16 @@ import re
 import textwrap
 import warnings
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Dict,
+    List,
+    Optional,
+    Sequence,
+    Union,
+    cast,
+)
 
 from shapely.geometry import LineString
 from shapely.ops import linemerge
@@ -407,7 +416,7 @@ class FlightPlan(ShapelyMixin):
                     lat1, lat2 = min(lat1, lat2), max(lat1, lat2)
                     buf = 10  # conservative
                     # this one may return None
-                    # (probably no, but mypy is whining)
+                    # (probably not)
                     n = navaids.extent(
                         (
                             lon1 - buf,
@@ -536,7 +545,7 @@ class FlightPlan(ShapelyMixin):
         labels: Union[None, bool, str] = None,
         labels_kw: Optional[Dict[str, Any]] = None,
         **kwargs: Any,
-    ) -> List["Artist"]:  # coverage: ignore
+    ) -> List["Artist | Sequence[Artist]"]:  # coverage: ignore
         """Plots the trajectory on a Matplotlib axis.
 
         FlightPlans support Cartopy axes with automatic projection. If no
@@ -559,7 +568,7 @@ class FlightPlan(ShapelyMixin):
 
         from ..visualize import markers
 
-        cumul = []
+        cumul: List["Artist | Sequence[Artist]"] = []
         if "projection" in ax.__dict__ and "transform" not in kwargs:
             kwargs["transform"] = PlateCarree()
 

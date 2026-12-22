@@ -198,7 +198,7 @@ def approx_solver(dd: ArrayBool) -> ArrayBool:
                 i = opadd(i, selectjump(i, candidatejump, posjumpmin))
 
     ss = np.sum(dd[1:], axis=0) + np.sum(ddbwd[1:], axis=0)
-    iinit = ss.argmax()
+    iinit = int(ss.argmax())
     selectpoints(iinit, dd, operator.add, np.argmin)
     selectpoints(iinit, ddbwd, operator.sub, np.argmax)
     return res

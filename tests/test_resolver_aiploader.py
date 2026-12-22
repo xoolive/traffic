@@ -16,7 +16,7 @@ if not hasattr(navpoints, "AiploaderNavpointsSource"):
     pytest.skip("thrust without aiploader sources", allow_module_level=True)
 
 try:
-    from compression import zstd  # Python 3.14
+    from compression import zstd  # ty: ignore[unresolved-import]  # 3.14
 
     compress = zstd.compress
 except ImportError:

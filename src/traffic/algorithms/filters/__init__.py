@@ -168,7 +168,7 @@ class FilterAboveSigmaMedian(FilterBase):
         df: pd.DataFrame,
         feature: str,
         kernel_size: int,
-        filt: Optional[Callable[[pd.Series[float], int], Any]] = None,
+        filt: Optional[Callable[[pd.Series, int], Any]] = None,
     ) -> pd.DataFrame:
         """Produces a mask for data to be discarded.
 

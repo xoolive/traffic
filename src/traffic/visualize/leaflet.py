@@ -365,7 +365,9 @@ def airport_leaflet(
     from .symbols import aeroway_info, airport_card, card_html
 
     group = LayerGroup()
-    styles = {aeroway: True for aeroway in AIRPORT_DEFAULT}
+    styles: Dict[str, Union[bool, Dict[str, Any]]] = {
+        aeroway: True for aeroway in AIRPORT_DEFAULT
+    }
     styles.update(kwargs)
     try:
         data = self._openstreetmap().data

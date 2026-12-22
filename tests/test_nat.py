@@ -1,3 +1,5 @@
+from typing import cast
+
 import pandas as pd
 from traffic.data.basic.nat import NATracks
 from traffic.data.resolver.route import ResolvedRoute, complete
@@ -49,7 +51,7 @@ def test_complete() -> None:
         complete(route, segments, when=None, tracks=tracks), route
     )
     assert resolved.data.name.tolist() == ["NATD", "N756C"]
-    when = pd.Timestamp("2025-09-14 11:00", tz="utc")
+    when = cast(pd.Timestamp, pd.Timestamp("2025-09-14 11:00", tz="utc"))
     resolved = ResolvedRoute(
         complete(route, segments, when=when, tracks=tracks), route
     )

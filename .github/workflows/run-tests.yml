@@ -37,11 +37,7 @@ jobs:
           uv run ruff format --check src tests scripts
 
       - name: Type checking with Ty
-        run: >-
-          uv run ty check --python-version 3.12
-          src/traffic/data/resolver src/traffic/data/basic
-          tests/test_resolver.py tests/test_field15.py
-          tests/test_airspace_migration.py
+        run: uv run ty check --python-version 3.12 src tests
 
   cache_traffic:
     name: setup traffic cache

@@ -138,12 +138,13 @@ class Runway(HBoxMixin, ShapelyMixin, DataFrameMixin):
     def geoencode(self, **kwargs: Any) -> "alt.Chart":  # coverage: ignore
         import altair as alt
 
+        params: Dict[str, Any]
         if kwargs.get("mode", None) == "geometry":
             params = {**{"strokeWidth": 4, "stroke": "black"}, **kwargs}
             del params["mode"]
             return super().geoencode().mark_geoshape(**params)  # type: ignore
         elif kwargs.get("mode", None) == "labels":
-            params: Dict[str, Any] = {
+            params = {
                 **{"baseline": "middle", "dy": 20, "fontSize": 18},
                 **kwargs,
             }
@@ -282,12 +283,13 @@ class RunwaysAirport(HBoxMixin, ShapelyMixin, DataFrameMixin):
     def geoencode(self, **kwargs: Any) -> "alt.Chart":  # coverage: ignore
         import altair as alt
 
+        params: Dict[str, Any]
         if kwargs.get("mode", None) == "geometry":
             params = {**{"strokeWidth": 4, "stroke": "black"}, **kwargs}
             del params["mode"]
             return super().geoencode().mark_geoshape(**params)  # type: ignore
         elif kwargs.get("mode", None) == "labels":
-            params: Dict[str, Any] = {
+            params = {
                 **{"baseline": "middle", "dy": 20, "fontSize": 18},
                 **kwargs,
             }

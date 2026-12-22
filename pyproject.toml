@@ -142,7 +142,7 @@ testpaths = [
 
 [[tool.ty.overrides]]
 include = ["src/", "tests/"]
-rules = { "unused-type-ignore-comment" = "ignore", "empty-body" = "ignore", "unresolved-attribute" = "ignore", "unresolved-import" = "ignore" }
+rules = { "unused-type-ignore-comment" = "ignore", "unresolved-attribute" = "ignore" }
 
 [[tool.ty.overrides]]
 include = ["tangram/", "src/traffic/data/eurocontrol/aixm/routes.py"]

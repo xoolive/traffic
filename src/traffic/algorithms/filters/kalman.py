@@ -140,13 +140,13 @@ class ProcessXYFilterBase(FilterBase):
 
     @impunity
     def postprocess(self, df: pd.DataFrame) -> Dict[str, ExtensionArray]:
-        x: Annotated[pd.Series[float], "m"] = df.x
-        y: Annotated[pd.Series[float], "m"] = df.y
-        velocity: Annotated[pd.Series[float] | npt.NDArray[np.float64], "m/s"]
+        x: Annotated[pd.Series, "m"] = df.x
+        y: Annotated[pd.Series, "m"] = df.y
+        velocity: Annotated[pd.Series | npt.NDArray[np.float64], "m/s"]
 
         if "dx" in df.columns:
-            dx: Annotated[pd.Series[float], "m/s"] = df.dx
-            dy: Annotated[pd.Series[float], "m/s"] = df.dy
+            dx: Annotated[pd.Series, "m/s"] = df.dx
+            dy: Annotated[pd.Series, "m/s"] = df.dy
 
             velocity = np.sqrt(dx**2 + dy**2)
             track = 90.0 - np.degrees(np.arctan2(dy, dx)) - self.convergence
@@ -207,22 +207,22 @@ class ProcessXYZFilterBase(FilterBase):
     def postprocess(
         self, df: pd.DataFrame
     ) -> Dict[str, npt.NDArray[np.float64]]:
-        x: Annotated[pd.Series[float], "m"] = df.x
-        y: Annotated[pd.Series[float], "m"] = df.y
-        z: Annotated[pd.Series[float], "m"] = df.z
+        x: Annotated[pd.Series, "m"] = df.x
+        y: Annotated[pd.Series, "m"] = df.y
+        z: Annotated[pd.Series, "m"] = df.z
 
-        dx: Annotated[pd.Series[float], "m/s"] = df.dx
-        dy: Annotated[pd.Series[float], "m/s"] = df.dy
-        dz: Annotated[pd.Series[float], "m/s"] = df.dz
+        dx: Annotated[pd.Series, "m/s"] = df.dx
+        dy: Annotated[pd.Series, "m/s"] = df.dy
+        dz: Annotated[pd.Series, "m/s"] = df.dz
 
-        velocity: Annotated[pd.Series[float], "m/s"]
+        velocity: Annotated[Any, "m/s"]
         velocity = np.sqrt(dx**2 + dy**2)
         track = 90.0 - np.degrees(np.arctan2(dy, dx)) - self.convergence
         track = track % 360
 
-        altitude: Annotated[pd.Series[float], "ft"] = z
-        groundspeed: Annotated[pd.Series[float], "kts"] = velocity
-        vertical_rate: Annotated[pd.Series[float], "ft/min"] = dz
+        altitude: Annotated[pd.Series, "ft"] = z
+        groundspeed: Annotated[Any, "kts"] = velocity
+        vertical_rate: Annotated[pd.Series, "ft/min"] = dz
 
         return dict(
             x=x.values,
