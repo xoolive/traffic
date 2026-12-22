@@ -240,6 +240,10 @@
   font-weight: 600;
 }
 
+.nav-card .subtitle .code .prefix {
+  opacity: 0.5;
+}
+
 .nav-card .caption {
   color: rgb(190 210 205 / 75%);
   font-size: 11px;

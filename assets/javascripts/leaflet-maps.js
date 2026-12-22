@@ -217,7 +217,8 @@ function cardHtml(card) {
     card.kind === "flight"
       ? escapeHtml(card.subtitle || "").replace(
           /\b[0-9a-f]{6}\b/g,
-          (icao24) => `<span class="code">${icao24}</span>`,
+          (icao24) =>
+            `<span class="code"><span class="prefix">0x</span>${icao24}</span>`,
         )
       : escapeHtml(card.subtitle || "");
   const subtitle = card.subtitle
