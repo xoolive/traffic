@@ -92,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#flight-phases" class="md-skip">
           Skip to content
         </a>
       
@@ -1709,6 +1710,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Flight phases
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1725,6 +1745,81 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#labelling-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labelling a flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segments-of-a-given-phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Segments of a given phase
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cruise-or-level-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cruise or level flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-training-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A training flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-phases-are-labelled" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How phases are labelled
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1765,14 +1860,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../go-around/" class="md-nav__link">
+      <a href="../runway-detection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Go-around
+  Runway detection
 
     
   </span>
@@ -1792,14 +1887,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../runway-detection/" class="md-nav__link">
+      <a href="../go-around/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Runway detection
+  Go-around
 
     
   </span>
@@ -3361,6 +3456,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3371,6 +3473,71 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#labelling-a-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labelling a flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#segments-of-a-given-phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Segments of a given phase
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cruise-or-level-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cruise or level flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-training-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A training flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-phases-are-labelled" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How phases are labelled
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3472,11 +3639,388 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Flight phases</h1>
-
 
 <!-- Page content -->
+<h1 id="flight-phases">Flight phases<a class="headerlink" href="#flight-phases" title="Permanent link">&para;</a></h1>
+<p>Is the aircraft on the ground, climbing, descending, or flying level? The
+altitude, the speed and the vertical rate of a trajectory tell it, minute
+by minute.
+<a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.phases"><code>Flight.phases()</code></a>
+adds a <code>phase</code> column to the trajectory, with one of the labels <code>GROUND</code>,
+<code>CLIMB</code>, <code>DESCENT</code>, <code>CRUISE</code>, <code>LEVEL</code>, or <code>NA</code> when no label applies.</p>
+<div class="admonition note">
+<p class="admonition-title">Reference</p>
+<p>The labels come from the fuzzy logic method of
+<a href="https://openap.dev/">OpenAP</a>, presented in:</p>
+<p>Junzi Sun, Joost Ellerbroek and Jacco M. Hoekstra.
+<strong>Flight Extraction and Phase Identification for Large Automatic
+Dependent Surveillance–Broadcast Datasets.</strong> <em>Journal of Aerospace
+Information Systems</em> 14(10), 2017.
+<a href="https://doi.org/10.2514/1.I010520">doi:10.2514/1.I010520</a></p>
+</div>
+<h2 id="labelling-a-flight">Labelling a flight<a class="headerlink" href="#labelling-a-flight" title="Permanent link">&para;</a></h2>
+<p>A flight from Amsterdam to Toulouse, <code>KLM1451</code> on 3 November 2026, from
+the <a href="../opensky/">OpenSky Network</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">opensky</span>
 
+<span class="n">flight</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+    <span class="s2">"2026-11-03 09:00"</span><span class="p">,</span>
+    <span class="s2">"2026-11-03 11:00"</span><span class="p">,</span>
+    <span class="n">icao24</span><span class="o">=</span><span class="s2">"486802"</span><span class="p">,</span>
+    <span class="n">callsign</span><span class="o">=</span><span class="s2">"KLM1451"</span><span class="p">,</span>
+    <span class="n">return_flight</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">phases</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span>
+
+<span class="c1"># one line per sequence of points in the same phase</span>
+<span class="n">sequence</span> <span class="o">=</span> <span class="n">phases</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="n">phases</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">shift</span><span class="p">())</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
+<span class="n">phases</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">sequence</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">phase</span><span class="o">=</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">),</span>
+    <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">),</span>
+    <span class="n">stop</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">),</span>
+    <span class="n">altitude</span><span class="o">=</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">start</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">start</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M"</span><span class="p">),</span>
+    <span class="n">stop</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">stop</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M"</span><span class="p">),</span>
+    <span class="n">altitude</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">altitude</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">),</span>
+<span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>phase</th>
+<th>start</th>
+<th>stop</th>
+<th style="text-align: right;">altitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLIMB</code></td>
+<td><code>09:10</code></td>
+<td><code>09:33</code></td>
+<td style="text-align: right;">23900.0</td>
+</tr>
+<tr>
+<td><code>CRUISE</code></td>
+<td><code>09:33</code></td>
+<td><code>10:11</code></td>
+<td style="text-align: right;">39000.0</td>
+</tr>
+<tr>
+<td><code>DESCENT</code></td>
+<td><code>10:11</code></td>
+<td><code>10:40</code></td>
+<td style="text-align: right;">17600.0</td>
+</tr>
+<tr>
+<td><code>GROUND</code></td>
+<td><code>10:40</code></td>
+<td><code>10:48</code></td>
+<td style="text-align: right;">300.0</td>
+</tr>
+<tr>
+<td><code>NA</code></td>
+<td><code>10:48</code></td>
+<td><code>10:48</code></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<p>The chart of the altitude, coloured by phase:</p>
+<div class="highlight"><pre><span></span><code><span class="n">domain</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CRUISE"</span><span class="p">,</span> <span class="s2">"LEVEL"</span><span class="p">,</span> <span class="s2">"CLIMB"</span><span class="p">,</span> <span class="s2">"DESCENT"</span><span class="p">,</span> <span class="s2">"GROUND"</span><span class="p">,</span> <span class="s2">"NA"</span><span class="p">]</span>
+<span class="n">palette</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#e45756"</span><span class="p">,</span> <span class="s2">"#b279a2"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#54a24b"</span><span class="p">,</span> <span class="s2">"#79706e"</span><span class="p">,</span> <span class="s2">"#bab0ac"</span><span class="p">]</span>
+
+<span class="n">phases</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"10s"</span><span class="p">)</span><span class="o">.</span><span class="n">chart</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchoursminutes(timestamp):T"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domainMin</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="n">palette</span><span class="p">)</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mark_circle</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/flight-phases-2.json"></div>
+<!-- /output -->
+
+<p>The climb to 39,000 ft lasts about 20 minutes, the cruise 40 minutes, the
+descent 30 minutes. After the landing, the positions on the ground have no
+altitude, no speed and no vertical rate: they are taken at ground level,
+with no speed, and labelled <code>GROUND</code>.</p>
+<h2 id="segments-of-a-given-phase">Segments of a given phase<a class="headerlink" href="#segments-of-a-given-phase" title="Permanent link">&para;</a></h2>
+<p>Selecting the points of a phase with
+<a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.query"><code>Flight.query()</code></a>
+leaves gaps between them: <a href="../iteration/#splitting-at-gaps">split</a> the result
+to get a segment for each part of the flight in the same phase.
+On a map, each phase in its own colour:</p>
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">zoom</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">48.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">phase</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"CLIMB"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"CRUISE"</span><span class="p">,</span> <span class="s2">"#e45756"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"DESCENT"</span><span class="p">,</span> <span class="s2">"#54a24b"</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">phases</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s2">"phase == '</span><span class="si">{</span><span class="n">phase</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "KLM1451", "weight": 1.5}, {"name": "climb", "weight": 3}, {"name": "cruise", "weight": 3}, {"name": "descent", "weight": 3}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/flight-phases-3.json"></div>
+<!-- /output -->
+
+<h2 id="cruise-or-level-flight">Cruise or level flight<a class="headerlink" href="#cruise-or-level-flight" title="Permanent link">&para;</a></h2>
+<p>On a long-haul flight, <code>CRUISE</code> and <code>LEVEL</code> both describe level flight, at
+high altitude and high speed for the former, at lower altitude and medium
+speed for the latter, for instance in a holding pattern or on a
+level-off during the climb. The step climb of <code>AF333</code>, from Boston to Paris,
+from 39,000 ft to 40,000 ft, appears as a short climb in the middle of the
+cruise:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">af333</span>
+
+<span class="n">af333</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"10s"</span><span class="p">)</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span><span class="o">.</span><span class="n">chart</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utcdayhoursminutes(timestamp):T"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domainMin</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="n">palette</span><span class="p">)</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mark_circle</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/flight-phases-4.json"></div>
+<!-- /output -->
+
+<h2 id="a-training-flight">A training flight<a class="headerlink" href="#a-training-flight" title="Permanent link">&para;</a></h2>
+<p>The <code>belevingsvlucht</code> sample is a training flight of a Boeing 737 around
+Amsterdam, with many approaches at Lelystad: the phases alternate between
+climbs, descents and level flight at low altitude, and <code>CRUISE</code> never
+applies.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">belevingsvlucht</span>
+
+<span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="s2">"10s"</span><span class="p">)</span><span class="o">.</span><span class="n">chart</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchoursminutes(timestamp):T"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domainMin</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="nb">range</span><span class="o">=</span><span class="n">palette</span><span class="p">)</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mark_circle</span><span class="p">()</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/flight-phases-5.json"></div>
+<!-- /output -->
+
+<p>The labels depend on the data in each window: missing altitudes or vertical
+rates make the means meaningless. In particular, resampling a trajectory
+across a gap may create points with no altitude, labelled <code>LEVEL</code> (see
+<a href="../resampling/">resampling</a>).</p>
+<p>Each climb, as a segment:</p>
+<div class="highlight"><pre><span></span><code><span class="n">climbs</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'phase == "CLIMB"'</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">climb</span> <span class="ow">in</span> <span class="n">climbs</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">climb</span><span class="o">.</span><span class="n">start</span><span class="si">:</span><span class="s2">%H:%M</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">climb</span><span class="o">.</span><span class="n">stop</span><span class="si">:</span><span class="s2">%H:%M</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">climb</span><span class="o">.</span><span class="n">altitude_min</span><span class="si">:</span><span class="s2">&gt;6.0f</span><span class="si">}</span><span class="s2"> ft → </span><span class="si">{</span><span class="n">climb</span><span class="o">.</span><span class="n">altitude_max</span><span class="si">:</span><span class="s2">&gt;6.0f</span><span class="si">}</span><span class="s2"> ft"</span><span class="p">,</span>
+    <span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>15:21 15:27    224 ft →  11025 ft
+16:08 16:11   2000 ft →   6000 ft
+16:17 16:20   6000 ft →  12975 ft
+16:23 16:24  13000 ft →  13825 ft
+16:54 16:56   2000 ft →   6000 ft
+17:01 17:07   6000 ft →  18000 ft
+17:27 17:31   1975 ft →   6000 ft
+17:35 17:37   6000 ft →   8999 ft
+17:39 17:41   8999 ft →  10000 ft
+17:46 17:48  10000 ft →  11000 ft
+18:16 18:18   2000 ft →   6000 ft
+18:22 18:24   6000 ft →   8999 ft
+18:28 18:30   8999 ft →  13999 ft
+19:12 19:15   1975 ft →   6000 ft
+19:19 19:22   6025 ft →  14025 ft
+19:49 19:50   1950 ft →   2800 ft
+19:51 19:53   3050 ft →   6000 ft
+19:59 20:01   6000 ft →   8999 ft
+</code></pre></div>
+<!-- /output -->
+
+<p>The climbs and descents on a map:</p>
+<div class="highlight"><pre><span></span><code><span class="n">training</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">zoom</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">phase</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"CLIMB"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"DESCENT"</span><span class="p">,</span> <span class="s2">"#54a24b"</span><span class="p">)]:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">training</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s2">"phase == '</span><span class="si">{</span><span class="n">phase</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "belevingsvlucht", "weight": 1.5}, {"name": "climb", "weight": 3}, {"name": "descent", "weight": 3}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/flight-phases-7.json"></div>
+<!-- /output -->
+
+<p>Phases combine with other methods. The intersection operator <code>&amp;</code> returns
+the part of a trajectory belonging to both its operands: here, the part of
+the first climb during the take-off from Amsterdam (see
+<a href="../runway-detection/">runway detection</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="n">takeoff</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'takeoff("EHAM")'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">takeoff</span> <span class="o">&amp;</span> <span class="n">climbs</span><span class="o">.</span><span class="n">next</span><span class="p">())</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>0 days 00:00:23
+</code></pre></div>
+<!-- /output -->
+
+<p>The take-off segment, from 300 ft to 1,250 ft, lies entirely within the
+first climb, which goes on up to 11,000 ft.</p>
+<h2 id="how-phases-are-labelled">How phases are labelled<a class="headerlink" href="#how-phases-are-labelled" title="Permanent link">&para;</a></h2>
+<p>The trajectory is cut in time windows of one minute (<code>twindow=60</code>, in
+seconds). In each window, the mean altitude, ground speed and vertical rate
+are compared with fuzzy sets: an altitude is <em>on the ground</em>, <em>low</em> or
+<em>high</em>; a vertical rate is <em>negative</em>, <em>zero</em> or <em>positive</em>; a speed is
+<em>low</em>, <em>medium</em> or <em>high</em>.</p>
+<p>A fuzzy set replaces a hard threshold with a degree of membership between 0
+and 1. With a threshold, 9,999 ft would be low and 10,001 ft high; with
+fuzzy sets, 15,000 ft is low to a degree of 0.88 and high to a degree of
+0.61. The membership functions of OpenAP:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">openap.phase</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlightPhase</span>
+
+<span class="n">fp</span> <span class="o">=</span> <span class="n">FlightPhase</span><span class="p">()</span>
+<span class="n">sets</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">,</span> <span class="s2">"ground"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_gnd</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_lo</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"altitude (in ft)"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_hi</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"vertical rate (in ft/min)"</span><span class="p">,</span> <span class="s2">"negative"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_minus</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"vertical rate (in ft/min)"</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_zero</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"vertical rate (in ft/min)"</span><span class="p">,</span> <span class="s2">"positive"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_plus</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ground speed (in kts)"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_lo</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ground speed (in kts)"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_md</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ground speed (in kts)"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_hi</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">function</span><span class="p">(</span><span class="n">variable</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>  <span class="c1"># enough to draw it</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"variable"</span><span class="p">:</span> <span class="n">variable</span><span class="p">,</span> <span class="s2">"set"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="s2">"membership"</span><span class="p">:</span> <span class="n">y</span><span class="p">[</span><span class="n">idx</span><span class="p">]}</span>
+    <span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">function</span><span class="p">(</span><span class="o">*</span><span class="n">elt</span><span class="p">)</span> <span class="k">for</span> <span class="n">elt</span> <span class="ow">in</span> <span class="n">sets</span><span class="p">)</span>
+
+<span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">mark_line</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"value:Q"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"membership:Q"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"set:N"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">scale</span><span class="p">(</span>
+        <span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="s2">"ground"</span><span class="p">,</span> <span class="s2">"negative"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"positive"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">],</span>
+        <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="s2">"#bab0ac"</span><span class="p">,</span> <span class="s2">"#54a24b"</span><span class="p">,</span> <span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="s2">"#b279a2"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#e45756"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"fuzzy set"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">450</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span><span class="o">.</span><span class="n">facet</span><span class="p">(</span>
+    <span class="n">row</span><span class="o">=</span><span class="n">alt</span><span class="o">.</span><span class="n">Row</span><span class="p">(</span><span class="s2">"variable:N"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="ow">in</span> <span class="n">sets</span><span class="p">[::</span><span class="mi">3</span><span class="p">]])</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">resolve_scale</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"independent"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/flight-phases-9.json"></div>
+<!-- /output -->
+
+<p>Five rules combine the sets. The degree of a rule is the smallest degree of
+its conditions (a fuzzy <em>and</em>):</p>
+<table>
+<thead>
+<tr>
+<th>phase</th>
+<th>altitude</th>
+<th>vertical rate</th>
+<th>speed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GROUND</code></td>
+<td>on ground</td>
+<td>zero</td>
+<td>low</td>
+</tr>
+<tr>
+<td><code>CLIMB</code></td>
+<td>low</td>
+<td>positive</td>
+<td>medium</td>
+</tr>
+<tr>
+<td><code>DESCENT</code></td>
+<td>low</td>
+<td>negative</td>
+<td>medium</td>
+</tr>
+<tr>
+<td><code>CRUISE</code></td>
+<td>high</td>
+<td>zero</td>
+<td>high</td>
+</tr>
+<tr>
+<td><code>LEVEL</code></td>
+<td>low</td>
+<td>zero</td>
+<td>medium</td>
+</tr>
+</tbody>
+</table>
+<p>The rule with the highest degree gives its label to all the points of the
+window. The last window of the trajectory, often incomplete, keeps the
+label <code>NA</code>.</p>
+<p>For instance, one minute of the training flight above, at 15:24:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">openap.extra</span><span class="w"> </span><span class="kn">import</span> <span class="n">fuzzy</span>
+
+<span class="n">window</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2018-05-30 15:24"</span><span class="p">,</span> <span class="s2">"2018-05-30 15:25"</span><span class="p">)</span>
+<span class="n">altitude</span><span class="p">,</span> <span class="n">speed</span><span class="p">,</span> <span class="n">vrate</span> <span class="o">=</span> <span class="n">window</span><span class="o">.</span><span class="n">data</span><span class="p">[</span>
+    <span class="p">[</span><span class="s2">"altitude"</span><span class="p">,</span> <span class="s2">"groundspeed"</span><span class="p">,</span> <span class="s2">"vertical_rate"</span><span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">altitude</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ft, </span><span class="si">{</span><span class="n">speed</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kts, </span><span class="si">{</span><span class="n">vrate</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> ft/min"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">degree</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">membership</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">fuzzy</span><span class="o">.</span><span class="n">interp_membership</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">membership</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+<span class="n">alt_</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"ground"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_gnd</span><span class="p">,</span> <span class="n">altitude</span><span class="p">),</span>
+    <span class="s2">"low"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_lo</span><span class="p">,</span> <span class="n">altitude</span><span class="p">),</span>
+    <span class="s2">"high"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">alt_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">alt_hi</span><span class="p">,</span> <span class="n">altitude</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">roc</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"zero"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_zero</span><span class="p">,</span> <span class="n">vrate</span><span class="p">),</span>
+    <span class="s2">"positive"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_plus</span><span class="p">,</span> <span class="n">vrate</span><span class="p">),</span>
+    <span class="s2">"negative"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">roc_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">roc_minus</span><span class="p">,</span> <span class="n">vrate</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">spd</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"low"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_lo</span><span class="p">,</span> <span class="n">speed</span><span class="p">),</span>
+    <span class="s2">"medium"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_md</span><span class="p">,</span> <span class="n">speed</span><span class="p">),</span>
+    <span class="s2">"high"</span><span class="p">:</span> <span class="n">degree</span><span class="p">(</span><span class="n">fp</span><span class="o">.</span><span class="n">spd_range</span><span class="p">,</span> <span class="n">fp</span><span class="o">.</span><span class="n">spd_hi</span><span class="p">,</span> <span class="n">speed</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">rules</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"GROUND"</span><span class="p">:</span> <span class="p">(</span><span class="n">alt_</span><span class="p">[</span><span class="s2">"ground"</span><span class="p">],</span> <span class="n">roc</span><span class="p">[</span><span class="s2">"zero"</span><span class="p">],</span> <span class="n">spd</span><span class="p">[</span><span class="s2">"low"</span><span class="p">]),</span>
+    <span class="s2">"CLIMB"</span><span class="p">:</span> <span class="p">(</span><span class="n">alt_</span><span class="p">[</span><span class="s2">"low"</span><span class="p">],</span> <span class="n">roc</span><span class="p">[</span><span class="s2">"positive"</span><span class="p">],</span> <span class="n">spd</span><span class="p">[</span><span class="s2">"medium"</span><span class="p">]),</span>
+    <span class="s2">"DESCENT"</span><span class="p">:</span> <span class="p">(</span><span class="n">alt_</span><span class="p">[</span><span class="s2">"low"</span><span class="p">],</span> <span class="n">roc</span><span class="p">[</span><span class="s2">"negative"</span><span class="p">],</span> <span class="n">spd</span><span class="p">[</span><span class="s2">"medium"</span><span class="p">]),</span>
+    <span class="s2">"CRUISE"</span><span class="p">:</span> <span class="p">(</span><span class="n">alt_</span><span class="p">[</span><span class="s2">"high"</span><span class="p">],</span> <span class="n">roc</span><span class="p">[</span><span class="s2">"zero"</span><span class="p">],</span> <span class="n">spd</span><span class="p">[</span><span class="s2">"high"</span><span class="p">]),</span>
+    <span class="s2">"LEVEL"</span><span class="p">:</span> <span class="p">(</span><span class="n">alt_</span><span class="p">[</span><span class="s2">"low"</span><span class="p">],</span> <span class="n">roc</span><span class="p">[</span><span class="s2">"zero"</span><span class="p">],</span> <span class="n">spd</span><span class="p">[</span><span class="s2">"medium"</span><span class="p">]),</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">phase</span><span class="p">,</span> <span class="n">degrees</span> <span class="ow">in</span> <span class="n">rules</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">phase</span><span class="si">:</span><span class="s2">&lt;8</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">degrees</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"→ </span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">degrees</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>5779 ft, 242 kts, 793 ft/min
+GROUND   0.00 0.00 0.00 → 0.00
+CLIMB    0.91 0.91 0.85 → 0.85
+DESCENT  0.91 0.00 0.85 → 0.00
+CRUISE   0.34 0.00 0.00 → 0.00
+LEVEL    0.91 0.00 0.85 → 0.00
+</code></pre></div>
+<!-- /output -->
+
+<p>Only the climb rule is active, with a degree of 0.85: the window is labelled
+<code>CLIMB</code>. OpenAP aggregates the rules and defuzzifies the result, which,
+with one active rule, amounts to taking the rule with the highest degree.</p>
 
 <!-- Source file information -->
 

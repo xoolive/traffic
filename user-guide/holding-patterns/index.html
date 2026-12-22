@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/holding-patterns/">
       
       
-        <link rel="prev" href="../runway-detection/">
+        <link rel="prev" href="../go-around/">
       
       
         <link rel="next" href="../taxiways/">
@@ -1758,14 +1758,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../go-around/" class="md-nav__link">
+      <a href="../runway-detection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Go-around
+  Runway detection
 
     
   </span>
@@ -1785,14 +1785,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../runway-detection/" class="md-nav__link">
+      <a href="../go-around/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Runway detection
+  Go-around
 
     
   </span>
@@ -3661,7 +3661,7 @@ contains 19,480 landings at Zurich airport; 210 of them last longer than
 <p>139 of these 210 flights hold before landing. The same call on a <code>Traffic</code>
 draws all the trajectories, and highlights their holding patterns:</p>
 <div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span>
-    <span class="n">zoom</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.72</span><span class="p">,</span> <span class="mf">8.55</span><span class="p">),</span> <span class="n">highlight</span><span class="o">=</span><span class="p">{</span><span class="s2">"#f58518"</span><span class="p">:</span> <span class="s2">"holding_pattern"</span><span class="p">}</span>
+    <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.5</span><span class="p">,</span> <span class="mf">8.75</span><span class="p">),</span> <span class="n">highlight</span><span class="o">=</span><span class="p">{</span><span class="s2">"#f58518"</span><span class="p">:</span> <span class="s2">"holding_pattern"</span><span class="p">}</span>
 <span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">airports</span><span class="p">[</span><span class="s2">"LSZH"</span><span class="p">]</span><span class="o">.</span><span class="n">point</span><span class="p">)</span>
 <span class="n">m</span>

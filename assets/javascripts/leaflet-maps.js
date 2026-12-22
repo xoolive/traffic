@@ -127,6 +127,11 @@ function navSymbol(kind, size = 22) {
         c - 8
       }" width="2.6" height="16" fill="${SYMBOL}" transform="rotate(-40 ${c} ${c})"/>`,
     );
+  } else if (kind === "flight") {
+    // a trajectory: an aircraft seen from above
+    parts.push(
+      `<path d="M11 2.5c.8 0 1.3.7 1.3 1.6v4.6l6.7 4v1.8l-6.7-2.1v3.9l1.9 1.4v1.4L11 18.3l-3.2.8v-1.4l1.9-1.4v-3.9L3 14.5v-1.8l6.7-4V4.1c0-.9.5-1.6 1.3-1.6z" fill="${SHADE}" stroke="${SYMBOL}" stroke-width="1.2" stroke-linejoin="round"/>`,
+    );
   } else if (kind === "route") {
     // a segment of a route (airway, procedure)
     parts.push(
@@ -210,28 +215,40 @@ function cardHtml(card) {
 
 // A permanent label on each segment (e.g. what it is aligned on), placed on
 // the point of the segment closest to the centre of the view, so that it
-// stays visible when the map is zoomed on a part of a long segment.
+// stays visible when the map is zoomed on a part of a long segment. Labels
+// do not overlap: a label too close to another one moves along its segment.
 function placeSegmentLabels(map, labels) {
   const view = map.getBounds();
+  const size = map.getSize();
   const centre = map.latLngToLayerPoint(map.getCenter());
+  const placed = [];
+  const free = (p) =>
+    placed.every((q) => Math.abs(p.x - q.x) > 90 || Math.abs(p.y - q.y) > 26);
   for (const { line, tooltip, group } of labels) {
-    let best = null;
-    let distance = Infinity;
     const points = line.map((p) => map.latLngToLayerPoint(p));
+    // candidates: the closest point to the centre, then points every 20 px
+    // along the segment, from the closest to the farthest
+    const candidates = [];
     for (let i = 1; i < points.length; i++) {
-      const p = L.LineUtil.closestPointOnSegment(
-        centre,
-        points[i - 1],
-        points[i],
-      );
-      const d = p.distanceTo(centre);
-      if (d < distance) {
-        distance = d;
-        best = p;
+      const a = points[i - 1];
+      const b = points[i];
+      candidates.push(L.LineUtil.closestPointOnSegment(centre, a, b));
+      const steps = Math.floor(a.distanceTo(b) / 20);
+      for (let k = 1; k < steps; k++) {
+        candidates.push(a.add(b.subtract(a).multiplyBy(k / steps)));
       }
     }
+    candidates.sort((p, q) => p.distanceTo(centre) - q.distanceTo(centre));
+    const inside = (p) => {
+      const c = map.layerPointToContainerPoint(p);
+      return c.x > 40 && c.x < size.x - 40 && c.y > 10 && c.y < size.y - 30;
+    };
+    const best =
+      candidates.find((p) => inside(p) && free(p)) ??
+      candidates.find((p) => inside(p));
     const position = best && map.layerPointToLatLng(best);
     if (position && map.hasLayer(group) && view.contains(position)) {
+      placed.push(best);
       tooltip.setLatLng(position);
       if (!map.hasLayer(tooltip)) tooltip.addTo(map);
     } else if (map.hasLayer(tooltip)) {
@@ -240,11 +257,34 @@ function placeSegmentLabels(map, labels) {
   }
 }
 
-function renderLayers(map, layers, exclusive = false) {
+// Runways are drawn at their real width (about 45 m), but at least 2.5 px:
+// a fixed width is too thick when zoomed out, too thin when zoomed in
+const RUNWAY_WIDTH = 45;
+
+function runwayWeight(map) {
+  const centre = map.getCenter();
+  const metres =
+    (40075016.686 * Math.cos((centre.lat * Math.PI) / 180)) /
+    2 ** (map.getZoom() + 8);
+  return Math.max(2.5, RUNWAY_WIDTH / metres);
+}
+
+function scaleRunways(map, runways) {
+  if (!runways.length) return;
+  const update = () => {
+    const weight = runwayWeight(map);
+    runways.forEach((element) => element.setStyle({ weight }));
+  };
+  map.on("zoomend", update);
+  map.whenReady(update);
+}
+
+function renderLayers(map, layers, exclusive = false, legend = true) {
   const overlays = {};
   const groups = [];
   const bounds = L.latLngBounds([]);
   const labels = [];
+  const runways = [];
   for (const layer of layers) {
     const group = L.layerGroup();
     groups.push(group);
@@ -257,6 +297,9 @@ function renderLayers(map, layers, exclusive = false) {
             fillOpacity: 0.15,
           },
         onEachFeature: (feature, element) => {
+          if (feature.properties.card?.kind === "runway") {
+            runways.push(element);
+          }
           if (feature.properties.card) {
             // an element of an airport, or the aerodrome (as its symbol)
             element.bindTooltip(cardHtml(feature.properties.card), {
@@ -281,6 +324,7 @@ function renderLayers(map, layers, exclusive = false) {
         color: layer.color,
         weight: layer.weight ?? 2,
         opacity: layer.opacity ?? 0.9,
+        dashArray: layer.dashed ? "6 6" : null,
       });
       // a label per line (e.g. the airway of a segment), on hover
       const tooltip = (layer.tooltips || [])[i];
@@ -306,7 +350,10 @@ function renderLayers(map, layers, exclusive = false) {
           offset: [0, 6],
           className: "segment-label",
           interactive: false,
-        }).setContent(escapeHtml(label));
+        }).setContent(
+          `<span class="segment-text" style="background: ${layer.color}">` +
+            `${escapeHtml(label)}</span>`,
+        );
         labels.push({ line, tooltip, group });
       }
     });
@@ -337,12 +384,18 @@ function renderLayers(map, layers, exclusive = false) {
     if (!exclusive || groups.length === 1) {
       group.addTo(map);
     }
-    const swatch = layer.lines
-      ? `<span class="line" style="border-top: 3px solid ${layer.color}"></span>`
-      : `<span style="color:${layer.color}">&#9679;</span>`;
-    overlays[`${swatch} ${layer.name}`] = group;
+    // only trajectories (lines) in the legend, not the airports or navaids,
+    // nor the segments labelled on the map
+    if (layer.lines && !(layer.line_labels || []).some(Boolean)) {
+      const swatch = `<span class="line" style="border-top: 3px ${
+        layer.dashed ? "dashed" : "solid"
+      } ${layer.color}"></span>`;
+      overlays[`${swatch} ${layer.name}`] = group;
+    }
   }
-  if (layers.length > 1 && !exclusive) {
+  scaleRunways(map, runways);
+  // no legend for a single trajectory
+  if (legend && Object.keys(overlays).length > 1 && !exclusive) {
     L.control
       .layers(null, overlays, { collapsed: false, position: "bottomright" })
       .addTo(map);
@@ -355,35 +408,63 @@ function renderLayers(map, layers, exclusive = false) {
   return { bounds, groups };
 }
 
+function cardTooltip(element, card) {
+  element.bindTooltip(cardHtml(card), {
+    className: "nav-card",
+    sticky: true,
+    direction: "right",
+    offset: [14, 0],
+    opacity: 1,
+  });
+}
+
 function renderTracks(map, tracks) {
   const overlays = {};
   const bounds = L.latLngBounds([]);
   for (const track of tracks) {
-    // null points cut the line (gaps in the data)
-    const segments = [[]];
-    for (const point of track.points) {
-      if (point === null) segments.push([]);
-      else segments[segments.length - 1].push([point[1], point[0]]);
-    }
-    const coordinates = segments.flat();
-    const layer = L.layerGroup([
-      L.polyline(segments, {
-        color: track.color,
-        weight: track.weight ?? (track.markers ? 1.5 : 2),
-        opacity: track.opacity ?? (track.markers ? 0.8 : 0.9),
-        dashArray: track.dashed ? "8 6" : null,
-      }),
-    ]);
-    if (track.markers) {
-      for (const [lon, lat, timestamp] of track.points.filter(Boolean)) {
-        L.circleMarker([lat, lon], {
-          radius: track.radius ?? 2.5,
-          color: track.color,
-          weight: 1,
-          fillOpacity: 0.9,
-        })
-          .bindTooltip(`<code>timestamp</code> ${timestamp}`)
-          .addTo(layer);
+    const layer = L.layerGroup();
+    // one line per flight (with its card on hover), or a single list of
+    // points (older files); null points mark gaps in the data
+    const flights = track.flights || [{ points: track.points }];
+    const style = {
+      color: track.color,
+      weight: track.weight ?? (track.markers ? 1.5 : 2),
+      opacity: track.opacity ?? (track.markers ? 0.8 : 0.9),
+      dashArray: track.dashed ? "8 6" : null,
+    };
+    for (const flight of flights) {
+      const segments = [[]];
+      for (const point of flight.points) {
+        if (point === null) segments.push([]);
+        else segments[segments.length - 1].push([point[1], point[0]]);
+      }
+      const line = L.polyline(segments, style).addTo(layer);
+      if (flight.card) cardTooltip(line, flight.card);
+      if (track.dotted_gaps) {
+        // where the positions stop: a dotted line across the gap
+        for (let k = 1; k < segments.length; k++) {
+          const before = segments[k - 1];
+          const after = segments[k];
+          if (!before.length || !after.length) continue;
+          L.polyline([before[before.length - 1], after[0]], {
+            ...style,
+            weight: Math.max(1, style.weight - 0.5),
+            dashArray: "2 6",
+          }).addTo(layer);
+        }
+      }
+      segments.flat().forEach((c) => bounds.extend(c));
+      if (track.markers) {
+        for (const [lon, lat, timestamp] of flight.points.filter(Boolean)) {
+          L.circleMarker([lat, lon], {
+            radius: track.radius ?? 2.5,
+            color: track.color,
+            weight: 1,
+            fillOpacity: 0.9,
+          })
+            .bindTooltip(`<code>timestamp</code> ${timestamp}`)
+            .addTo(layer);
+        }
       }
     }
     layer.addTo(map);
@@ -393,11 +474,12 @@ function renderTracks(map, tracks) {
           track.dashed ? "dashed" : "solid"
         } ${track.color}"></span>`;
     overlays[`${swatch} ${track.name}`] = layer;
-    coordinates.forEach((c) => bounds.extend(c));
   }
-  L.control
-    .layers(null, overlays, { collapsed: false, position: "bottomright" })
-    .addTo(map);
+  if (tracks.length > 1) {
+    L.control
+      .layers(null, overlays, { collapsed: false, position: "bottomright" })
+      .addTo(map);
+  }
   return bounds;
 }
 
@@ -435,11 +517,20 @@ async function renderLeafletMap(element) {
   leafletMaps.get(element)?.bar?.remove();
   const response = await fetch(element.dataset.src);
   const data = await response.json();
-  const map = L.map(element, { preferCanvas: true });
+  // a tolerance of a few pixels to hover thin lines (and show their card)
+  const map = L.map(element, {
+    preferCanvas: true,
+    renderer: L.canvas({ tolerance: 6 }),
+  });
   tileLayer().addTo(map);
 
   if (data.layers) {
-    const { bounds, groups } = renderLayers(map, data.layers, data.exclusive);
+    const { bounds, groups } = renderLayers(
+      map,
+      data.layers,
+      data.exclusive,
+      data.legend ?? true,
+    );
     const bar = data.exclusive
       ? layerButtons(element, map, data.layers, groups)
       : null;

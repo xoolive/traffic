@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://www.xoolive.org/traffic/user-guide/go-around/">
       
       
-        <link rel="prev" href="../aligned/">
+        <link rel="prev" href="../runway-detection/">
       
       
-        <link rel="next" href="../runway-detection/">
+        <link rel="next" href="../holding-patterns/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Go around - traffic</title>
+        <title>Go-around - traffic</title>
       
     
     
@@ -92,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#go-around" class="md-skip">
           Skip to content
         </a>
       
@@ -127,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Go around
+              Go-around
             
           </span>
         </div>
@@ -1754,41 +1755,6 @@
                 
   
   
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      
-      
-      
-      <a href="././" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Go-around
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
   
   
     <li class="md-nav__item">
@@ -1807,6 +1773,102 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Go-around
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Go-around
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-a-go-around" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detecting a go-around
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#many-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Many flights
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -3361,6 +3423,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3371,6 +3440,38 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-a-go-around" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detecting a go-around
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#many-flights" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Many flights
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3472,11 +3573,188 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Go around</h1>
-
 
 <!-- Page content -->
+<h1 id="go-around">Go-around<a class="headerlink" href="#go-around" title="Permanent link">&para;</a></h1>
+<p>Go-arounds are situations when, for reasons of safety, stability or after an
+instruction from air traffic control, aircraft aligned on a runway interrupt
+their approach, initiate an overshoot and <em>go around</em> for another attempt to
+land at the same airport, possibly on a different runway. The change in
+thrust and the climb may occur before or after the runway threshold.</p>
+<div class="admonition note">
+<p class="admonition-title">Reference</p>
+<p>The detection of go-arounds follows the rule-based methods presented in:</p>
+<p>Xavier Olive, Junzi Sun, Adrien Lafage and Luis Basora.
+<strong>Detecting Events in Aircraft Trajectories: Rule-based and Data-driven
+Approaches.</strong> <em>Proceedings of the 8th OpenSky Symposium</em>, 2020.
+<a href="https://doi.org/10.3390/proceedings2020059008">doi:10.3390/proceedings2020059008</a></p>
+<p>The method has since been applied to almost 9 million landings at 176
+airports in 2019, in a dataset of 33,000 go-arounds:</p>
+<p>Raphael Monstein, Benoit Figuet, Timothé Krauth, Manuel Waltert and
+Marcel Dettling. <strong>Large Landing Trajectory Dataset for Go-Around
+Analysis.</strong> <em>Proceedings of the 10th OpenSky Symposium</em>, 2022.
+<a href="https://doi.org/10.3390/engproc2022028002">doi:10.3390/engproc2022028002</a></p>
+</div>
+<h2 id="detecting-a-go-around">Detecting a go-around<a class="headerlink" href="#detecting-a-go-around" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.go_around"><code>Flight.go_around()</code></a>
+looks for two landing attempts at the same airport, i.e. two segments
+aligned with a runway (see <a href="../runway-detection/">runway detection</a>), with a
+climbing phase in between (see <a href="../flight-phases/">flight phases</a>), which
+characterises the overshoot
+(<a href="../../reference/api/traffic.algorithms.navigation/"><code>GoAroundDetection</code></a>).
+It returns a <a href="../../reference/api/traffic.core.iterator/"><code>FlightIterator</code></a>:
+an aircraft may go around several times before landing.</p>
+<p>The <a href="../../reference/api/traffic.data.datasets/"><code>landing_zurich_2019</code></a>
+dataset contains 19,480 landings at Zurich airport in October and November 2019. We look for the first go-around of a week in October: <code>AFR28NJ</code>, on
+12 October, attempts twice to land on runway 34:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">landing_zurich_2019</span>
 
+<span class="n">subset</span> <span class="o">=</span> <span class="n">landing_zurich_2019</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2019-10-09"</span><span class="p">,</span> <span class="s2">"2019-10-16"</span><span class="p">)</span>
+<span class="n">flight</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">flight</span> <span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">subset</span> <span class="k">if</span> <span class="n">flight</span><span class="o">.</span><span class="n">go_around</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span><span class="o">.</span><span class="n">has</span><span class="p">())</span>
+<span class="n">flight</span>
+</code></pre></div>
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/go-around-1.json"></div>
+<!-- /output -->
+
+<p>The flight phases, the runway the aircraft is aligned with, and the altitude
+show the two attempts, and the climb in between:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
+
+<span class="n">goaround</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">go_around</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+<span class="n">base</span> <span class="o">=</span> <span class="n">goaround</span><span class="o">.</span><span class="n">phases</span><span class="p">()</span><span class="o">.</span><span class="n">chart</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span>
+        <span class="s2">"utchoursminutesseconds(timestamp)"</span><span class="p">,</span>
+        <span class="n">axis</span><span class="o">=</span><span class="n">alt</span><span class="o">.</span><span class="n">Axis</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="s2">"%H:%M"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">alt</span><span class="o">.</span><span class="n">vconcat</span><span class="p">(</span>
+    <span class="n">base</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"flight phase"</span><span class="p">),</span> <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"phase"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">mark_point</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">80</span><span class="p">),</span>
+    <span class="n">base</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"ILS"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"runway"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">mark_point</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">transform_filter</span><span class="p">(</span><span class="s2">"datum.ILS != null"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">30</span><span class="p">),</span>
+    <span class="n">base</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"altitude (in ft)"</span><span class="p">))</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span>
+        <span class="n">height</span><span class="o">=</span><span class="mi">150</span>
+    <span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">resolve_scale</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"independent"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/go-around-2.json"></div>
+<!-- /output -->
+
+<p>On the map, the segment between the two attempts (in orange):</p>
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.33</span><span class="p">,</span> <span class="mf">8.6</span><span class="p">))</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">go_around</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"legend": false, "layers": [{"name": "LSZH"}, {"name": "trajectory"}, {"name": "go-around"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/go-around-3.json"></div>
+<!-- /output -->
+
+<h2 id="many-flights">Many flights<a class="headerlink" href="#many-flights" title="Permanent link">&para;</a></h2>
+<p>As with any method returning a <code>FlightIterator</code>, <code>has()</code> tells whether the
+iterator is not empty, on a <code>Flight</code> or, with a string, on all the flights
+of a <code>Traffic</code> (see <a href="../iteration/">lazy iteration</a>). 16 of the 2,500
+flights of the week go around:</p>
+<div class="highlight"><pre><span></span><code><span class="n">goarounds</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'go_around("LSZH")'</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">goarounds</span>
+</code></pre></div>
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/go-around-4.json"></div>
+<!-- /output -->
+
+<p>Do go-arounds occur on particular days, or at particular times of the day
+(which would suggest a relation with weather conditions), or are they
+sporadic events?</p>
+<div class="highlight"><pre><span></span><code><span class="n">summary</span> <span class="o">=</span> <span class="n">goarounds</span><span class="o">.</span><span class="n">summary</span><span class="p">([</span><span class="s2">"callsign"</span><span class="p">,</span> <span class="s2">"registration"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+
+<span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span><span class="o">.</span><span class="n">mark_square</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchours(stop):T"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"hour of day"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"utcday(stop):T"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"day of month"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"count()"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"number of go-arounds"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/go-around-5.json"></div>
+<!-- /output -->
+
+<p>A few aircraft go around more than once before landing, not necessarily on
+the same runway: <code>EWG7ME</code>, on 9 October, lands on runway 14 at its third
+attempt; <code>SWR287A</code>, on 15 October, attempts twice on runway 14, and lands on
+runway 28:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">many_goarounds</span><span class="p">(</span><span class="n">flight</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">flight</span><span class="o">.</span><span class="n">go_around</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">1</span>
+
+
+<span class="n">many</span> <span class="o">=</span> <span class="n">goarounds</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">many_goarounds</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">many</span>
+</code></pre></div>
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/go-around-6.json"></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">many</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">many</span><span class="p">:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "flights going around twice"}, {"name": "landing attempts"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/go-around-7.json"></div>
+<!-- /output -->
+
+<p>The go-arounds of <code>SWR287A</code> happened on 15 October, around 10:30, when the
+runway configuration changed from runway 14 to runway 28. <code>SWR46J</code>, two
+minutes behind <code>SWR287A</code> on its second approach to runway 14, also goes
+around, and lands on runway 28 at 10:48. The final
+approaches of all the aircraft landing then show the landing attempts on
+runway 14, before the change, and the landings on runway 28:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">window</span> <span class="o">=</span> <span class="n">landing_zurich_2019</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2019-10-15 10:10"</span><span class="p">,</span> <span class="s2">"2019-10-15 10:50"</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"callsign"</span><span class="p">:</span> <span class="n">flight</span><span class="o">.</span><span class="n">callsign</span><span class="p">,</span>
+        <span class="s2">"runway"</span><span class="p">:</span> <span class="n">segment</span><span class="o">.</span><span class="n">ILS_max</span><span class="p">,</span>
+        <span class="s2">"final approach"</span><span class="p">:</span> <span class="n">segment</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+        <span class="s2">"landing"</span><span class="p">:</span> <span class="n">segment</span><span class="o">.</span><span class="n">stop</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">window</span>
+    <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="c1"># the number of landing attempts of each aircraft</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">attempts</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"callsign"</span><span class="p">)[</span><span class="s2">"landing"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"count"</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">base</span> <span class="o">=</span> <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"landing:N"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="s2">"-x"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"attempts:N"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"landing attempts"</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="p">(</span>
+    <span class="n">base</span><span class="o">.</span><span class="n">mark_rule</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+        <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchoursminutes(final approach)"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">),</span>
+        <span class="n">alt</span><span class="o">.</span><span class="n">X2</span><span class="p">(</span><span class="s2">"utchoursminutes(landing)"</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="o">+</span> <span class="n">base</span><span class="o">.</span><span class="n">mark_text</span><span class="p">(</span><span class="n">align</span><span class="o">=</span><span class="s2">"left"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+        <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchoursminutes(landing)"</span><span class="p">),</span> <span class="n">alt</span><span class="o">.</span><span class="n">Text</span><span class="p">(</span><span class="s2">"callsign"</span><span class="p">)</span>
+    <span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span><span class="o">.</span><span class="n">facet</span><span class="p">(</span><span class="n">row</span><span class="o">=</span><span class="n">alt</span><span class="o">.</span><span class="n">Row</span><span class="p">(</span><span class="s2">"runway"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"runway"</span><span class="p">))</span>
+</code></pre></div>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/go-around-8.json"></div>
+<!-- /output -->
+
+<p>Bars represent the final approaches (aligned with the runway); the colour
+counts the landing attempts of each aircraft. A runway configuration change
+suggests tail or cross wind conditions, well-known contributing factors for
+go-arounds.</p>
 
 <!-- Source file information -->
 

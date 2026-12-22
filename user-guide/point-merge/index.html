@@ -92,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#point-merge" class="md-skip">
           Skip to content
         </a>
       
@@ -1757,14 +1758,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../go-around/" class="md-nav__link">
+      <a href="../runway-detection/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Go-around
+  Runway detection
 
     
   </span>
@@ -1784,14 +1785,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../runway-detection/" class="md-nav__link">
+      <a href="../go-around/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Runway detection
+  Go-around
 
     
   </span>
@@ -1871,6 +1872,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Point merge
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1887,6 +1907,81 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-a-point-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detecting a point merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dublin-runways-28l-and-28r" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dublin, runways 28L and 28R
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dublin-runways-10l-and-10r" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dublin, runways 10L and 10R
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#london-city" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        London City
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokyo-haneda" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tokyo Haneda
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -3361,6 +3456,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3371,6 +3473,71 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#detecting-a-point-merge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Detecting a point merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dublin-runways-28l-and-28r" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dublin, runways 28L and 28R
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dublin-runways-10l-and-10r" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dublin, runways 10L and 10R
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#london-city" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        London City
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokyo-haneda" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tokyo Haneda
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3472,11 +3639,390 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Point merge</h1>
-
 
 <!-- Page content -->
+<h1 id="point-merge">Point merge<a class="headerlink" href="#point-merge" title="Permanent link">&para;</a></h1>
+<p>Point merge is a method to sequence arrival flows towards an airport without
+radar vectors. Each flow comes along a <em>sequencing leg</em>, an arc of circle
+centred on a <em>merge point</em>, at a constant distance from it. Air traffic
+controllers instruct each aircraft to leave its leg and fly <em>direct to</em> the
+merge point at the right time, so as to obtain the desired spacing with the
+previous aircraft. Sequencing legs of different flows are separated
+vertically, and the length of the arc flown by each aircraft absorbs the
+delay.</p>
+<p>The concept was developed at the EUROCONTROL Experimental Centre in 2006,
+and first implemented in Oslo in 2011, then in Dublin in December 2012.
+It is now used at many airports in Europe and in the world.</p>
+<div class="admonition note">
+<p class="admonition-title">References</p>
+<p>The concept of point merge is presented in:</p>
+<p>Ludovic Boursier, Bruno Favennec, Eric Hoffman, Aymeric Trzmiel,
+François Vergne and Karim Zeghal. <strong>Merging arrival flows without
+heading instructions.</strong> <em>7th USA/Europe Air Traffic Management R&amp;D
+Seminar</em>, 2007.
+<a href="https://www.eurocontrol.int/archive_download/all/node/11782">PDF</a></p>
+<p>The detection method of traffic was used to assess the inefficiencies
+of arrival flights in:</p>
+<p>Xavier Olive, Junzi Sun, Luis Basora and Enrico Spinielli.
+<strong>Environmental inefficiencies for arrival flights at European
+airports.</strong> <em>PLoS ONE</em> 18(6), 2023.
+<a href="https://doi.org/10.1371/journal.pone.0287612">doi:10.1371/journal.pone.0287612</a></p>
+</div>
+<h2 id="detecting-a-point-merge">Detecting a point merge<a class="headerlink" href="#detecting-a-point-merge" title="Permanent link">&para;</a></h2>
+<p><a href="../../reference/api/traffic.core.flight/#traffic.core.flight.Flight.point_merge"><code>Flight.point_merge()</code></a>
+(<a href="../../reference/api/traffic.algorithms.navigation/"><code>PointMerge</code></a>) looks
+for the two parts of the manoeuvre:</p>
+<ol>
+<li>the segments of trajectory flying <em>direct to</em> the merge point
+   (<code>point_merge</code>), as in
+   <a href="../aligned/"><code>Flight.aligned()</code></a>;</li>
+<li>in the ten minutes before each of these segments, a piece of trajectory
+   at a constant distance from the centre of the arcs (by default, the
+   merge point itself), lasting at least 90 seconds. The
+   <code>distance_interval</code> parameter (in nautical miles) restricts the radius
+   of the arcs, and <code>delta_threshold</code> (0.05 NM) the variation of the
+   distance between two consecutive positions.</li>
+</ol>
+<p>The <em>direct to</em> segment must also come closer than 3 NM to the merge point
+(<code>max_distance</code>): otherwise, a final approach aligned with a merge point
+lying on the extended centreline of the runway, beyond the airport, would
+match.</p>
+<p>The method returns a <a href="../../reference/api/traffic.core.iterator/"><code>FlightIterator</code></a>
+of the segments starting on the sequencing leg and ending at the end of the
+<em>direct to</em> segment.</p>
+<h2 id="dublin-runways-28l-and-28r">Dublin, runways 28L and 28R<a class="headerlink" href="#dublin-runways-28l-and-28r" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../reference/api/traffic.data.datasets/"><code>landing_dublin_2019</code></a>
+dataset contains 17,701 landings at Dublin airport (EIDW) in October and
+November 2019. For runways 28L and 28R, the two sequencing legs are centred
+on <code>LAPMO</code>, about 11 NM east of the runways, over the Irish Sea: the
+northern leg, about 15 NM from <code>LAPMO</code>, for flows coming from the north and
+the east, flown at 8,000 ft; the southern leg, about 16.5 NM from <code>LAPMO</code>,
+for flows coming from the south, flown at 7,000 ft.</p>
+<p>We look for point merge segments on the morning of 11 November 2019:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flight</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">navaids</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">landing_dublin_2019</span>
 
+
+<span class="k">def</span><span class="w"> </span><span class="nf">point_merge</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="n">Flight</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Flight</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">flight</span><span class="o">.</span><span class="n">point_merge</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">final</span><span class="p">()</span>
+
+
+<span class="n">subset</span> <span class="o">=</span> <span class="n">landing_dublin_2019</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2019-11-11 06:00"</span><span class="p">,</span> <span class="s2">"2019-11-11 10:00"</span><span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">subset</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">point_merge</span><span class="p">,</span> <span class="s2">"LAPMO"</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span><span class="si">}</span><span class="s2"> point merge segments among </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">subset</span><span class="p">)</span><span class="si">}</span><span class="s2"> landings"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>26 point merge segments among 46 landings
+</code></pre></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"EIDW"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">53.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.0</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">navaids</span><span class="p">[</span><span class="s2">"LAPMO"</span><span class="p">])</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "LAPMO"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/point-merge-2.json"></div>
+<!-- /output -->
+
+<p>Over the two months of the dataset, 4,130 landings (23%) go through one of
+these sequencing legs. The others are vectored, or fly a shorter route at
+quiet times.</p>
+<h2 id="dublin-runways-10l-and-10r">Dublin, runways 10L and 10R<a class="headerlink" href="#dublin-runways-10l-and-10r" title="Permanent link">&para;</a></h2>
+<p>For runways 10L and 10R, each flow has its own merge point, west of the
+airport: <code>NEKIL</code> for flows from the north (at 8,000 ft), and <code>OSLEX</code> for
+flows from the south (at 7,000 ft). Both sequencing legs are about 11 NM
+from their merge point. From there, aircraft do not fly direct to the
+merge point: they turn towards <code>RISAP</code>, on the extended centreline of the
+runways.</p>
+<p>The <code>secondary_point</code> parameter covers this situation: the arc is centred
+on <code>secondary_point</code>, and the <em>direct to</em> segment heads to <code>point_merge</code>. A
+list of parameters looks for several structures, and adds a <code>point_merge</code>
+column with the name of the centre of the arc. Runway 10 was in use on the
+morning of 22 November 2019:</p>
+<div class="highlight"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="nb">dict</span><span class="p">(</span><span class="n">point_merge</span><span class="o">=</span><span class="s2">"LAPMO"</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">18</span><span class="p">)),</span>
+    <span class="nb">dict</span><span class="p">(</span><span class="n">point_merge</span><span class="o">=</span><span class="s2">"RISAP"</span><span class="p">,</span> <span class="n">secondary_point</span><span class="o">=</span><span class="s2">"NEKIL"</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">)),</span>
+    <span class="nb">dict</span><span class="p">(</span><span class="n">point_merge</span><span class="o">=</span><span class="s2">"RISAP"</span><span class="p">,</span> <span class="n">secondary_point</span><span class="o">=</span><span class="s2">"OSLEX"</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">)),</span>
+<span class="p">]</span>
+
+<span class="n">subset</span> <span class="o">=</span> <span class="n">landing_dublin_2019</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2019-11-22 07:00"</span><span class="p">,</span> <span class="s2">"2019-11-22 09:00"</span><span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">point_merge</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+
+<span class="n">segments</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"flight_id"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">start</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">),</span>
+    <span class="n">point_merge</span><span class="o">=</span><span class="p">(</span><span class="s2">"point_merge"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">),</span>
+    <span class="n">altitude</span><span class="o">=</span><span class="p">(</span><span class="s2">"altitude"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"start"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">start</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%H:%M"</span><span class="p">))</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+</code></pre></div>
+<!-- style {"rows": 20} -->
+
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>flight_id</th>
+<th>start</th>
+<th>point_merge</th>
+<th style="text-align: right;">altitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RYR153_13657</code></td>
+<td><code>07:07</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">8000.0</td>
+</tr>
+<tr>
+<td><code>DAL44_17782</code></td>
+<td><code>07:15</code></td>
+<td><code>OSLEX</code></td>
+<td style="text-align: right;">7025.0</td>
+</tr>
+<tr>
+<td><code>RYR94FZ_14209</code></td>
+<td><code>07:18</code></td>
+<td><code>OSLEX</code></td>
+<td style="text-align: right;">7000.0</td>
+</tr>
+<tr>
+<td><code>RYR5JN_12043</code></td>
+<td><code>07:25</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">8050.0</td>
+</tr>
+<tr>
+<td><code>DLH976_1014</code></td>
+<td><code>07:35</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">9000.0</td>
+</tr>
+<tr>
+<td><code>RYR3KR_5264</code></td>
+<td><code>07:37</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">8000.0</td>
+</tr>
+<tr>
+<td><code>N988MM_17859</code></td>
+<td><code>07:56</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">9000.0</td>
+</tr>
+<tr>
+<td><code>CFE9TB_1545</code></td>
+<td><code>08:02</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">8000.0</td>
+</tr>
+<tr>
+<td><code>STK1K_9260</code></td>
+<td><code>08:05</code></td>
+<td><code>OSLEX</code></td>
+<td style="text-align: right;">7025.0</td>
+</tr>
+<tr>
+<td><code>LDM80A_1945</code></td>
+<td><code>08:09</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">11750.0</td>
+</tr>
+<tr>
+<td><code>AAL722_17466</code></td>
+<td><code>08:13</code></td>
+<td><code>OSLEX</code></td>
+<td style="text-align: right;">8050.0</td>
+</tr>
+<tr>
+<td><code>RYR77CF_2357</code></td>
+<td><code>08:19</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">8000.0</td>
+</tr>
+<tr>
+<td><code>BAW84W_1108</code></td>
+<td><code>08:20</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">9775.0</td>
+</tr>
+<tr>
+<td><code>RYR553_14003</code></td>
+<td><code>08:26</code></td>
+<td><code>NEKIL</code></td>
+<td style="text-align: right;">9750.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">colors</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">LAPMO</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">,</span> <span class="n">NEKIL</span><span class="o">=</span><span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="n">OSLEX</span><span class="o">=</span><span class="s2">"#54a24b"</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"EIDW"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">53.4</span><span class="p">,</span> <span class="o">-</span><span class="mf">6.4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">colors</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s2">"point_merge == '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"NEKIL"</span><span class="p">,</span> <span class="s2">"OSLEX"</span><span class="p">,</span> <span class="s2">"RISAP"</span><span class="p">]:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">navaids</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "arcs around LAPMO", "weight": 2, "opacity": 0.8}, {"name": "arcs around NEKIL", "weight": 2, "opacity": 0.8}, {"name": "arcs around OSLEX", "weight": 2, "opacity": 0.8}, {"name": "NEKIL"}, {"name": "OSLEX"}, {"name": "RISAP"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/point-merge-4.json"></div>
+<!-- /output -->
+
+<p>Runway 10 is in use less often: over the whole dataset, 342 landings go
+through the leg around <code>NEKIL</code>, and 220 through the leg around <code>OSLEX</code>.</p>
+<h2 id="london-city">London City<a class="headerlink" href="#london-city" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../reference/api/traffic.data.datasets/"><code>landing_londoncity_2019</code></a>
+dataset contains 4,364 landings at London City airport (EGLC) in October
+and November 2019. Since 2016, arrivals from the east and the south-east
+are sequenced on two legs centred on <code>RAVSA</code>, over the Thames estuary,
+about 15 NM and 16.5 NM from it. Some trajectories of the dataset have
+positions jumping far away from the aircraft: the
+<a href="../filtering/#consistency-filter">consistency filter</a> removes them first.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.filters.consistency</span><span class="w"> </span><span class="kn">import</span> <span class="n">FilterConsistency</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">landing_londoncity_2019</span>
+
+<span class="c1"># some positions jump away from the trajectory: keep the consistent ones</span>
+<span class="n">subset</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">landing_londoncity_2019</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2019-11-22"</span><span class="p">,</span> <span class="s2">"2019-11-23"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">FilterConsistency</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">subset</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">point_merge</span><span class="p">,</span> <span class="s2">"RAVSA"</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mf">17.5</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span><span class="si">}</span><span class="s2"> point merge segments among </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">subset</span><span class="p">)</span><span class="si">}</span><span class="s2"> landings"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>15 point merge segments among 89 landings
+</code></pre></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">subset</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"EGLC"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">51.5</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">navaids</span><span class="p">[</span><span class="s2">"RAVSA"</span><span class="p">])</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "EGLC"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "RAVSA"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/point-merge-6.json"></div>
+<!-- /output -->
+
+<p>Over the whole dataset, 572 landings (13%) go through these legs.</p>
+<h2 id="tokyo-haneda">Tokyo Haneda<a class="headerlink" href="#tokyo-haneda" title="Permanent link">&para;</a></h2>
+<p>Tokyo Haneda airport (RJTT) introduced point merge in 2019. In the
+north wind configuration, arrivals from the south to runway 34L are
+sequenced on arcs centred on <code>WEDGE</code>, near the entrance of Tokyo Bay: the
+published leg from <code>TT450</code> to <code>WANDA</code>, through <code>TT451</code>, <code>TT452</code> and <code>TT453</code>,
+lies 18.7 NM from <code>WEDGE</code>, south of the bay. From the arc, aircraft are
+cleared <em>direct to</em> <code>UMUKI</code>, at the entrance of the bay, rather than to
+<code>WEDGE</code>: their path to <code>UMUKI</code> passes about 1 NM from <code>WEDGE</code>, without
+aligning with it. With <code>secondary_point</code>, the arc is centred on <code>WEDGE</code>
+and the <em>direct to</em> segment heads to <code>UMUKI</code>.</p>
+<p>The <code>af162</code> sample trajectory, from Paris to Tokyo on 16 November 2026,
+follows this structure before landing on runway 34L. These fixes are
+not in the default navigation database, so we create them from their
+coordinates:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core.structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Navaid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">af162</span>
+
+<span class="n">umuki</span> <span class="o">=</span> <span class="n">Navaid</span><span class="p">(</span><span class="s2">"UMUKI"</span><span class="p">,</span> <span class="s2">"FIX"</span><span class="p">,</span> <span class="mf">35.205278</span><span class="p">,</span> <span class="mf">139.813611</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">wedge</span> <span class="o">=</span> <span class="n">Navaid</span><span class="p">(</span><span class="s2">"WEDGE"</span><span class="p">,</span> <span class="s2">"FIX"</span><span class="p">,</span> <span class="mf">35.150111</span><span class="p">,</span> <span class="mf">139.979583</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="c1"># the published sequencing leg, from TT450 to WANDA</span>
+<span class="n">leg</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="mf">34.88167</span><span class="p">,</span> <span class="mf">139.78500</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">34.83800</span><span class="p">,</span> <span class="mf">139.95953</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">34.85367</span><span class="p">,</span> <span class="mf">140.10003</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">34.91069</span><span class="p">,</span> <span class="mf">140.22386</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">35.03203</span><span class="p">,</span> <span class="mf">140.33169</span><span class="p">),</span>
+<span class="p">]</span>
+
+<span class="n">segment</span> <span class="o">=</span> <span class="n">af162</span><span class="o">.</span><span class="n">point_merge</span><span class="p">(</span><span class="n">umuki</span><span class="p">,</span> <span class="n">secondary_point</span><span class="o">=</span><span class="n">wedge</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">21</span><span class="p">))</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">segment</span><span class="o">.</span><span class="n">start</span><span class="si">:</span><span class="s2">%H:%M:%S</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">segment</span><span class="o">.</span><span class="n">stop</span><span class="si">:</span><span class="s2">%H:%M:%S</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>02:12:17 02:24:20
+</code></pre></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ipyleaflet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polyline</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">af162</span><span class="o">.</span><span class="n">last</span><span class="p">(</span><span class="s2">"50 min"</span><span class="p">)</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"RJTT"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">35.0</span><span class="p">,</span> <span class="mf">139.95</span><span class="p">))</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Polyline</span><span class="p">(</span><span class="n">locations</span><span class="o">=</span><span class="n">leg</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">dash_array</span><span class="o">=</span><span class="s2">"6 6"</span><span class="p">))</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">umuki</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">wedge</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "RJTT"}, {"name": "AF162", "color": "#79706e", "weight": 1.5}, {"name": "published arc"}, {"name": "point merge", "weight": 2.5}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/point-merge-8.json"></div>
+<!-- /output -->
+
+<p>All the arrivals of the same day, from the
+<a href="../opensky/">OpenSky Network</a>, show how many aircraft follow the same
+structure:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">opensky</span>
+
+<span class="n">tokyo</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">history</span><span class="p">(</span>
+    <span class="s2">"2026-11-16 01:00"</span><span class="p">,</span> <span class="s2">"2026-11-16 03:00"</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mf">138.6</span><span class="p">,</span> <span class="mf">34.0</span><span class="p">,</span> <span class="mf">141.0</span><span class="p">,</span> <span class="mf">36.0</span><span class="p">)</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">landing_haneda</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="n">Flight</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Flight</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"RJTT"</span><span class="p">)</span><span class="o">.</span><span class="n">has</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">flight</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="n">landings</span> <span class="o">=</span> <span class="n">tokyo</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span><span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">landing_haneda</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">landings</span><span class="o">.</span><span class="n">iterate_lazy</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">pipe</span><span class="p">(</span><span class="n">point_merge</span><span class="p">,</span> <span class="n">umuki</span><span class="p">,</span> <span class="n">secondary_point</span><span class="o">=</span><span class="n">wedge</span><span class="p">,</span> <span class="n">distance_interval</span><span class="o">=</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">21</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span><span class="si">}</span><span class="s2"> point merge segments among </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">landings</span><span class="p">)</span><span class="si">}</span><span class="s2"> landings"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>27 point merge segments among 77 landings
+</code></pre></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">landings</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"RJTT"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">35.1</span><span class="p">,</span> <span class="mf">139.9</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">:</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Polyline</span><span class="p">(</span><span class="n">locations</span><span class="o">=</span><span class="n">leg</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">dash_array</span><span class="o">=</span><span class="s2">"6 6"</span><span class="p">))</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">umuki</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">wedge</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "RJTT"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "published arc"}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/point-merge-10.json"></div>
+<!-- /output -->
 
 <!-- Source file information -->
 
