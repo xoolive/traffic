@@ -48,6 +48,21 @@ class FlightPhasesOpenAP:
             dtype=float, na_value=np.nan
         )
 
+        if "onground" in data.columns:
+            # positions on the ground often come with no altitude, speed or
+            # vertical rate (e.g. surface positions in ADS-B): on the ground,
+            # at low speed, with no vertical rate
+            onground = data.onground.fillna(False).to_numpy(dtype=bool)
+            # copies: the arrays may be read-only views on the data
+            altitude, groundspeed, vertical_rate = (
+                altitude.copy(),
+                groundspeed.copy(),
+                vertical_rate.copy(),
+            )
+            altitude[onground & np.isnan(altitude)] = 0
+            groundspeed[onground & np.isnan(groundspeed)] = 0
+            vertical_rate[onground & np.isnan(vertical_rate)] = 0
+
         fp = FlightPhase()
         fp.set_trajectory(
             flight.data.timestamp.dt.as_unit("s").astype(int).to_numpy(),
