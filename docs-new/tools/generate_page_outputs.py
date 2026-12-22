@@ -147,9 +147,13 @@ def parse_card(html: str) -> None | dict[str, str]:
         return None
     card = {"kind": unescape(kind[1])}
     for field in ("title", "extra", "subtitle", "caption"):
-        match = re.search(rf'class="{field}"[^>]*>([^<]*)<', html)
+        # the whole element, without inner tags (e.g. the icao24 <span>)
+        pattern = rf'<(\w+) class="{field}"[^>]*>(.*?)</\1>'
+        match = re.search(pattern, html, re.S)
         if match:
-            card[field] = unescape(match[1])
+            prefix = r'<span class="prefix"[^>]*>[^<]*</span>'  # "0x"
+            text = re.sub(prefix, "", match[2])
+            card[field] = unescape(re.sub(r"<[^>]+>", "", text))
     return card
 
 

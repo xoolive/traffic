@@ -212,7 +212,11 @@ def card_html(
         if kind == "flight":  # the icao24 address, in a monospace font
             text = re.sub(
                 r"\b[0-9a-f]{6}\b",
-                lambda m: f'<span style="{mono}">{m[0]}</span>',
+                lambda m: (
+                    f'<span style="{mono}">'
+                    f'<span class="prefix" style="opacity: 0.5">0x</span>'
+                    f"{m[0]}</span>"
+                ),
                 text,
             )
         lines.append(
