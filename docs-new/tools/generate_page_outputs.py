@@ -239,6 +239,8 @@ def map_layers(
             )
             if parent is not None and "lines" not in group:
                 group["color"] = layer.color  # a group takes its lines' color
+            if getattr(layer, "dash_array", None):
+                group["dashed"] = True
             locations = layer.locations
             nested = locations and isinstance(locations[0][0], (list, tuple))
             lines = locations if nested else [locations]
@@ -306,21 +308,25 @@ def map_layers(
             layer["name"] = ", ".join(p[2] for p in points[:3]) or "shapes"
     for layer, options in zip(layers, (style or {}).get("layers", [])):
         layer.update(options)
+
+    def simplify(line: list[Any], tolerance: float) -> list[Any]:
+        if len(line) <= 2:
+            return line
+        shape = LineString([(lon, lat) for lat, lon in line])
+        return [[lat, lon] for lon, lat in shape.simplify(tolerance).coords]
+
+    # the same tolerance for all the layers, so that the segments of a
+    # trajectory follow its line: about 10 m, more if needed to stay within
+    # the budget of points of each layer
+    tolerance = 1e-4
+    while tolerance < 0.05 and any(
+        sum(len(simplify(line, tolerance)) for line in layer.get("lines", []))
+        > MAX_POINTS
+        for layer in layers
+    ):
+        tolerance *= 2
     for layer in layers:
-        # simplify the lines (about 100 m), then thin them to the budget
-        lines = [
-            [
-                [lat, lon]
-                for lon, lat in LineString([(lon, lat) for lat, lon in line])
-                .simplify(0.001)
-                .coords
-            ]
-            if len(line) > 2
-            else line
-            for line in layer.get("lines", [])
-        ]
-        total = sum(len(line) for line in lines)
-        step = max(1, -(-total // MAX_POINTS))
+        lines = [simplify(line, tolerance) for line in layer.get("lines", [])]
         tooltips = layer.pop("tooltips", None) or [""] * len(lines)
         labels = layer.pop("line_labels", None) or [""] * len(lines)
         kept = [
@@ -329,7 +335,7 @@ def map_layers(
             if len(line) > 1
         ]
         layer["lines"] = [
-            [[round(lat, 5), round(lon, 5)] for lat, lon in line[::step]]
+            [[round(lat, 5), round(lon, 5)] for lat, lon in line]
             for line, _, _ in kept
         ]
         if any(tip for _, tip, _ in kept):
@@ -347,9 +353,12 @@ def save_layers(
     layers: list[dict[str, Any]],
     view: None | dict[str, Any] = None,
     exclusive: bool = False,
+    legend: bool = True,
 ) -> Path:
     path = DOCS / "assets" / "maps" / f"{name}.json"
     content: dict[str, Any] = {"layers": layers}
+    if not legend:
+        content["legend"] = False  # e.g. a single trajectory
     if view is not None:
         content["view"] = view
     if exclusive:
@@ -529,14 +538,18 @@ def output(
         m = Map(center=value.latlon, zoom=14)
         m.add(value.leaflet(**leaflet))
         layers, view = map_layers(m, style)
-        path = save_layers(name, layers, view)
+        path = save_layers(
+            name, layers, view, legend=(style or {}).get("legend", True)
+        )
         parts.append(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
         )
     elif type(value).__module__.startswith("ipyleaflet"):
         # an ipyleaflet Map, as built by traffic
         layers, view = map_layers(value, style)
-        path = save_layers(name, layers, view)
+        path = save_layers(
+            name, layers, view, legend=(style or {}).get("legend", True)
+        )
         parts.append(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
         )
