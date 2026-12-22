@@ -3825,12 +3825,17 @@ Two methods are available:</p>
 <ul>
 <li><code>method="polygon_based"</code> (the default,
   <a href="../../reference/api/traffic.algorithms.navigation/"><code>PolygonBasedRunwayDetection</code></a>):
-  the segment which crosses the most a trapeze drawn from the runway
-  threshold. It works best when few positions are received on the ground;</li>
+  a trapeze is drawn from the threshold of each runway, along its axis:
+  50 m on each side of the threshold, 6 km long, opening by 5° on each
+  side. The parts of the trajectory climbing or level below 2,000 ft above
+  the airport are clipped in each trapeze; a candidate must reach 140 kts,
+  and the longest one gives the runway;</li>
 <li><code>method="track_based"</code>
   (<a href="../../reference/api/traffic.algorithms.navigation/"><code>TrackBasedRunwayDetection</code></a>):
-  a strong acceleration along the direction of a runway. It works best with
-  many positions on the ground, with fewer wrong runways.</li>
+  the positions within 5 NM of the airport, below 1,500 ft above it, and
+  climbing faster than 257 ft/min. Their median track gives the runway
+  with the closest bearing, within 10°; among parallel runways, the one
+  closest to the trajectory.</li>
 </ul>
 <p>The name of the runway is in the <code>runway</code> column:</p>
 <div class="highlight"><pre><span></span><code><span class="n">takeoff</span> <span class="o">=</span> <span class="n">belevingsvlucht</span><span class="o">.</span><span class="n">takeoff</span><span class="p">(</span><span class="s2">"EHAM"</span><span class="p">)</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
@@ -3842,10 +3847,11 @@ Two methods are available:</p>
 </code></pre></div>
 <!-- /output -->
 
-<p>The <code>belevingsvlucht</code> sample starts in the air, at 224 ft: with no position
-on the ground, only the polygon-based method finds the take-off. The
-trajectories of the <code>zurich_airport</code> sample include the taxi and the ground
-roll, and both methods apply:</p>
+<p>The <code>belevingsvlucht</code> sample starts in the air, at 224 ft, and turns right
+right after take-off: the median track of its first climbing positions,
+17.5°, is too far from the 3° axis of runway 36C, and the track-based method
+finds nothing. On the trajectories of the <code>zurich_airport</code> sample, both
+methods apply:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">zurich_airport</span>
 
 <span class="k">for</span> <span class="n">callsign</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"ACA879"</span><span class="p">,</span> <span class="s2">"SWR137H"</span><span class="p">,</span> <span class="s2">"SWR5220"</span><span class="p">]:</span>
@@ -3865,19 +3871,58 @@ SWR5220  polygon_based: 28  track_based: 28
 </code></pre></div>
 <!-- /output -->
 
-<p>Both methods agree on the runway, but not on the segment: the polygon-based
-method yields the whole part of the trajectory crossing the polygon, from
-the ground roll to well after the end of the runway (in red); the
-track-based method yields the part of the take-off where the aircraft
-accelerates along the runway, about 30 seconds long (in green):</p>
-<div class="highlight"><pre><span></span><code><span class="n">flight</span> <span class="o">=</span> <span class="n">zurich_airport</span><span class="p">[</span><span class="s2">"ACA879"</span><span class="p">]</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.44</span><span class="p">,</span> <span class="mf">8.565</span><span class="p">))</span>
+<p>Both methods agree on the runway, but not on the segment. For <code>ACA879</code>,
+the polygon-based method yields 1 min 49 s of trajectory, from the lift-off
+(at 96 kts) until the aircraft leaves the trapeze of runway 16, at
+3,225 ft. The trapezes of all the runways are drawn below (in orange), with
+the segment (in red):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ipyleaflet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polygon</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.algorithms.navigation.takeoff</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolygonBasedRunwayDetection</span>
+
+<span class="n">flight</span> <span class="o">=</span> <span class="n">zurich_airport</span><span class="p">[</span><span class="s2">"ACA879"</span><span class="p">]</span>
+<span class="n">detection</span> <span class="o">=</span> <span class="n">PolygonBasedRunwayDetection</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.44</span><span class="p">,</span> <span class="mf">8.57</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">trapeze</span> <span class="ow">in</span> <span class="n">detection</span><span class="o">.</span><span class="n">runway_polygons</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">locations</span> <span class="o">=</span> <span class="p">[(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="k">for</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="ow">in</span> <span class="n">trapeze</span><span class="o">.</span><span class="n">exterior</span><span class="o">.</span><span class="n">coords</span><span class="p">]</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Polygon</span><span class="p">(</span><span class="n">locations</span><span class="o">=</span><span class="n">locations</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"runway </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">takeoff</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">)</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#e45756"</span><span class="p">)</span>
-<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">takeoff</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"track_based"</span><span class="p">)</span><span class="o">.</span><span class="n">next</span><span class="p">(),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#54a24b"</span><span class="p">)</span>
 <span class="n">m</span>
 </code></pre></div>
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "ACA879"}, {"name": "trapezes"}, {"name": "polygon_based"}]} -->
+
 <!-- output -->
 <div class="leaflet-map" data-src="../../assets/maps/runway-detection-6.json"></div>
+<!-- /output -->
+
+<p>The track-based method yields the 30 seconds of the initial climb below
+1,500 ft above the airport (in green). Its median track gives the runway:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airports</span>
+
+<span class="n">segment</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">takeoff</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"track_based"</span><span class="p">)</span><span class="o">.</span><span class="n">next</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"median track: </span><span class="si">{</span><span class="n">segment</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">track</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">°"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">runway</span> <span class="ow">in</span> <span class="n">airports</span><span class="p">[</span><span class="s2">"LSZH"</span><span class="p">]</span><span class="o">.</span><span class="n">runways</span><span class="o">.</span><span class="n">list</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"runway </span><span class="si">{</span><span class="n">runway</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">runway</span><span class="o">.</span><span class="n">bearing</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">°"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>median track: 155.0°
+runway 10: 95.9°
+runway 28: 275.9°
+runway 14: 137.2°
+runway 32: 317.3°
+runway 16: 155.0°
+runway 34: 335.0°
+</code></pre></div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.44</span><span class="p">,</span> <span class="mf">8.57</span><span class="p">))</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#54a24b"</span><span class="p">)</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "ACA879"}, {"name": "track_based"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/runway-detection-8.json"></div>
 <!-- /output -->
 
 <h2 id="runway-changes">Runway changes<a class="headerlink" href="#runway-changes" title="Permanent link">&para;</a></h2>
@@ -3917,8 +3962,10 @@ and follows its approach down to the runway:</p>
 </code></pre></div>
 <!-- /output -->
 
+<p>On the map, <code>Map.add()</code> labels each segment with the runways of its <code>ILS</code>
+column:</p>
 <div class="highlight"><pre><span></span><code><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFPG"</span><span class="p">)</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFPG"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">48.99</span><span class="p">,</span> <span class="mf">2.42</span><span class="p">))</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFPG"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">48.99</span><span class="p">,</span> <span class="mf">2.42</span><span class="p">))</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">second</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#54a24b"</span><span class="p">)</span>
 <span class="n">m</span>
@@ -3926,7 +3973,7 @@ and follows its approach down to the runway:</p>
 <!-- style {"layers": [{"name": "LFPG"}, {"name": "AFR17YC"}, {"name": "08R"}, {"name": "08L"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/runway-detection-8.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/runway-detection-10.json"></div>
 <!-- /output -->
 
 <h3 id="circle-to-land">Circle-to-land<a class="headerlink" href="#circle-to-land" title="Permanent link">&para;</a></h3>
@@ -3949,7 +3996,7 @@ default <code>min_duration</code> of one minute, only runway 14 is detected.</p>
 <!-- /output -->
 
 <div class="highlight"><pre><span></span><code><span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">min_duration</span><span class="o">=</span><span class="s2">"15s"</span><span class="p">)</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.478</span><span class="p">,</span> <span class="mf">8.532</span><span class="p">))</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LSZH"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">47.5</span><span class="p">,</span> <span class="mf">8.49</span><span class="p">))</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">second</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#54a24b"</span><span class="p">)</span>
 <span class="n">m</span>
@@ -3957,7 +4004,7 @@ default <code>min_duration</code> of one minute, only runway 14 is detected.</p>
 <!-- style {"layers": [{"name": "LSZH"}, {"name": "AFR67FP"}, {"name": "14"}, {"name": "16"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/runway-detection-10.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/runway-detection-12.json"></div>
 <!-- /output -->
 
 <p>Such manoeuvres are rare: among the 19,480 landings at Zurich in the
@@ -4005,6 +4052,11 @@ lists the runways the aircraft aligned with before landing.</p>
 <span class="n">thresholds</span> <span class="o">=</span> <span class="p">{</span><span class="n">runway</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">runway</span> <span class="k">for</span> <span class="n">runway</span> <span class="ow">in</span> <span class="n">airports</span><span class="p">[</span><span class="s2">"LFBO"</span><span class="p">]</span><span class="o">.</span><span class="n">runways</span><span class="o">.</span><span class="n">list</span><span class="p">}</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">flight_id</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="n">Flight</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An identifier for each trajectory: its callsign and start time."""</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">flight</span><span class="o">.</span><span class="n">callsign</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">flight</span><span class="o">.</span><span class="n">start</span><span class="si">:</span><span class="s2">%d%H%M</span><span class="si">}</span><span class="s2">"</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">final_approach</span><span class="p">(</span><span class="n">flight</span><span class="p">:</span> <span class="n">Flight</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Flight</span><span class="p">:</span>
     <span class="n">segments</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">landing</span><span class="p">(</span><span class="s2">"LFBO"</span><span class="p">))</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">segments</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">ILS_max</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"32L"</span><span class="p">,</span> <span class="s2">"32R"</span><span class="p">):</span>
@@ -4021,7 +4073,7 @@ lists the runways the aircraft aligned with before landing.</p>
     <span class="k">if</span> <span class="n">final</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">final</span><span class="o">.</span><span class="n">distance_max</span> <span class="o">&lt;</span> <span class="mf">7.5</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="n">final</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-        <span class="n">flight_id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">flight</span><span class="o">.</span><span class="n">callsign</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">flight</span><span class="o">.</span><span class="n">start</span><span class="si">:</span><span class="s2">%d%H%M</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">flight_id</span><span class="o">=</span><span class="n">flight_id</span><span class="p">(</span><span class="n">flight</span><span class="p">),</span>
         <span class="n">runway</span><span class="o">=</span><span class="n">runway</span><span class="p">,</span>
         <span class="n">sequence</span><span class="o">=</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">ILS_max</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">segments</span><span class="p">)),</span>
     <span class="p">)</span>
@@ -4040,24 +4092,25 @@ runway
 </code></pre></div>
 <!-- /output -->
 
-<p>The track angle of all these trajectories, as a function of the distance to
-the threshold, is close to the 323° axis of the runways, with a few
+<p>The track angle of these trajectories (300 of them on the plot), as a
+function of the distance to the threshold, is close to the 323° axis of the runways, with a few
 exceptions:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
 
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">finals</span><span class="p">:</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">distance</span><span class="p">,</span> <span class="n">flight</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">track</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#aaaaaa"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">290</span><span class="p">,</span> <span class="mi">360</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Distance to runway threshold (in NM)"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Track angle (in degrees)"</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">fig</span>
+<span class="c1"># 300 trajectories out of 1433, 15 points each: enough to see the shapes</span>
+<span class="n">resampled</span> <span class="o">=</span> <span class="n">finals</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+<span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">resampled</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"flight_id"</span><span class="p">,</span> <span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"track"</span><span class="p">]])</span><span class="o">.</span><span class="n">mark_line</span><span class="p">(</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">strokeWidth</span><span class="o">=</span><span class="mf">0.5</span>
+<span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"distance"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"distance to threshold (in NM)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"track"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="mi">290</span><span class="p">,</span> <span class="mi">360</span><span class="p">],</span> <span class="n">clamp</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"track angle (in degrees)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Detail</span><span class="p">(</span><span class="s2">"flight_id"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">640</span><span class="p">)</span>
 </code></pre></div>
-<!-- output -->
+<!-- style {"max_rows": 5000} -->
 
-<p><img alt="Output of the code above" src="../../assets/images/runway-detection-12.png" /></p>
+<!-- output -->
+<div class="vega-chart" data-src="../../assets/charts/runway-detection-14.json"></div>
 <!-- /output -->
 
 <h3 id="functional-principal-component-analysis">Functional principal component analysis<a class="headerlink" href="#functional-principal-component-analysis" title="Permanent link">&para;</a></h3>
@@ -4071,6 +4124,8 @@ which the trajectories vary most: they are <em>modes of variation</em>, function
 of the distance to the threshold, around the average signal. Each
 trajectory is then described by its <em>scores</em>, its coordinates along these
 modes.</p>
+<details class="info">
+<summary>Technical details</summary>
 <p>The principal component analysis is usually presented as the
 diagonalisation of the covariance matrix <span class="arithmatex">\(C = X^\top X / (n - 1)\)</span> of the
 centred data <span class="arithmatex">\(X\)</span>. The singular value decomposition <span class="arithmatex">\(X = U S V^\top\)</span> gives
@@ -4079,6 +4134,7 @@ the same result without computing <span class="arithmatex">\(C\)</span>: since
 <span class="arithmatex">\(S^2 / (n - 1)\)</span> their variances, and <span class="arithmatex">\(X V\)</span> the scores. <code>PCA</code> in
 scikit-learn computes exactly this decomposition; <code>numpy.linalg.svd</code> does
 the same with no other dependency than NumPy.</p>
+</details>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">flight_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">flight</span><span class="o">.</span><span class="n">flight_id</span> <span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">finals</span><span class="p">]</span>
@@ -4110,34 +4166,37 @@ component 4: 11% of the variance
 
 <p>The plot below shows the average signal, and the signals obtained by moving
 one standard deviation along each of the first three modes:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
 <span class="n">distance</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
 <span class="n">modes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
     <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
         <span class="nb">dict</span><span class="p">(</span>
             <span class="n">distance</span><span class="o">=</span><span class="n">distance</span><span class="p">,</span>
-            <span class="n">mean</span><span class="o">=</span><span class="n">mean</span><span class="p">,</span>
-            <span class="n">plus</span><span class="o">=</span><span class="n">mean</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="n">components</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-            <span class="n">minus</span><span class="o">=</span><span class="n">mean</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="n">components</span><span class="p">[</span><span class="n">i</span><span class="p">],</span>
-            <span class="n">component</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Component </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">track</span><span class="o">=</span><span class="n">signal</span><span class="p">,</span>
+            <span class="n">signal</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+            <span class="n">line</span><span class="o">=</span><span class="n">line</span><span class="p">,</span>
+            <span class="n">component</span><span class="o">=</span><span class="sa">f</span><span class="s2">"component </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="p">)</span><span class="o">.</span><span class="n">melt</span><span class="p">([</span><span class="s2">"distance"</span><span class="p">,</span> <span class="s2">"component"</span><span class="p">],</span> <span class="n">var_name</span><span class="o">=</span><span class="s2">"signal"</span><span class="p">,</span> <span class="n">value_name</span><span class="o">=</span><span class="s2">"track"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">line</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">signal</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"average"</span><span class="p">,</span> <span class="n">mean</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"plus"</span><span class="p">,</span> <span class="s2">"± one standard deviation"</span><span class="p">,</span> <span class="n">mean</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="n">components</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span>
+        <span class="p">(</span><span class="s2">"minus"</span><span class="p">,</span> <span class="s2">"± one standard deviation"</span><span class="p">,</span> <span class="n">mean</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="o">*</span> <span class="n">components</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span>
+    <span class="p">]</span>
+<span class="p">)</span>
 
 <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">modes</span><span class="p">)</span><span class="o">.</span><span class="n">mark_line</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"distance"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Distance to threshold (in NM)"</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">alt</span><span class="o">.</span><span class="n">Scale</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"track"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Deviation from runway axis (in degrees)"</span><span class="p">),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"signal"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"plus"</span><span class="p">,</span> <span class="s2">"minus"</span><span class="p">])</span>
-    <span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"plus"</span><span class="p">,</span> <span class="s2">"minus"</span><span class="p">],</span> <span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="s2">"#4c78a8"</span><span class="p">]),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">StrokeDash</span><span class="p">(</span><span class="s2">"signal"</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"plus"</span><span class="p">,</span> <span class="s2">"minus"</span><span class="p">])</span>
-    <span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"plus"</span><span class="p">,</span> <span class="s2">"minus"</span><span class="p">],</span> <span class="nb">range</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]),</span>
-<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">220</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">180</span><span class="p">)</span><span class="o">.</span><span class="n">facet</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">Facet</span><span class="p">(</span><span class="s2">"component"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">))</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"distance"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"distance to threshold (in NM)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Y</span><span class="p">(</span><span class="s2">"track"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"deviation from the runway axis (in degrees)"</span><span class="p">),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"signal"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="nb">range</span><span class="o">=</span><span class="p">[</span><span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#4c78a8"</span><span class="p">]),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">StrokeDash</span><span class="p">(</span><span class="s2">"signal"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="nb">range</span><span class="o">=</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]),</span>
+    <span class="n">alt</span><span class="o">.</span><span class="n">Detail</span><span class="p">(</span><span class="s2">"line"</span><span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">190</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">180</span><span class="p">)</span><span class="o">.</span><span class="n">facet</span><span class="p">(</span><span class="n">alt</span><span class="o">.</span><span class="n">Facet</span><span class="p">(</span><span class="s2">"component"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">header</span><span class="p">(</span><span class="n">labelFontSize</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">labelPadding</span><span class="o">=</span><span class="mi">28</span><span class="p">))</span>
 </code></pre></div>
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/runway-detection-14.json"></div>
+<div class="vega-chart" data-src="../../assets/charts/runway-detection-16.json"></div>
 <!-- /output -->
 
 <p>All modes vanish in the last 3 NM, where aircraft are established on the
@@ -4175,10 +4234,10 @@ runway change, all: 17%
     <span class="n">final</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">),</span> <span class="n">runway</span><span class="o">=</span><span class="p">(</span><span class="s2">"runway"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">),</span> <span class="n">sequence</span><span class="o">=</span><span class="p">(</span><span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">)</span>
 <span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">final</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">final</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"</span><span class="si">%d</span><span class="s2"> %b %H:%M"</span><span class="p">))</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 </code></pre></div>
-<!-- style {"rows": 30} -->
+<!-- style {"rows": 30, "scroll": true} -->
 
 <!-- output -->
-<div class="dataframe">
+<div class="dataframe scroll">
 <table>
 <thead>
 <tr>
@@ -4190,176 +4249,176 @@ runway change, all: 17%
 </thead>
 <tbody>
 <tr>
-<td><code>AF100GN_210658</code></td>
-<td><code>21 Feb 07:25</code></td>
+<td><code>AF100GN_210558</code></td>
+<td><code>21 Feb 06:25</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF100GN_280704</code></td>
-<td><code>28 Feb 07:32</code></td>
+<td><code>AF100GN_280604</code></td>
+<td><code>28 Feb 06:32</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF102QS_060745</code></td>
-<td><code>06 Feb 08:08</code></td>
+<td><code>AF102QS_060645</code></td>
+<td><code>06 Feb 07:08</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF108GP_090929</code></td>
-<td><code>09 Feb 09:51</code></td>
+<td><code>AF108GP_090829</code></td>
+<td><code>09 Feb 08:51</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF120TC_191432</code></td>
-<td><code>19 Feb 14:59</code></td>
+<td><code>AF120TC_191332</code></td>
+<td><code>19 Feb 13:59</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF124WC_261537</code></td>
-<td><code>26 Feb 16:05</code></td>
+<td><code>AF124WC_261437</code></td>
+<td><code>26 Feb 15:05</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF128UU_091643</code></td>
-<td><code>09 Feb 17:05</code></td>
+<td><code>AF128UU_091543</code></td>
+<td><code>09 Feb 16:05</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF132PE_201730</code></td>
-<td><code>20 Feb 17:52</code></td>
+<td><code>AF132PE_201630</code></td>
+<td><code>20 Feb 16:52</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF146FZ_212125</code></td>
-<td><code>21 Feb 21:51</code></td>
+<td><code>AF146FZ_212025</code></td>
+<td><code>21 Feb 20:51</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF522VH_201545</code></td>
-<td><code>20 Feb 16:12</code></td>
+<td><code>AF522VH_201445</code></td>
+<td><code>20 Feb 15:12</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF751RT_091044</code></td>
-<td><code>09 Feb 11:07</code></td>
+<td><code>AF751RT_090944</code></td>
+<td><code>09 Feb 10:07</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>AF751RT_221040</code></td>
-<td><code>22 Feb 11:05</code></td>
+<td><code>AF751RT_220940</code></td>
+<td><code>22 Feb 10:05</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>BEL4PG_031656</code></td>
-<td><code>03 Feb 17:24</code></td>
+<td><code>BEL4PG_031556</code></td>
+<td><code>03 Feb 16:24</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>DLH73C_051113</code></td>
-<td><code>05 Feb 11:44</code></td>
+<td><code>DLH73C_051013</code></td>
+<td><code>05 Feb 10:44</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY1726_261518</code></td>
-<td><code>26 Feb 15:34</code></td>
+<td><code>EZY1726_261418</code></td>
+<td><code>26 Feb 14:34</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY4019_240724</code></td>
-<td><code>24 Feb 07:53</code></td>
+<td><code>EZY4019_240624</code></td>
+<td><code>24 Feb 06:53</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY62FN_071244</code></td>
-<td><code>07 Feb 13:17</code></td>
+<td><code>EZY62FN_071144</code></td>
+<td><code>07 Feb 12:17</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY694R_200957</code></td>
-<td><code>20 Feb 10:23</code></td>
+<td><code>EZY694R_200857</code></td>
+<td><code>20 Feb 09:23</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY74ZU_041129</code></td>
-<td><code>04 Feb 11:55</code></td>
+<td><code>EZY74ZU_041029</code></td>
+<td><code>04 Feb 10:55</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY74ZU_231130</code></td>
-<td><code>23 Feb 12:01</code></td>
+<td><code>EZY74ZU_231030</code></td>
+<td><code>23 Feb 11:01</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY74ZU_241102</code></td>
-<td><code>24 Feb 11:26</code></td>
+<td><code>EZY74ZU_241002</code></td>
+<td><code>24 Feb 10:26</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY915B_191518</code></td>
-<td><code>19 Feb 15:44</code></td>
+<td><code>EZY915B_191418</code></td>
+<td><code>19 Feb 14:44</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>EZY94YZ_191535</code></td>
-<td><code>19 Feb 15:51</code></td>
+<td><code>EZY94YZ_191435</code></td>
+<td><code>19 Feb 14:51</code></td>
 <td><code>32L</code></td>
 <td><code>32L</code></td>
 </tr>
 <tr>
-<td><code>FHPJL_052025</code></td>
-<td><code>05 Feb 20:50</code></td>
+<td><code>FHPJL_051925</code></td>
+<td><code>05 Feb 19:50</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>HOP12FV_090910</code></td>
-<td><code>09 Feb 09:37</code></td>
+<td><code>HOP12FV_090810</code></td>
+<td><code>09 Feb 08:37</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>HOP12FV_200902</code></td>
-<td><code>20 Feb 09:27</code></td>
+<td><code>HOP12FV_200802</code></td>
+<td><code>20 Feb 08:27</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>HOP15VJ_211738</code></td>
-<td><code>21 Feb 18:07</code></td>
+<td><code>HOP15VJ_211638</code></td>
+<td><code>21 Feb 17:07</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>HOP48JC_031601</code></td>
-<td><code>03 Feb 16:27</code></td>
+<td><code>HOP48JC_031501</code></td>
+<td><code>03 Feb 15:27</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
 <tr>
-<td><code>RAM790T_221419</code></td>
-<td><code>22 Feb 14:35</code></td>
+<td><code>RAM790T_221319</code></td>
+<td><code>22 Feb 13:35</code></td>
 <td><code>32R</code></td>
 <td><code>32L, 32R</code></td>
 </tr>
@@ -4368,14 +4427,61 @@ runway change, all: 17%
 </div>
 <!-- /output -->
 
-<p>On a map, the selected trajectories change runway in the last miles of
-their approach, after following the approach to the other runway:</p>
-<div class="highlight"><pre><span></span><code><span class="n">selected</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">43.585</span><span class="p">,</span> <span class="mf">1.42</span><span class="p">))</span>
+<p>On a map, the whole trajectories of the 28 selected aircraft which change
+runway (in grey) follow the approach to runway 32L, then move to runway 32R
+in the last miles of their approach (in orange, from the moment they leave
+the axis of runway 32L):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Traffic</span>
+
+<span class="n">changes</span> <span class="o">=</span> <span class="n">selected</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'sequence == "32L, 32R"'</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">changes</span><span class="o">.</span><span class="n">flight_ids</span><span class="p">)</span>
+<span class="n">trajectories</span> <span class="o">=</span> <span class="n">Traffic</span><span class="o">.</span><span class="n">from_flights</span><span class="p">(</span>
+    <span class="n">flight</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">flight_id</span><span class="o">=</span><span class="n">flight_id</span><span class="p">(</span><span class="n">flight</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">landing_toulouse_2017</span>
+    <span class="k">if</span> <span class="n">flight_id</span><span class="p">(</span><span class="n">flight</span><span class="p">)</span> <span class="ow">in</span> <span class="n">ids</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">after_32L</span><span class="p">(</span><span class="n">flight</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The end of the approach, after leaving the axis of runway 32L."""</span>
+    <span class="k">return</span> <span class="n">flight</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'landing("LFBO")'</span><span class="p">)</span><span class="o">.</span><span class="n">stop</span><span class="p">)</span>
+
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">trajectories</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">43.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">flight</span> <span class="ow">in</span> <span class="n">changes</span><span class="p">:</span>
+    <span class="n">segment</span> <span class="o">=</span> <span class="n">after_32L</span><span class="p">(</span><span class="n">flight</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">segment</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># the layer of the segment, with no label</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">segment</span><span class="o">.</span><span class="n">leaflet</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"#f58518"</span><span class="p">))</span>
+<span class="n">m</span>
 </code></pre></div>
-<!-- style {"layers": [{"name": "LFBO"}, {"name": "selected trajectories", "color": "#e45756", "weight": 1.5, "opacity": 0.8}]} -->
+<!-- style {"layers": [{"name": "LFBO"}, {"name": "selected trajectories", "color": "#79706e", "weight": 1, "opacity": 0.6}, {"name": "after leaving runway 32L", "weight": 2.5}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../../assets/maps/runway-detection-17.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/runway-detection-19.json"></div>
+<!-- /output -->
+
+<p>On these whole trajectories, <a href="#runway-changes"><code>method="runway_change"</code></a>
+finds the 28 runway changes; on the last 8 NM only, it misses most of them.
+The alignment with runway 32L starts further out, and what remains of it
+within 8 NM often lasts less than the <code>min_duration</code> of one minute:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">flights</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"whole trajectories"</span><span class="p">,</span> <span class="n">trajectories</span><span class="p">),</span> <span class="p">(</span><span class="s2">"last 8 NM"</span><span class="p">,</span> <span class="n">changes</span><span class="p">)]:</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">flights</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">has</span><span class="p">(</span><span class="s1">'landing("LFBO", method="runway_change")'</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2"> runway changes found out of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">flights</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">short</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">changes</span>
+    <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">next</span><span class="p">(</span><span class="s1">'landing("LFBO", min_duration="1s")'</span><span class="p">)</span><span class="o">.</span><span class="n">duration</span> <span class="o">&lt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">)</span>
+<span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"last 8 NM: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">short</span><span class="p">)</span><span class="si">}</span><span class="s2"> alignments with runway 32L shorter than one minute"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>whole trajectories: 28 runway changes found out of 28
+last 8 NM: 7 runway changes found out of 28
+last 8 NM: 23 alignments with runway 32L shorter than one minute
+</code></pre></div>
 <!-- /output -->
 
 <p>Such late manoeuvres are not unsafe in themselves, but a runway change on

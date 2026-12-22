@@ -52,6 +52,25 @@ function legendControl() {
   return legend;
 }
 
+// the colour scale of filled shapes: {title, colors, labels}
+function colorbarControl(colorbar) {
+  const control = L.control({ position: "bottomright" });
+  control.onAdd = () => {
+    const div = L.DomUtil.create("div", "leaflet-map-legend leaflet-colorbar");
+    const ticks = (colorbar.labels || [])
+      .map((label) => `<span>${escapeHtml(label)}</span>`)
+      .join("");
+    div.innerHTML =
+      `<div>${escapeHtml(colorbar.title || "")}</div>` +
+      `<div class="bar" style="background: linear-gradient(to right, ${colorbar.colors.join(
+        ", ",
+      )})"></div>` +
+      `<div class="ticks">${ticks}</div>`;
+    return div;
+  };
+  return control;
+}
+
 // Navigation data, as in Travel: chart symbols as on ICAO charts (a hexagon
 // with a dot for a VOR, boxed for a VOR-DME, with three tabs for a VORTAC; a
 // box for a DME, tabs alone for a TACAN; dotted circles for an NDB; a
@@ -193,8 +212,16 @@ function cardHtml(card) {
   const extra = card.extra
     ? `<span class="extra">${escapeHtml(card.extra)}</span>`
     : "";
+  // the icao24 address of an aircraft, in the code font
+  const subtitleHtml =
+    card.kind === "flight"
+      ? escapeHtml(card.subtitle || "").replace(
+          /\b[0-9a-f]{6}\b/g,
+          (icao24) => `<span class="code">${icao24}</span>`,
+        )
+      : escapeHtml(card.subtitle || "");
   const subtitle = card.subtitle
-    ? `<div class="subtitle">${escapeHtml(card.subtitle)}</div>`
+    ? `<div class="subtitle">${subtitleHtml}</div>`
     : "";
   const caption = card.caption
     ? `<div class="caption">${escapeHtml(card.caption)}</div>`
@@ -224,8 +251,22 @@ function placeSegmentLabels(map, labels) {
   const placed = [];
   const free = (p) =>
     placed.every((q) => Math.abs(p.x - q.x) > 90 || Math.abs(p.y - q.y) > 26);
-  for (const { line, tooltip, group } of labels) {
-    const points = line.map((p) => map.latLngToLayerPoint(p));
+  const projected = labels.map(({ line }) =>
+    line.map((p) => map.latLngToLayerPoint(p)),
+  );
+  // a label (below its point) must not hide the other labelled segments
+  const clear = (p, index) =>
+    projected.every(
+      (other, j) =>
+        j === index ||
+        other.every((a, i) => {
+          if (i === 0) return true;
+          const box = p.add(L.point(0, 16));
+          return L.LineUtil.pointToSegmentDistance(box, other[i - 1], a) > 30;
+        }),
+    );
+  for (const [index, { tooltip, group }] of labels.entries()) {
+    const points = projected[index];
     // candidates: the closest point to the centre, then points every 20 px
     // along the segment, from the closest to the farthest
     const candidates = [];
@@ -244,6 +285,7 @@ function placeSegmentLabels(map, labels) {
       return c.x > 40 && c.x < size.x - 40 && c.y > 10 && c.y < size.y - 30;
     };
     const best =
+      candidates.find((p) => inside(p) && free(p) && clear(p, index)) ??
       candidates.find((p) => inside(p) && free(p)) ??
       candidates.find((p) => inside(p));
     const position = best && map.layerPointToLatLng(best);
@@ -534,6 +576,9 @@ async function renderLeafletMap(element) {
     const bar = data.exclusive
       ? layerButtons(element, map, data.layers, groups)
       : null;
+    if (data.colorbar) {
+      colorbarControl(data.colorbar).addTo(map);
+    }
     if (data.view) {
       map.setView(data.view.center, data.view.zoom);
     } else {

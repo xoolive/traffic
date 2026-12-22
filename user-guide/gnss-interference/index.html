@@ -3736,67 +3736,69 @@ System Jamming on Aviation.</strong> <em>Navigation</em> 71(3), 2024.
   operational status messages, bounds the estimated position uncertainty
   (EPU) with a 95% probability.</li>
 </ul>
+<div class="dataframe">
 <table>
 <thead>
 <tr>
-<th>type code</th>
-<th>NIC</th>
+<th style="text-align: right;">type code</th>
+<th style="text-align: right;">NIC</th>
 <th>containment radius</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>9</td>
-<td>11</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">11</td>
 <td>&lt; 7.5 m</td>
 </tr>
 <tr>
-<td>10</td>
-<td>10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
 <td>&lt; 25 m</td>
 </tr>
 <tr>
-<td>11</td>
-<td>9–8</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">9–8</td>
 <td>&lt; 75 m, &lt; 0.1 NM</td>
 </tr>
 <tr>
-<td>12</td>
-<td>7</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">7</td>
 <td>&lt; 0.2 NM</td>
 </tr>
 <tr>
-<td>13</td>
-<td>6</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">6</td>
 <td>&lt; 0.3–0.6 NM</td>
 </tr>
 <tr>
-<td>14</td>
-<td>5</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">5</td>
 <td>&lt; 1 NM</td>
 </tr>
 <tr>
-<td>15</td>
-<td>4</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">4</td>
 <td>&lt; 2 NM</td>
 </tr>
 <tr>
-<td>16</td>
-<td>3–2</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3–2</td>
 <td>&lt; 4 NM, &lt; 8 NM</td>
 </tr>
 <tr>
-<td>17</td>
-<td>1</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1</td>
 <td>&lt; 20 NM</td>
 </tr>
 <tr>
-<td>18</td>
-<td>0</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">0</td>
 <td>unknown</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Most airliners report a NIC of 8 (type code 11), within 0.1 NM (185.2 m),
 and a NACp of 9 or more.</p>
 <h2 id="jamming-on-board-an-aircraft">Jamming, on board an aircraft<a class="headerlink" href="#jamming-on-board-an-aircraft" title="Permanent link">&para;</a></h2>
@@ -3807,12 +3809,11 @@ the positions it computes, then stops:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.adsb.decode</span><span class="w"> </span><span class="kn">import</span> <span class="n">RawData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">af162_raw</span>
 
-<span class="n">frames</span> <span class="o">=</span> <span class="n">af162_raw</span><span class="o">.</span><span class="n">data</span>
-<span class="n">window</span> <span class="o">=</span> <span class="n">frames</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2026-11-15 15:50Z"</span><span class="p">,</span> <span class="s2">"2026-11-15 17:20Z"</span><span class="p">)</span>
-<span class="n">decoded</span> <span class="o">=</span> <span class="n">RawData</span><span class="p">(</span><span class="n">frames</span><span class="p">[</span><span class="n">window</span><span class="p">])</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="p">(</span><span class="mf">44.0</span><span class="p">,</span> <span class="mf">28.0</span><span class="p">))</span>
+<span class="n">decoded</span> <span class="o">=</span> <span class="n">RawData</span><span class="p">(</span><span class="n">af162_raw</span><span class="o">.</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">reference</span><span class="o">=</span><span class="p">(</span><span class="mf">49.0</span><span class="p">,</span> <span class="mf">2.55</span><span class="p">))</span>  <span class="c1"># from Paris</span>
 <span class="n">flight</span> <span class="o">=</span> <span class="n">decoded</span><span class="p">[</span><span class="s2">"39d2b1"</span><span class="p">]</span>  <span class="c1"># the icao24 address of the aircraft</span>
 
-<span class="n">positions</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"tc == tc"</span><span class="p">)</span>  <span class="c1"># airborne position messages</span>
+<span class="n">black_sea</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2026-11-15 15:50"</span><span class="p">,</span> <span class="s2">"2026-11-15 17:20"</span><span class="p">)</span>
+<span class="n">positions</span> <span class="o">=</span> <span class="n">black_sea</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"tc == tc"</span><span class="p">)</span>  <span class="c1"># airborne position messages</span>
 <span class="n">positions</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"tc"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
     <span class="n">first</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"min"</span><span class="p">),</span> <span class="n">last</span><span class="o">=</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">),</span> <span class="n">count</span><span class="o">=</span><span class="p">(</span><span class="s2">"tc"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">)</span>
 <span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
@@ -3868,7 +3869,7 @@ position message at all. The operational status messages keep coming, with
 a NACp of 0, an unknown uncertainty:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">altair</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alt</span>
 
-<span class="n">status</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"NACp == NACp"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>  <span class="c1"># NACp messages</span>
+<span class="n">status</span> <span class="o">=</span> <span class="n">black_sea</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"NACp == NACp"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span>  <span class="c1"># NACp messages</span>
 <span class="n">x</span> <span class="o">=</span> <span class="n">alt</span><span class="o">.</span><span class="n">X</span><span class="p">(</span><span class="s2">"utchoursminutes(timestamp):T"</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">alt</span><span class="o">.</span><span class="n">vconcat</span><span class="p">(</span>
     <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">status</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="mi">5</span><span class="p">])</span>  <span class="c1"># one message out of five is enough</span>
@@ -3883,16 +3884,17 @@ a NACp of 0, an unknown uncertainty:</p>
 <div class="vega-chart" data-src="../../assets/charts/gnss-interference-2.json"></div>
 <!-- /output -->
 
-<p>On the map, split at the gaps, the positions stop off the coast of
-Bulgaria, and resume on the coast of Turkey, near Rize. Flightradar24
-also tracked the flight: its track, which merges several sources and
-completes them with estimated positions when none is received, fills the
-gap (dotted line):</p>
+<p>On the map of the whole flight, split at the gaps, the positions stop off
+the coast of Bulgaria, and resume on the coast of Turkey, near Rize.
+Flightradar24 also tracked the flight: where no ADS-B position is
+received, its track relies on multilateration, computed by its own network
+of receivers, and on estimated positions. It fills the gaps (dotted line):</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples.fr24</span><span class="w"> </span><span class="kn">import</span> <span class="n">flight</span> <span class="k">as</span> <span class="n">fr24_flight</span>
 
 <span class="n">fr24</span> <span class="o">=</span> <span class="n">fr24_flight</span><span class="p">(</span><span class="s2">"4295732f"</span><span class="p">)</span>  <span class="c1"># the same flight, saved from Flightradar24</span>
-<span class="n">segments</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">flight</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"latitude == latitude"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">))</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">zoom</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">42.5</span><span class="p">,</span> <span class="mf">34.5</span><span class="p">))</span>
+<span class="n">on_board</span> <span class="o">=</span> <span class="n">flight</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"latitude == latitude"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">callsign</span><span class="o">=</span><span class="s2">"AFR162"</span><span class="p">)</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">on_board</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"1 min"</span><span class="p">))</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">(</span><span class="n">zoom</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">42.5</span><span class="p">,</span> <span class="mf">34.5</span><span class="p">))</span>
 <span class="k">for</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">segments</span><span class="p">,</span> <span class="n">segments</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
     <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">after</span><span class="p">)</span>
     <span class="n">gap</span> <span class="o">=</span> <span class="n">fr24</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">stop</span><span class="p">,</span> <span class="n">after</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
@@ -3900,19 +3902,12 @@ gap (dotted line):</p>
         <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">gap</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#bab0ac"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dash_array</span><span class="o">=</span><span class="s2">"2 6"</span><span class="p">)</span>
 <span class="n">m</span>
 </code></pre></div>
-<!-- style {"layers": [{"name": "AF162 (ADS-B, on board)"}, {"name": "Flightradar24, during the outage"}]} -->
+<!-- style {"layers": [{"name": "AF162 (ADS-B, on board)"}, {"name": "Flightradar24 (multilateration), during the outages"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../../assets/maps/gnss-interference-3.json"></div>
 <!-- /output -->
 
-<div class="admonition warning">
-<p class="admonition-title">Interpolated samples</p>
-<p>The <code>af162</code> sample, resampled at one second, interpolates the positions
-across the outage: it shows a straight line over the Black Sea, with
-made-up positions. See <a href="../resampling/">resampling</a> before analysing
-trajectories with gaps.</p>
-</div>
 <h2 id="jamming-over-the-black-sea">Jamming over the Black Sea<a class="headerlink" href="#jamming-over-the-black-sea" title="Permanent link">&para;</a></h2>
 <p>The OpenSky Network decodes the integrity of all positions it receives, in
 the <code>position_data4</code> table of its
@@ -4042,86 +4037,77 @@ NIC of 7, hence a threshold above 0.1 NM.</p>
 </div>
 <!-- /output -->
 
-<p>Each cell becomes a hexagon, smaller when fewer than 15 aircraft flew
-through it, as in the notebook:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">hexagon</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+<p>Each cell becomes a hexagon on a map, smaller when fewer than 15 aircraft
+flew through it, as in the notebook, and coloured by the share of impacted
+aircraft:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ipyleaflet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Map</span><span class="p">,</span> <span class="n">Polygon</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">colormaps</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_hex</span>
+
+<span class="n">reds</span> <span class="o">=</span> <span class="n">colormaps</span><span class="p">[</span><span class="s2">"Reds"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hexagon</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The six vertices of a cell, as (latitude, longitude)."""</span>
     <span class="n">size</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">aircraft</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span> <span class="o">/</span> <span class="mi">15</span><span class="p">)</span>
-    <span class="c1"># six vertices, and the first one again to close the ring</span>
-    <span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">391</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>
+    <span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">390</span><span class="p">,</span> <span class="mi">60</span><span class="p">))</span>
     <span class="n">lat</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">cell_lat</span> <span class="o">+</span> <span class="n">size</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span>
     <span class="n">lon</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">cell_lon</span> <span class="o">+</span> <span class="n">size</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angles</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">45</span><span class="p">))</span>
-    <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Feature"</span><span class="p">,</span>
-        <span class="s2">"geometry"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"Polygon"</span><span class="p">,</span>
-            <span class="c1"># counter-clockwise, as Vega expects</span>
-            <span class="s2">"coordinates"</span><span class="p">:</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">lon</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">lat</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))],</span>
-        <span class="p">},</span>
-        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
-            <span class="s2">"aircraft"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">aircraft</span><span class="p">),</span>
-            <span class="s2">"impacted"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">impacted</span><span class="p">),</span>
-            <span class="s2">"share"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">share</span><span class="p">),</span>
-        <span class="p">},</span>
-    <span class="p">}</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">lat</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">lon</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
 
 
-<span class="n">hexagons</span> <span class="o">=</span> <span class="n">alt</span><span class="o">.</span><span class="n">Data</span><span class="p">(</span>
-    <span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="n">hexagon</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cells</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
-<span class="p">)</span>
-<span class="n">countries</span> <span class="o">=</span> <span class="n">alt</span><span class="o">.</span><span class="n">topo_feature</span><span class="p">(</span>  <span class="c1"># borders at 1:50,000,000</span>
-    <span class="s2">"https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json"</span><span class="p">,</span>
-    <span class="s2">"countries"</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">projection</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>  <span class="c1"># centred on the Black Sea</span>
-    <span class="nb">type</span><span class="o">=</span><span class="s2">"conicConformal"</span><span class="p">,</span>
-    <span class="n">rotate</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">33.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span>
-    <span class="n">center</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">44.5</span><span class="p">],</span>
-    <span class="n">parallels</span><span class="o">=</span><span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">48</span><span class="p">],</span>
-    <span class="n">scale</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">labels</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"aircraft &gt;= 15"</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
-    <span class="n">text</span><span class="o">=</span><span class="k">lambda</span> <span class="n">df</span><span class="p">:</span> <span class="n">df</span><span class="o">.</span><span class="n">impacted</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/"</span> <span class="o">+</span> <span class="n">df</span><span class="o">.</span><span class="n">aircraft</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">shapely.ops</span><span class="w"> </span><span class="kn">import</span> <span class="n">unary_union</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airspaces</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">Map</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">44.5</span><span class="p">,</span> <span class="mf">33.5</span><span class="p">),</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="c1"># the five flight information regions of Ukraine, closed to civil traffic</span>
+<span class="n">firs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"UKBV"</span><span class="p">,</span> <span class="s2">"UKDV"</span><span class="p">,</span> <span class="s2">"UKFV"</span><span class="p">,</span> <span class="s2">"UKLV"</span><span class="p">,</span> <span class="s2">"UKOV"</span><span class="p">]</span>
+<span class="n">ukraine</span> <span class="o">=</span> <span class="n">unary_union</span><span class="p">([</span><span class="n">airspaces</span><span class="p">[</span><span class="n">fir</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">fir</span> <span class="ow">in</span> <span class="n">firs</span><span class="p">])</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">Polygon</span><span class="p">(</span>
+        <span class="n">locations</span><span class="o">=</span><span class="p">[(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="k">for</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="ow">in</span> <span class="n">ukraine</span><span class="o">.</span><span class="n">exterior</span><span class="o">.</span><span class="n">coords</span><span class="p">],</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">"#4c78a8"</span><span class="p">,</span>
+        <span class="n">weight</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"Ukrainian airspace, closed to civil traffic"</span><span class="p">,</span>
+    <span class="p">)</span>
 <span class="p">)</span>
 
-<span class="n">alt</span><span class="o">.</span><span class="n">layer</span><span class="p">(</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">countries</span><span class="p">)</span><span class="o">.</span><span class="n">mark_geoshape</span><span class="p">(</span><span class="n">fill</span><span class="o">=</span><span class="s2">"#3b4049"</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">"#7f8691"</span><span class="p">,</span> <span class="n">strokeWidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">hexagons</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">mark_geoshape</span><span class="p">(</span><span class="n">stroke</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">strokeWidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">encode</span><span class="p">(</span>
-        <span class="n">alt</span><span class="o">.</span><span class="n">Color</span><span class="p">(</span><span class="s2">"properties.share:Q"</span><span class="p">)</span>
-        <span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">scheme</span><span class="o">=</span><span class="s2">"reds"</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
-        <span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="s2">"%"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"HCR &gt; 0.2 NM"</span><span class="p">),</span>
-        <span class="n">tooltip</span><span class="o">=</span><span class="p">[</span>
-            <span class="n">alt</span><span class="o">.</span><span class="n">Tooltip</span><span class="p">(</span><span class="s2">"properties.impacted:Q"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"impacted aircraft"</span><span class="p">),</span>
-            <span class="n">alt</span><span class="o">.</span><span class="n">Tooltip</span><span class="p">(</span><span class="s2">"properties.aircraft:Q"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"aircraft"</span><span class="p">),</span>
-        <span class="p">],</span>
-    <span class="p">),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">mark_text</span><span class="p">(</span><span class="n">fontSize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">strokeWidth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">longitude</span><span class="o">=</span><span class="s2">"cell_lon"</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="s2">"cell_lat"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"text"</span><span class="p">),</span>
-    <span class="n">alt</span><span class="o">.</span><span class="n">Chart</span><span class="p">(</span><span class="n">labels</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">mark_text</span><span class="p">(</span><span class="n">fontSize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">longitude</span><span class="o">=</span><span class="s2">"cell_lon"</span><span class="p">,</span> <span class="n">latitude</span><span class="o">=</span><span class="s2">"cell_lat"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"text"</span><span class="p">),</span>
-<span class="p">)</span><span class="o">.</span><span class="n">project</span><span class="p">(</span><span class="o">**</span><span class="n">projection</span><span class="p">)</span><span class="o">.</span><span class="n">properties</span><span class="p">(</span>
-    <span class="n">width</span><span class="o">=</span><span class="mi">650</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">450</span>
-<span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">cells</span><span class="o">.</span><span class="n">itertuples</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">polygon</span> <span class="o">=</span> <span class="n">Polygon</span><span class="p">(</span>
+        <span class="n">locations</span><span class="o">=</span><span class="n">hexagon</span><span class="p">(</span><span class="n">row</span><span class="p">),</span>
+        <span class="n">color</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
+        <span class="n">weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">fill_color</span><span class="o">=</span><span class="n">to_hex</span><span class="p">(</span><span class="n">reds</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">share</span><span class="p">))),</span>
+        <span class="n">fill_opacity</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">impacted</span><span class="si">}</span><span class="s2"> impacted aircraft out of </span><span class="si">{</span><span class="n">row</span><span class="o">.</span><span class="n">aircraft</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">polygon</span><span class="p">)</span>
+<span class="n">m</span>
 </code></pre></div>
+<!-- style {"colorbar": {"title": "share of aircraft with HCR > 0.2 NM", "colors": ["#fff5f0", "#fcbba1", "#fb694a", "#ca181d", "#67000d"], "labels": ["0%", "50%", "100%"]}} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../../assets/charts/gnss-interference-6.json"></div>
+<div class="leaflet-map" data-src="../../assets/maps/gnss-interference-6.json"></div>
 <!-- /output -->
 
-<p>The darker the cell, the more aircraft impacted. Each label shows the
-number of impacted aircraft, followed by the number of aircraft in the
-cell. Aircraft which stop broadcasting their positions, like <code>AF162</code>, do
-not appear in the cells where they lose them.</p>
+<p>The darker the cell, the more aircraft impacted. Hardly any aircraft fly
+over Ukraine (in blue): its airspace has been closed to civil traffic since
+February 2022, and only three cells, with five aircraft at most, lie within
+it. Hovering a cell shows the number of impacted aircraft, and the number
+of aircraft in the cell. Aircraft which stop broadcasting their positions,
+like <code>AF162</code>, do not appear in the cells where they lose them.</p>
 <h2 id="spoofing">Spoofing<a class="headerlink" href="#spoofing" title="Permanent link">&para;</a></h2>
 <p>Spoofed positions are harder to detect from their integrity: the aircraft
 may trust them. They show up as jumps, far from the trajectory, at
 impossible speeds. Where enough receivers pick up the signals of an
-aircraft, multilateration gives an independent position, computed on the
-ground from the times of arrival of the messages: it does not depend on
-satellite navigation. Commercial flight trackers such as Flightradar24 also
-merge several sources into a track, which serves as a reference below.</p>
+aircraft,
+<a href="https://mode-s.org/aviationbook/chapters/background/surveillance-systems.html#multilateration">multilateration</a>
+gives an independent position, computed on the ground from the times of
+arrival of the messages: it does not depend on satellite navigation. The OpenSky Network computes such positions (MLAT
+below); Flightradar24 also computes them with its own receivers, and
+merges them in its track, which serves as another reference.</p>
 <p>On the maps, each dot is a position received by the OpenSky Network,
 coloured by its NIC, and joined to the next one in time order: the jumps
 show as long straight lines.</p>
@@ -4134,15 +4120,17 @@ NIC of 9: these are spoofed.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flight</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">positions</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">icao24</span><span class="p">,</span> <span class="n">query</span><span class="o">=</span><span class="s2">"lat == lat"</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">positions</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">icao24</span><span class="p">,</span> <span class="n">callsign</span><span class="p">,</span> <span class="n">query</span><span class="o">=</span><span class="s2">"lat == lat"</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Positions of a table (lat, lon, timestamp) as a Flight."""</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">query</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">lat</span><span class="o">=</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="s2">"longitude"</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">Flight</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">icao24</span><span class="o">=</span><span class="n">icao24</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">))</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">lat</span><span class="o">=</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="n">lon</span><span class="o">=</span><span class="s2">"longitude"</span><span class="p">))</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">icao24</span><span class="o">=</span><span class="n">icao24</span><span class="p">,</span> <span class="n">callsign</span><span class="o">=</span><span class="n">callsign</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Flight</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">))</span>
 
 
 <span class="n">raw</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">rawdata</span><span class="p">(</span>
-    <span class="s2">"2026-06-01 10:10"</span><span class="p">,</span>
-    <span class="s2">"2026-06-01 10:45"</span><span class="p">,</span>
+    <span class="s2">"2026-06-01 10:00"</span><span class="p">,</span>
+    <span class="s2">"2026-06-01 11:05"</span><span class="p">,</span>
     <span class="n">icao24</span><span class="o">=</span><span class="s2">"151e31"</span><span class="p">,</span>
     <span class="n">Table</span><span class="o">=</span><span class="n">P</span><span class="p">,</span>
     <span class="n">extra_columns</span><span class="o">=</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">alt</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">nic</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">hcr</span><span class="p">),</span>
@@ -4151,8 +4139,8 @@ NIC of 9: these are spoofed.</p>
     <span class="n">timestamp</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">mintime</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">)</span>
 <span class="p">{</span>
-    <span class="s2">"NIC 0 (jammed)"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">dru603</span><span class="p">,</span> <span class="s2">"151e31"</span><span class="p">,</span> <span class="s2">"lat == lat and nic == 0"</span><span class="p">),</span>
-    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">dru603</span><span class="p">,</span> <span class="s2">"151e31"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &gt;= 7"</span><span class="p">),</span>
+    <span class="s2">"NIC 0 (jammed)"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">dru603</span><span class="p">,</span> <span class="s2">"151e31"</span><span class="p">,</span> <span class="s2">"DRU603"</span><span class="p">,</span> <span class="s2">"nic == 0"</span><span class="p">),</span>
+    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">dru603</span><span class="p">,</span> <span class="s2">"151e31"</span><span class="p">,</span> <span class="s2">"DRU603"</span><span class="p">,</span> <span class="s2">"nic &gt;= 7"</span><span class="p">),</span>
 <span class="p">}</span>
 </code></pre></div>
 <!-- style {"layers": [{"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
@@ -4169,7 +4157,7 @@ over north-western Ukraine, whose airspace is closed, 400 km south-east of
 its route:</p>
 <div class="highlight"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">rawdata</span><span class="p">(</span>
     <span class="s2">"2026-11-15 09:30"</span><span class="p">,</span>
-    <span class="s2">"2026-11-15 10:40"</span><span class="p">,</span>
+    <span class="s2">"2026-11-15 12:10"</span><span class="p">,</span>
     <span class="n">icao24</span><span class="o">=</span><span class="s2">"40804d"</span><span class="p">,</span>
     <span class="n">Table</span><span class="o">=</span><span class="n">P</span><span class="p">,</span>
     <span class="n">extra_columns</span><span class="o">=</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">alt</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">nic</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">hcr</span><span class="p">),</span>
@@ -4177,8 +4165,9 @@ its route:</p>
 <span class="n">wuk7522</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
     <span class="n">timestamp</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">mintime</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">)</span>
+<span class="n">before</span> <span class="o">=</span> <span class="n">wuk7522</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"timestamp &lt; '2026-11-15 10:40Z'"</span><span class="p">)</span>  <span class="c1"># Lithuania, Poland</span>
 <span class="p">(</span>
-    <span class="n">wuk7522</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">wuk7522</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"2min"</span><span class="p">))</span>
+    <span class="n">before</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">before</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"2min"</span><span class="p">))</span>
     <span class="o">.</span><span class="n">agg</span><span class="p">(</span>
         <span class="n">positions</span><span class="o">=</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span>
         <span class="n">latitude</span><span class="o">=</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">),</span>
@@ -4293,8 +4282,8 @@ its route:</p>
 <!-- /output -->
 
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">wuk7522</span><span class="p">,</span> <span class="s2">"40804d"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &gt;= 7"</span><span class="p">),</span>
-    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">wuk7522</span><span class="p">,</span> <span class="s2">"40804d"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &lt; 7"</span><span class="p">),</span>
+    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">wuk7522</span><span class="p">,</span> <span class="s2">"40804d"</span><span class="p">,</span> <span class="s2">"WUK7522"</span><span class="p">,</span> <span class="s2">"nic &gt;= 7"</span><span class="p">),</span>
+    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">wuk7522</span><span class="p">,</span> <span class="s2">"40804d"</span><span class="p">,</span> <span class="s2">"WUK7522"</span><span class="p">,</span> <span class="s2">"nic &lt; 7"</span><span class="p">),</span>
 <span class="p">}</span>
 </code></pre></div>
 <!-- style {"layers": [{"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
@@ -4327,14 +4316,15 @@ the same day, <code>BEL7PJ</code> flies from Vilnius to Brussels. Its positions
 degrade right after take-off, jump over Kaliningrad and Latvia, then stop.
 When they come back over Germany, at 12:05, they follow a route parallel
 to the real one, about 110 km further south, with a NIC of 0. The MLAT
-positions (in purple) and the track of Flightradar24 (in grey) show the
-actual route: at 12:22, the receiver of the aircraft recovers, and its
+positions of the OpenSky Network (in purple) and the track of
+Flightradar24, also computed by multilateration (in grey), show the actual
+route: at 12:22, the receiver of the aircraft recovers, and its
 positions join the actual route with a NIC of 8.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples.fr24</span><span class="w"> </span><span class="kn">import</span> <span class="n">flight</span> <span class="k">as</span> <span class="n">fr24_flight</span>
 
 <span class="n">raw</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">rawdata</span><span class="p">(</span>
-    <span class="s2">"2026-11-15 11:00"</span><span class="p">,</span>
-    <span class="s2">"2026-11-15 12:30"</span><span class="p">,</span>
+    <span class="s2">"2026-11-15 10:55"</span><span class="p">,</span>
+    <span class="s2">"2026-11-15 13:20"</span><span class="p">,</span>
     <span class="n">icao24</span><span class="o">=</span><span class="s2">"44ce61"</span><span class="p">,</span>
     <span class="n">Table</span><span class="o">=</span><span class="n">P</span><span class="p">,</span>
     <span class="n">extra_columns</span><span class="o">=</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">alt</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">nic</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">hcr</span><span class="p">),</span>
@@ -4342,12 +4332,12 @@ positions join the actual route with a NIC of 8.</p>
 <span class="n">bel7pj</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
     <span class="n">timestamp</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">mintime</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">)</span>
-<span class="n">bel7pj_mlat</span> <span class="o">=</span> <span class="n">multilateration</span><span class="p">(</span><span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"2026-11-15 11:00"</span><span class="p">,</span> <span class="s2">"2026-11-15 12:30"</span><span class="p">)</span>
+<span class="n">bel7pj_mlat</span> <span class="o">=</span> <span class="n">multilateration</span><span class="p">(</span><span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"2026-11-15 10:55"</span><span class="p">,</span> <span class="s2">"2026-11-15 13:20"</span><span class="p">)</span>
 <span class="p">{</span>
-    <span class="s2">"Flightradar24"</span><span class="p">:</span> <span class="n">fr24_flight</span><span class="p">(</span><span class="s2">"42951cda"</span><span class="p">)</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2026-11-15 11:00"</span><span class="p">,</span> <span class="s2">"2026-11-15 12:30"</span><span class="p">),</span>
-    <span class="s2">"MLAT"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj_mlat</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">),</span>
-    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &gt;= 7"</span><span class="p">),</span>
-    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &lt; 7"</span><span class="p">),</span>
+    <span class="s2">"Flightradar24 (multilateration)"</span><span class="p">:</span> <span class="n">fr24_flight</span><span class="p">(</span><span class="s2">"42951cda"</span><span class="p">),</span>
+    <span class="s2">"OpenSky MLAT"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj_mlat</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"BEL7PJ"</span><span class="p">),</span>
+    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"BEL7PJ"</span><span class="p">,</span> <span class="s2">"nic &gt;= 7"</span><span class="p">),</span>
+    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">bel7pj</span><span class="p">,</span> <span class="s2">"44ce61"</span><span class="p">,</span> <span class="s2">"BEL7PJ"</span><span class="p">,</span> <span class="s2">"nic &lt; 7"</span><span class="p">),</span>
 <span class="p">}</span>
 </code></pre></div>
 <!-- style {"layers": [{"color": "#bab0ac", "weight": 3, "opacity": 0.8}, {"color": "#b279a2", "markers": true, "radius": 1.5, "opacity": 0, "max_points": 1500}, {"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
@@ -4356,9 +4346,9 @@ positions join the actual route with a NIC of 8.</p>
 <div class="leaflet-map" data-src="../../assets/maps/gnss-interference-11.json"></div>
 <!-- /output -->
 
-<p>Every five minutes, the median ADS-B position, its NIC, and the median MLAT
-position:</p>
-<div class="highlight"><pre><span></span><code><span class="n">received</span> <span class="o">=</span> <span class="n">bel7pj</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span>
+<p>Every five minutes until the receiver recovers, the median ADS-B position,
+its NIC, and the median MLAT position:</p>
+<div class="highlight"><pre><span></span><code><span class="n">received</span> <span class="o">=</span> <span class="n">bel7pj</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"lon"</span><span class="p">])</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"timestamp &lt; '2026-11-15 12:30Z'"</span><span class="p">)</span>
 <span class="n">adsb</span> <span class="o">=</span> <span class="n">received</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">received</span><span class="o">.</span><span class="n">timestamp</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="s2">"5min"</span><span class="p">))</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
     <span class="n">latitude</span><span class="o">=</span><span class="p">(</span><span class="s2">"lat"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">),</span> <span class="n">longitude</span><span class="o">=</span><span class="p">(</span><span class="s2">"lon"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">),</span> <span class="n">nic</span><span class="o">=</span><span class="p">(</span><span class="s2">"nic"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">)</span>
 <span class="p">)</span>
@@ -4434,7 +4424,7 @@ aircraft crosses the Baltic Sea: MLAT positions and the track of
 Flightradar24 show it already descending towards Stockholm Arlanda.</p>
 <div class="highlight"><pre><span></span><code><span class="n">raw</span> <span class="o">=</span> <span class="n">opensky</span><span class="o">.</span><span class="n">rawdata</span><span class="p">(</span>
     <span class="s2">"2026-11-15 13:30"</span><span class="p">,</span>
-    <span class="s2">"2026-11-15 14:50"</span><span class="p">,</span>
+    <span class="s2">"2026-11-15 14:55"</span><span class="p">,</span>
     <span class="n">icao24</span><span class="o">=</span><span class="s2">"4aca73"</span><span class="p">,</span>
     <span class="n">Table</span><span class="o">=</span><span class="n">P</span><span class="p">,</span>
     <span class="n">extra_columns</span><span class="o">=</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">lat</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">lon</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">alt</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">nic</span><span class="p">,</span> <span class="n">P</span><span class="o">.</span><span class="n">hcr</span><span class="p">),</span>
@@ -4442,12 +4432,12 @@ Flightradar24 show it already descending towards Stockholm Arlanda.</p>
 <span class="n">sas739</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
     <span class="n">timestamp</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">mintime</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"s"</span><span class="p">,</span> <span class="n">utc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="p">)</span>
-<span class="n">sas739_mlat</span> <span class="o">=</span> <span class="n">multilateration</span><span class="p">(</span><span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"2026-11-15 13:30"</span><span class="p">,</span> <span class="s2">"2026-11-15 14:50"</span><span class="p">)</span>
+<span class="n">sas739_mlat</span> <span class="o">=</span> <span class="n">multilateration</span><span class="p">(</span><span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"2026-11-15 13:30"</span><span class="p">,</span> <span class="s2">"2026-11-15 14:55"</span><span class="p">)</span>
 <span class="p">{</span>
-    <span class="s2">"Flightradar24"</span><span class="p">:</span> <span class="n">fr24_flight</span><span class="p">(</span><span class="s2">"4295785c"</span><span class="p">)</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="s2">"2026-11-15 13:30"</span><span class="p">,</span> <span class="s2">"2026-11-15 14:50"</span><span class="p">),</span>
-    <span class="s2">"MLAT"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739_mlat</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">),</span>
-    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &gt;= 7"</span><span class="p">),</span>
-    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"lat == lat and nic &lt; 7"</span><span class="p">),</span>
+    <span class="s2">"Flightradar24 (multilateration)"</span><span class="p">:</span> <span class="n">fr24_flight</span><span class="p">(</span><span class="s2">"4295785c"</span><span class="p">),</span>
+    <span class="s2">"OpenSky MLAT"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739_mlat</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"SAS739"</span><span class="p">),</span>
+    <span class="s2">"NIC 7 or more"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"SAS739"</span><span class="p">,</span> <span class="s2">"nic &gt;= 7"</span><span class="p">),</span>
+    <span class="s2">"NIC 6 or less"</span><span class="p">:</span> <span class="n">positions</span><span class="p">(</span><span class="n">sas739</span><span class="p">,</span> <span class="s2">"4aca73"</span><span class="p">,</span> <span class="s2">"SAS739"</span><span class="p">,</span> <span class="s2">"nic &lt; 7"</span><span class="p">),</span>
 <span class="p">}</span>
 </code></pre></div>
 <!-- style {"layers": [{"color": "#bab0ac", "weight": 3, "opacity": 0.8}, {"color": "#b279a2", "markers": true, "radius": 1.5, "opacity": 0, "max_points": 1500}, {"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
