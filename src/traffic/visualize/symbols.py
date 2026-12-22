@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import math
+import re
 from html import escape
 from typing import Any
 
@@ -183,7 +184,9 @@ def card_html(
     """An information card: the symbol, a title and an extra information
     (e.g. a frequency), a subtitle (e.g. a name), and a caption. The title of
     an element of an airport (e.g. a taxiway) is drawn on its sign."""
-    mono = "font-family: ui-monospace, monospace; font-size: 1.15em"
+    mono = (
+        "font-family: Inconsolata, ui-monospace, monospace; font-size: 1.15em"
+    )
     if kind in SIGNS:
         head = sign_svg(kind, title) if title else ""
     else:
@@ -205,9 +208,15 @@ def card_html(
             + "</div>"
         )
     if subtitle:
+        text = escape(subtitle)
+        if kind == "flight":  # the icao24 address, in a monospace font
+            text = re.sub(
+                r"\b[0-9a-f]{6}\b",
+                lambda m: f'<span style="{mono}">{m[0]}</span>',
+                text,
+            )
         lines.append(
-            f'<div class="subtitle" style="font-weight: 600">'
-            f"{escape(subtitle)}</div>"
+            f'<div class="subtitle" style="font-weight: 600">{text}</div>'
         )
     if caption:
         lines.append(
@@ -267,6 +276,12 @@ def flight_info(flight: Any) -> dict[str, str]:
     typecode = getattr(aircraft, "typecode", None) if aircraft else None
     registration = getattr(aircraft, "registration", None) if aircraft else None
     icao24 = flight.icao24 if isinstance(flight.icao24, str) else ""
+    flag = getattr(aircraft, "flag", None) if aircraft else None
+    if not isinstance(flag, str) and icao24:  # not in the aircraft database
+        from ..data.basic.aircraft import country
+
+        flag = country({"icao24": icao24}).get("flag")
+    flag = flag if isinstance(flag, str) and flag != "🏳" else ""
     subtitle = " · ".join(
         str(x) for x in (registration, icao24) if isinstance(x, str) and x
     )
@@ -279,6 +294,8 @@ def flight_info(flight: Any) -> dict[str, str]:
     callsign = flight.callsign if isinstance(flight.callsign, str) else ""
     if not callsign:  # the icao24 address is the title
         subtitle = registration if isinstance(registration, str) else ""
+    if flag and subtitle:  # before the registration or the icao24 address
+        subtitle = f"{flag} {subtitle}"
     return dict(
         kind="flight",
         title=callsign or icao24,

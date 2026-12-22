@@ -109,8 +109,21 @@ class OurAirportsProvider(DownloadedAirportsProvider):
     def cache_file(self) -> Path:
         return cache_path / "airports_ourairports.parquet"
 
+    @staticmethod
+    def _get(url: str, attempts: int = 3) -> httpx.Response:
+        """Download a file, again after a timeout (slow networks, CI)."""
+        for attempt in range(attempts):
+            try:
+                response = client.get(url, timeout=60)
+                response.raise_for_status()
+                return response
+            except httpx.TimeoutException:
+                if attempt == attempts - 1:
+                    raise
+        raise RuntimeError("unreachable")
+
     def fetch_data(self) -> pd.DataFrame:
-        f = client.get("https://ourairports.com/data/airports.csv")
+        f = self._get("https://ourairports.com/data/airports.csv")
         total = int(f.headers.get("Content-Length", "0"))
         buffer = io.BytesIO()
         for chunk in tqdm(
@@ -123,7 +136,7 @@ class OurAirportsProvider(DownloadedAirportsProvider):
         buffer.seek(0)
         airports_data = pd.read_csv(buffer)
 
-        f = client.get("https://ourairports.com/data/countries.csv")
+        f = self._get("https://ourairports.com/data/countries.csv")
         buffer = io.BytesIO(f.content)
         buffer.seek(0)
         countries = pd.read_csv(buffer)
