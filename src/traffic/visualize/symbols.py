@@ -19,6 +19,14 @@ SHADE = "rgba(0, 0, 0, 0.35)"
 KINDS = ["VOR-DME", "VOR/DME", "VORTAC", "TACAN", "VOR", "DME", "NDB"]
 
 
+# an aircraft seen from above, in the 22 x 22 box of the symbols
+PLANE = (
+    "M11 2.5c.8 0 1.3.7 1.3 1.6v4.6l6.7 4v1.8l-6.7-2.1v3.9l1.9 1.4v1.4"
+    "L11 18.3l-3.2.8v-1.4l1.9-1.4v-3.9L3 14.5v-1.8l6.7-4V4.1"
+    "c0-.9.5-1.6 1.3-1.6z"
+)
+
+
 def symbol_svg(kind: str, size: int = 22) -> str:
     """The chart symbol of a navaid kind (or "airport") as SVG."""
     c, r = 11.0, 6.5
@@ -72,6 +80,12 @@ def symbol_svg(kind: str, size: int = 22) -> str:
             'stroke-width="1.4"/>'
             f'<rect x="{c - 1.3}" y="{c - 8}" width="2.6" height="16" '
             f'fill="{SYMBOL}" transform="rotate(-40 {c} {c})"/>'
+        )
+    elif kind == "flight":  # a trajectory: an aircraft seen from above
+        parts.append(
+            f'<path d="{PLANE}" '
+            f'fill="{SHADE}" {stroke} stroke-width="1.2" '
+            'stroke-linejoin="round"/>'
         )
     elif kind == "route":  # a segment of a route (airway, procedure)
         parts.append(
@@ -245,6 +259,38 @@ def airport_info(airport: Any) -> dict[str, str]:
         subtitle=airport.name,
         caption=caption,
     )
+
+
+def flight_info(flight: Any) -> dict[str, str]:
+    """The content of the card of a trajectory: callsign, aircraft, times."""
+    aircraft = getattr(flight, "aircraft", None)
+    typecode = getattr(aircraft, "typecode", None) if aircraft else None
+    registration = getattr(aircraft, "registration", None) if aircraft else None
+    icao24 = flight.icao24 if isinstance(flight.icao24, str) else ""
+    subtitle = " · ".join(
+        str(x) for x in (registration, icao24) if isinstance(x, str) and x
+    )
+    start, stop = flight.start, flight.stop
+    caption = (
+        f"{start:%d %b %Y} · {start:%H:%M}-{stop:%H:%M} UTC"
+        if start.date() == stop.date()
+        else f"{start:%d %b %H:%M} - {stop:%d %b %H:%M} UTC"
+    )
+    callsign = flight.callsign if isinstance(flight.callsign, str) else ""
+    if not callsign:  # the icao24 address is the title
+        subtitle = registration if isinstance(registration, str) else ""
+    return dict(
+        kind="flight",
+        title=callsign or icao24,
+        extra=typecode if isinstance(typecode, str) else "",
+        subtitle=subtitle,
+        caption=caption,
+    )
+
+
+def flight_card(flight: Any) -> str:
+    """The information card of a trajectory, as HTML."""
+    return card_html(**flight_info(flight))
 
 
 def navaid_card(navaid: Any) -> str:

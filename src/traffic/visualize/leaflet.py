@@ -58,11 +58,15 @@ def flight_leaflet(self: Any, **kwargs: Any) -> Optional[Polyline]:
     if shape is None:
         return None
 
+    from .symbols import flight_card
+
     kwargs = {**dict(fill_opacity=0, weight=3), **kwargs}
-    return Polyline(
+    layer = Polyline(
         locations=list((lat, lon) for (lon, lat, *_) in shape.coords),
         **kwargs,
     )
+    layer.popup = HTML(flight_card(self))
+    return layer
 
 
 def flight_map_leaflet(
@@ -117,9 +121,7 @@ def flight_map_leaflet(
     if _airport is not None:
         m.add(_airport)
 
-    elt = m.add(self.leaflet())
-    elt.popup = HTML()
-    elt.popup.value = self._info_html()
+    m.add(self.leaflet())
 
     if highlight is None:
         highlight = dict()
@@ -135,10 +137,21 @@ def flight_map_leaflet(
             f = value
         else:
             f = value(self)
-        if f is not None:
-            m.add(f, color=color)
+        _add_highlight(m, f, color)
 
     return m
+
+
+def _add_highlight(m: Map, segments: Any, color: str) -> None:
+    """Highlighted segments (a Flight or an iterator of Flights), with no
+    permanent label: they come from the trajectories, which may already
+    have a runway column (e.g. the landing datasets)."""
+    if segments is None:
+        return
+    for segment in segments if not hasattr(segments, "leaflet") else [segments]:
+        layer = segment.leaflet(color=color)
+        if layer is not None:
+            m.add(layer)
 
 
 def traffic_map_leaflet(
@@ -174,9 +187,7 @@ def traffic_map_leaflet(
 
     for flight in self:
         if flight.query("latitude == latitude"):
-            elt = m.add(flight.leaflet())
-            elt.popup = HTML()
-            elt.popup.value = flight._info_html()
+            m.add(flight.leaflet())
 
         if highlight is None:
             highlight = dict()
@@ -192,8 +203,7 @@ def traffic_map_leaflet(
                 f = value
             else:
                 f = value(flight)
-            if f is not None:
-                m.add(f, color=color)
+            _add_highlight(m, f, color)
 
     return m
 
@@ -322,7 +332,7 @@ AIRPORT_STYLE: Dict[str, Dict[str, Any]] = {
     "aerodrome": {"color": "#bab0ac", "weight": 1, "fillOpacity": 0.1},
     "apron": {"color": "#79706e", "weight": 0, "fillOpacity": 0.25},
     "taxiway": {"color": "#9d9d9d", "weight": 2},
-    "runway": {"color": "#4d4d4d", "weight": 6},
+    "runway": {"color": "#4d4d4d", "weight": 4},
     "terminal": {"color": "#4d4d4d", "weight": 1, "fillOpacity": 0.8},
     "parking_position": {"color": "#f58518", "weight": 2},
 }
