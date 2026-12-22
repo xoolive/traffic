@@ -89,12 +89,17 @@ Two methods are available:
 
 - `method="polygon_based"` (the default,
   [`PolygonBasedRunwayDetection`](../reference/api/traffic.algorithms.navigation.md)):
-  the segment which crosses the most a trapeze drawn from the runway
-  threshold. It works best when few positions are received on the ground;
+  a trapeze is drawn from the threshold of each runway, along its axis:
+  50 m on each side of the threshold, 6 km long, opening by 5° on each
+  side. The parts of the trajectory climbing or level below 2,000 ft above
+  the airport are clipped in each trapeze; a candidate must reach 140 kts,
+  and the longest one gives the runway;
 - `method="track_based"`
   ([`TrackBasedRunwayDetection`](../reference/api/traffic.algorithms.navigation.md)):
-  a strong acceleration along the direction of a runway. It works best with
-  many positions on the ground, with fewer wrong runways.
+  the positions within 5 NM of the airport, below 1,500 ft above it, and
+  climbing faster than 257 ft/min. Their median track gives the runway
+  with the closest bearing, within 10°; among parallel runways, the one
+  closest to the trajectory.
 
 The name of the runway is in the `runway` column:
 
@@ -111,10 +116,11 @@ runway 36C at 15:21
 
 <!-- /output -->
 
-The `belevingsvlucht` sample starts in the air, at 224 ft: with no position
-on the ground, only the polygon-based method finds the take-off. The
-trajectories of the `zurich_airport` sample include the taxi and the ground
-roll, and both methods apply:
+The `belevingsvlucht` sample starts in the air, at 224 ft, and turns right
+right after take-off: the median track of its first climbing positions,
+17.5°, is too far from the 3° axis of runway 36C, and the track-based method
+finds nothing. On the trajectories of the `zurich_airport` sample, both
+methods apply:
 
 ```python
 from traffic.data.samples import zurich_airport
@@ -139,22 +145,68 @@ SWR5220  polygon_based: 28  track_based: 28
 
 <!-- /output -->
 
-Both methods agree on the runway, but not on the segment: the polygon-based
-method yields the whole part of the trajectory crossing the polygon, from
-the ground roll to well after the end of the runway (in red); the
-track-based method yields the part of the take-off where the aircraft
-accelerates along the runway, about 30 seconds long (in green):
+Both methods agree on the runway, but not on the segment. For `ACA879`,
+the polygon-based method yields 1 min 49 s of trajectory, from the lift-off
+(at 96 kts) until the aircraft leaves the trapeze of runway 16, at
+3,225 ft. The trapezes of all the runways are drawn below (in orange), with
+the segment (in red):
 
 ```python
+from ipyleaflet import Polygon
+from traffic.algorithms.navigation.takeoff import PolygonBasedRunwayDetection
+
 flight = zurich_airport["ACA879"]
-m = flight.map_leaflet(airport="LSZH", zoom=13, center=(47.44, 8.565))
+detection = PolygonBasedRunwayDetection("LSZH")
+m = flight.map_leaflet(airport="LSZH", zoom=12, center=(47.44, 8.57))
+for name, trapeze in detection.runway_polygons.items():
+    locations = [(lat, lon) for lon, lat in trapeze.exterior.coords]
+    m.add(Polygon(locations=locations, color="#f58518", weight=1, name=f"runway {name}"))
 m.add(flight.takeoff("LSZH").next(), color="#e45756")
-m.add(flight.takeoff("LSZH", method="track_based").next(), color="#54a24b")
 m
 ```
 
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "ACA879"}, {"name": "trapezes"}, {"name": "polygon_based"}]} -->
+
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/runway-detection-6.json"></div>
+<!-- /output -->
+
+The track-based method yields the 30 seconds of the initial climb below
+1,500 ft above the airport (in green). Its median track gives the runway:
+
+```python
+from traffic.data import airports
+
+segment = flight.takeoff("LSZH", method="track_based").next()
+print(f"median track: {segment.data.track.median():.1f}°")
+for runway in airports["LSZH"].runways.list:
+    print(f"runway {runway.name}: {runway.bearing:.1f}°")
+```
+
+<!-- output -->
+
+```text
+median track: 155.0°
+runway 10: 95.9°
+runway 28: 275.9°
+runway 14: 137.2°
+runway 32: 317.3°
+runway 16: 155.0°
+runway 34: 335.0°
+```
+
+<!-- /output -->
+
+```python
+m = flight.map_leaflet(airport="LSZH", zoom=12, center=(47.44, 8.57))
+m.add(segment, color="#54a24b")
+m
+```
+
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "ACA879"}, {"name": "track_based"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/runway-detection-8.json"></div>
 <!-- /output -->
 
 ## Runway changes
@@ -202,9 +254,12 @@ for segment in flight.landing("LFPG"):
 
 <!-- /output -->
 
+On the map, `Map.add()` labels each segment with the runways of its `ILS`
+column:
+
 ```python
 first, second = flight.landing("LFPG")
-m = flight.map_leaflet(airport="LFPG", zoom=12, center=(48.99, 2.42))
+m = flight.map_leaflet(airport="LFPG", zoom=11, center=(48.99, 2.42))
 m.add(first, color="#f58518")
 m.add(second, color="#54a24b")
 m
@@ -213,7 +268,7 @@ m
 <!-- style {"layers": [{"name": "LFPG"}, {"name": "AFR17YC"}, {"name": "08R"}, {"name": "08L"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/runway-detection-8.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/runway-detection-10.json"></div>
 <!-- /output -->
 
 ### Circle-to-land
@@ -243,7 +298,7 @@ for segment in flight.landing("LSZH", min_duration="15s"):
 
 ```python
 first, second = flight.landing("LSZH", min_duration="15s")
-m = flight.map_leaflet(airport="LSZH", zoom=14, center=(47.478, 8.532))
+m = flight.map_leaflet(airport="LSZH", zoom=12, center=(47.5, 8.49))
 m.add(first, color="#f58518")
 m.add(second, color="#54a24b")
 m
@@ -252,7 +307,7 @@ m
 <!-- style {"layers": [{"name": "LSZH"}, {"name": "AFR67FP"}, {"name": "14"}, {"name": "16"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/runway-detection-10.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/runway-detection-12.json"></div>
 <!-- /output -->
 
 Such manoeuvres are rare: among the 19,480 landings at Zurich in the
@@ -308,6 +363,11 @@ from traffic.data.datasets import landing_toulouse_2017
 thresholds = {runway.name: runway for runway in airports["LFBO"].runways.list}
 
 
+def flight_id(flight: Flight) -> str:
+    """An identifier for each trajectory: its callsign and start time."""
+    return f"{flight.callsign}_{flight.start:%d%H%M}"
+
+
 def final_approach(flight: Flight) -> None | Flight:
     segments = list(flight.landing("LFBO"))
     if len(segments) == 0 or segments[-1].ILS_max not in ("32L", "32R"):
@@ -324,7 +384,7 @@ def final_approach(flight: Flight) -> None | Flight:
     if final is None or final.distance_max < 7.5:
         return None
     return final.assign(
-        flight_id=f"{flight.callsign}_{flight.start:%d%H%M}",
+        flight_id=flight_id(flight),
         runway=runway,
         sequence=", ".join(dict.fromkeys(s.ILS_max for s in segments)),
     )
@@ -346,28 +406,28 @@ runway
 
 <!-- /output -->
 
-The track angle of all these trajectories, as a function of the distance to
-the threshold, is close to the 323° axis of the runways, with a few
+The track angle of these trajectories (300 of them on the plot), as a
+function of the distance to the threshold, is close to the 323° axis of the runways, with a few
 exceptions:
 
 ```python
-import matplotlib.pyplot as plt
+import altair as alt
 
-fig, ax = plt.subplots(figsize=(10, 5))
-for flight in finals:
-    ax.plot(flight.data.distance, flight.data.track, color="#aaaaaa", alpha=0.3, lw=0.5)
-ax.set_xlim(8, 0)
-ax.set_ylim(290, 360)
-ax.set_xlabel("Distance to runway threshold (in NM)")
-ax.set_ylabel("Track angle (in degrees)")
-ax.spines[["top", "right"]].set_visible(False)
-fig
+# 300 trajectories out of 1433, 15 points each: enough to see the shapes
+resampled = finals.sample(300, seed=0).resample(15).eval()
+alt.Chart(resampled.data[["flight_id", "distance", "track"]]).mark_line(
+    color="#4c78a8", opacity=0.2, strokeWidth=0.5
+).encode(
+    alt.X("distance").scale(reverse=True).title("distance to threshold (in NM)"),
+    alt.Y("track").scale(domain=[290, 360], clamp=True).title("track angle (in degrees)"),
+    alt.Detail("flight_id"),
+).properties(width=640)
 ```
 
+<!-- style {"max_rows": 5000} -->
+
 <!-- output -->
-
-![Output of the code above](../assets/images/runway-detection-12.png)
-
+<div class="vega-chart" data-src="../assets/charts/runway-detection-14.json"></div>
 <!-- /output -->
 
 ### Functional principal component analysis
@@ -383,14 +443,16 @@ of the distance to the threshold, around the average signal. Each
 trajectory is then described by its _scores_, its coordinates along these
 modes.
 
-The principal component analysis is usually presented as the
-diagonalisation of the covariance matrix $C = X^\top X / (n - 1)$ of the
-centred data $X$. The singular value decomposition $X = U S V^\top$ gives
-the same result without computing $C$: since
-$C = V \, S^2 / (n - 1) \, V^\top$, the rows of $V^\top$ are the modes,
-$S^2 / (n - 1)$ their variances, and $X V$ the scores. `PCA` in
-scikit-learn computes exactly this decomposition; `numpy.linalg.svd` does
-the same with no other dependency than NumPy.
+??? info "Technical details"
+
+    The principal component analysis is usually presented as the
+    diagonalisation of the covariance matrix $C = X^\top X / (n - 1)$ of the
+    centred data $X$. The singular value decomposition $X = U S V^\top$ gives
+    the same result without computing $C$: since
+    $C = V \, S^2 / (n - 1) \, V^\top$, the rows of $V^\top$ are the modes,
+    $S^2 / (n - 1)$ their variances, and $X V$ the scores. `PCA` in
+    scikit-learn computes exactly this decomposition; `numpy.linalg.svd` does
+    the same with no other dependency than NumPy.
 
 ```python
 import numpy as np
@@ -429,7 +491,6 @@ The plot below shows the average signal, and the signals obtained by moving
 one standard deviation along each of the first three modes:
 
 ```python
-import altair as alt
 import pandas as pd
 
 distance = np.linspace(8, 0, 50)
@@ -437,27 +498,31 @@ modes = pd.concat(
     pd.DataFrame(
         dict(
             distance=distance,
-            mean=mean,
-            plus=mean + np.sqrt(variance[i]) * components[i],
-            minus=mean - np.sqrt(variance[i]) * components[i],
-            component=f"Component {i + 1}",
+            track=signal,
+            signal=name,
+            line=line,
+            component=f"component {i + 1}",
         )
     )
     for i in range(3)
-).melt(["distance", "component"], var_name="signal", value_name="track")
+    for line, name, signal in [
+        ("mean", "average", mean),
+        ("plus", "± one standard deviation", mean + np.sqrt(variance[i]) * components[i]),
+        ("minus", "± one standard deviation", mean - np.sqrt(variance[i]) * components[i]),
+    ]
+)
 
 alt.Chart(modes).mark_line().encode(
-    alt.X("distance", title="Distance to threshold (in NM)", scale=alt.Scale(reverse=True)),
-    alt.Y("track", title="Deviation from runway axis (in degrees)"),
-    alt.Color("signal", title=None, sort=["mean", "plus", "minus"])
-    .scale(domain=["mean", "plus", "minus"], range=["#f58518", "#4c78a8", "#4c78a8"]),
-    alt.StrokeDash("signal", legend=None, sort=["mean", "plus", "minus"])
-    .scale(domain=["mean", "plus", "minus"], range=[[1, 0], [4, 2], [4, 2]]),
-).properties(width=220, height=180).facet(alt.Facet("component", title=None))
+    alt.X("distance").scale(reverse=True).title("distance to threshold (in NM)"),
+    alt.Y("track").title("deviation from the runway axis (in degrees)"),
+    alt.Color("signal").scale(range=["#f58518", "#4c78a8"]),
+    alt.StrokeDash("signal").scale(range=[[1, 0], [4, 2]]),
+    alt.Detail("line"),
+).properties(width=190, height=180).facet(alt.Facet("component").title(None).header(labelFontSize=12, labelPadding=28))
 ```
 
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/runway-detection-14.json"></div>
+<div class="vega-chart" data-src="../assets/charts/runway-detection-16.json"></div>
 <!-- /output -->
 
 All modes vanish in the last 3 NM, where aircraft are established on the
@@ -504,57 +569,109 @@ selected.data.groupby("flight_id").agg(
 ).assign(final=lambda df: df.final.dt.strftime("%d %b %H:%M")).reset_index()
 ```
 
-<!-- style {"rows": 30} -->
+<!-- style {"rows": 30, "scroll": true} -->
 
 <!-- output -->
-<div class="dataframe" markdown>
+<div class="dataframe scroll" markdown>
 
 | flight_id        | final          | runway | sequence   |
 | ---------------- | -------------- | ------ | ---------- |
-| `AF100GN_210658` | `21 Feb 07:25` | `32R`  | `32L, 32R` |
-| `AF100GN_280704` | `28 Feb 07:32` | `32R`  | `32L, 32R` |
-| `AF102QS_060745` | `06 Feb 08:08` | `32R`  | `32L, 32R` |
-| `AF108GP_090929` | `09 Feb 09:51` | `32R`  | `32L, 32R` |
-| `AF120TC_191432` | `19 Feb 14:59` | `32R`  | `32L, 32R` |
-| `AF124WC_261537` | `26 Feb 16:05` | `32R`  | `32L, 32R` |
-| `AF128UU_091643` | `09 Feb 17:05` | `32R`  | `32L, 32R` |
-| `AF132PE_201730` | `20 Feb 17:52` | `32R`  | `32L, 32R` |
-| `AF146FZ_212125` | `21 Feb 21:51` | `32R`  | `32L, 32R` |
-| `AF522VH_201545` | `20 Feb 16:12` | `32R`  | `32L, 32R` |
-| `AF751RT_091044` | `09 Feb 11:07` | `32R`  | `32L, 32R` |
-| `AF751RT_221040` | `22 Feb 11:05` | `32R`  | `32L, 32R` |
-| `BEL4PG_031656`  | `03 Feb 17:24` | `32R`  | `32L, 32R` |
-| `DLH73C_051113`  | `05 Feb 11:44` | `32R`  | `32L, 32R` |
-| `EZY1726_261518` | `26 Feb 15:34` | `32R`  | `32L, 32R` |
-| `EZY4019_240724` | `24 Feb 07:53` | `32R`  | `32L, 32R` |
-| `EZY62FN_071244` | `07 Feb 13:17` | `32R`  | `32L, 32R` |
-| `EZY694R_200957` | `20 Feb 10:23` | `32R`  | `32L, 32R` |
-| `EZY74ZU_041129` | `04 Feb 11:55` | `32R`  | `32L, 32R` |
-| `EZY74ZU_231130` | `23 Feb 12:01` | `32R`  | `32L, 32R` |
-| `EZY74ZU_241102` | `24 Feb 11:26` | `32R`  | `32L, 32R` |
-| `EZY915B_191518` | `19 Feb 15:44` | `32R`  | `32L, 32R` |
-| `EZY94YZ_191535` | `19 Feb 15:51` | `32L`  | `32L`      |
-| `FHPJL_052025`   | `05 Feb 20:50` | `32R`  | `32L, 32R` |
-| `HOP12FV_090910` | `09 Feb 09:37` | `32R`  | `32L, 32R` |
-| `HOP12FV_200902` | `20 Feb 09:27` | `32R`  | `32L, 32R` |
-| `HOP15VJ_211738` | `21 Feb 18:07` | `32R`  | `32L, 32R` |
-| `HOP48JC_031601` | `03 Feb 16:27` | `32R`  | `32L, 32R` |
-| `RAM790T_221419` | `22 Feb 14:35` | `32R`  | `32L, 32R` |
+| `AF100GN_210558` | `21 Feb 06:25` | `32R`  | `32L, 32R` |
+| `AF100GN_280604` | `28 Feb 06:32` | `32R`  | `32L, 32R` |
+| `AF102QS_060645` | `06 Feb 07:08` | `32R`  | `32L, 32R` |
+| `AF108GP_090829` | `09 Feb 08:51` | `32R`  | `32L, 32R` |
+| `AF120TC_191332` | `19 Feb 13:59` | `32R`  | `32L, 32R` |
+| `AF124WC_261437` | `26 Feb 15:05` | `32R`  | `32L, 32R` |
+| `AF128UU_091543` | `09 Feb 16:05` | `32R`  | `32L, 32R` |
+| `AF132PE_201630` | `20 Feb 16:52` | `32R`  | `32L, 32R` |
+| `AF146FZ_212025` | `21 Feb 20:51` | `32R`  | `32L, 32R` |
+| `AF522VH_201445` | `20 Feb 15:12` | `32R`  | `32L, 32R` |
+| `AF751RT_090944` | `09 Feb 10:07` | `32R`  | `32L, 32R` |
+| `AF751RT_220940` | `22 Feb 10:05` | `32R`  | `32L, 32R` |
+| `BEL4PG_031556`  | `03 Feb 16:24` | `32R`  | `32L, 32R` |
+| `DLH73C_051013`  | `05 Feb 10:44` | `32R`  | `32L, 32R` |
+| `EZY1726_261418` | `26 Feb 14:34` | `32R`  | `32L, 32R` |
+| `EZY4019_240624` | `24 Feb 06:53` | `32R`  | `32L, 32R` |
+| `EZY62FN_071144` | `07 Feb 12:17` | `32R`  | `32L, 32R` |
+| `EZY694R_200857` | `20 Feb 09:23` | `32R`  | `32L, 32R` |
+| `EZY74ZU_041029` | `04 Feb 10:55` | `32R`  | `32L, 32R` |
+| `EZY74ZU_231030` | `23 Feb 11:01` | `32R`  | `32L, 32R` |
+| `EZY74ZU_241002` | `24 Feb 10:26` | `32R`  | `32L, 32R` |
+| `EZY915B_191418` | `19 Feb 14:44` | `32R`  | `32L, 32R` |
+| `EZY94YZ_191435` | `19 Feb 14:51` | `32L`  | `32L`      |
+| `FHPJL_051925`   | `05 Feb 19:50` | `32R`  | `32L, 32R` |
+| `HOP12FV_090810` | `09 Feb 08:37` | `32R`  | `32L, 32R` |
+| `HOP12FV_200802` | `20 Feb 08:27` | `32R`  | `32L, 32R` |
+| `HOP15VJ_211638` | `21 Feb 17:07` | `32R`  | `32L, 32R` |
+| `HOP48JC_031501` | `03 Feb 15:27` | `32R`  | `32L, 32R` |
+| `RAM790T_221319` | `22 Feb 13:35` | `32R`  | `32L, 32R` |
 
 </div>
 <!-- /output -->
 
-On a map, the selected trajectories change runway in the last miles of
-their approach, after following the approach to the other runway:
+On a map, the whole trajectories of the 28 selected aircraft which change
+runway (in grey) follow the approach to runway 32L, then move to runway 32R
+in the last miles of their approach (in orange, from the moment they leave
+the axis of runway 32L):
 
 ```python
-selected.map_leaflet(airport="LFBO", zoom=12, center=(43.585, 1.42))
+from traffic.core import Traffic
+
+changes = selected.query('sequence == "32L, 32R"')
+ids = set(changes.flight_ids)
+trajectories = Traffic.from_flights(
+    flight.assign(flight_id=flight_id(flight))
+    for flight in landing_toulouse_2017
+    if flight_id(flight) in ids
+)
+
+
+def after_32L(flight):
+    """The end of the approach, after leaving the axis of runway 32L."""
+    return flight.after(flight.next('landing("LFBO")').stop)
+
+
+m = trajectories.map_leaflet(airport="LFBO", zoom=10, center=(43.5, 1.5))
+for flight in changes:
+    segment = after_32L(flight)
+    if segment is not None:  # the layer of the segment, with no label
+        m.add(segment.leaflet(color="#f58518"))
+m
 ```
 
-<!-- style {"layers": [{"name": "LFBO"}, {"name": "selected trajectories", "color": "#e45756", "weight": 1.5, "opacity": 0.8}]} -->
+<!-- style {"layers": [{"name": "LFBO"}, {"name": "selected trajectories", "color": "#79706e", "weight": 1, "opacity": 0.6}, {"name": "after leaving runway 32L", "weight": 2.5}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/runway-detection-17.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/runway-detection-19.json"></div>
+<!-- /output -->
+
+On these whole trajectories, [`method="runway_change"`](#runway-changes)
+finds the 28 runway changes; on the last 8 NM only, it misses most of them.
+The alignment with runway 32L starts further out, and what remains of it
+within 8 NM often lasts less than the `min_duration` of one minute:
+
+```python
+import pandas as pd
+
+for name, flights in [("whole trajectories", trajectories), ("last 8 NM", changes)]:
+    found = [f for f in flights if f.has('landing("LFBO", method="runway_change")')]
+    print(f"{name}: {len(found)} runway changes found out of {len(flights)}")
+
+short = [
+    f for f in changes
+    if f.next('landing("LFBO", min_duration="1s")').duration < pd.Timedelta("1 min")
+]
+print(f"last 8 NM: {len(short)} alignments with runway 32L shorter than one minute")
+```
+
+<!-- output -->
+
+```text
+whole trajectories: 28 runway changes found out of 28
+last 8 NM: 7 runway changes found out of 28
+last 8 NM: 23 alignments with runway 32L shorter than one minute
+```
+
 <!-- /output -->
 
 Such late manoeuvres are not unsafe in themselves, but a runway change on

@@ -134,12 +134,14 @@ af333.resample("10s").phases().chart().encode(
 <div class="vega-chart" data-src="../assets/charts/flight-phases-4.json"></div>
 <!-- /output -->
 
-## A training flight
+## A test flight at low altitude
 
-The `belevingsvlucht` sample is a training flight of a Boeing 737 around
-Amsterdam, with many approaches at Lelystad: the phases alternate between
-climbs, descents and level flight at low altitude, and `CRUISE` never
-applies.
+The [`belevingsvlucht`](sample-trajectories.md) sample was recorded on 30
+May 2018, during test flights along the future routes arriving at and
+departing from Lelystad Airport, in the Netherlands: a Boeing 737 of
+Transavia flew them to assess the noise exposure of the neighbouring
+towns. The phases alternate between climbs, descents and level flight at
+low altitude, and `CRUISE` never applies.
 
 ```python
 from traffic.data.samples import belevingsvlucht
@@ -199,10 +201,10 @@ for climb in climbs:
 The climbs and descents on a map:
 
 ```python
-training = belevingsvlucht.phases()
-m = belevingsvlucht.map_leaflet(zoom=9)
+phases = belevingsvlucht.phases()
+m = belevingsvlucht.map_leaflet(zoom=8)
 for phase, color in [("CLIMB", "#f58518"), ("DESCENT", "#54a24b")]:
-    m.add(training.query(f"phase == '{phase}'").split("1 min"), color=color)
+    m.add(phases.query(f"phase == '{phase}'").split("1 min"), color=color)
 m
 ```
 
@@ -305,7 +307,7 @@ The rule with the highest degree gives its label to all the points of the
 window. The last window of the trajectory, often incomplete, keeps the
 label `NA`.
 
-For instance, one minute of the training flight above, at 15:24:
+For instance, one minute of the test flight above, at 15:24:
 
 ```python
 from openap.extra import fuzzy

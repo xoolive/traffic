@@ -11,7 +11,10 @@ delay.
 
 The concept was developed at the EUROCONTROL Experimental Centre in 2006,
 and first implemented in Oslo in 2011, then in Dublin in December 2012.
-It is now used at many airports in Europe and in the world.
+It is now used at many airports in Europe and in the world: EUROCONTROL
+lists them in its
+[point merge catalogue](https://www.eurocontrol.int/sites/default/files/2026-10/eurocontrol-point-merge-catalogue-july-2026.pdf)
+(July 2026).
 
 !!! note "References"
 

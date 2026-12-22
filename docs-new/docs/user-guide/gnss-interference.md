@@ -41,18 +41,22 @@ ADS-B messages carry indicators of the quality of the positions they report
   operational status messages, bounds the estimated position uncertainty
   (EPU) with a 95% probability.
 
+<div class="dataframe" markdown>
+
 | type code | NIC | containment radius |
-| --------- | --- | ------------------ |
-| 9         | 11  | < 7.5 m            |
-| 10        | 10  | < 25 m             |
-| 11        | 9–8 | < 75 m, < 0.1 NM   |
-| 12        | 7   | < 0.2 NM           |
-| 13        | 6   | < 0.3–0.6 NM       |
-| 14        | 5   | < 1 NM             |
-| 15        | 4   | < 2 NM             |
-| 16        | 3–2 | < 4 NM, < 8 NM     |
-| 17        | 1   | < 20 NM            |
-| 18        | 0   | unknown            |
+| --------: | --: | ------------------ |
+|         9 |  11 | < 7.5 m            |
+|        10 |  10 | < 25 m             |
+|        11 | 9–8 | < 75 m, < 0.1 NM   |
+|        12 |   7 | < 0.2 NM           |
+|        13 |   6 | < 0.3–0.6 NM       |
+|        14 |   5 | < 1 NM             |
+|        15 |   4 | < 2 NM             |
+|        16 | 3–2 | < 4 NM, < 8 NM     |
+|        17 |   1 | < 20 NM            |
+|        18 |   0 | unknown            |
+
+</div>
 
 Most airliners report a NIC of 8 (type code 11), within 0.1 NM (185.2 m),
 and a NACp of 9 or more.
@@ -68,12 +72,11 @@ the positions it computes, then stops:
 from traffic.data.adsb.decode import RawData
 from traffic.data.samples import af162_raw
 
-frames = af162_raw.data
-window = frames.timestamp.between("2026-11-15 15:50Z", "2026-11-15 17:20Z")
-decoded = RawData(frames[window]).decode(reference=(44.0, 28.0))
+decoded = RawData(af162_raw.data).decode(reference=(49.0, 2.55))  # from Paris
 flight = decoded["39d2b1"]  # the icao24 address of the aircraft
 
-positions = flight.query("tc == tc")  # airborne position messages
+black_sea = flight.between("2026-11-15 15:50", "2026-11-15 17:20")
+positions = black_sea.query("tc == tc")  # airborne position messages
 positions.data.groupby("tc").agg(
     first=("timestamp", "min"), last=("timestamp", "max"), count=("tc", "size")
 ).reset_index().assign(
@@ -104,7 +107,7 @@ a NACp of 0, an unknown uncertainty:
 ```python
 import altair as alt
 
-status = flight.query("NACp == NACp").data  # NACp messages
+status = black_sea.query("NACp == NACp").data  # NACp messages
 x = alt.X("utchoursminutes(timestamp):T").title(None)
 alt.vconcat(
     alt.Chart(status.iloc[::5])  # one message out of five is enough
@@ -120,18 +123,19 @@ alt.vconcat(
 <div class="vega-chart" data-src="../assets/charts/gnss-interference-2.json"></div>
 <!-- /output -->
 
-On the map, split at the gaps, the positions stop off the coast of
-Bulgaria, and resume on the coast of Turkey, near Rize. Flightradar24
-also tracked the flight: its track, which merges several sources and
-completes them with estimated positions when none is received, fills the
-gap (dotted line):
+On the map of the whole flight, split at the gaps, the positions stop off
+the coast of Bulgaria, and resume on the coast of Turkey, near Rize.
+Flightradar24 also tracked the flight: where no ADS-B position is
+received, its track relies on multilateration, computed by its own network
+of receivers, and on estimated positions. It fills the gaps (dotted line):
 
 ```python
 from traffic.data.samples.fr24 import flight as fr24_flight
 
 fr24 = fr24_flight("4295732f")  # the same flight, saved from Flightradar24
-segments = list(flight.query("latitude == latitude").split("1 min"))
-m = segments[0].map_leaflet(zoom=6, center=(42.5, 34.5))
+on_board = flight.query("latitude == latitude").assign(callsign="AFR162")
+segments = list(on_board.split("1 min"))
+m = segments[0].map_leaflet(zoom=5, center=(42.5, 34.5))
 for before, after in zip(segments, segments[1:]):
     m.add(after)
     gap = fr24.between(before.stop, after.start)
@@ -140,18 +144,11 @@ for before, after in zip(segments, segments[1:]):
 m
 ```
 
-<!-- style {"layers": [{"name": "AF162 (ADS-B, on board)"}, {"name": "Flightradar24, during the outage"}]} -->
+<!-- style {"layers": [{"name": "AF162 (ADS-B, on board)"}, {"name": "Flightradar24 (multilateration), during the outages"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/gnss-interference-3.json"></div>
 <!-- /output -->
-
-!!! warning "Interpolated samples"
-
-    The `af162` sample, resampled at one second, interpolates the positions
-    across the outage: it shows a straight line over the Black Sea, with
-    made-up positions. See [resampling](resampling.md) before analysing
-    trajectories with gaps.
 
 ## Jamming over the Black Sea
 
@@ -252,91 +249,82 @@ cells.sort_values("impacted", ascending=False).head()
 </div>
 <!-- /output -->
 
-Each cell becomes a hexagon, smaller when fewer than 15 aircraft flew
-through it, as in the notebook:
+Each cell becomes a hexagon on a map, smaller when fewer than 15 aircraft
+flew through it, as in the notebook, and coloured by the share of impacted
+aircraft:
 
 ```python
+from ipyleaflet import Map, Polygon
+from matplotlib import colormaps
+from matplotlib.colors import to_hex
+
+reds = colormaps["Reds"]
+
+
 def hexagon(row):
+    """The six vertices of a cell, as (latitude, longitude)."""
     size = radius * np.sqrt(min(row.aircraft, 15) / 15)
-    # six vertices, and the first one again to close the ring
-    angles = np.radians(np.arange(30, 391, 60))
+    angles = np.radians(np.arange(30, 390, 60))
     lat = row.cell_lat + size * np.sin(angles)
     lon = row.cell_lon + size * np.cos(angles) / np.cos(np.radians(45))
-    return {
-        "type": "Feature",
-        "geometry": {
-            "type": "Polygon",
-            # counter-clockwise, as Vega expects
-            "coordinates": [list(zip(lon[::-1].tolist(), lat[::-1].tolist()))],
-        },
-        "properties": {
-            "aircraft": int(row.aircraft),
-            "impacted": int(row.impacted),
-            "share": float(row.share),
-        },
-    }
+    return list(zip(lat.tolist(), lon.tolist()))
 
 
-hexagons = alt.Data(
-    values=[hexagon(row) for row in cells.itertuples(index=False)]
-)
-countries = alt.topo_feature(  # borders at 1:50,000,000
-    "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json",
-    "countries",
-)
-projection = dict(  # centred on the Black Sea
-    type="conicConformal",
-    rotate=[-33.5, 0],
-    center=[0, 44.5],
-    parallels=[40, 48],
-    scale=2000,
-)
-labels = cells.query("aircraft >= 15").assign(
-    text=lambda df: df.impacted.astype(str) + "/" + df.aircraft.astype(str)
+from shapely.ops import unary_union
+from traffic.data import airspaces
+
+m = Map(center=(44.5, 33.5), zoom=5)
+
+# the five flight information regions of Ukraine, closed to civil traffic
+firs = ["UKBV", "UKDV", "UKFV", "UKLV", "UKOV"]
+ukraine = unary_union([airspaces[fir].shape for fir in firs]).simplify(0.01)
+m.add(
+    Polygon(
+        locations=[(lat, lon) for lon, lat in ukraine.exterior.coords],
+        color="#4c78a8",
+        weight=2,
+        fill_opacity=0.05,
+        name="Ukrainian airspace, closed to civil traffic",
+    )
 )
 
-alt.layer(
-    alt.Chart(countries).mark_geoshape(fill="#3b4049", stroke="#7f8691", strokeWidth=0.5),
-    alt.Chart(hexagons)
-    .mark_geoshape(stroke="white", strokeWidth=0.5)
-    .encode(
-        alt.Color("properties.share:Q")
-        .scale(scheme="reds", domain=[0, 1])
-        .legend(format="%", title="HCR > 0.2 NM"),
-        tooltip=[
-            alt.Tooltip("properties.impacted:Q", title="impacted aircraft"),
-            alt.Tooltip("properties.aircraft:Q", title="aircraft"),
-        ],
-    ),
-    alt.Chart(labels)
-    .mark_text(fontSize=8, stroke="white", strokeWidth=2)
-    .encode(longitude="cell_lon", latitude="cell_lat", text="text"),
-    alt.Chart(labels)
-    .mark_text(fontSize=8)
-    .encode(longitude="cell_lon", latitude="cell_lat", text="text"),
-).project(**projection).properties(
-    width=650, height=450
-)
+for row in cells.itertuples(index=False):
+    polygon = Polygon(
+        locations=hexagon(row),
+        color="white",
+        weight=1,
+        fill_color=to_hex(reds(float(row.share))),
+        fill_opacity=0.8,
+        name=f"{row.impacted} impacted aircraft out of {row.aircraft}",
+    )
+    m.add(polygon)
+m
 ```
 
+<!-- style {"colorbar": {"title": "share of aircraft with HCR > 0.2 NM", "colors": ["#fff5f0", "#fcbba1", "#fb694a", "#ca181d", "#67000d"], "labels": ["0%", "50%", "100%"]}} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/gnss-interference-6.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/gnss-interference-6.json"></div>
 <!-- /output -->
 
-The darker the cell, the more aircraft impacted. Each label shows the
-number of impacted aircraft, followed by the number of aircraft in the
-cell. Aircraft which stop broadcasting their positions, like `AF162`, do
-not appear in the cells where they lose them.
+The darker the cell, the more aircraft impacted. Hardly any aircraft fly
+over Ukraine (in blue): its airspace has been closed to civil traffic since
+February 2022, and only three cells, with five aircraft at most, lie within
+it. Hovering a cell shows the number of impacted aircraft, and the number
+of aircraft in the cell. Aircraft which stop broadcasting their positions,
+like `AF162`, do not appear in the cells where they lose them.
 
 ## Spoofing
 
 Spoofed positions are harder to detect from their integrity: the aircraft
 may trust them. They show up as jumps, far from the trajectory, at
 impossible speeds. Where enough receivers pick up the signals of an
-aircraft, multilateration gives an independent position, computed on the
-ground from the times of arrival of the messages: it does not depend on
-satellite navigation. Commercial flight trackers such as Flightradar24 also
-merge several sources into a track, which serves as a reference below.
+aircraft,
+[multilateration](https://mode-s.org/aviationbook/chapters/background/surveillance-systems.html#multilateration)
+gives an independent position, computed on the ground from the times of
+arrival of the messages: it does not depend on satellite navigation. The OpenSky Network computes such positions (MLAT
+below); Flightradar24 also computes them with its own receivers, and
+merges them in its track, which serves as another reference.
 
 On the maps, each dot is a position received by the OpenSky Network,
 coloured by its NIC, and joined to the next one in time order: the jumps
@@ -354,15 +342,17 @@ NIC of 9: these are spoofed.
 from traffic.core import Flight
 
 
-def positions(table, icao24, query="lat == lat"):
+def positions(table, icao24, callsign, query="lat == lat"):
     """Positions of a table (lat, lon, timestamp) as a Flight."""
-    data = table.query(query).rename(columns=dict(lat="latitude", lon="longitude"))
-    return Flight(data.assign(icao24=icao24).sort_values("timestamp"))
+    data = table.dropna(subset=["lat", "lon"]).query(query)
+    data = data.rename(columns=dict(lat="latitude", lon="longitude"))
+    data = data.assign(icao24=icao24, callsign=callsign)
+    return Flight(data.sort_values("timestamp"))
 
 
 raw = opensky.rawdata(
-    "2026-06-01 10:10",
-    "2026-06-01 10:45",
+    "2026-06-01 10:00",
+    "2026-06-01 11:05",
     icao24="151e31",
     Table=P,
     extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
@@ -371,8 +361,8 @@ dru603 = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
 {
-    "NIC 0 (jammed)": positions(dru603, "151e31", "lat == lat and nic == 0"),
-    "NIC 7 or more": positions(dru603, "151e31", "lat == lat and nic >= 7"),
+    "NIC 0 (jammed)": positions(dru603, "151e31", "DRU603", "nic == 0"),
+    "NIC 7 or more": positions(dru603, "151e31", "DRU603", "nic >= 7"),
 }
 ```
 
@@ -393,7 +383,7 @@ its route:
 ```python
 raw = opensky.rawdata(
     "2026-11-15 09:30",
-    "2026-11-15 10:40",
+    "2026-11-15 12:10",
     icao24="40804d",
     Table=P,
     extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
@@ -401,8 +391,9 @@ raw = opensky.rawdata(
 wuk7522 = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
+before = wuk7522.query("timestamp < '2026-11-15 10:40Z'")  # Lithuania, Poland
 (
-    wuk7522.groupby(wuk7522.timestamp.dt.floor("2min"))
+    before.groupby(before.timestamp.dt.floor("2min"))
     .agg(
         positions=("lat", "size"),
         latitude=("lat", "median"),
@@ -438,8 +429,8 @@ wuk7522 = raw.data.assign(
 
 ```python
 {
-    "NIC 7 or more": positions(wuk7522, "40804d", "lat == lat and nic >= 7"),
-    "NIC 6 or less": positions(wuk7522, "40804d", "lat == lat and nic < 7"),
+    "NIC 7 or more": positions(wuk7522, "40804d", "WUK7522", "nic >= 7"),
+    "NIC 6 or less": positions(wuk7522, "40804d", "WUK7522", "nic < 7"),
 }
 ```
 
@@ -478,16 +469,17 @@ the same day, `BEL7PJ` flies from Vilnius to Brussels. Its positions
 degrade right after take-off, jump over Kaliningrad and Latvia, then stop.
 When they come back over Germany, at 12:05, they follow a route parallel
 to the real one, about 110 km further south, with a NIC of 0. The MLAT
-positions (in purple) and the track of Flightradar24 (in grey) show the
-actual route: at 12:22, the receiver of the aircraft recovers, and its
+positions of the OpenSky Network (in purple) and the track of
+Flightradar24, also computed by multilateration (in grey), show the actual
+route: at 12:22, the receiver of the aircraft recovers, and its
 positions join the actual route with a NIC of 8.
 
 ```python
 from traffic.data.samples.fr24 import flight as fr24_flight
 
 raw = opensky.rawdata(
-    "2026-11-15 11:00",
-    "2026-11-15 12:30",
+    "2026-11-15 10:55",
+    "2026-11-15 13:20",
     icao24="44ce61",
     Table=P,
     extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
@@ -495,12 +487,12 @@ raw = opensky.rawdata(
 bel7pj = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
-bel7pj_mlat = multilateration("44ce61", "2026-11-15 11:00", "2026-11-15 12:30")
+bel7pj_mlat = multilateration("44ce61", "2026-11-15 10:55", "2026-11-15 13:20")
 {
-    "Flightradar24": fr24_flight("42951cda").between("2026-11-15 11:00", "2026-11-15 12:30"),
-    "MLAT": positions(bel7pj_mlat, "44ce61"),
-    "NIC 7 or more": positions(bel7pj, "44ce61", "lat == lat and nic >= 7"),
-    "NIC 6 or less": positions(bel7pj, "44ce61", "lat == lat and nic < 7"),
+    "Flightradar24 (multilateration)": fr24_flight("42951cda"),
+    "OpenSky MLAT": positions(bel7pj_mlat, "44ce61", "BEL7PJ"),
+    "NIC 7 or more": positions(bel7pj, "44ce61", "BEL7PJ", "nic >= 7"),
+    "NIC 6 or less": positions(bel7pj, "44ce61", "BEL7PJ", "nic < 7"),
 }
 ```
 
@@ -510,11 +502,11 @@ bel7pj_mlat = multilateration("44ce61", "2026-11-15 11:00", "2026-11-15 12:30")
 <div class="leaflet-map" data-src="../assets/maps/gnss-interference-11.json"></div>
 <!-- /output -->
 
-Every five minutes, the median ADS-B position, its NIC, and the median MLAT
-position:
+Every five minutes until the receiver recovers, the median ADS-B position,
+its NIC, and the median MLAT position:
 
 ```python
-received = bel7pj.dropna(subset=["lat", "lon"])
+received = bel7pj.dropna(subset=["lat", "lon"]).query("timestamp < '2026-11-15 12:30Z'")
 adsb = received.groupby(received.timestamp.dt.floor("5min")).agg(
     latitude=("lat", "median"), longitude=("lon", "median"), nic=("nic", "median")
 )
@@ -548,7 +540,7 @@ Flightradar24 show it already descending towards Stockholm Arlanda.
 ```python
 raw = opensky.rawdata(
     "2026-11-15 13:30",
-    "2026-11-15 14:50",
+    "2026-11-15 14:55",
     icao24="4aca73",
     Table=P,
     extra_columns=(P.lat, P.lon, P.alt, P.nic, P.hcr),
@@ -556,12 +548,12 @@ raw = opensky.rawdata(
 sas739 = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
-sas739_mlat = multilateration("4aca73", "2026-11-15 13:30", "2026-11-15 14:50")
+sas739_mlat = multilateration("4aca73", "2026-11-15 13:30", "2026-11-15 14:55")
 {
-    "Flightradar24": fr24_flight("4295785c").between("2026-11-15 13:30", "2026-11-15 14:50"),
-    "MLAT": positions(sas739_mlat, "4aca73"),
-    "NIC 7 or more": positions(sas739, "4aca73", "lat == lat and nic >= 7"),
-    "NIC 6 or less": positions(sas739, "4aca73", "lat == lat and nic < 7"),
+    "Flightradar24 (multilateration)": fr24_flight("4295785c"),
+    "OpenSky MLAT": positions(sas739_mlat, "4aca73", "SAS739"),
+    "NIC 7 or more": positions(sas739, "4aca73", "SAS739", "nic >= 7"),
+    "NIC 6 or less": positions(sas739, "4aca73", "SAS739", "nic < 7"),
 }
 ```
 
