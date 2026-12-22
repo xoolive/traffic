@@ -124,6 +124,27 @@
   box-shadow: none;
 }
 
+/* A long table in a box of fixed height, with a sticky header */
+.md-typeset .dataframe.scroll .md-typeset__scrollwrap {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 20rem;
+  overflow-y: auto;
+  border: 0.5px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .dataframe.scroll .md-typeset__table {
+  margin: 0;
+}
+
+.md-typeset .dataframe.scroll table:not([class]) th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--md-default-bg-color);
+}
+
 .md-typeset .dataframe code {
   font-family: "Inconsolata", monospace;
   font-size: 1.2em;
@@ -213,6 +234,12 @@
   font-weight: 600;
 }
 
+.nav-card .subtitle .code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
 .nav-card .caption {
   color: rgb(190 210 205 / 75%);
   font-size: 11px;
@@ -255,4 +282,16 @@
 
 .leaflet-tooltip.segment-label::before {
   display: none;
+}
+
+.leaflet-colorbar .bar {
+  width: 160px;
+  height: 10px;
+  margin: 4px 0 2px;
+  border-radius: 2px;
+}
+
+.leaflet-colorbar .ticks {
+  display: flex;
+  justify-content: space-between;
 }

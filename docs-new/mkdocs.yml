@@ -64,6 +64,7 @@ extra_javascript:
 
 markdown_extensions:
   - admonition
+  - pymdownx.details
   - attr_list
   - def_list
   - footnotes

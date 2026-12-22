@@ -34,7 +34,9 @@ A block followed by `<!-- no output -->` is executed, but its output is not
 shown. A block followed by `<!-- style {...} -->` passes options (JSON) to
 its map: "layers" is a list of {"color", "weight", "opacity"}, one per entry
 of the dict, "exclusive" shows one layer at a time (buttons above the
-map), and "rows" is the number of rows of a table (12). Blocks marked
+map), "rows" is the number of rows of a table (12), "scroll" puts it in a
+scrollable box, and "max_rows" the
+number of rows kept in the data of a chart (3000). Blocks marked
 ```py (instead of ```python) are not executed: use them for code that
 needs data which is not public. In ```pycon
 blocks, the `>>>` statements are run as in an interactive session, each
@@ -59,6 +61,7 @@ from typing import Any
 
 import matplotlib
 from chart_style import BLUE, FONT, GREEN, ORANGE, RED, save_tracks
+from chart_style import style as chart_style
 
 matplotlib.use("Agg")
 
@@ -232,7 +235,46 @@ def map_layers(
             for sublayer in layer.layers:
                 visit(sublayer, key)
             return
-        if kind in ("Polyline", "Polygon"):
+        if kind == "Polygon" and getattr(layer, "fill", True):
+            # a filled shape (e.g. a cell, a zone): a feature with its own
+            # colours, labelled on hover with its name or its popup
+            key = parent if parent is not None else ("polygon", None)
+            group = groups.setdefault(key, {"name": "shapes", "color": BLUE})
+            features = group.setdefault(
+                "geojson", {"type": "FeatureCollection", "features": []}
+            )["features"]
+            locations = layer.locations
+            nested = locations and isinstance(locations[0][0], (list, tuple))
+            rings = locations if nested else [locations]
+            popup = getattr(layer, "popup", None)
+            html = getattr(popup, "value", "") or ""
+            label = unescape(re.sub(r"<[^>]+>", "", html)) or layer.name
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            [
+                                [round(lon, 5), round(lat, 5)]
+                                for lat, lon in [*ring, ring[0]]
+                            ]
+                            for ring in rings
+                        ],
+                    },
+                    "properties": {
+                        "style": {
+                            "color": layer.color,
+                            "weight": layer.weight,
+                            "opacity": layer.opacity,
+                            "fillColor": layer.fill_color or layer.color,
+                            "fillOpacity": layer.fill_opacity,
+                        },
+                        **({"label": label} if label else {}),
+                    },
+                }
+            )
+        elif kind in ("Polyline", "Polygon"):
             key = parent if parent is not None else ("line", layer.color)
             group = groups.setdefault(
                 key, {"name": layer.name or layer.color, "color": layer.color}
@@ -354,11 +396,15 @@ def save_layers(
     view: None | dict[str, Any] = None,
     exclusive: bool = False,
     legend: bool = True,
+    colorbar: None | dict[str, Any] = None,
 ) -> Path:
     path = DOCS / "assets" / "maps" / f"{name}.json"
     content: dict[str, Any] = {"layers": layers}
     if not legend:
         content["legend"] = False  # e.g. a single trajectory
+    if colorbar is not None:
+        # {"title", "colors", "labels"}: the scale of filled shapes
+        content["colorbar"] = colorbar
     if view is not None:
         content["view"] = view
     if exclusive:
@@ -423,7 +469,7 @@ def fields(spec: Any) -> set[str]:
     return found
 
 
-def compact(chart: alt.TopLevelMixin) -> str:
+def compact(chart: alt.TopLevelMixin, max_rows: int = MAX_ROWS) -> str:
     """The specification, with only the columns the chart uses."""
     spec = chart.to_dict()
     # a nested field (e.g. "properties.share" in a GeoJSON feature) is in a
@@ -432,7 +478,7 @@ def compact(chart: alt.TopLevelMixin) -> str:
     used |= {"type", "geometry"}
     datasets = spec.get("datasets", {})
     total = sum(len(rows) for rows in datasets.values())
-    step = -(-total // MAX_ROWS)  # thin long time series
+    step = -(-total // max_rows)  # thin long time series
     for name, rows in datasets.items():
         spec["datasets"][name] = [
             {k: null_nan(v) for k, v in row.items() if k in used}
@@ -442,8 +488,11 @@ def compact(chart: alt.TopLevelMixin) -> str:
 
 
 def null_nan(value: Any) -> Any:
-    """NaN is not valid JSON: missing values are null."""
-    return None if isinstance(value, float) and value != value else value
+    """NaN is not valid JSON: missing values are null; other numbers keep
+    six significant digits, enough for a chart."""
+    if isinstance(value, float):
+        return None if value != value else float(f"{value:.6g}")
+    return value
 
 
 def relative(page: str, path: Path) -> str:
@@ -466,7 +515,9 @@ def cell(v: Any) -> str:
     return str(v)
 
 
-def table(df: pd.DataFrame, rows: int = 12) -> str:
+def table(df: pd.DataFrame, rows: int = 12, scroll: bool = False) -> str:
+    """A Markdown table; with scroll, in a box of fixed height, with a
+    sticky header (as the tables of Observable)."""
     df = df.head(rows)
     header = "| " + " | ".join(map(str, df.columns)) + " |"
     align = "| " + " | ".join(
@@ -479,7 +530,7 @@ def table(df: pd.DataFrame, rows: int = 12) -> str:
     ]
     return "\n".join(
         [
-            '<div class="dataframe" markdown>',
+            f'<div class="dataframe{" scroll" if scroll else ""}" markdown>',
             "",
             header,
             align + " |",
@@ -511,10 +562,11 @@ def output(
     if isinstance(value, alt.TopLevelMixin):
         if isinstance(value.config, alt.Config):
             value.config.font = FONT
-        else:
-            value = value.configure(font=FONT)
+        else:  # the style of all the charts of the documentation
+            value = chart_style(value)
         path = CHARTS / f"{name}.json"
-        path.write_text(compact(value) + "\n")
+        max_rows = (style or {}).get("max_rows", MAX_ROWS)
+        path.write_text(compact(value, max_rows) + "\n")
         parts.append(
             f'<div class="vega-chart" data-src="{relative(page, path)}"></div>'
         )
@@ -548,7 +600,11 @@ def output(
         # an ipyleaflet Map, as built by traffic
         layers, view = map_layers(value, style)
         path = save_layers(
-            name, layers, view, legend=(style or {}).get("legend", True)
+            name,
+            layers,
+            view,
+            legend=(style or {}).get("legend", True),
+            colorbar=(style or {}).get("colorbar"),
         )
         parts.append(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
@@ -616,7 +672,10 @@ def output(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
         )
     elif isinstance(value, pd.DataFrame) and leaflet is None:
-        parts.append(table(value, (style or {}).get("rows", 12)))
+        options = style or {}
+        parts.append(
+            table(value, options.get("rows", 12), options.get("scroll", False))
+        )
     elif (leaflet is not None and geo_layer(value, "", BLUE)) or (
         # a dict {name: Navaid or Route}: one layer per entry
         isinstance(value, dict)
