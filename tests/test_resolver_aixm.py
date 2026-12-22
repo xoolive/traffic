@@ -257,7 +257,7 @@ root = {china}
             moment = pd.Timestamp(when, tz="UTC")
             assert isinstance(moment, pd.Timestamp)
         return {
-            p.name.split(":")[-1]
+            p.name.split(":", 1)[-1]  # C:/... on Windows
             for p in resolver._in_effect(moment)
             if p.source in ("eurocontrol_aixm", "eaipchina_aixm")
         }
