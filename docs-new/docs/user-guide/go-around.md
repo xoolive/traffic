@@ -6,7 +6,7 @@ their approach, initiate an overshoot and _go around_ for another attempt to
 land at the same airport, possibly on a different runway. The change in
 thrust and the climb may occur before or after the runway threshold.
 
-!!! quote "Reference"
+!!! note "Reference"
 
     The detection of go-arounds follows the rule-based methods presented in:
 
@@ -84,12 +84,12 @@ alt.vconcat(
 On the map, the segment between the two attempts (in orange):
 
 ```python
-m = flight.map_leaflet(airport="LSZH", zoom=10)
+m = flight.map_leaflet(airport="LSZH", zoom=10, center=(47.33, 8.6))
 m.add(flight.go_around("LSZH"), color="#f58518")
 m
 ```
 
-<!-- style {"layers": [{"name": "LSZH"}, {"name": "trajectory"}, {"name": "go-around"}]} -->
+<!-- style {"legend": false, "layers": [{"name": "LSZH"}, {"name": "trajectory"}, {"name": "go-around"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/go-around-3.json"></div>
@@ -154,14 +154,16 @@ for flight in many:
 m
 ```
 
-<!-- style {"layers": [{"name": "LSZH"}, {"name": "trajectories"}, {"name": "landing attempts"}]} -->
+<!-- style {"layers": [{"name": "LSZH"}, {"name": "flights going around twice"}, {"name": "landing attempts"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/go-around-7.json"></div>
 <!-- /output -->
 
 The go-arounds of `SWR287A` happened on 15 October, around 10:30, when the
-runway configuration changed from runway 14 to runway 28. The final
+runway configuration changed from runway 14 to runway 28. `SWR46J`, two
+minutes behind `SWR287A` on its second approach to runway 14, also goes
+around, and lands on runway 28 at 10:48. The final
 approaches of all the aircraft landing then show the landing attempts on
 runway 14, before the change, and the landings on runway 28:
 

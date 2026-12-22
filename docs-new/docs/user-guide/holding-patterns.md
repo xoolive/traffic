@@ -106,7 +106,7 @@ draws all the trajectories, and highlights their holding patterns:
 
 ```python
 m = subset.map_leaflet(
-    zoom=9, center=(47.72, 8.55), highlight={"#f58518": "holding_pattern"}
+    zoom=8, center=(47.5, 8.75), highlight={"#f58518": "holding_pattern"}
 )
 m.add(airports["LSZH"].point)
 m

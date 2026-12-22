@@ -9,7 +9,7 @@ it follows the taxiways.
 on a runway or a taxiway of the airport, as described in
 [OpenStreetMap](https://www.openstreetmap.org/).
 
-!!! quote "Reference"
+!!! note "Reference"
 
     This page follows the paper that describes `KalmanTaxiway`:
 

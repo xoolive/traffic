@@ -150,9 +150,8 @@ nav:
       - Navigation and performance:
           - Flight phases: user-guide/flight-phases.md
           - Following the flight plan: user-guide/aligned.md
-          - Go-around: user-guide/go-around.md
           - Runway detection: user-guide/runway-detection.md
-          - Runway excursion precursors: user-guide/runway-excursion.md
+          - Go-around: user-guide/go-around.md
           - Holding patterns: user-guide/holding-patterns.md
           - Following the taxiways: user-guide/taxiways.md
           - Point merge: user-guide/point-merge.md

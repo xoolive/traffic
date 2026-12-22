@@ -6,7 +6,7 @@ by receivers of various quality: some values are wrong, some are missing, and
 all of them carry measurement noise. Filtering detects the wrong values and
 replaces them with plausible estimates before further analysis.
 
-!!! quote "Reference"
+!!! note "Reference"
 
     This page follows the paper that describes the filters of `traffic`:
 

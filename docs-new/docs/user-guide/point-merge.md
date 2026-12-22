@@ -13,7 +13,7 @@ The concept was developed at the EUROCONTROL Experimental Centre in 2006,
 and first implemented in Oslo in 2011, then in Dublin in December 2012.
 It is now used at many airports in Europe and in the world.
 
-!!! quote "References"
+!!! note "References"
 
     The concept of point merge is presented in:
 
@@ -46,6 +46,11 @@ for the two parts of the manoeuvre:
    `distance_interval` parameter (in nautical miles) restricts the radius
    of the arcs, and `delta_threshold` (0.05 NM) the variation of the
    distance between two consecutive positions.
+
+The _direct to_ segment must also come closer than 3 NM to the merge point
+(`max_distance`): otherwise, a final approach aligned with a merge point
+lying on the extended centreline of the runway, beyond the airport, would
+match.
 
 The method returns a [`FlightIterator`](../reference/api/traffic.core.iterator.md)
 of the segments starting on the sequencing leg and ending at the end of the
@@ -98,45 +103,13 @@ m.add(navaids["LAPMO"])
 m
 ```
 
-<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#bab0ac", "weight": 1, "opacity": 0.6}, {"name": "point merge"}, {"name": "LAPMO"}]} -->
+<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "LAPMO"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/point-merge-2.json"></div>
 <!-- /output -->
 
-The distance to `LAPMO` along each segment shows the two legs: aircraft
-stay at a constant distance from the merge point, for a few minutes, then
-fly direct to it.
-
-```python
-import altair as alt
-import pandas as pd
-
-lapmo = navaids["LAPMO"]
-data = pd.concat(
-    segment.distance(lapmo)
-    .resample(60)
-    .data.assign(
-        minutes=lambda df: (df.timestamp - df.timestamp.min()).dt.total_seconds() / 60,
-        # the altitude on the arc, rounded to 1,000 ft
-        level=lambda df: int(round(df.altitude.iloc[:10].median(), -3)),
-    )
-    for segment in segments
-)
-
-alt.Chart(data).mark_line(opacity=0.6).encode(
-    alt.X("minutes", title="Minutes after the start of the arc"),
-    alt.Y("distance", title="Distance to LAPMO (in NM)"),
-    alt.Color("level:O", title="Altitude on the arc (in ft)").scale(scheme="viridis"),
-    alt.Detail("flight_id"),
-).properties(height=250)
-```
-
-<!-- output -->
-<div class="vega-chart" data-src="../assets/charts/point-merge-3.json"></div>
-<!-- /output -->
-
-Over the two months of the dataset, 5,127 landings (29%) go through one of
+Over the two months of the dataset, 4,130 landings (23%) go through one of
 these sequencing legs. The others are vectored, or fly a shorter route at
 quiet times.
 
@@ -192,9 +165,7 @@ segments.data.groupby("flight_id").agg(
 | `AAL722_17466`  | `08:13` | `OSLEX`     |   8050.0 |
 | `RYR77CF_2357`  | `08:19` | `NEKIL`     |   8000.0 |
 | `BAW84W_1108`   | `08:20` | `NEKIL`     |   9775.0 |
-| `STK41D_16412`  | `08:25` | `NEKIL`     |   7975.0 |
 | `RYR553_14003`  | `08:26` | `NEKIL`     |   9750.0 |
-| `RYR813_8486`   | `08:48` | `LAPMO`     |  10825.0 |
 
 </div>
 <!-- /output -->
@@ -210,11 +181,14 @@ for name in ["NEKIL", "OSLEX", "RISAP"]:
 m
 ```
 
-<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#bab0ac", "weight": 1, "opacity": 0.6}, {"name": "arcs around LAPMO"}, {"name": "arcs around NEKIL"}, {"name": "arcs around OSLEX"}, {"name": "NEKIL"}, {"name": "OSLEX"}, {"name": "RISAP"}]} -->
+<!-- style {"layers": [{"name": "EIDW"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "arcs around LAPMO", "weight": 2, "opacity": 0.8}, {"name": "arcs around NEKIL", "weight": 2, "opacity": 0.8}, {"name": "arcs around OSLEX", "weight": 2, "opacity": 0.8}, {"name": "NEKIL"}, {"name": "OSLEX"}, {"name": "RISAP"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/point-merge-5.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/point-merge-4.json"></div>
 <!-- /output -->
+
+Runway 10 is in use less often: over the whole dataset, 342 landings go
+through the leg around `NEKIL`, and 220 through the leg around `OSLEX`.
 
 ## London City
 
@@ -222,12 +196,21 @@ The [`landing_londoncity_2019`](../reference/api/traffic.data.datasets.md)
 dataset contains 4,364 landings at London City airport (EGLC) in October
 and November 2019. Since 2016, arrivals from the east and the south-east
 are sequenced on two legs centred on `RAVSA`, over the Thames estuary,
-about 15 NM and 16.5 NM from it:
+about 15 NM and 16.5 NM from it. Some trajectories of the dataset have
+positions jumping far away from the aircraft: the
+[consistency filter](filtering.md#consistency-filter) removes them first.
 
 ```python
+from traffic.algorithms.filters.consistency import FilterConsistency
 from traffic.data.datasets import landing_londoncity_2019
 
-subset = landing_londoncity_2019.between("2019-11-22", "2019-11-23")
+# some positions jump away from the trajectory: keep the consistent ones
+subset = (
+    landing_londoncity_2019.between("2019-11-22", "2019-11-23")
+    .iterate_lazy()
+    .filter(FilterConsistency())
+    .eval()
+)
 segments = (
     subset.iterate_lazy()
     .pipe(point_merge, "RAVSA", distance_interval=(14, 17.5))
@@ -239,7 +222,7 @@ print(f"{len(segments)} point merge segments among {len(subset)} landings")
 <!-- output -->
 
 ```text
-28 point merge segments among 89 landings
+15 point merge segments among 89 landings
 ```
 
 <!-- /output -->
@@ -252,24 +235,28 @@ m.add(navaids["RAVSA"])
 m
 ```
 
-<!-- style {"layers": [{"name": "EGLC"}, {"name": "landings", "color": "#bab0ac", "weight": 1, "opacity": 0.6}, {"name": "point merge"}, {"name": "RAVSA"}]} -->
+<!-- style {"layers": [{"name": "EGLC"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "RAVSA"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/point-merge-7.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/point-merge-6.json"></div>
 <!-- /output -->
 
-Over the whole dataset, 627 landings (14%) go through these legs.
+Over the whole dataset, 572 landings (13%) go through these legs.
 
 ## Tokyo Haneda
 
 Tokyo Haneda airport (RJTT) introduced point merge in 2019. In the
 north wind configuration, arrivals from the south to runway 34L are
-sequenced on several overlapping legs centred on `WEDGE`, near the
-entrance of Tokyo Bay, at different distances and altitudes, before flying
-direct to `UMUKI`.
+sequenced on arcs centred on `WEDGE`, near the entrance of Tokyo Bay: the
+published leg from `TT450` to `WANDA`, through `TT451`, `TT452` and `TT453`,
+lies 18.7 NM from `WEDGE`, south of the bay. From the arc, aircraft are
+cleared _direct to_ `UMUKI`, at the entrance of the bay, rather than to
+`WEDGE`: their path to `UMUKI` passes about 1 NM from `WEDGE`, without
+aligning with it. With `secondary_point`, the arc is centred on `WEDGE`
+and the _direct to_ segment heads to `UMUKI`.
 
 The `af162` sample trajectory, from Paris to Tokyo on 16 November 2026,
-follows this structure before landing on runway 34L. These two fixes are
+follows this structure before landing on runway 34L. These fixes are
 not in the default navigation database, so we create them from their
 coordinates:
 
@@ -278,7 +265,15 @@ from traffic.core.structure import Navaid
 from traffic.data.samples import af162
 
 umuki = Navaid("UMUKI", "FIX", 35.205278, 139.813611, 0, None, None, None)
-wedge = Navaid("WEDGE", "FIX", 35.15, 139.979722, 0, None, None, None)
+wedge = Navaid("WEDGE", "FIX", 35.150111, 139.979583, 0, None, None, None)
+# the published sequencing leg, from TT450 to WANDA
+leg = [
+    (34.88167, 139.78500),
+    (34.83800, 139.95953),
+    (34.85367, 140.10003),
+    (34.91069, 140.22386),
+    (35.03203, 140.33169),
+]
 
 segment = af162.point_merge(umuki, secondary_point=wedge, distance_interval=(17, 21)).next()
 print(f"{segment.start:%H:%M:%S} {segment.stop:%H:%M:%S}")
@@ -293,23 +288,25 @@ print(f"{segment.start:%H:%M:%S} {segment.stop:%H:%M:%S}")
 <!-- /output -->
 
 ```python
-m = af162.last("50 min").map_leaflet(airport="RJTT", zoom=9, center=(35.0, 139.9))
+from ipyleaflet import Polyline
+
+m = af162.last("50 min").map_leaflet(airport="RJTT", zoom=9, center=(35.0, 139.95))
+m.add(Polyline(locations=leg, color="#4c78a8", weight=2, fill=False, dash_array="6 6"))
 m.add(segment, color="#f58518")
 m.add(umuki)
 m.add(wedge)
 m
 ```
 
-<!-- style {"layers": [{"name": "RJTT"}, {"name": "AF162", "color": "#bab0ac"}, {"name": "point merge"}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
+<!-- style {"layers": [{"name": "RJTT"}, {"name": "AF162", "color": "#79706e", "weight": 1.5}, {"name": "published arc"}, {"name": "point merge", "weight": 2.5}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/point-merge-9.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/point-merge-8.json"></div>
 <!-- /output -->
 
 All the arrivals of the same day, from the
 [OpenSky Network](opensky.md), show how many aircraft follow the same
-structure. The distance to `WEDGE` reveals two legs, about 18.3 NM and
-20 NM from it:
+structure:
 
 ```python
 from traffic.data import opensky
@@ -320,57 +317,40 @@ tokyo = opensky.history(
 
 
 def landing_haneda(flight: Flight) -> None | Flight:
-    return flight.landing("RJTT").final()
-
-
-def haneda_point_merge(flight: Flight) -> None | Flight:
-    if not flight.landing("RJTT").has():
-        return None
-    return flight.point_merge(
-        umuki, secondary_point=wedge, distance_interval=(10, 30)
-    ).final()
+    if flight.landing("RJTT").has():
+        return flight
+    return None
 
 
 landings = tokyo.iterate_lazy().pipe(landing_haneda).eval()
-segments = tokyo.iterate_lazy().pipe(haneda_point_merge).eval()
-print(f"{len(segments)} point merge segments among {len(landings)} landings")
-
-data = pd.concat(
-    segment.distance(wedge)
-    .resample(60)
-    .data.assign(
-        minutes=lambda df: (df.timestamp - df.timestamp.min()).dt.total_seconds() / 60,
-        # the altitude on the arc, rounded to 1,000 ft
-        level=lambda df: int(round(df.altitude.iloc[:10].median(), -3)),
-    )
-    for segment in segments
+segments = (
+    landings.iterate_lazy()
+    .pipe(point_merge, umuki, secondary_point=wedge, distance_interval=(17, 21))
+    .eval()
 )
-alt.Chart(data).mark_line(opacity=0.6).encode(
-    alt.X("minutes", title="Minutes after the start of the arc"),
-    alt.Y("distance", title="Distance to WEDGE (in NM)"),
-    alt.Color("level:O", title="Altitude on the arc (in ft)").scale(scheme="viridis"),
-    alt.Detail("callsign"),
-).properties(height=250)
+print(f"{len(segments)} point merge segments among {len(landings)} landings")
 ```
 
 <!-- output -->
 
 ```text
-30 point merge segments among 77 landings
+27 point merge segments among 77 landings
 ```
 
-<div class="vega-chart" data-src="../assets/charts/point-merge-10.json"></div>
 <!-- /output -->
 
 ```python
-m = segments.map_leaflet(airport="RJTT", zoom=8, center=(35.1, 139.9))
+m = landings.map_leaflet(airport="RJTT", zoom=8, center=(35.1, 139.9))
+for segment in segments:
+    m.add(segment, color="#f58518")
+m.add(Polyline(locations=leg, color="#4c78a8", weight=2, fill=False, dash_array="6 6"))
 m.add(umuki)
 m.add(wedge)
 m
 ```
 
-<!-- style {"layers": [{"name": "RJTT"}, {"name": "point merge", "color": "#f58518", "weight": 1.5}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
+<!-- style {"layers": [{"name": "RJTT"}, {"name": "landings", "color": "#79706e", "weight": 1, "opacity": 0.5}, {"name": "point merge", "weight": 2, "opacity": 0.8}, {"name": "published arc"}, {"name": "UMUKI"}, {"name": "WEDGE"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/point-merge-11.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/point-merge-10.json"></div>
 <!-- /output -->

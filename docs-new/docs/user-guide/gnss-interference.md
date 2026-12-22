@@ -12,7 +12,7 @@ Eastern Europe, around the Black Sea and the Baltic Sea
 - **spoofing** emits fake GNSS signals: receivers compute a wrong position,
   which aircraft may report with full confidence.
 
-!!! quote "References"
+!!! note "References"
 
     This page builds on the notebook
     [GPS jamming around Kaliningrad](https://observablehq.com/@openaviation/gps-jamming),
@@ -121,17 +121,26 @@ alt.vconcat(
 <!-- /output -->
 
 On the map, split at the gaps, the positions stop off the coast of
-Bulgaria, and resume on the coast of Turkey, near Rize:
+Bulgaria, and resume on the coast of Turkey, near Rize. Flightradar24
+also tracked the flight: its track, which merges several sources and
+completes them with estimated positions when none is received, fills the
+gap (dotted line):
 
 ```python
-first, *others = flight.query("latitude == latitude").split("1 min")
-m = first.map_leaflet(zoom=6, center=(42.5, 34.5))
-for segment in others:
-    m.add(segment)
+from traffic.data.samples.fr24 import flight as fr24_flight
+
+fr24 = fr24_flight("4295732f")  # the same flight, saved from Flightradar24
+segments = list(flight.query("latitude == latitude").split("1 min"))
+m = segments[0].map_leaflet(zoom=6, center=(42.5, 34.5))
+for before, after in zip(segments, segments[1:]):
+    m.add(after)
+    gap = fr24.between(before.stop, after.start)
+    if gap is not None:
+        m.add(gap, color="#bab0ac", weight=2, dash_array="2 6")
 m
 ```
 
-<!-- style {"layers": [{"name": "AF162"}]} -->
+<!-- style {"layers": [{"name": "AF162 (ADS-B, on board)"}, {"name": "Flightradar24, during the outage"}]} -->
 
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/gnss-interference-3.json"></div>
@@ -249,7 +258,8 @@ through it, as in the notebook:
 ```python
 def hexagon(row):
     size = radius * np.sqrt(min(row.aircraft, 15) / 15)
-    angles = np.radians(np.arange(30, 390, 60))
+    # six vertices, and the first one again to close the ring
+    angles = np.radians(np.arange(30, 391, 60))
     lat = row.cell_lat + size * np.sin(angles)
     lon = row.cell_lon + size * np.cos(angles) / np.cos(np.radians(45))
     return {
@@ -325,7 +335,12 @@ may trust them. They show up as jumps, far from the trajectory, at
 impossible speeds. Where enough receivers pick up the signals of an
 aircraft, multilateration gives an independent position, computed on the
 ground from the times of arrival of the messages: it does not depend on
-satellite navigation.
+satellite navigation. Commercial flight trackers such as Flightradar24 also
+merge several sources into a track, which serves as a reference below.
+
+On the maps, each dot is a position received by the OpenSky Network,
+coloured by its NIC, and joined to the next one in time order: the jumps
+show as long straight lines.
 
 ### Over the Caucasus
 
@@ -336,6 +351,15 @@ time to time, positions jump over Georgia, more than 100 km south, with a
 NIC of 9: these are spoofed.
 
 ```python
+from traffic.core import Flight
+
+
+def positions(table, icao24, query="lat == lat"):
+    """Positions of a table (lat, lon, timestamp) as a Flight."""
+    data = table.query(query).rename(columns=dict(lat="latitude", lon="longitude"))
+    return Flight(data.assign(icao24=icao24).sort_values("timestamp"))
+
+
 raw = opensky.rawdata(
     "2026-06-01 10:10",
     "2026-06-01 10:45",
@@ -346,55 +370,16 @@ raw = opensky.rawdata(
 dru603 = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
-
-
-def spoofing_map(reports, mlat=None):
-    """Positions coloured by NIC, joined in time order to show the jumps.
-
-    Positions computed by multilateration, if any, are drawn in white.
-    """
-    reports = reports.dropna(subset=["lat", "lon"])
-    lon = (reports.lon.min() + reports.lon.max()) / 2
-    lat = (reports.lat.min() + reports.lat.max()) / 2
-    # the scale (in pixels per radian) to fit the positions, with a margin
-    width = np.radians(reports.lon.max() - reports.lon.min() + 2)
-    height = np.radians(reports.lat.max() - reports.lat.min() + 1.2)
-    scale = min(650 / (width * np.cos(np.radians(lat))), 400 / height)
-    points = reports.sort_values("timestamp")
-    points = points.iloc[:: len(points) // 2500 + 1]  # at most 2,500 points
-    layers = []
-    if mlat is not None:
-        layers.append(
-            alt.Chart(mlat)
-            .mark_square(size=10, color="white", opacity=0.8)
-            .encode(longitude="lon", latitude="lat")
-        )
-    return alt.layer(
-        alt.Chart(countries).mark_geoshape(fill="#3b4049", stroke="#7f8691", strokeWidth=0.5),
-        alt.Chart(points)
-        .mark_line(color="#bab0ac", strokeWidth=0.5, opacity=0.6)
-        .encode(longitude="lon", latitude="lat", order="timestamp"),
-        alt.Chart(points)
-        .mark_circle(size=12, opacity=0.8)
-        .encode(
-            longitude="lon",
-            latitude="lat",
-            color=alt.Color("nic:O").scale(scheme="viridis").title("NIC"),
-            tooltip=[alt.Tooltip("timestamp:T", format="%H:%M:%S"), "nic"],
-        ),
-        *layers,
-    ).project(
-        type="conicConformal", rotate=[-lon, 0], center=[0, lat], scale=scale
-    ).properties(
-        width=650, height=400
-    )
-
-
-spoofing_map(dru603)
+{
+    "NIC 0 (jammed)": positions(dru603, "151e31", "lat == lat and nic == 0"),
+    "NIC 7 or more": positions(dru603, "151e31", "lat == lat and nic >= 7"),
+}
 ```
 
+<!-- style {"layers": [{"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/gnss-interference-7.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/gnss-interference-7.json"></div>
 <!-- /output -->
 
 ### Near Kaliningrad
@@ -452,16 +437,21 @@ wuk7522 = raw.data.assign(
 <!-- /output -->
 
 ```python
-spoofing_map(wuk7522)
+{
+    "NIC 7 or more": positions(wuk7522, "40804d", "lat == lat and nic >= 7"),
+    "NIC 6 or less": positions(wuk7522, "40804d", "lat == lat and nic < 7"),
+}
 ```
 
+<!-- style {"layers": [{"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/gnss-interference-9.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/gnss-interference-9.json"></div>
 <!-- /output -->
 
 The positions before and after the outage line up, at the speed of the
-aircraft, south of Kaliningrad: the spoofed positions, with a NIC of 0,
-are those over Ukraine.
+aircraft, south of Kaliningrad: the spoofed positions, with a low NIC, are
+those over Ukraine.
 
 ### Checking with multilateration
 
@@ -487,12 +477,14 @@ There is no MLAT coverage over Lithuania, where `WUK7522` was spoofed. On
 the same day, `BEL7PJ` flies from Vilnius to Brussels. Its positions
 degrade right after take-off, jump over Kaliningrad and Latvia, then stop.
 When they come back over Germany, at 12:05, they follow a route parallel
-to the real one, about 110 km further south, with a NIC of 0. MLAT
-positions (in white) show the actual route: at 12:22, the receiver of the
-aircraft recovers, and its positions join the MLAT positions with a NIC
-of 8.
+to the real one, about 110 km further south, with a NIC of 0. The MLAT
+positions (in purple) and the track of Flightradar24 (in grey) show the
+actual route: at 12:22, the receiver of the aircraft recovers, and its
+positions join the actual route with a NIC of 8.
 
 ```python
+from traffic.data.samples.fr24 import flight as fr24_flight
+
 raw = opensky.rawdata(
     "2026-11-15 11:00",
     "2026-11-15 12:30",
@@ -504,16 +496,26 @@ bel7pj = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
 bel7pj_mlat = multilateration("44ce61", "2026-11-15 11:00", "2026-11-15 12:30")
-spoofing_map(bel7pj, bel7pj_mlat)
+{
+    "Flightradar24": fr24_flight("42951cda").between("2026-11-15 11:00", "2026-11-15 12:30"),
+    "MLAT": positions(bel7pj_mlat, "44ce61"),
+    "NIC 7 or more": positions(bel7pj, "44ce61", "lat == lat and nic >= 7"),
+    "NIC 6 or less": positions(bel7pj, "44ce61", "lat == lat and nic < 7"),
+}
 ```
 
+<!-- style {"layers": [{"color": "#bab0ac", "weight": 3, "opacity": 0.8}, {"color": "#b279a2", "markers": true, "radius": 1.5, "opacity": 0, "max_points": 1500}, {"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/gnss-interference-11.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/gnss-interference-11.json"></div>
 <!-- /output -->
 
+Every five minutes, the median ADS-B position, its NIC, and the median MLAT
+position:
+
 ```python
-positions = bel7pj.dropna(subset=["lat", "lon"])
-adsb = positions.groupby(positions.timestamp.dt.floor("5min")).agg(
+received = bel7pj.dropna(subset=["lat", "lon"])
+adsb = received.groupby(received.timestamp.dt.floor("5min")).agg(
     latitude=("lat", "median"), longitude=("lon", "median"), nic=("nic", "median")
 )
 mlat = bel7pj_mlat.groupby(bel7pj_mlat.timestamp.dt.floor("5min")).agg(
@@ -540,8 +542,8 @@ adsb.join(mlat, how="inner").round(2).reset_index().assign(
 
 Another aircraft, `SAS739`, flies from Vilnius to Stockholm a few hours
 later. Its positions freeze over Kaliningrad, and stay there while the
-aircraft crosses the Baltic Sea: MLAT positions show it already
-descending towards Stockholm Arlanda.
+aircraft crosses the Baltic Sea: MLAT positions and the track of
+Flightradar24 show it already descending towards Stockholm Arlanda.
 
 ```python
 raw = opensky.rawdata(
@@ -554,9 +556,17 @@ raw = opensky.rawdata(
 sas739 = raw.data.assign(
     timestamp=pd.to_datetime(raw.data.mintime.astype(float), unit="s", utc=True)
 )
-spoofing_map(sas739, multilateration("4aca73", "2026-11-15 13:30", "2026-11-15 14:50"))
+sas739_mlat = multilateration("4aca73", "2026-11-15 13:30", "2026-11-15 14:50")
+{
+    "Flightradar24": fr24_flight("4295785c").between("2026-11-15 13:30", "2026-11-15 14:50"),
+    "MLAT": positions(sas739_mlat, "4aca73"),
+    "NIC 7 or more": positions(sas739, "4aca73", "lat == lat and nic >= 7"),
+    "NIC 6 or less": positions(sas739, "4aca73", "lat == lat and nic < 7"),
+}
 ```
 
+<!-- style {"layers": [{"color": "#bab0ac", "weight": 3, "opacity": 0.8}, {"color": "#b279a2", "markers": true, "radius": 1.5, "opacity": 0, "max_points": 1500}, {"color": "#4c78a8", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}, {"color": "#e45756", "markers": true, "radius": 2, "opacity": 0.3, "max_points": 2000}]} -->
+
 <!-- output -->
-<div class="vega-chart" data-src="../assets/charts/gnss-interference-13.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/gnss-interference-13.json"></div>
 <!-- /output -->
