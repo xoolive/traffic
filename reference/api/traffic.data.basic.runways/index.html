@@ -3361,6 +3361,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.runways.RunwaysAirport.compute_xy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compute_xy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.runways.RunwaysAirport.convert_dtypes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3646,6 +3657,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         assign
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.runways.Runway.compute_xy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compute_xy
       </span>
     </span>
   </a>
@@ -4151,6 +4173,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.runways.RunwaysAirport.compute_xy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compute_xy
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.runways.RunwaysAirport.convert_dtypes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4436,6 +4469,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         assign
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.runways.Runway.compute_xy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compute_xy
       </span>
     </span>
   </a>
@@ -4906,10 +4950,7 @@
 
 
 <a href="#traffic.data.basic.runways.RunwaysAirport" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RunwaysAirport</span><span class="p">(</span>
-    <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">DataFrame</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">runways</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Threshold</span><span class="p">,</span> <span class="n">Threshold</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(),</span>
-<span class="p">)</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">RunwaysAirport</span><span class="p">(</span><span class="n">runways</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tuple</span><span class="p">[</span><span class="n">Threshold</span><span class="p">,</span> <span class="n">Threshold</span><span class="p">]])</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5075,6 +5116,43 @@ convenient in the following use case:</p>
         <p>Applies the Pandas :meth:<code>~pandas.DataFrame.assign</code> method to the
 underlying pandas DataFrame and get the result back in the same
 structure.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.data.basic.runways.RunwaysAirport.compute_xy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute_xy</span>
+
+
+<a href="#traffic.data.basic.runways.RunwaysAirport.compute_xy" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">compute_xy</span><span class="p">(</span>
+    <span class="n">projection</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Proj</span> <span class="o">|</span> <span class="s2">"crs.Projection"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RunwaysAirport"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The runways, with the x and y coordinates of their thresholds in a
+projection (by default, centred on the airport).</p>
+<p>The thresholds remain paired by runway. Pass the projection of a
+trajectory to compare both in the same plane:</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>from traffic.data import airports
+from traffic.data.samples import belevingsvlucht
+flight = belevingsvlucht.compute_xy()
+runways = airports["EHAM"].runways.compute_xy(flight.projection())
+runways["18R"].data.columns.tolist()
+['latitude', 'longitude', 'bearing', 'name', 'x', 'y']</p>
+</blockquote>
+</blockquote>
+</blockquote>
 
 
     </div>
@@ -5773,6 +5851,42 @@ structure.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="traffic.data.basic.runways.Runway.compute_xy" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compute_xy</span>
+
+
+<a href="#traffic.data.basic.runways.Runway.compute_xy" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">compute_xy</span><span class="p">(</span>
+    <span class="n">projection</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="n">Proj</span> <span class="o">|</span> <span class="s2">"crs.Projection"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Runway"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The runway, with the x and y coordinates of its thresholds in a
+projection (by default, centred on the runway).</p>
+<p>Pass the projection of a trajectory to compare both:</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>from traffic.data import airports
+runway = airports["LFBO"].runways["14L"].compute_xy()
+runway.data[["name", "x", "y"]].round(-1)
+  name      x       y
+0  14L -910.0  1210.0
+1  32R  910.0 -1210.0</p>
+</blockquote>
+</blockquote>
+</blockquote>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="traffic.data.basic.runways.Runway.convert_dtypes" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">convert_dtypes</span>
 
@@ -6297,6 +6411,8 @@ as args and kwargs arguments.</p>
     <span class="n">bearing</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">altitude</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+    <span class="n">x</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
+    <span class="n">y</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
 
