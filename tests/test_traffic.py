@@ -275,3 +275,23 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_enrich_type() -> None:
+    # from the aircraft database, then the description of the type (#176)
+    t = switzerland.enrich_type()
+    assert len(t) == len(switzerland)
+    assert {"typecode", "category", "engine_type"} <= set(t.data.columns)
+    landplanes = t.query('category == "landplane"')
+    assert landplanes is not None
+    assert 0 < len(landplanes) <= len(t)
+
+
+def test_sample_category_traffic() -> None:
+    # all the samples of a category in one Traffic
+    from traffic.data.samples import calibration
+
+    t = calibration.traffic
+    assert isinstance(t, Traffic)
+    assert len(t) == len(calibration.__all__)
+    assert calibration.unknown is None

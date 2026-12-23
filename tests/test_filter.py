@@ -10,13 +10,13 @@ from traffic.algorithms.filters.ekf import EKF
 from traffic.algorithms.filters.kalman import KalmanFilter6D, KalmanSmoother6D
 from traffic.algorithms.ground.kalman_taxiway import KalmanTaxiway
 from traffic.core import Flight
-from traffic.data.samples import full_flight_short
+from traffic.data.samples import af7402
 
 # projections are classes built by a metaclass, which ty does not follow
 EuroPP: Any = cartes.crs.EuroPP
 Lambert93: Any = cartes.crs.Lambert93
 
-full_flight_short = full_flight_short.assign(callsign="AFR34ZG")
+full_flight_short = af7402.assign(callsign="AFR34ZG")
 
 
 def test_snappy() -> None:

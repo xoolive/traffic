@@ -1,4 +1,5 @@
 import zipfile
+from pathlib import Path
 from typing import Optional
 
 import httpx
@@ -11,8 +12,13 @@ from traffic.data.samples import (
     airbus_tree,
     belevingsvlucht,
     elal747,
-    landing_denver,
     zurich_airport,
+)
+
+# a day of a Delta B739 (N899DN), in the trace format of readsb, landing
+# at Denver (high elevation airport) on its last leg
+landing_denver = Flight.from_readsb(
+    Path(__file__).parent / "data" / "readsb_trace_ac671b.json"
 )
 
 # This part only serves on travis when the downloaded file is corrupted
