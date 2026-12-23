@@ -1421,6 +1421,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#other-columns-and-their-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other columns and their units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#loading-a-csv-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3461,6 +3472,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#other-columns-and-their-units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other columns and their units
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#loading-a-csv-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3592,6 +3614,59 @@ that <code>traffic</code> expects.</p>
 </ul>
 <p>A <code>flight_id</code> column may be used in place of the (<code>icao24</code>, <code>callsign</code>) pair.
 This is useful when a dataset has no <code>callsign</code> column.</p>
+<h2 id="other-columns-and-their-units">Other columns and their units<a class="headerlink" href="#other-columns-and-their-units" title="Permanent link">&para;</a></h2>
+<p>Many methods use other columns, when they are present. They follow the
+conventions of aviation (and of ADS-B), not the SI units:</p>
+<table>
+<thead>
+<tr>
+<th>column</th>
+<th>unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>geoaltitude</code></td>
+<td>feet, above the WGS84 ellipsoid</td>
+</tr>
+<tr>
+<td><code>groundspeed</code></td>
+<td>knots</td>
+</tr>
+<tr>
+<td><code>track</code></td>
+<td>degrees, clockwise from true north, 0 to 360</td>
+</tr>
+<tr>
+<td><code>heading</code></td>
+<td>degrees, clockwise from north, 0 to 360</td>
+</tr>
+<tr>
+<td><code>vertical_rate</code></td>
+<td>feet per minute, positive when climbing</td>
+</tr>
+<tr>
+<td><code>IAS</code>, <code>TAS</code></td>
+<td>knots (indicated and true airspeed)</td>
+</tr>
+<tr>
+<td><code>onground</code></td>
+<td>boolean</td>
+</tr>
+<tr>
+<td><code>squawk</code></td>
+<td>string of four octal digits, e.g. <code>"7700"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Data in SI units must be converted, or methods such as
+<a href="../flight-phases/">flight phases</a> give wrong results without any error:</p>
+<div class="highlight"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+    <span class="n">altitude</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">altitude_m</span> <span class="o">/</span> <span class="mf">0.3048</span><span class="p">,</span>  <span class="c1"># metres to feet</span>
+    <span class="n">groundspeed</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">speed_ms</span> <span class="o">*</span> <span class="mi">3600</span> <span class="o">/</span> <span class="mi">1852</span><span class="p">,</span>  <span class="c1"># metres per second to knots</span>
+    <span class="n">vertical_rate</span><span class="o">=</span><span class="n">df</span><span class="o">.</span><span class="n">vrate_ms</span> <span class="o">/</span> <span class="mf">0.3048</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span>  <span class="c1"># metres per second to ft/min</span>
+<span class="p">)</span>
+</code></pre></div>
 <h2 id="loading-a-csv-file">Loading a CSV file<a class="headerlink" href="#loading-a-csv-file" title="Permanent link">&para;</a></h2>
 <p>Consider a CSV file named <code>example_flight_or_collection.csv</code> with columns
 <code>icao24</code>, <code>datetime</code>, <code>lat</code>, <code>lon</code>, and <code>alt</code>. The columns must be renamed, and
