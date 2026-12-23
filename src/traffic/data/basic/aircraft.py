@@ -5,7 +5,6 @@ import io
 import json
 import logging
 import re
-import zipfile
 from functools import reduce
 from pathlib import Path
 from typing import Any, ClassVar, Dict, TypeVar
@@ -29,6 +28,55 @@ registration_patterns = list(
     )
     for elt in json.loads(json_path.read_text())["registers"]
 )
+
+# The description of aircraft types, after ICAO Doc 8643: a three-character
+# code (e.g. L2J) for the category of aircraft, the number of engines (C for
+# coupled engines driving a single propeller) and the type of engines.
+# The table maps each type designator (typecode) to its description: see
+# scripts/aircraft_types.py for how it is generated.
+# Contributed by Miguel Pinto (#584), for issue #176.
+aircraft_types_path = Path(__file__).parent / "aircraft_types.csv"
+
+AIRCRAFT_CATEGORIES = {
+    "L": "landplane",
+    "S": "seaplane",
+    "A": "amphibian",
+    "G": "gyrocopter",
+    "H": "helicopter",
+    "T": "tiltrotor",
+}
+ENGINE_TYPES = {
+    "J": "jet",
+    "T": "turboprop",  # or turboshaft, for helicopters
+    "P": "piston",
+    "E": "electric",
+    "R": "rocket",
+}
+TYPE_COLUMNS = ["type_description", "category", "engine_count", "engine_type"]
+TYPE_PATTERN = r"([LSAGHT])([1-8C])([JTPER])"
+
+
+def aircraft_types() -> pd.DataFrame:
+    """The description of each type designator, decoded."""
+    table = pd.read_csv(aircraft_types_path, keep_default_na=False)
+    parts = table.type_description.str.extract(f"^{TYPE_PATTERN}$")
+    return table.assign(
+        category=parts[0].map(AIRCRAFT_CATEGORIES),
+        engine_count=parts[1],  # a string: C for coupled engines
+        engine_type=parts[2].map(ENGINE_TYPES),
+    )
+
+
+def enrich_type(df: pd.DataFrame) -> pd.DataFrame:
+    """Adds the description of the type of aircraft in the typecode column.
+
+    Types not in the table (or no type) get empty values.
+    """
+    if "typecode" not in df.columns:
+        raise ValueError("A typecode column is necessary")
+    return df.drop(columns=[c for c in TYPE_COLUMNS if c in df.columns]).merge(
+        aircraft_types(), on="typecode", how="left"
+    )
 
 
 def pia_candidate(df: pd.DataFrame) -> pd.DataFrame:
@@ -156,7 +204,7 @@ class Aircraft(DataFrameMixin):
     >>> aircraft.get("F-GFKY")
     Tail(icao24='391558', registration='F-GFKY', typecode='A320', flag='🇫🇷')
 
-    .. tip::
+    !!! tip
 
         Different custom databases may also be used as a replacement if you
         provide a path in the configuration file.
@@ -169,14 +217,14 @@ class Aircraft(DataFrameMixin):
     - typecode: the short identifier for the type of aircraft
     - model: the full name of the aircraft
 
-    For example, you may download and uncompress Junzi's deprecated database
-    from https://junzis.com/adb/ then edit the configuration file:
+    If the columns have other names in your file, map them in the
+    configuration file:
 
     .. parsed-literal::
 
         [aircraft]
 
-        database = /home/xo/Downloads/aircraft_db/aircraft_db.csv
+        database = /home/user/Downloads/aircraft_db.csv
 
         icao24 = icao
         registration = regid
@@ -200,37 +248,6 @@ class Aircraft(DataFrameMixin):
             if column in self.data.columns:
                 if self.columns_options is not None:
                     self.columns_options[column] = dict(max_width=30)
-
-    def download_junzis(self) -> None:  # coverage: ignore
-        filename = self.cache_path / "junzis_db.pkl"
-        if filename.exists():
-            pickled = pd.read_pickle(filename).fillna("")
-            self.data = (
-                pickled.to_frame()
-                if isinstance(pickled, pd.Series)
-                else pickled
-            )
-
-        f = client.get("https://junzis.com/adb/download/aircraft_db.zip")
-        with zipfile.ZipFile(io.BytesIO(f.content)) as zfile:
-            with zfile.open("aircraft_db.csv", "r") as dbfile:
-                self.data = (
-                    pd.read_csv(dbfile, dtype=str)
-                    .fillna("")
-                    .assign(
-                        regid=lambda df: df.regid.str.upper(),
-                        mdl=lambda df: df.mdl.str.upper(),
-                    )
-                    .rename(
-                        columns={
-                            "icao": "icao24",
-                            "regid": "registration",
-                            "mdl": "typecode",
-                            "type": "model",
-                        }
-                    )
-                )
-                self.data.to_pickle(self.cache_path / "junzis_db.pkl")
 
     def download_opensky(self) -> None:  # coverage: ignore
         """Downloads the latest version of the OpenSky aircraft database.
@@ -267,6 +284,30 @@ class Aircraft(DataFrameMixin):
             self.download_opensky()
         _log.info("Loading OpenSky aircraft database")
         return pd.read_parquet(self.cache_path / "opensky_db.parquet")
+
+    def enrich_type(self: T) -> T:
+        """Adds the description of the aircraft type, from its typecode.
+
+        The description comes from ICAO Doc 8643, through a table shipped
+        with traffic (generated by ``scripts/aircraft_types.py`` from the
+        OpenSky aircraft database), so it works with any aircraft database
+        with a ``typecode`` column:
+
+        - ``type_description``: the code, e.g. ``L2J``;
+        - ``category``: landplane, seaplane, amphibian, gyrocopter,
+          helicopter or tiltrotor;
+        - ``engine_count``: a string, as C stands for coupled engines;
+        - ``engine_type``: jet, turboprop (or turboshaft), piston, electric
+          or rocket.
+
+        Unknown types (and gliders, balloons, etc.) get empty values.
+
+        >>> from traffic.data import aircraft
+        >>> enriched = aircraft.query('typecode == "EC35"').enrich_type()
+        >>> enriched.data.category.unique().tolist()
+        ['helicopter']
+        """
+        return self.__class__(enrich_type(self.data))
 
     def __getitem__(self: T, key: Any) -> Any:
         """Requests an aircraft by icao24 or registration (exact match)."""
@@ -326,8 +367,25 @@ class Aircraft(DataFrameMixin):
           4241f6   VP-FAZ         DHC6               British Antarctic Survey
           43be5b   VP-FBQ         DHC7               British Antarctic Survey
 
+        The name is searched (case insensitive) in the operator and owner
+        columns, and compared with the ICAO code of the operator: in the
+        OpenSky database, the operator column is often empty and the airline
+        only appears in the other columns.
+
         """
-        return self.query(f"operator.str.contains('{name}')")
+        mask = pd.Series(False, index=self.data.index)
+        for column in ["operator", "owner"]:
+            if column in self.data.columns:
+                mask |= (
+                    self.data[column]
+                    .astype(str)
+                    .str.contains(name, case=False, regex=False)
+                )
+        if "operatoricao" in self.data.columns:
+            mask |= self.data["operatoricao"].astype(str) == name.upper()
+        if not mask.any():
+            return None
+        return self.__class__(self.data[mask])
 
     def stats(self: T, name: str) -> None | pd.DataFrame:
         """Computes stats of owned or operated aircraft (fuzzy match).
@@ -416,9 +474,14 @@ class Aircraft(DataFrameMixin):
         if query_str != "":
             return super().query(query_str, *args, **kwargs)
 
-        subs = (getattr(self, key)(value) for key, value in kwargs.items())
+        subs = [getattr(self, key)(value) for key, value in kwargs.items()]
+        if any(elt is None for elt in subs):
+            # one of the criteria matches no aircraft
+            return None
         res = reduce(
             lambda a, b: a.merge(b, how="inner"),
             (elt.data for elt in subs if elt is not None),
         )
+        if res.shape[0] == 0:
+            return None
         return self.__class__(res)

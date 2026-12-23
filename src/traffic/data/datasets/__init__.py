@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
+import pyarrow as pa
+
+import pandas as pd
+
 from ... import config
 from ...core import Traffic
 from ._squawk7700 import Squawk7700Dataset
@@ -73,9 +77,31 @@ if "datasets" in config:
     __all__ = __all__ + list(config["datasets"].keys())
 
 
+def _in_utc(traffic: None | Traffic) -> None | Traffic:
+    """Timestamps in UTC, as everywhere in traffic.
+
+    Some datasets were saved with another time zone (e.g. CET), which recent
+    time zone databases may no longer know: with Arrow types, the values are
+    stored in UTC anyway, and only the metadata changes.
+    """
+    if traffic is None:
+        return None
+    data = traffic.data
+    for column in data.columns:
+        dtype = data[column].dtype
+        if isinstance(dtype, pd.ArrowDtype):
+            arrow = dtype.pyarrow_dtype
+            if pa.types.is_timestamp(arrow) and arrow.tz not in (None, "UTC"):
+                utc = pd.ArrowDtype(pa.timestamp(arrow.unit, tz="UTC"))
+                data = data.assign(**{column: data[column].astype(utc)})
+        elif isinstance(dtype, pd.DatetimeTZDtype) and str(dtype.tz) != "UTC":
+            data = data.assign(**{column: data[column].dt.tz_convert("UTC")})
+    return traffic.__class__(data)
+
+
 def __getattr__(name: str) -> Any:
     if on_disk := config.get("datasets", name, fallback=None):
-        return Traffic.from_file(on_disk)
+        return _in_utc(Traffic.from_file(on_disk))
 
     if name == "squawk7700":
         return Squawk7700Dataset().traffic
@@ -84,4 +110,4 @@ def __getattr__(name: str) -> Any:
         raise AttributeError(f"No such dataset: {name}")
 
     filename = Default().get_data(datasets[name])
-    return Traffic.from_file(filename)
+    return _in_utc(Traffic.from_file(filename))

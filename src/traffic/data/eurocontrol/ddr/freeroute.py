@@ -10,8 +10,8 @@ import pandas as pd
 from shapely.geometry import MultiPoint
 from shapely.ops import unary_union
 
-from ....data import nm_navaids
-from .airspaces import NMAirspaceParser
+from ....data import ddr_navaids
+from .airspaces import DDRAirspaceParser
 
 
 def parse_coordinates(elt: str) -> Tuple[float, float]:
@@ -33,24 +33,24 @@ def parse_coordinates(elt: str) -> Tuple[float, float]:
     return (lat, lon)
 
 
-class NMFreeRouteParser(NMAirspaceParser):
+class DDRFreeRouteParser(DDRAirspaceParser):
     def init_cache(self) -> None:
         msg = f"Edit file {self.config_file} with NM directory"
 
-        if self.nm_path is None:
+        if self.ddr_path is None:
             raise RuntimeError(msg)
 
-        are_file = next(self.nm_path.glob("Free_Route_*.are"), None)
+        are_file = next(self.ddr_path.glob("Free_Route_*.are"), None)
         if are_file is None:
             raise RuntimeError(
-                f"No Free_Route_*.are file found in {self.nm_path}"
+                f"No Free_Route_*.are file found in {self.ddr_path}"
             )
         self.read_are(are_file)
 
-        sls_file = next(self.nm_path.glob("Free_Route_*.sls"), None)
+        sls_file = next(self.ddr_path.glob("Free_Route_*.sls"), None)
         if sls_file is None:
             raise RuntimeError(
-                f"No Free_Route_*.sls file found in {self.nm_path}"
+                f"No Free_Route_*.sls file found in {self.ddr_path}"
             )
         self.read_sls(sls_file)
 
@@ -60,10 +60,10 @@ class NMFreeRouteParser(NMAirspaceParser):
             data = data.assign(name="")
         self.fra = self.data = data.assign(type="FRA")
 
-        frp_file = next(self.nm_path.glob("Free_Route_*.frp"), None)
+        frp_file = next(self.ddr_path.glob("Free_Route_*.frp"), None)
         if frp_file is None:
             raise RuntimeError(
-                f"No Free_Route_*.frp file found in {self.nm_path}"
+                f"No Free_Route_*.frp file found in {self.ddr_path}"
             )
         self.read_frp(frp_file)
 
@@ -71,7 +71,7 @@ class NMFreeRouteParser(NMAirspaceParser):
         area = unary_union(self.fra.geometry)
         west, south, east, north = area.bounds
 
-        subset = nm_navaids.extent((west, east, south, north))
+        subset = ddr_navaids.extent((west, east, south, north))
         assert subset is not None
         coords = subset.data[["longitude", "latitude"]].values
         europoints = subset.data.merge(

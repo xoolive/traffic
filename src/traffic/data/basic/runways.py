@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 from io import BytesIO
 from pathlib import Path
 from typing import (
@@ -19,21 +20,30 @@ from pitot.geodesy import bearing, destination
 
 import numpy as np
 import pandas as pd
+import pyproj
 from shapely.geometry import base, shape
 from shapely.ops import linemerge
 
 from ... import cache_expiration
 from ...core import tqdm
 from ...core.mixins import DataFrameMixin, HBoxMixin, PointMixin, ShapelyMixin
-from .. import client
 
 if TYPE_CHECKING:
     import altair as alt
+    from cartopy import crs
 
     from ...core.structure import Airport
 
 __github_url = "https://raw.githubusercontent.com/"
 base_url = __github_url + "ProfHoekstra/bluesky/master/data/navdata"
+
+
+def _is_helipad(name: Any) -> bool:
+    """Helipads in OurAirports: H1, H2..., or a heading with a H (01H)."""
+    return (
+        isinstance(name, str)
+        and re.fullmatch(r"H.*|\d{1,2}H", name) is not None
+    )
 
 
 @dataclass
@@ -44,9 +54,70 @@ class Threshold(PointMixin):
     name: str
     # necessary for being a PointLike (but not used)
     altitude: float = float("nan")
+    # projected coordinates, after a call to compute_xy()
+    x: float = float("nan")
+    y: float = float("nan")
 
     def __repr__(self) -> str:
         return f"Runway {self.name}: {self.latlon}"
+
+
+def _records(thresholds: List[Threshold]) -> pd.DataFrame:
+    """The thresholds as a DataFrame, with x and y columns if projected."""
+    columns = ["latitude", "longitude", "bearing", "name"]
+    if any(thr.x == thr.x for thr in thresholds):  # not NaN
+        columns += ["x", "y"]
+    return pd.DataFrame.from_records(
+        [vars(thr) for thr in thresholds], columns=columns
+    )
+
+
+def _projection(
+    thresholds: List[Threshold],
+    projection: None | pyproj.Proj | "crs.Projection",
+) -> pyproj.Proj:
+    """The projection as a pyproj.Proj: by default, a Lambert Conformal Conic
+    projection centred on the thresholds (as GeographyMixin.projection)."""
+    if projection is None:
+        lat = np.array([thr.latitude for thr in thresholds])
+        lon = np.degrees(
+            np.unwrap(np.radians([thr.longitude for thr in thresholds]))
+        )
+        return pyproj.Proj(
+            proj="lcc",
+            ellps="WGS84",
+            lat_0=lat.mean(),
+            lat_1=lat.min(),
+            lat_2=lat.max(),
+            lon_0=lon.mean(),
+            lon_1=lon.min(),
+            lon_2=lon.max(),
+        )
+    if isinstance(projection, pyproj.Proj):
+        return projection
+    return pyproj.Proj(projection.proj4_init)  # a cartopy projection
+
+
+def _with_xy(
+    runways: List[Tuple[Threshold, Threshold]],
+    projection: None | pyproj.Proj | "crs.Projection",
+) -> List[Tuple[Threshold, Threshold]]:
+    """Copies of the pairs of thresholds, with their projected coordinates."""
+    thresholds = [thr for runway in runways for thr in runway]
+    transformer = pyproj.Transformer.from_proj(
+        pyproj.Proj("epsg:4326"),
+        _projection(thresholds, projection),
+        always_xy=True,
+    )
+    x, y = transformer.transform(
+        [thr.longitude for thr in thresholds],
+        [thr.latitude for thr in thresholds],
+    )
+    it = iter(
+        replace(thr, x=float(x_), y=float(y_))
+        for thr, x_, y_ in zip(thresholds, x, y)
+    )
+    return [(next(it), next(it)) for _ in runways]
 
 
 class Runway(HBoxMixin, ShapelyMixin, DataFrameMixin):
@@ -55,10 +126,25 @@ class Runway(HBoxMixin, ShapelyMixin, DataFrameMixin):
 
     @property
     def data(self) -> pd.DataFrame:
-        return pd.DataFrame.from_records(
-            self.tuple_runway,
-            columns=["latitude", "longitude", "bearing", "name"],
-        )
+        return _records(list(self.tuple_runway))
+
+    def compute_xy(
+        self, projection: None | pyproj.Proj | "crs.Projection" = None
+    ) -> "Runway":
+        """The runway, with the x and y coordinates of its thresholds in a
+        projection (by default, centred on the runway).
+
+        Pass the projection of a trajectory to compare both:
+
+        >>> from traffic.data import airports
+        >>> runway = airports["LFBO"].runways["14L"].compute_xy()
+        >>> runway.data[["name", "x", "y"]].round(-1)
+          name      x       y
+        0  14L -910.0  1210.0
+        1  32R  910.0 -1210.0
+        """
+        (runway,) = _with_xy([self.tuple_runway], projection)
+        return Runway(runway)
 
     def geojson(self) -> Dict[str, Any]:
         return {
@@ -129,6 +215,7 @@ class Runway(HBoxMixin, ShapelyMixin, DataFrameMixin):
     def geoencode(self, **kwargs: Any) -> "alt.Chart":  # coverage: ignore
         import altair as alt
 
+        params: Dict[str, Any]
         if kwargs.get("mode", None) == "geometry":
             params = {**{"strokeWidth": 4, "stroke": "black"}, **kwargs}
             del params["mode"]
@@ -160,12 +247,9 @@ class Runway(HBoxMixin, ShapelyMixin, DataFrameMixin):
 
 
 class RunwaysAirport(HBoxMixin, ShapelyMixin, DataFrameMixin):
-    def __init__(
-        self,
-        data: Optional[pd.DataFrame] = None,
-        runways: List[Tuple[Threshold, Threshold]] = list(),
-    ) -> None:
-        self._data: Optional[pd.DataFrame] = data
+    def __init__(self, runways: List[Tuple[Threshold, Threshold]]) -> None:
+        # the pairs of thresholds are the source of truth: the data property
+        # is a view on them, one line per threshold
         self._runways = runways
 
     @overload
@@ -188,10 +272,25 @@ class RunwaysAirport(HBoxMixin, ShapelyMixin, DataFrameMixin):
 
     @property
     def data(self) -> pd.DataFrame:
-        return pd.DataFrame.from_records(
-            [vars(thr) for thr in self.list],
-            columns=["latitude", "longitude", "bearing", "name"],
-        )
+        return _records(self.list)
+
+    def compute_xy(
+        self, projection: None | pyproj.Proj | "crs.Projection" = None
+    ) -> "RunwaysAirport":
+        """The runways, with the x and y coordinates of their thresholds in a
+        projection (by default, centred on the airport).
+
+        The thresholds remain paired by runway. Pass the projection of a
+        trajectory to compare both in the same plane:
+
+        >>> from traffic.data import airports
+        >>> from traffic.data.samples import belevingsvlucht
+        >>> flight = belevingsvlucht.compute_xy()
+        >>> runways = airports["EHAM"].runways.compute_xy(flight.projection())
+        >>> runways["18R"].data.columns.tolist()
+        ['latitude', 'longitude', 'bearing', 'name', 'x', 'y']
+        """
+        return RunwaysAirport(_with_xy(self._runways, projection))
 
     @property
     def list(self) -> List[Threshold]:
@@ -273,6 +372,7 @@ class RunwaysAirport(HBoxMixin, ShapelyMixin, DataFrameMixin):
     def geoencode(self, **kwargs: Any) -> "alt.Chart":  # coverage: ignore
         import altair as alt
 
+        params: Dict[str, Any]
         if kwargs.get("mode", None) == "geometry":
             params = {**{"strokeWidth": 4, "stroke": "black"}, **kwargs}
             del params["mode"]
@@ -345,6 +445,11 @@ class Runways(object):
                 # some faulty records here...
                 continue
 
+            if _is_helipad(name0) or _is_helipad(name1):
+                # e.g. 01H/19H at LSZH: aircraft taxiing along them would
+                # be detected as aligned
+                continue
+
             brng0 = bearing(lat0, lon0, lat1, lon1)
             brng1 = bearing(lat1, lon1, lat0, lon0)
             brng0 = brng0 if brng0 > 0 else 360 + brng0
@@ -354,15 +459,16 @@ class Runways(object):
             thr1 = Threshold(lat1, lon1, brng1, name1)
             cur.append((thr0, thr1))
 
-        if cur is None:
-            raise AttributeError(f"Runway information not found for {name}")
-        return RunwaysAirport(runways=cur)
+        # no runway (e.g. heliports): an empty shape, tested by callers
+        return RunwaysAirport(cur)
 
     def download_runways(self) -> None:  # coverage: ignore
         self._runways = pd.DataFrame()
 
-        f = client.get("https://ourairports.com/data/runways.csv")
-        total = int(f.headers["Content-Length"])
+        from ..resolver.providers.ourairports import download
+
+        f = download("runways.csv")
+        total = int(f.headers.get("Content-Length", "0"))
         buffer = BytesIO()
         for chunk in tqdm(
             f.iter_bytes(chunk_size=1024),

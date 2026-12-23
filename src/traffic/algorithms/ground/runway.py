@@ -228,7 +228,7 @@ class Deprecated:  # TODO
 
         if isinstance(airport_or_taxiways, str):
             airport_or_taxiways = airports[airport_or_taxiways]
-        # This is obvious, but not for MyPy
+        # Obvious, but not for type checkers
         assert not isinstance(airport_or_taxiways, str)
 
         taxiways_ = (
@@ -237,7 +237,7 @@ class Deprecated:  # TODO
             else airport_or_taxiways
         )
 
-        # decompose with a function because MyPy is lost
+        # a function, so that type checkers narrow the union
         def taxi_df(taxiways_: Union["Overpass", pd.DataFrame]) -> pd.DataFrame:
             if isinstance(taxiways_, pd.DataFrame):
                 return taxiways_

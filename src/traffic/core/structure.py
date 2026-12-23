@@ -33,6 +33,8 @@ if TYPE_CHECKING:
 
 
 class AirportPoint(PointMixin):
+    airport: Optional["Airport"] = None
+
     def plot(
         self,
         ax: "GeoAxes",
@@ -125,6 +127,19 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
             nwr=[dict(aeroway=True, area="airport")],
         )
 
+    @lru_cache()
+    def beacons(self) -> "Overpass":
+        """Radio navigation beacons (``airmark=beacon``) for this airport.
+
+        Returns an :class:`~cartes.osm.Overpass` of OSM beacon nodes within the
+        airport area — typically the ILS localizer/glideslope transmitters and
+        the OM/MM/IM markers. Useful for approach/landing analysis and for the
+        beacon-track bearing alignment; plots with the ``beacon`` style.
+        """
+        from cartes.osm import beacons as osm_beacons
+
+        return osm_beacons(area={"icao": self.icao})
+
     # Because of the lru_cache mechanism, pickling of Aircraft structures
     # may fail, which can be critical when execution is distributed on
     # many cores (ref PR #498)
@@ -167,6 +182,7 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
         p = AirportPoint()
         p.latitude, p.longitude = self.latlon
         p.name = self.icao
+        p.airport = self
         return p
 
     @property
@@ -174,6 +190,7 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
         """
         Get runway information associated with the airport.
 
+        ```pycon
         >>> airports['EHAM'].runways
           latitude   longitude   bearing   name
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -187,7 +204,8 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
           52.3       4.737       2.997     36C
           52.32      4.78        183       18L
           52.29      4.777       3.002     36R
-        ... (2 more entries)"""
+        ... (2 more entries)
+        ```"""
         from ..data import runways
 
         return runways[self]
@@ -234,7 +252,8 @@ class Airport(FormatMixin, HBoxMixin, PointMixin, ShapelyMixin):
             raise TypeError(
                 "At least one of footprint, runways and labels must be True"
             )
-        return alt.layer(*cumul)
+        # no facet encoding in the layers, so not a FacetChart
+        return cast("alt.LayerChart", alt.layer(*cumul))
 
     def plot(  # type: ignore
         self,
@@ -302,6 +321,14 @@ class Navaid(PointMixin):
     magnetic_variation: Optional[float]
     description: Optional[str]
 
+    @property
+    def is_fix(self) -> bool:
+        return self.type.upper() == "FIX"
+
+    @property
+    def is_radio_navaid(self) -> bool:
+        return not self.is_fix
+
     def __getattr__(self, name: str) -> float:
         if name == "lat":
             return self.latitude
@@ -316,17 +343,17 @@ class Navaid(PointMixin):
         yield "type", self.type
         yield "latitude", self.latitude
         yield "longitude", self.longitude
-        if self.type in {"DME", "NDB", "TACAN", "VOR"}:
+        # radio navigation aids: VOR, VOR-DME, VORTAC, TACAN, DME, NDB...
+        if self.type != "FIX":
             yield "altitude", self.altitude
             if self.description is not None:
                 yield "description", self.description
-            yield (
-                "frequency",
-                f"{self.frequency}{'kHz' if self.type == 'NDB' else 'MHz'}",
-            )
+            if self.frequency is not None:
+                unit = "kHz" if self.type.startswith("NDB") else "MHz"
+                yield "frequency", f"{self.frequency}{unit}"
 
     def __repr__(self) -> str:
-        if self.type not in {"DME", "NDB", "TACAN", "VOR"}:
+        if self.type == "FIX":
             return (
                 f"{self.name} ({self.type}): {self.latitude} {self.longitude}"
             )
@@ -335,7 +362,8 @@ class Navaid(PointMixin):
                 f"{self.name} ({self.type}): {self.latitude} {self.longitude}"
                 f" {self.altitude:.0f} "
                 f"{self.description if self.description is not None else ''}"
-                f" {self.frequency}{'kHz' if self.type == 'NDB' else 'MHz'}"
+                f" {self.frequency}"
+                f"{'kHz' if self.type.startswith('NDB') else 'MHz'}"
             )
 
 
@@ -354,6 +382,12 @@ class Route(HBoxMixin, ShapelyMixin):
         return LineString(list((x.longitude, x.latitude) for x in self.navaids))
 
     def leaflet(self, **kwargs: Any) -> "Optional[LeafletPolyline]":
+        raise ImportError(
+            "Install ipyleaflet or traffic with the leaflet extension"
+        )
+
+    def map_leaflet(self, **kwargs: Any) -> "Map":
+        """A Leaflet map with this element (ipyleaflet)."""
         raise ImportError(
             "Install ipyleaflet or traffic with the leaflet extension"
         )
@@ -409,11 +443,13 @@ def patch_leaflet() -> None:
         airport_leaflet,
         airport_map_leaflet,
         route_leaflet,
+        route_map_leaflet,
     )
 
     Airport.leaflet = airport_leaflet  # type: ignore
     Airport.map_leaflet = airport_map_leaflet  # type: ignore
     Route.leaflet = route_leaflet  # type: ignore
+    Route.map_leaflet = route_map_leaflet  # type: ignore
 
 
 try:
