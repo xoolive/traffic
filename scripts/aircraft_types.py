@@ -34,12 +34,31 @@ import pandas as pd
 from traffic.data import aircraft
 from traffic.data.basic.aircraft import TYPE_PATTERN, aircraft_types_path
 
+# Special designators of ICAO Doc 8643 stand for a class of aircraft or for an
+# unknown type, not for one type: they have no description. The few aircraft
+# with one in the OpenSky database must not describe all the others.
+# https://www.icao.int/operational-safety/doc-8643-aircraft-type-designators/special-designators
+SPECIAL_DESIGNATORS = [
+    "BALL",  # balloon
+    "FFLO",  # unmanned aircraft, forward flight
+    "GLID",  # glider
+    "GLIM",  # motor glider
+    "GYRO",  # microlight autogyro
+    "PARA",  # powered parachute, paraplane
+    "SHIP",  # airship
+    "UHEL",  # microlight helicopter
+    "ULAC",  # microlight aircraft
+    "VFHC",  # unmanned aircraft, vertical flight and hover
+    "ZZZZ",  # no designator assigned
+]
+
 
 def generate(opensky_db: pd.DataFrame) -> pd.DataFrame:
     """The most frequent description of each type designator."""
     df = opensky_db[["typecode", "icaoaircrafttype"]].dropna()
     df = df[
         (df.typecode.str.strip() != "")
+        & ~df.typecode.isin(SPECIAL_DESIGNATORS)
         & df.icaoaircrafttype.str.fullmatch(TYPE_PATTERN)
     ]
     return (
