@@ -527,3 +527,46 @@ def test_completed_with_descriptive_fields() -> None:
         fr24, [ourairports], (), within_km=5, descriptive={"name": sources}
     )
     assert payload["name"] == "Toulouse Blagnac Airport"
+
+
+def test_ourairports_download_falls_back_on_mirror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    from traffic.data.resolver.providers import ourairports
+
+    requested: list[str] = []
+
+    def get(url: str, **kwargs: object) -> httpx.Response:
+        requested.append(url)
+        request = httpx.Request("GET", url)
+        if url.startswith("https://ourairports.com/"):
+            return httpx.Response(503, request=request)
+        return httpx.Response(200, content=b"code,name\n", request=request)
+
+    monkeypatch.setattr(ourairports.client, "get", get)
+    response = ourairports.download("countries.csv")
+    assert response.content == b"code,name\n"
+    # two attempts on ourairports.com, then the mirror
+    assert len(requested) == 3
+    assert requested[-1].endswith("ourairports-data/countries.csv")
+
+
+def test_ourairports_download_no_retry_on_404(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+
+    from traffic.data.resolver.providers import ourairports
+
+    requested: list[str] = []
+
+    def get(url: str, **kwargs: object) -> httpx.Response:
+        requested.append(url)
+        return httpx.Response(404, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(ourairports.client, "get", get)
+    with pytest.raises(httpx.HTTPStatusError):
+        ourairports.download("missing.csv")
+    assert len(requested) == 1

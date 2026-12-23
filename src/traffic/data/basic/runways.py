@@ -27,7 +27,6 @@ from shapely.ops import linemerge
 from ... import cache_expiration
 from ...core import tqdm
 from ...core.mixins import DataFrameMixin, HBoxMixin, PointMixin, ShapelyMixin
-from .. import client
 
 if TYPE_CHECKING:
     import altair as alt
@@ -466,8 +465,10 @@ class Runways(object):
     def download_runways(self) -> None:  # coverage: ignore
         self._runways = pd.DataFrame()
 
-        f = client.get("https://ourairports.com/data/runways.csv")
-        total = int(f.headers["Content-Length"])
+        from ..resolver.providers.ourairports import download
+
+        f = download("runways.csv")
+        total = int(f.headers.get("Content-Length", "0"))
         buffer = BytesIO()
         for chunk in tqdm(
             f.iter_bytes(chunk_size=1024),

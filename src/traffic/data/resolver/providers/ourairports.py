@@ -12,6 +12,36 @@ from ....core import tqdm
 from ... import client
 from ..models import EntityKind, ResolutionCandidate, row_payload
 
+_sources = (
+    "https://ourairports.com/data/",
+    # the mirror maintained by the author of OurAirports, when the website
+    # is down (it happens, e.g. with 503 errors)
+    "https://davidmegginson.github.io/ourairports-data/",
+)
+
+
+def download(filename: str, attempts: int = 2) -> httpx.Response:
+    """Download a file of OurAirports, e.g. ``airports.csv``.
+
+    Each source is tried again after a timeout, a network error or a server
+    error (5xx), before the next one.
+    """
+    error: None | Exception = None
+    for source in _sources:
+        for _ in range(attempts):
+            try:
+                response = client.get(source + filename, timeout=60)
+                response.raise_for_status()
+                return response
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code < 500:
+                    raise
+                error = exc
+            except httpx.TransportError as exc:  # timeouts included
+                error = exc
+    assert error is not None
+    raise error
+
 
 class DownloadedAirportsProvider:
     kinds = ("airport",)
@@ -109,21 +139,8 @@ class OurAirportsProvider(DownloadedAirportsProvider):
     def cache_file(self) -> Path:
         return cache_path / "airports_ourairports.parquet"
 
-    @staticmethod
-    def _get(url: str, attempts: int = 3) -> httpx.Response:
-        """Download a file, again after a timeout (slow networks, CI)."""
-        for attempt in range(attempts):
-            try:
-                response = client.get(url, timeout=60)
-                response.raise_for_status()
-                return response
-            except httpx.TimeoutException:
-                if attempt == attempts - 1:
-                    raise
-        raise RuntimeError("unreachable")
-
     def fetch_data(self) -> pd.DataFrame:
-        f = self._get("https://ourairports.com/data/airports.csv")
+        f = download("airports.csv")
         total = int(f.headers.get("Content-Length", "0"))
         buffer = io.BytesIO()
         for chunk in tqdm(
@@ -136,7 +153,7 @@ class OurAirportsProvider(DownloadedAirportsProvider):
         buffer.seek(0)
         airports_data = pd.read_csv(buffer)
 
-        f = self._get("https://ourairports.com/data/countries.csv")
+        f = download("countries.csv")
         buffer = io.BytesIO(f.content)
         buffer.seek(0)
         countries = pd.read_csv(buffer)
