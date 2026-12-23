@@ -819,6 +819,26 @@ class Traffic(HBoxMixin, GeographyMixin):
             how="left",
         )
 
+    def enrich_type(self) -> "Traffic":
+        """
+        Add the description of the aircraft type (category, number and type
+        of engines), based on the typecode.
+
+        The typecode comes from the `aircraft database <aircraft.html>`_ if
+        the trajectories do not have one yet. See
+        :meth:`traffic.data.basic.aircraft.Aircraft.enrich_type` for the
+        columns. For instance, to remove helicopters:
+
+        >>> t.enrich_type().query('category != "helicopter"')  # doctest: +SKIP
+
+        """
+        from ..data.basic.aircraft import enrich_type
+
+        traffic = self
+        if "typecode" not in self.data.columns:
+            traffic = self.aircraft_data()
+        return self.__class__(enrich_type(traffic.data))
+
     # -- Methods for lazy evaluation, delegated to Flight --
 
     @lazy_evaluation()
