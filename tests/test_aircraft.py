@@ -81,6 +81,8 @@ def test_aircraft_types() -> None:
     assert (a320.engine_count, a320.engine_type) == ("2", "jet")
     ec35 = table.query('typecode == "EC35"').iloc[0]
     assert (ec35.category, ec35.engine_type) == ("helicopter", "turboprop")
+    # gliders, microlights, airships and unknown types have no description
+    assert not {"GLID", "ULAC", "SHIP", "ZZZZ"} & set(table.typecode)
 
 
 def test_aircraft_types_generate() -> None:
@@ -105,6 +107,15 @@ def test_aircraft_types_generate() -> None:
         "typecode": ["A320", "EC35"],
         "type_description": ["L2J", "H2T"],
     }
+
+    # GLID is any glider, not a type: one of them must not describe them all
+    opensky_db = pd.DataFrame(
+        {
+            "typecode": ["A320", "GLID", "GLID", "GLID"],
+            "icaoaircrafttype": ["L2J", "", "", "L1P"],
+        }
+    )
+    assert script.generate(opensky_db).typecode.to_list() == ["A320"]
 
 
 def test_enrich_type_custom_database() -> None:
