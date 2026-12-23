@@ -4,30 +4,45 @@ from typing import TYPE_CHECKING, Any, Dict
 
 from httpx import Client
 
-from .. import (
-    aircraft_db_path,
-    aixm_path_str,
-    cache_path,
-    config,
-    config_file,
-    nm_path_str,
-)
+from .. import aircraft_db_path, cache_path, config, config_file
+
+
+def _latest_airac(provider: str) -> None | str:
+    """The latest cycle of a provider in the ``[airac.*]`` sections of the
+    configuration file."""
+    from .resolver.airac import read_config, select_cycle
+
+    entry = read_config(config).get(provider)
+    if entry is None or not (cycles := entry.all()):
+        return None
+    return select_cycle(cycles, None, None)[1].as_posix()
+
+
+def _aixm_path() -> None | str:
+    return _latest_airac("eurocontrol.aixm")
+
+
+def _ddr_path() -> None | str:
+    return _latest_airac("eurocontrol.ddr")
+
 
 if TYPE_CHECKING:
     from .adsb.opensky import OpenSky
     from .basic.aircraft import Aircraft
     from .basic.airports import Airports
+    from .basic.airspaces import Airspaces
     from .basic.airways import Airways
+    from .basic.fixes import Fixes
     from .basic.navaid import Navaids
     from .basic.runways import Runways
     from .eurocontrol.aixm.airports import AIXMAirportParser
     from .eurocontrol.aixm.airspaces import AIXMAirspaceParser
     from .eurocontrol.aixm.navpoints import AIXMNavaidParser
     from .eurocontrol.aixm.routes import AIXMRoutesParser
-    from .eurocontrol.ddr.airspaces import NMAirspaceParser
+    from .eurocontrol.ddr.airspaces import DDRAirspaceParser
     from .eurocontrol.ddr.allft import AllFT
-    from .eurocontrol.ddr.navpoints import NMNavaids
-    from .eurocontrol.ddr.routes import NMRoutes
+    from .eurocontrol.ddr.navpoints import DDRNavaids
+    from .eurocontrol.ddr.routes import DDRRoutes
     from .eurocontrol.eurofirs import Eurofirs
 
 # Parse configuration and input specific parameters in below classes
@@ -37,18 +52,21 @@ __all__ = [
     "Navaids",
     "aircraft",
     "airports",
+    "airspaces",
     "airways",
     "aixm_airports",
     "aixm_airspaces",
     "aixm_airways",
     "aixm_navaids",
     "client",
+    "ddr_airspaces",
+    "ddr_airways",
+    "ddr_freeroute",
+    "ddr_navaids",
     "eurofirs",
+    "fixes",
+    "freeroute",
     "navaids",
-    "nm_airspaces",
-    "nm_airways",
-    "nm_freeroute",
-    "nm_navaids",
     "opensky",
     "runways",
 ]
@@ -56,15 +74,18 @@ __all__ = [
 aircraft: "Aircraft"
 airports: "Airports"
 airways: "Airways"
+airspaces: "Airspaces"
+freeroute: "Airspaces"
+fixes: "Fixes"
 navaids: "Navaids"
 runways: "Runways"
 aixm_airports: "AIXMAirportParser"
 aixm_airspaces: "AIXMAirspaceParser"
 aixm_airways: "AIXMRoutesParser"
 aixm_navaids: "AIXMNavaidParser"
-nm_airspaces: "NMAirspaceParser"
-nm_airways: "NMRoutes"
-nm_navaids: "NMNavaids"
+ddr_airspaces: "DDRAirspaceParser"
+ddr_airways: "DDRRoutes"
+ddr_navaids: "DDRNavaids"
 eurofirs: "Eurofirs"
 opensky: "OpenSky"
 client: Client
@@ -124,6 +145,20 @@ def __getattr__(name: str) -> Any:
         _cached_imports[name] = res
         return res
 
+    if name == "airspaces":
+        from .basic.airspaces import Airspaces
+
+        res = Airspaces()
+        _cached_imports[name] = res
+        return res
+
+    if name == "freeroute":
+        from .basic.airspaces import Airspaces
+
+        res = Airspaces().fra
+        _cached_imports[name] = res
+        return res
+
     if name == "eurofirs":
         from .eurocontrol.eurofirs import eurofirs
 
@@ -137,13 +172,18 @@ def __getattr__(name: str) -> Any:
         _cached_imports[name] = res
         return res
 
+    if name == "fixes":
+        from .basic.fixes import Fixes
+
+        res = Fixes()
+        _cached_imports[name] = res
+        return res
+
     if name == "aixm_navaids":  # coverage: ignore
         from .eurocontrol.aixm.navpoints import AIXMNavaidParser
 
         AIXMNavaidParser.cache_path = cache_path
-        res = AIXMNavaidParser.from_file(
-            Path(aixm_path_str if aixm_path_str else "")
-        )
+        res = AIXMNavaidParser.from_file(Path(_aixm_path() or ""))
         _cached_imports[name] = res
         return res
 
@@ -151,9 +191,7 @@ def __getattr__(name: str) -> Any:
         from .eurocontrol.aixm.routes import AIXMRoutesParser
 
         AIXMRoutesParser.cache_path = cache_path
-        res = AIXMRoutesParser.from_file(
-            Path(aixm_path_str if aixm_path_str else "")
-        )
+        res = AIXMRoutesParser.from_file(Path(_aixm_path() or ""))
         _cached_imports[name] = res
         return res
 
@@ -163,9 +201,7 @@ def __getattr__(name: str) -> Any:
         AIXMAirportParser.cache_path = cache_path
         res = AIXMAirportParser(
             data=None,
-            aixm_path=Path(aixm_path_str)
-            if aixm_path_str is not None
-            else None,
+            aixm_path=Path(path) if (path := _aixm_path()) else None,
         )
         _cached_imports[name] = res
         return res
@@ -176,44 +212,42 @@ def __getattr__(name: str) -> Any:
         AIXMAirspaceParser.cache_path = cache_path
         res = AIXMAirspaceParser(
             data=None,
-            aixm_path=Path(aixm_path_str)
-            if aixm_path_str is not None
-            else None,
+            aixm_path=Path(path) if (path := _aixm_path()) else None,
         )
         _cached_imports[name] = res
         return res
 
-    if name == "nm_airspaces":  # coverage: ignore
-        from .eurocontrol.ddr.airspaces import NMAirspaceParser
+    if name == "ddr_airspaces":  # coverage: ignore
+        from .eurocontrol.ddr.airspaces import DDRAirspaceParser
 
-        if nm_path_str is not None:  # coverage: ignore
-            NMAirspaceParser.nm_path = Path(nm_path_str)
-        res = NMAirspaceParser(data=None, config_file=config_file)
+        if (path := _ddr_path()) is not None:  # coverage: ignore
+            DDRAirspaceParser.ddr_path = Path(path)
+        res = DDRAirspaceParser(data=None, config_file=config_file)
         _cached_imports[name] = res
         return res
 
-    if name == "nm_freeroute":  # coverage: ignore
-        from .eurocontrol.ddr.freeroute import NMFreeRouteParser
+    if name == "ddr_freeroute":  # coverage: ignore
+        from .eurocontrol.ddr.freeroute import DDRFreeRouteParser
 
-        if nm_path_str is not None:  # coverage: ignore
-            NMFreeRouteParser.nm_path = Path(nm_path_str)
-        res = NMFreeRouteParser(data=None, config_file=config_file)
+        if (path := _ddr_path()) is not None:  # coverage: ignore
+            DDRFreeRouteParser.ddr_path = Path(path)
+        res = DDRFreeRouteParser(data=None, config_file=config_file)
         _cached_imports[name] = res
         return res
 
-    if name == "nm_navaids":  # coverage: ignore
-        from .eurocontrol.ddr.navpoints import NMNavaids
+    if name == "ddr_navaids":  # coverage: ignore
+        from .eurocontrol.ddr.navpoints import DDRNavaids
 
-        res = NMNavaids.from_file(nm_path_str if nm_path_str else "")
+        res = DDRNavaids.from_file(_ddr_path() or "")
         _cached_imports[name] = res
         return res
 
-    if name == "nm_airways":
-        from .eurocontrol.ddr.routes import NMRoutes
+    if name == "ddr_airways":
+        from .eurocontrol.ddr.routes import DDRRoutes
 
-        if nm_path_str is not None:  # coverage: ignore
-            NMRoutes.nm_path = Path(nm_path_str)
-        res = NMRoutes()
+        if (path := _ddr_path()) is not None:  # coverage: ignore
+            DDRRoutes.ddr_path = Path(path)
+        res = DDRRoutes()
         _cached_imports[name] = res
         return res
 

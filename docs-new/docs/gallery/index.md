@@ -9,7 +9,7 @@ themes: trajectory patterns, ATC operations, traffic density, and Earth-system e
 ## Available now
 
 - Content migration is in progress; most pages are currently placeholders.
-- For a complete runnable narrative today, start with [Quickstart](/tutorials/quickstart/).
+- For a complete runnable narrative today, start with [Quickstart](../tutorials/quickstart.md).
 
 ## Planned story tracks
 

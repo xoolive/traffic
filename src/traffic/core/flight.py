@@ -20,6 +20,7 @@ from typing import (
     Literal,
     Mapping,
     Optional,
+    Self,
     Set,
     Tuple,
     TypedDict,
@@ -32,7 +33,6 @@ import rs1090
 from impunity import impunity
 from pitot import geodesy as geo
 from rich.console import Console, ConsoleOptions, RenderResult
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd
@@ -748,19 +748,21 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             if isinstance(method, str)
             else method
         )
+        from .traffic import Traffic
+
         if flight_id is None:
-            t = sum(
+            t = Traffic.from_flights(
                 flight.assign(index_=i) for i, flight in enumerate(fun(self))
             )
         else:
             template = str(flight_id)
-            t = sum(
+            t = Traffic.from_flights(
                 flight.assign(
                     flight_id=template.format_map({"self": flight, "i": i})
                 )
                 for i, flight in enumerate(fun(self))
             )
-        if t == 0:
+        if t is None:
             return None
         return Flight(t.data)
 
@@ -816,7 +818,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
     @property
     def coords(self) -> Iterator[Tuple[float, float, float]]:
-        data = self.data.query("longitude.notnull()")
+        # Use a boolean mask rather than DataFrame.query(): with pyarrow-backed
+        # columns, query("longitude.notnull()") can intermittently return an
+        # empty frame even when valid positions are present.
+        data = self.data[self.data["longitude"].notna()]
         if "altitude" not in data.columns:
             data = data.assign(altitude=0)
         yield from zip(
@@ -827,7 +832,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         )
 
     def coords4d(self, delta_t: bool = False) -> Iterator[Entry]:
-        data = self.data.query("longitude.notnull()")
+        data = self.data[self.data["longitude"].notna()]
         if delta_t:
             time = (data.timestamp - data.timestamp.min()).dt.total_seconds()
         else:
@@ -853,9 +858,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
     @property
     def xy_time(self) -> Iterator[Tuple[float, float, float]]:
-        self_filtered = self.query("longitude.notnull()")
-        if self_filtered is None:
+        data = self.data[self.data["longitude"].notna()]
+        if data.shape[0] == 0:
             return None
+        self_filtered = self.__class__(data)
         iterator = iter(zip(self_filtered.coords, self_filtered.timestamp))
         while True:
             next_ = next(iterator, None)
@@ -968,17 +974,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         self, value: Union[str, timedelta, pd.Timedelta], strict: bool = True
     ) -> bool:
         """Returns True if flight duration is shorter than value."""
-        if isinstance(value, str):
-            value = pd.Timedelta(value)
-        return self.feature_lt(attrgetter("duration"), value, strict)
+        delta = pd.Timedelta(value) if isinstance(value, str) else value
+        return self.feature_lt(attrgetter("duration"), delta, strict)
 
     def longer_than(
         self, value: Union[str, timedelta, pd.Timedelta], strict: bool = True
     ) -> bool:
         """Returns True if flight duration is longer than value."""
-        if isinstance(value, str):
-            value = pd.Timedelta(value)
-        return self.feature_gt(attrgetter("duration"), value, strict)
+        delta = pd.Timedelta(value) if isinstance(value, str) else value
+        return self.feature_gt(attrgetter("duration"), delta, strict)
 
     def abs(
         self, features: Union[None, str, List[str]] = None, **kwargs: Any
@@ -1807,6 +1811,14 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
               projection is created on the fly, centred on the trajectory. This
               approach is helpful to fill gaps along a great circle.
 
+        Track and heading angles are unwrapped before the interpolation. The
+        unwrapped values are kept in the ``track_unwrapped`` and
+        ``heading_unwrapped`` columns, which have no jump between 359° and 0°.
+
+        With an integer rule, each new point copies the nearest line. If some
+        features are missing on some lines, or if timestamps are repeated, the
+        trajectory is first resampled at 1s, with a warning.
+
         """
         if projection is not None:
             if isinstance(projection, str):
@@ -1848,9 +1860,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
                     interpolable = data.select_dtypes(["float", "int"])
                     how = {
                         "interpolate": set(interpolable),
+                        # booleans (e.g. onground) take the last value
                         "ffill": set(
                             data.select_dtypes(
-                                exclude=["float", "int", "bool", "datetime"]
+                                exclude=["float", "int", "datetime"]
                             )
                         ),
                     }
@@ -1859,17 +1872,37 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
             for meth, columns in how.items():
                 if meth is not None:
-                    idx = data.columns.get_indexer(columns)
-                    kwargs = interpolate_kw if meth == "interpolate" else {}
-                    value = getattr(data[list(columns)], meth)(**kwargs)
-                    data[data.columns[idx]] = value
+                    columns = [c for c in columns if c in data.columns]
+                    subset = data[columns]
+                    kwargs = {}
+                    if meth == "interpolate":
+                        kwargs = interpolate_kw
+                        # pandas does not interpolate missing values in
+                        # pyarrow-backed columns
+                        subset = subset.astype("float64")
+                    data[columns] = getattr(subset, meth)(**kwargs)
 
         elif isinstance(rule, int):
+            flight = self.handle_last_position()
+            # Each new point copies the nearest line: if features are missing
+            # on some lines (raw ADS-B data, one feature per message) or if
+            # timestamps are repeated, resample at 1s first.
+            isna = flight.data.isna()
+            partial = isna.any() & ~isna.all()
+            if partial.any() or flight.data.timestamp.duplicated().any():
+                warnings.warn(
+                    "Some features are missing on some lines, or timestamps "
+                    "are repeated: resampling at 1s before keeping "
+                    f"{rule} points.",
+                    stacklevel=2,
+                )
+                flight = flight.resample(
+                    "1s", how=how, interpolate_kw=interpolate_kw
+                )
             # use pd.date_range to compute the best freq
-            new_index = pd.date_range(self.start, self.stop, periods=rule)
+            new_index = pd.date_range(flight.start, flight.stop, periods=rule)
             data = (
-                self.handle_last_position()
-                .unwrap()  # avoid filled gaps in track and heading
+                flight.unwrap()  # avoid filled gaps in track and heading
                 .data.set_index("timestamp")
                 .reindex(new_index, method="nearest")
                 .reset_index(names="timestamp")
@@ -1911,7 +1944,15 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
             is applied after the filter to deal with resulting NaN values.
 
             - Explicitely specify to `None` if NaN values should be left as is.
-            - ``lambda x: x.interpolate()`` may be a smart strategy
+            - interpolation may be a smart strategy (pandas only fills the
+              first missing value of each run in pyarrow-backed columns,
+              hence the conversion to float64)::
+
+                lambda df: df.assign(
+                    **df.select_dtypes("number")
+                    .astype("float64")
+                    .interpolate(limit_direction="both")
+                )
 
         More filters are available on the :ref:`traffic.algorithms.filters` page
 
@@ -2001,7 +2042,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], PredictBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=StraightLinePredict,
@@ -2290,7 +2331,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], flightplan.FlightPlanBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=flightplan.FlightPlanInference,
@@ -2310,7 +2351,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def aligned(
         self,
         *args: Any,
-        method: Literal["default", "beacon", "ils", "runway"]
+        method: Literal["default", "beacon", "offset", "ils", "runway"]
         | ApplyIteratorBase = "default",
         **kwargs: Any,
     ) -> Iterator["Flight"]:
@@ -2330,6 +2371,11 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
           :class:`~traffic.algorithms.navigation.alignment.BeaconTrackBearingAlignment`
           and compares the track angle of the aircraft with the bearing to
           a given point.
+
+        - ``"offset"`` uses
+          :class:`~traffic.algorithms.navigation.alignment.LateralOffsetAlignment`
+          and detects segments flown along the legs of a route, on the
+          centreline or with a lateral offset (measured).
 
         - ``"ils"`` uses
           :class:`~traffic.algorithms.navigation.landing.LandingAlignedOnILS`
@@ -2352,11 +2398,12 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=alignment.BeaconTrackBearingAlignment,
             beacon=alignment.BeaconTrackBearingAlignment,
+            offset=alignment.LateralOffsetAlignment,
             ils=landing.LandingAlignedOnILS,
             runway=runway.RunwayAlignment,
         )
@@ -2386,7 +2433,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(default=go_around.GoAroundDetection)
 
@@ -2414,7 +2461,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(default=holding_pattern.MLHoldingDetection)
 
@@ -2497,7 +2544,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=landing.LandingAlignedOnILS,
@@ -2518,7 +2565,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
     def point_merge(
         self,
         *args: Any,
-        method: Literal["default", "alignment"] | ApplyIteratorBase,
+        method: Literal["default", "alignment"] | ApplyIteratorBase = "default",
         **kwargs: Any,
     ) -> Iterator["Flight"]:
         """Detects point-merge structures in trajectories.
@@ -2531,7 +2578,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=point_merge.PointMerge,
@@ -2596,7 +2643,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=takeoff.PolygonBasedRunwayDetection,
@@ -2650,7 +2697,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyIteratorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=parking_position.ParkingPositionGeometricIntersection,
@@ -2685,7 +2732,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyOptionalBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=movement.StartMoving,
@@ -2744,7 +2791,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], ApplyOptionalBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=pushback.ParkingPositionBasedPushback,
@@ -2863,7 +2910,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], EstimatorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=openap.FuelflowEstimation,
@@ -2899,7 +2946,7 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if len(args) and isinstance(args[0], EstimatorBase):
             method = args[0]
-            args = tuple(*args[1:])
+            args = args[1:]
 
         method_dict = dict(
             default=openap.PollutantEstimation,
@@ -3418,10 +3465,10 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         - You may scale the z-axis for more relevance (``z_factor``). The
           default value works well in most situations.
 
-        The method returns a :class:`~traffic.core.Flight` or a 1D mask if you
-        specify ``return_mask=True``.
+        Lines without a position (or without an altitude, in 3D) are
+        dropped.
 
-        **See also**: :ref:`How to simplify or resample a trajectory?`
+        The method returns a :class:`~traffic.core.Flight`.
 
         """
 
@@ -3430,20 +3477,23 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         else:
             kwargs = dict(lat="latitude", lon="longitude")
 
+        columns = [*kwargs.values(), *([altitude] if altitude else [])]
+        data = self.data.dropna(subset=columns)
+
         mask = douglas_peucker(
-            df=self.data,
+            df=data,
             tolerance=tolerance,
             z=altitude,
             z_factor=z_factor,
             **kwargs,
         )
 
-        return self.__class__(self.data.loc[mask])
+        return self.__class__(data.loc[mask])
 
     def intersects(  # type: ignore
         self,
         shape: Union[ShapelyMixin, base.BaseGeometry],
-    ) -> bool:
+    ) -> bool:  # ty: ignore[empty-body]
         # implemented and monkey-patched in airspace.py
         # given here for consistency in types
         ...
@@ -3768,8 +3818,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
 
         if "projection" in ax.__dict__ and "transform" not in kwargs:
             kwargs["transform"] = PlateCarree()
-        if self.shape is not None:
-            return ax.plot(*self.shape.xy, **kwargs)  # type: ignore
+        shape = self.shape
+        if shape is not None:
+            return ax.plot(*shape.xy, **kwargs)  # type: ignore
         return []
 
     def chart(self, *features: str) -> "alt.Chart":  # coverage: ignore

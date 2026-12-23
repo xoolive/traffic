@@ -8,8 +8,8 @@ place.
     <h3>I want to learn how to use traffic</h3>
     <p>Go directly to hands-on tutorials and runnable examples.</p>
     <p>
-      <a href="/tutorials/quickstart/">Quickstart</a> |
-      <a href="/tutorials/">All tutorials</a>
+      <a href="tutorials/quickstart.md">Quickstart</a> |
+      <a href="tutorials/index.md">All tutorials</a>
     </p>
   </div>
 
@@ -17,14 +17,14 @@ place.
     <h3>I don't code and want visual stories</h3>
     <p>Explore narrative pages and lightweight visual explainers.</p>
     <p>
-      <a href="/gallery/">Gallery overview</a>
+      <a href="gallery/index.md">Gallery overview</a>
     </p>
   </div>
 
   <div class="home-card">
     <h3>I need precise API details</h3>
     <p>Browse classes, methods, and type-annotated signatures.</p>
-    <p><a href="/reference/">API reference</a></p>
+    <p><a href="reference/index.md">API reference</a></p>
   </div>
 </div>
 
@@ -36,4 +36,4 @@ place.
 
 ## Further Reading
 
-- If you want to see how the library is used in research and real-world studies, visit the [Publications](/publications/) page.
+- If you want to see how the library is used in research and real-world studies, visit the [Publications](publications.md) page.

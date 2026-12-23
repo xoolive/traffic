@@ -1,5 +1,5 @@
 from itertools import pairwise
-from typing import List, cast
+from typing import Any, List, cast
 
 import pytest
 
@@ -261,3 +261,23 @@ def test_missing_airway() -> None:
     points = fp.all_points
     warnings.warn(", ".join(point.name for point in points))
     assert any(p.name == "KOKAT" for p in points)
+
+
+def test_one_point_elements(monkeypatch: Any) -> None:
+    """Routes or procedures with only one point (issue #407)."""
+    from traffic.core.structure import Navaid, Route
+
+    def navaid(name: str, lat: float, lon: float) -> Navaid:
+        return Navaid(name, "FIX", lat, lon, 0, None, None, None)
+
+    gzo = navaid("GZO", 36.04, 14.21)
+    elements = [
+        Route("GZO3D", [gzo]),  # a procedure with one point
+        Route("M622", [gzo, navaid("SOPIR", 36.5, 13.79)]),
+        None,
+    ]
+    monkeypatch.setattr(FlightPlan, "_parse", lambda self: elements)
+    fp = FlightPlan("N0435F300 GZO3D GZO M622 SOPIR")
+    assert [p.name for p in fp.points] == ["GZO", "SOPIR"]
+    assert [p.name for p in fp.all_points] == ["GZO", "SOPIR"]
+    assert fp.shape.length > 0

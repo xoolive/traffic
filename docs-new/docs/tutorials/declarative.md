@@ -6,26 +6,24 @@ The downside with programmatic preprocessing is that it may become unnecessarily
 complex because of safeguards, nested loops and conditions necessary to express
 even basic treatments.
 
-The main issue with the code above is that **code for preprocessing and code for
-visualization** are strongly connected: it is impossible to produce a
-visualization without running “heavy” processing, as subsets of trajectories are
-never stored as `Traffic` collections for future reuse.
-
 There are several ways to collect trajectories:
 
 - with trajectory arithmetic: the `+` operator (and therefore the
-  sum() Python built-in function) between `Flight` and
+  `sum()` Python built-in function) between `Flight` and
   `Traffic` objects always returns a new
   `Traffic` object;
 
 - the `Traffic.from_flights()` class method builds a
   `Traffic` object from an iterable structure of
-  `Flight` objects. It is more robust than the sum()
+  `Flight` objects. It is more robust than the `sum()`
   Python function as it will ignore `None` objects which may be found in the
   iterable.
 
 ```python
+import pandas as pd
 from traffic.core import Traffic
+from traffic.data import airports
+from traffic.data.samples import quickstart
 
 
 def select_landing(airport):
@@ -40,11 +38,19 @@ def select_landing(airport):
 Traffic.from_flights(select_landing(airports["LFPO"]))
 ```
 
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/declarative-1.json"></div>
+<!-- /output -->
+
+This code works, but the conditions are nested in loops and safeguards, which
+makes it hard to read and to modify.
+
 !!! tip
-Lazy iteration (`traffic.core.lazy`) offers flattened specifications of
-trajectory preprocessing operations. Operations are stacked before being
-evaluated in a single iteration, using multiprocessing if needed, only after
-the specification is fully described.
+
+    Lazy iteration (`traffic.core.lazy`) offers flattened specifications of
+    trajectory preprocessing operations. Operations are stacked before being
+    evaluated in a single iteration, using multiprocessing if needed, only after
+    the specification is fully described.
 
     *Lazy evaluation* is a common wording in functional programming languages.
     It refers to a mechanism where the actual evaluation is deferred.
@@ -68,7 +74,7 @@ The landing trajectory selection rewrites as:
 
 ```python
 (
-    quickstart.query("altitude < 3000")      # Traffic -> None | Traffic
+    quickstart.query("altitude < 3000")      # Traffic -> Traffic
     # Lazy iteration is triggered here by the .feature_lt method
     .feature_lt("vertical_rate_mean", -500)  # Flight -> None | Flight
     .intersects(airports["LFPO"])            # Flight -> bool
@@ -79,16 +85,22 @@ The landing trajectory selection rewrites as:
 )
 ```
 
+<!-- no output -->
+
 !!! note
-The `Flight.landing()` call (without considerations on vertical rate and
-intersections) is already enough for many practical cases; more methods are
-stacked here for explanatory purposes.
+
+    The `Flight.landing()` call (without considerations on vertical rate and
+    intersections) is already enough for many practical cases; more methods are
+    stacked here for explanatory purposes.
 
 For reference, look at the subtle differences between the following processing:
 
 - take the last 10 minutes of trajectories landing at LFPO (similar to above):
 
 ```python
+import matplotlib.pyplot as plt
+from cartes.crs import Lambert93
+
 t1 = (
     quickstart
     .has("landing('LFPO')")
@@ -105,6 +117,12 @@ with plt.style.context('traffic'):
     )
     ax.spines['geo'].set_visible(False)
 ```
+
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-3.png)
+
+<!-- /output -->
 
 - take the last minute of the segment of trajectory which is aligned on runway 06:
 
@@ -124,12 +142,15 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-4.png)
+
+<!-- /output -->
+
 - select full trajectories landing on runway 06 from one minute before landing:
 
 ```python
-import pandas as pd
-
-
 def last_minute_with_taxi(flight: "Flight") -> "None | Flight":
     for segment in flight.landing("LFPO"):
         if segment.ILS_max == "06":
@@ -145,9 +166,18 @@ with plt.style.context('traffic'):
     ax.spines['geo'].set_visible(False)
 ```
 
+<!-- output -->
+
+![Output of the code above](../assets/images/declarative-5.png)
+
+<!-- /output -->
+
 - select trajectories with more than one runway alignment at LFPG:
 
 ```python
+import altair as alt
+
+
 def more_than_one_alignment(flight: "Flight") -> "None | Flight":
     segments = flight.landing("LFPG")
     if first := next(segments, None):
@@ -180,13 +210,17 @@ chart = (
     )
     .configure_view(stroke=None)
     .configure_legend(orient="bottom")
-    .configure_title(font="Lato", fontSize=16, anchor="start")
+    .configure_title(fontSize=16, anchor="start")
 )
 chart
 ```
 
+<!-- output -->
+<div class="vega-chart" data-src="../assets/charts/declarative-6.json"></div>
+<!-- /output -->
+
 ---
 
 <nav class="tutorial-nav" aria-label="Tutorial navigation">
-  <a class="prev-link" href="/tutorials/patterns/"><- Landing patterns</a>
+  <a class="prev-link" href="patterns.md"><- Landing patterns</a>
 </nav>

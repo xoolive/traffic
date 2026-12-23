@@ -15,6 +15,7 @@ from typing import (
     Literal,
     Mapping,
     Protocol,
+    Self,
     Sequence,
     SupportsFloat,
     TypedDict,
@@ -27,7 +28,6 @@ from py7zr.io import NullIO, Py7zIO, WriterFactory
 from rich.box import SIMPLE_HEAVY
 from rich.console import Console, ConsoleOptions, RenderResult
 from rich.table import Table
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd
@@ -42,6 +42,7 @@ if TYPE_CHECKING:
     import xarray
     from cartopy import crs
     from cartopy.mpl.geoaxes import GeoAxes
+    from ipyleaflet import Map
     from ipyleaflet import Marker as LeafletMarker
     from matplotlib.artist import Artist
 
@@ -726,13 +727,12 @@ class GeographyMixin(DataFrameMixin):
         """
         import altair as alt
 
-        return (  # type: ignore
-            alt.Chart(
-                self.data.query("latitude.notnull() and longitude.notnull()")
-            )
-            .encode(latitude="latitude", longitude="longitude")
-            .mark_line(**kwargs)
+        chart = alt.Chart(
+            self.data.query("latitude.notnull() and longitude.notnull()")
         )
+        encoded = chart.encode(latitude="latitude", longitude="longitude")
+        # ty does not resolve the Self type returned by altair's encode()
+        return encoded.mark_line(**kwargs)  # ty: ignore[invalid-return-type]
 
     def interpolate_grib(
         self, wind: "xarray.Dataset", features: list[str] = ["u", "v"]
@@ -1006,6 +1006,12 @@ class PointMixin:
             "Install ipyleaflet or traffic with the leaflet extension"
         )
 
+    def map_leaflet(self, **kwargs: Any) -> "Map":
+        """A Leaflet map with this element (ipyleaflet)."""
+        raise ImportError(
+            "Install ipyleaflet or traffic with the leaflet extension"
+        )
+
     def plot(
         self,
         ax: "GeoAxes",
@@ -1126,9 +1132,10 @@ class HBoxMixin(object):  # coverage: ignore
 
 
 def patch_leaflet() -> None:
-    from ..visualize.leaflet import point_leaflet
+    from ..visualize.leaflet import point_leaflet, point_map_leaflet
 
     PointMixin.leaflet = point_leaflet  # type: ignore
+    PointMixin.map_leaflet = point_map_leaflet  # type: ignore
 
 
 try:

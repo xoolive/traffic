@@ -10,7 +10,7 @@ development, reproducibility, and CI parity.
 ## Prerequisites
 
 - `uv` installed on your machine: <https://docs.astral.sh/uv/>
-- Python 3.11+, which can also be installed through uv
+- Python 3.12+, which can also be installed through uv
 
 ## Quick install (recommended)
 

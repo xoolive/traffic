@@ -11,15 +11,18 @@ from ....core.flight import Flight
 class MLHoldingDetection:
     """Iterates on all holding pattern segments in the trajectory.
 
-    This approach is based on a neuronal network model. Details will be
-    published in a coming academic publication.
+    This approach is based on a neural network model, trained on more than
+    130,000 labelled landing trajectories at five major European airports,
+    including London Heathrow. The model and its evaluation are
+    described in:
+
+        X. Olive, L. Basora, J. Sun, E. Spinielli. Training a machine
+        learning model to detect holding patterns in aircraft trajectories.
+        Journal of Open Aviation Science, 2(2), 2024.
+        https://doi.org/10.59490/joas.2024.7943
 
     Parameters should be left as default as they are strongly coupled with
     the proposed model.
-
-    The model has been trained on manually labelled holding patterns for
-    trajectories landing at different European airports including London
-    Heathrow.
 
     All the parameters below are closely intricated with a model. Default
     parameters should not be changed if we stick with the provided model.
@@ -33,11 +36,9 @@ class MLHoldingDetection:
     :param vertical_rate: a boolean set to True if the vertical rate should be
       taken into account in the model.
 
-    ```pycon
     >>> from traffic.data.samples import belevingsvlucht
     >>> belevingsvlucht.has("holding_pattern")
     True
-    ```
 
     See also: :ref:`How to detect holding patterns in aircraft trajectories?`
 
@@ -53,7 +54,11 @@ class MLHoldingDetection:
         model_path: None | str | Path = None,
         vertical_rate: bool = False,
     ) -> None:
-        import onnxruntime as rt
+        try:
+            import onnxruntime as rt
+        except ImportError as e:  # no wheels for Python 3.15 yet
+            msg = "MLHoldingDetection requires onnxruntime"
+            raise ImportError(msg) from e
 
         self.duration = duration
         self.step = step

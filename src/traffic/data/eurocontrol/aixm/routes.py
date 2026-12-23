@@ -4,10 +4,9 @@ import logging
 import zipfile
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Self
 
 from lxml import etree
-from typing_extensions import Self
 
 import pandas as pd
 

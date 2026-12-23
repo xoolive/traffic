@@ -1,0 +1,6 @@
+/.quarto/
+**/*.quarto_ipynb
+quarto/
+quickstart_files/
+
+publications.md

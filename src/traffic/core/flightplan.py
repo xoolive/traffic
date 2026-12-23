@@ -2,7 +2,16 @@ import re
 import textwrap
 import warnings
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Dict,
+    List,
+    Optional,
+    Sequence,
+    Union,
+    cast,
+)
 
 from shapely.geometry import LineString
 from shapely.ops import linemerge
@@ -156,7 +165,12 @@ class DirectPoint(Point):
     pass
 
 
-class SID(Airway):
+class _Procedure(Airway):
+    """A SID or a STAR, named after the procedure and the airport in the
+    AIRAC data from EUROCONTROL (e.g. FISTO5BLFBO)."""
+
+    kind = "procedure"
+
     @classmethod
     def valid(cls, elt: str) -> bool:
         return bool(re.match(cls.pattern, elt))
@@ -164,54 +178,37 @@ class SID(Airway):
     def get(  # type: ignore
         self, airport: Optional[str] = None
     ) -> Optional[Route]:
-        from traffic.data import airways, nm_airways
+        from traffic.data import airways, ddr_airways
 
-        if not isinstance(self.elt[0], str):
+        name = self.elt[0]
+        if not isinstance(name, str):
             return None
 
-        if airport is not None:
-            return airways.get(self.elt[0] + airport)
-
-        if nm_airways.available:
+        if ddr_airways.available:
             possible = set(
-                nm_airways.data.query(
-                    f'route.str.startswith("{self.elt[0]}")'
-                ).route
+                ddr_airways.data.query(f'route.str.startswith("{name}")').route
             )
+            if airport is not None:
+                possible = {p for p in possible if p.endswith(airport)}
             if len(possible) == 1:
-                return nm_airways[possible.pop()]
+                return ddr_airways[possible.pop()]
 
-        warnings.warn(f"Could not find any corresponding SID for {self.elt[0]}")
+        if airport is not None:
+            try:
+                return airways.get(name + airport)
+            except AttributeError:
+                pass
+
+        warnings.warn(f"Could not find any {self.kind} for {name}")
         return None
 
 
-class STAR(Airway):
-    @classmethod
-    def valid(cls, elt: str) -> bool:
-        return bool(re.match(cls.pattern, elt))
+class SID(_Procedure):
+    kind = "SID"
 
-    def get(  # type: ignore
-        self, airport: Optional[str] = None
-    ) -> Optional[Route]:
-        from traffic.data import airways, nm_airways
 
-        if not isinstance(self.elt[0], str):
-            return None
-
-        if airport is not None:
-            return airways.get(self.elt[0] + airport)
-
-        if nm_airways.available:
-            possible = set(
-                nm_airways.data.query(
-                    f'route.str.startswith("{self.elt[0]}")'
-                ).route
-            )
-            if len(possible) == 1:
-                return nm_airways[possible.pop()]
-
-        warnings.warn(f"Could not find any corresponding SID for {self.elt[0]}")
-        return None
+class STAR(_Procedure):
+    kind = "STAR"
 
 
 class ChangeOfFlightRule(_ElementaryBlock):
@@ -363,7 +360,14 @@ class FlightPlan(ShapelyMixin):
 
     @property
     def shape(self) -> LineString:
-        return linemerge([x.shape for x in self._parse() if x is not None])
+        # elements with one point (e.g. a procedure) have no line
+        return linemerge(
+            [
+                x.shape
+                for x in self._parse()
+                if x is not None and len(x.navaids) > 1
+            ]
+        )
 
     @lru_cache()
     def _parse(self) -> List[Any]:
@@ -405,14 +409,14 @@ class FlightPlan(ShapelyMixin):
 
                 if len(cumul) > 0 and cumul[-1] is not None:
                     # avoid obvious duplicates
-                    elt1, *_, elt2 = cumul[-1].shape.coords
-                    lon1, lat1, *_ = elt1
-                    lon2, lat2, *_ = elt2
+                    first, last = cumul[-1].navaids[0], cumul[-1].navaids[-1]
+                    lon1, lat1 = first.longitude, first.latitude
+                    lon2, lat2 = last.longitude, last.latitude
                     lon1, lon2 = min(lon1, lon2), max(lon1, lon2)
                     lat1, lat2 = min(lat1, lat2), max(lat1, lat2)
                     buf = 10  # conservative
                     # this one may return None
-                    # (probably no, but mypy is whining)
+                    # (probably not)
                     n = navaids.extent(
                         (
                             lon1 - buf,
@@ -477,9 +481,8 @@ class FlightPlan(ShapelyMixin):
                 reference = None
                 if len(cumul) > 0 and cumul[-1] is not None:
                     # avoid obvious duplicates
-                    elt1, *_, elt2 = cumul[-1].shape.coords
-                    lon2, lat2, *_ = elt2
-                    reference = (lat2, lon2)
+                    last = cumul[-1].navaids[-1]
+                    reference = (last.latitude, last.longitude)
                 elif self.destination is not None and self.origin is not None:
                     from traffic.data import airports
 
@@ -496,25 +499,31 @@ class FlightPlan(ShapelyMixin):
                     continue
                 cumul.append(Route("DCT", [p1, p2]))
 
+        points = [e for e in elts if isinstance(e, Point)]
+        if not any(c is not None for c in cumul) and len(points) == 1:
+            # a route with only one point
+            from traffic.data import navaids
+
+            navaid = navaids.get(points[0].name)
+            if navaid is not None:
+                cumul.append(Route(points[0].name, [navaid]))
+
         return cumul
 
     def _points(self, all_points: bool = False) -> Dict[str, PointBase]:
         cumul = dict()
 
         for elt in self._parse():
-            if elt is not None:
-                first, *args, last = elt.navaids
-                cumul[first.name] = PointBase(
-                    first.latitude, first.longitude, float("nan"), first.name
-                )
-
-                if all_points:
-                    for elt in args:
-                        cumul[elt.name] = PointBase(
-                            elt.latitude, elt.longitude, float("nan"), elt.name
-                        )
-                cumul[last.name] = PointBase(
-                    last.latitude, last.longitude, float("nan"), last.name
+            if elt is None or len(elt.navaids) == 0:
+                continue
+            # the first and last points (the same for one point), and the
+            # points between them if all_points
+            navaids = elt.navaids
+            if not all_points:
+                navaids = [navaids[0], navaids[-1]]
+            for navaid in navaids:
+                cumul[navaid.name] = PointBase(
+                    navaid.latitude, navaid.longitude, float("nan"), navaid.name
                 )
 
         return cumul
@@ -536,7 +545,7 @@ class FlightPlan(ShapelyMixin):
         labels: Union[None, bool, str] = None,
         labels_kw: Optional[Dict[str, Any]] = None,
         **kwargs: Any,
-    ) -> List["Artist"]:  # coverage: ignore
+    ) -> List["Artist | Sequence[Artist]"]:  # coverage: ignore
         """Plots the trajectory on a Matplotlib axis.
 
         FlightPlans support Cartopy axes with automatic projection. If no
@@ -559,7 +568,7 @@ class FlightPlan(ShapelyMixin):
 
         from ..visualize import markers
 
-        cumul = []
+        cumul: List["Artist | Sequence[Artist]"] = []
         if "projection" in ax.__dict__ and "transform" not in kwargs:
             kwargs["transform"] = PlateCarree()
 

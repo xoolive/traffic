@@ -36,10 +36,8 @@ jobs:
           uv run ruff check src tests scripts
           uv run ruff format --check src tests scripts
 
-      - name: Type checking
-        run: |
-          uv run mypy src/traffic tests
-          uv run ty check src/traffic tests
+      - name: Type checking with Ty
+        run: uv run ty check --python-version 3.12 src tests
 
   cache_traffic:
     name: setup traffic cache
@@ -91,6 +89,7 @@ jobs:
           - macos-latest
         python-version:
           - "3.14"
+          - "3.15"
 
       fail-fast: false
 
@@ -126,7 +125,6 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -144,10 +142,10 @@ jobs:
           - windows-latest
           - macos-latest
         python-version:
-          - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
+          - "3.15"
 
       fail-fast: false
 
@@ -183,7 +181,6 @@ jobs:
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ""
         run: |
           uv run pytest
 
@@ -265,17 +262,24 @@ jobs:
         run: |
           uv sync --dev --all-extras
 
+      - name: AIRAC data in the configuration file
+        run: |
+          mkdir -p ~/.config/traffic
+          cat > ~/.config/traffic/traffic.conf <<EOF
+          [airac.eurocontrol.ddr]
+          2111 = ${{ github.workspace }}/traffic_data/airac_2111
+          EOF
+
       - name: Run tests
         env:
           LD_LIBRARY_PATH: /usr/local/lib
           TRAFFIC_CACHE_PATH: ~/.cache/traffic/
-          TRAFFIC_NM_PATH: ${{ github.workspace }}/traffic_data/airac_2111
         run: |
           uv run pytest --cov --cov-report xml -m ""
 
       - name: Upload coverage to Codecov
         if: ${{ github.event_name != 'pull_request_target' }}
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v6
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           env_vars: PYTHON_VERSION

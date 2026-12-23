@@ -1,0 +1,301 @@
+/* Inconsolata is the font of code in the charts */
+@import url("https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600&display=swap");
+
+/* Altair (Vega-Lite) charts */
+.vega-chart {
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+/* In dark mode, charts stand out on a lighter card, like code blocks */
+[data-md-color-scheme="slate"] .vega-chart {
+  background: var(--md-code-bg-color);
+  border-radius: 0.4rem;
+  padding: 0.8rem;
+}
+
+/* Leaflet maps */
+.leaflet-map {
+  height: 420px;
+  margin: 1em 0;
+  border-radius: 0.4rem;
+  font-family: var(--md-text-font-family);
+}
+
+/* dark tiles from the OpenStreetMap ones */
+/* buttons above a map, to show one layer at a time */
+.leaflet-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1em 0 -0.6em;
+}
+
+.leaflet-choice .md-button {
+  padding: 0.2em 0.9em;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+[data-md-color-scheme="slate"] .leaflet-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+.leaflet-map code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.05em;
+}
+
+.leaflet-map-legend {
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  padding: 0.4em 0.6em;
+  border-radius: 0.3em;
+  font-size: 0.6rem;
+  line-height: 1.5;
+}
+
+.leaflet-control-layers .dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  margin: 0 0.2em;
+  vertical-align: middle;
+}
+
+.leaflet-control-layers .line {
+  display: inline-block;
+  width: 1.6em;
+  margin: 0 0.2em;
+  vertical-align: middle;
+}
+
+.md-typeset .leaflet-control-layers,
+.leaflet-control-layers {
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+.leaflet-map-legend .dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  margin-right: 0.3em;
+  vertical-align: middle;
+}
+
+.leaflet-map-legend .dot.single {
+  background: #4c78a8;
+}
+
+.leaflet-map-legend .dot.repeated {
+  background: rgba(228, 87, 86, 0.6);
+  border: 1px solid #e45756;
+}
+
+/* DataFrame excerpts: <div class="dataframe" markdown> table </div> */
+.md-typeset .dataframe table:not([class]) {
+  border: none;
+  border-radius: 0;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .dataframe table:not([class]) th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .dataframe table:not([class]) th,
+.md-typeset .dataframe table:not([class]) td {
+  padding: 0.3em 0.9em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.md-typeset .dataframe table:not([class]) td {
+  border-top: 0.5px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .dataframe table:not([class]) tbody tr:hover {
+  background-color: var(--md-default-fg-color--lightest);
+  box-shadow: none;
+}
+
+/* A long table in a box of fixed height, with a sticky header */
+.md-typeset .dataframe.scroll .md-typeset__scrollwrap {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 20rem;
+  overflow-y: auto;
+  border: 0.5px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .dataframe.scroll .md-typeset__table {
+  margin: 0;
+}
+
+.md-typeset .dataframe.scroll table:not([class]) th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--md-default-bg-color);
+}
+
+.md-typeset .dataframe code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.2em;
+  vertical-align: baseline;
+  word-break: normal;
+  white-space: pre;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* Two-column table of filters, "Best for" on a second line */
+.md-typeset .filter-table td:first-child {
+  white-space: nowrap;
+}
+
+/* Navigation data on Leaflet maps, as in Travel: chart symbols, labels, and
+   a dark information card on hover */
+.leaflet-marker-icon.nav-marker {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: none;
+  white-space: nowrap;
+}
+
+.nav-marker svg,
+.nav-card svg {
+  flex: none;
+  width: 22px;
+  max-width: none;
+  height: 22px;
+}
+
+.nav-card svg.sign {
+  width: auto;
+  height: 26px;
+}
+
+.nav-marker .nav-text {
+  color: #2a6fb0;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  text-shadow:
+    0 0 2px white,
+    0 0 2px white,
+    0 0 3px white;
+}
+
+.leaflet-tooltip.nav-card {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: rgb(38 56 54 / 94%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 30%);
+  color: white;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.leaflet-tooltip.nav-card::before {
+  display: none;
+}
+
+.nav-card .head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.nav-card .title {
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-card .extra {
+  color: rgb(255 255 255 / 60%);
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 14px;
+}
+
+.nav-card .subtitle {
+  font-weight: 600;
+}
+
+.nav-card .subtitle .code {
+  font-family: "Inconsolata", monospace;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.nav-card .subtitle .code .prefix {
+  opacity: 0.5;
+}
+
+.nav-card .caption {
+  color: rgb(190 210 205 / 75%);
+  font-size: 11px;
+}
+
+/* Rich output of a notebook cell (_repr_html_) */
+.md-typeset .notebook-output {
+  margin: 1em 0;
+  padding: 0.6em 1em;
+  border-left: 3px solid var(--md-default-fg-color--lightest);
+  overflow-x: auto;
+}
+
+.md-typeset .notebook-output h4 {
+  margin: 0 0 0.4em;
+}
+
+.md-typeset .notebook-output svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.leaflet-tooltip.segment-label {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.segment-label .segment-text {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.leaflet-tooltip.segment-label::before {
+  display: none;
+}
+
+.leaflet-colorbar .bar {
+  width: 160px;
+  height: 10px;
+  margin: 4px 0 2px;
+  border-radius: 2px;
+}
+
+.leaflet-colorbar .ticks {
+  display: flex;
+  justify-content: space-between;
+}

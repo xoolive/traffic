@@ -15,6 +15,7 @@ from typing import (
     Literal,
     NoReturn,
     Optional,
+    Self,
     Sequence,
     Set,
     Union,
@@ -23,7 +24,6 @@ from typing import (
 )
 
 from rich.console import Console, ConsoleOptions, RenderResult
-from typing_extensions import Self
 
 import numpy as np
 import pandas as pd
@@ -51,12 +51,13 @@ if TYPE_CHECKING:
 
     from ..algorithms.clustering import ClusteringProtocol, TransformerProtocol
     from ..algorithms.cpa import CPA
-    from ..algorithms.generation import GenerationProtocol, ScalerProtocol
+    from ..algorithms.generation import (
+        GenerationProtocol,
+        LegacyScalerProtocol,
+        ScalerProtocol,
+    )
     from .airspace import Airspace
 
-
-# https://github.com/python/mypy/issues/2511
-# TrafficTypeVar = TypeVar("TrafficTypeVar", bound="Traffic")
 
 # The thing is that Iterable[str] causes issue sometimes...
 IterStr = Union[List[str], Set[str]]
@@ -104,6 +105,34 @@ class Traffic(HBoxMixin, GeographyMixin):
     """
 
     __slots__ = ("data",)
+
+    @property
+    def bounds(self) -> tuple[float, float, float, float]:
+        """Return ``(west, south, east, north)`` for all valid positions."""
+        positions = self.data[["longitude", "latitude"]].astype(float)
+        positions = positions[np.isfinite(positions).all(axis=1)]
+        if positions.empty:
+            raise ValueError("Traffic contains no valid positions")
+        return (
+            float(positions.longitude.min()),
+            float(positions.latitude.min()),
+            float(positions.longitude.max()),
+            float(positions.latitude.max()),
+        )
+
+    @property
+    def extent(self) -> tuple[float, float, float, float]:
+        """Return ``(west, east, south, north)`` for projected map axes."""
+        west, south, east, north = self.bounds
+        return west, east, south, north
+
+    @property
+    def __geo_interface__(self) -> Dict[str, Any]:
+        """Represent the collection as one geometry per flight."""
+        return {
+            "type": "GeometryCollection",
+            "geometries": [flight.__geo_interface__ for flight in self],
+        }
 
     @classmethod
     def from_flights(
@@ -317,7 +346,7 @@ class Traffic(HBoxMixin, GeographyMixin):
         if isinstance(other, list) or isinstance(other, set):
             if "flight_id" in self.data.columns:
                 df = self.data.query(
-                    "flight_id not in @other and"
+                    "flight_id not in @other and "
                     "icao24 not in @other and callsign not in @other"
                 )
             elif "callsign" in self.data.columns:
@@ -790,6 +819,26 @@ class Traffic(HBoxMixin, GeographyMixin):
             how="left",
         )
 
+    def enrich_type(self) -> "Traffic":
+        """
+        Add the description of the aircraft type (category, number and type
+        of engines), based on the typecode.
+
+        The typecode comes from the `aircraft database <aircraft.html>`_ if
+        the trajectories do not have one yet. See
+        :meth:`traffic.data.basic.aircraft.Aircraft.enrich_type` for the
+        columns. For instance, to remove helicopters:
+
+        >>> t.enrich_type().query('category != "helicopter"')  # doctest: +SKIP
+
+        """
+        from ..data.basic.aircraft import enrich_type
+
+        traffic = self
+        if "typecode" not in self.data.columns:
+            traffic = self.aircraft_data()
+        return self.__class__(enrich_type(traffic.data))
+
     # -- Methods for lazy evaluation, delegated to Flight --
 
     @lazy_evaluation()
@@ -857,7 +906,7 @@ class Traffic(HBoxMixin, GeographyMixin):
         self,
         /,
         shape: Union["Airspace", base.BaseGeometry],
-    ) -> bool: ...
+    ) -> bool: ...  # ty: ignore[empty-body]  # see lazy_evaluation
 
     @lazy_evaluation()
     def simplify(  # type: ignore
@@ -1039,7 +1088,7 @@ class Traffic(HBoxMixin, GeographyMixin):
     ) -> None | Traffic:
         # Corner cases when start or stop are None or NaT
         if start is None or start != start:
-            return self.before(stop, strict=strict)
+            return self.between(self.start_time, stop, strict=strict)
 
         if stop is None or stop != stop:
             return self.after(start, strict=strict)
@@ -1150,10 +1199,10 @@ class Traffic(HBoxMixin, GeographyMixin):
             .agg(count=("timestamp", "count"))
             .sort_values(by="count", ascending=False)
         )
-        return cast(pd.DataFrame, stats)
+        return stats
 
     @lazy_evaluation()
-    def summary(self, attributes: list[str]) -> pd.DataFrame: ...
+    def summary(self, attributes: list[str]) -> pd.DataFrame: ...  # ty: ignore[empty-body]  # see lazy_evaluation
 
     def geoencode(self, *args: Any, **kwargs: Any) -> NoReturn:
         """
@@ -1566,7 +1615,9 @@ class Traffic(HBoxMixin, GeographyMixin):
         self,
         generation: "GenerationProtocol",
         features: Optional[List[str]] = None,
-        scaler: Optional["ScalerProtocol"] = None,
+        scaler: Optional[
+            Union["ScalerProtocol", "LegacyScalerProtocol"]
+        ] = None,
     ) -> Generation:
         """Fits a generative model on the traffic.
 

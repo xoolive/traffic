@@ -1,12 +1,62 @@
 import pickle
 from typing import Any, cast
 
+import matplotlib.pyplot as plt
 import pytest
+from cartes.crs import Mercator
 
 import pandas as pd
-from traffic.core import Flight
+from traffic.core import Flight, Traffic
 from traffic.data import eurofirs
 from traffic.data.samples import switzerland
+
+
+def test_cartes_extent() -> None:
+    flight = switzerland[0]
+    figure, ax = plt.subplots(subplot_kw={"projection": Mercator()})
+
+    ax.set_extent(flight)
+    ax.set_extent(switzerland)
+    plt.close(figure)
+
+    assert switzerland.bounds == (
+        float(switzerland.data.longitude.min()),
+        float(switzerland.data.latitude.min()),
+        float(switzerland.data.longitude.max()),
+        float(switzerland.data.latitude.max()),
+    )
+    assert switzerland.extent == (
+        switzerland.bounds[0],
+        switzerland.bounds[2],
+        switzerland.bounds[1],
+        switzerland.bounds[3],
+    )
+
+    subset = switzerland[:2]
+    geo_interface = subset.__geo_interface__
+    assert geo_interface["type"] == "GeometryCollection"
+    assert len(geo_interface["geometries"]) == 2
+
+    partial_positions = Traffic(
+        pd.DataFrame(
+            {
+                "longitude": [1, 999, 2],
+                "latitude": [50, float("nan"), 51],
+            }
+        )
+    )
+    assert partial_positions.bounds == (1, 50, 2, 51)
+
+    no_positions = Traffic(
+        pd.DataFrame(
+            {
+                "longitude": [1, float("nan")],
+                "latitude": [float("nan"), 50],
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="no valid positions"):
+        _ = no_positions.bounds
 
 
 def test_properties() -> None:
@@ -153,6 +203,7 @@ def test_none() -> None:
 
 
 def test_aggregate() -> None:
+    pytest.importorskip("xarray", reason="the xarray extra is not installed")
     s_0 = switzerland[0]
     assert s_0 is not None
     s_0 = s_0.compute_xy()
@@ -224,3 +275,23 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_enrich_type() -> None:
+    # from the aircraft database, then the description of the type (#176)
+    t = switzerland.enrich_type()
+    assert len(t) == len(switzerland)
+    assert {"typecode", "category", "engine_type"} <= set(t.data.columns)
+    landplanes = t.query('category == "landplane"')
+    assert landplanes is not None
+    assert 0 < len(landplanes) <= len(t)
+
+
+def test_sample_category_traffic() -> None:
+    # all the samples of a category in one Traffic
+    from traffic.data.samples import calibration
+
+    t = calibration.traffic
+    assert isinstance(t, Traffic)
+    assert len(t) == len(calibration.__all__)
+    assert calibration.unknown is None

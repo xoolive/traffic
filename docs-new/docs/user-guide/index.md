@@ -9,15 +9,15 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
 
 ## Start here
 
-- [Quickstart](/tutorials/quickstart/): first end-to-end workflow.
-- [Holding patterns](/user-guide/holding-patterns/): first migrated deep-dive page.
+- [Quickstart](../tutorials/quickstart.md): first end-to-end workflow.
+- [Holding patterns](holding-patterns.md): first migrated deep-dive page.
 
 ## Guide map (migration status)
 
 - **Data sources**
-  - `sample-trajectories`, `airports`, `aircraft`, `navigation`, `airspace`, `flight-plans`, `opensky`, `eurocontrol`, `raw-data`
+  - `sample-trajectories`, `airports`, `aircraft`, `navigation`, `airspace`, `flight-plans`, `opensky`
 - **Processing**
-  - `cleaning`, `interpolation`, `resampling`, `simplification`, `arithmetic`, `iteration`
+  - `cleaning`, `filtering`, `simplification`, `resampling`, `interpolation`, `arithmetic`, `iteration`, `generation`
 - **Navigation events**
   - `flight-phases`, `go-around`, `runway-detection`, `holding-patterns`, `point-merge`, `top-of-climb`, `top-of-descent`
 - **Analysis and modeling**
@@ -26,5 +26,5 @@ It replaces the legacy `docs/user_guide.rst` + related `data_sources/`,
   - `plotting`, `troubleshooting`, `gnss-interferance`
 
 Most pages above are currently placeholders while content is being ported.
-When in doubt, use [Quickstart](/tutorials/quickstart/) and [Tutorials](/tutorials/)
+When in doubt, use [Quickstart](../tutorials/quickstart.md) and [Tutorials](../tutorials/index.md)
 for working examples.
