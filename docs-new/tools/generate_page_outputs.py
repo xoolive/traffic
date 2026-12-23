@@ -512,7 +512,7 @@ def cell(v: Any) -> str:
     """A table cell: lists as space-separated values, NaN as empty."""
     if isinstance(v, (list, tuple)):
         return " ".join(map(str, v))
-    if pd.isna(v):
+    if pd.isna(v) or v == "":
         return ""
     if isinstance(v, (str, pd.Timestamp)):
         return f"`{v}`"
@@ -662,12 +662,13 @@ def output(
                 )
         view = None
         if "zoom" in kwargs and not isinstance(value, dict):
-            # as in traffic: centred on the mean position
+            # as in traffic: centred on the mean position, unless given
+            center = kwargs.get("center") or (
+                value.data.latitude.mean(),
+                value.data.longitude.mean(),
+            )
             view = {
-                "center": [
-                    float(value.data.latitude.mean()),
-                    float(value.data.longitude.mean()),
-                ],
+                "center": [float(center[0]), float(center[1])],
                 "zoom": kwargs["zoom"],
             }
         save_tracks(name, tracks, view)
@@ -704,7 +705,7 @@ def output(
         data = getattr(value, "data", None)
         if isinstance(data, pd.DataFrame):
             parts.append(table(data))
-        elif hasattr(value, "_repr_html_"):
+        elif callable(getattr(value, "_repr_html_", None)):
             html = value._repr_html_().replace("\n", " ")
             parts.append(f'<div class="notebook-output">{html}</div>')
         else:

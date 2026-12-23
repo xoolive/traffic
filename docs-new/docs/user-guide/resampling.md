@@ -96,9 +96,9 @@ repeated, the trajectory is first resampled at 1 second, and a warning is
 raised:
 
 ```python
-from traffic.data.samples import full_flight_short
+from traffic.data.samples import af7402
 
-full_flight_short.resample(100)
+af7402.resample(100)
 # UserWarning: Some features are missing on some lines, or timestamps are
 # repeated: resampling at 1s before keeping 100 points.
 ```
