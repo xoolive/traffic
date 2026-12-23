@@ -80,3 +80,28 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_runways_compute_xy() -> None:
+    from traffic.data.samples import belevingsvlucht
+
+    flight = belevingsvlucht.compute_xy()
+    projection = flight.projection()
+    projected = airports["EHAM"].runways.compute_xy(projection)
+
+    # the thresholds remain paired by runway
+    runway = projected["18R"]
+    assert {thr.name for thr in runway.tuple_runway} == {"18R", "36L"}
+    assert len(projected.data) == len(airports["EHAM"].runways.data)
+
+    # the same coordinates as a trajectory going through the same points
+    data = projected.data
+    points = flight.__class__(
+        data.assign(timestamp=flight.start, icao24="000000")
+    ).compute_xy(projection)
+    assert (points.data.x - data.x).abs().max() < 1e-6
+    assert (points.data.y - data.y).abs().max() < 1e-6
+
+    # the length of a runway, in meters
+    a, b = runway.tuple_runway
+    assert 3700 < ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5 < 3900
