@@ -27,7 +27,7 @@
     
     
       
-        <title>Aircraft - traffic</title>
+        <title>Aircraft information - traffic</title>
       
     
     
@@ -92,7 +92,8 @@
     <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
     <div data-md-component="skip">
       
-        <a href="#__skip" class="md-skip">
+        
+        <a href="#aircraft-information" class="md-skip">
           Skip to content
         </a>
       
@@ -127,7 +128,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Aircraft
+              Aircraft information
             
           </span>
         </div>
@@ -1248,6 +1249,25 @@
       
       
       
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aircraft information
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
       
       <a href="././" class="md-nav__link md-nav__link--active">
         
@@ -1264,6 +1284,59 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-an-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Looking up an aircraft
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-of-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type of aircraft
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-custom-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A custom database
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -3361,6 +3434,13 @@
                     
                     
                     
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -3371,6 +3451,49 @@
   
   
   
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-an-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Looking up an aircraft
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#type-of-aircraft" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Type of aircraft
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-custom-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A custom database
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -3472,11 +3595,268 @@
   Same as Material default, except we skip the fallback page title on homepage.
 -->
 
-<h1>Aircraft</h1>
-
 
 <!-- Page content -->
+<h1 id="aircraft-information">Aircraft information<a class="headerlink" href="#aircraft-information" title="Permanent link">&para;</a></h1>
+<p>The <code>aircraft</code> database matches the transponder address (<code>icao24</code>) of an
+aircraft with its registration, its type and its model. By default, traffic
+downloads the
+<a href="https://opensky-network.org/aircraft-database">OpenSky aircraft database</a>
+the first time it is needed, then keeps it in the cache.</p>
+<p>Keeping such a database up to date, and legally, is an arduous task: traffic
+lets you use your own file instead (see <a href="#a-custom-database">below</a>).</p>
+<h2 id="looking-up-an-aircraft">Looking up an aircraft<a class="headerlink" href="#looking-up-an-aircraft" title="Permanent link">&para;</a></h2>
+<p><code>aircraft.get()</code> returns the aircraft matching a transponder address or a
+registration:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">aircraft</span>
 
+<span class="n">aircraft</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"F-GFKY"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+
+<div class="highlight"><pre><span></span><code>Tail(icao24='391558', registration='F-GFKY', typecode='A320', flag='🇫🇷')
+</code></pre></div>
+<!-- /output -->
+
+<p>The bracket notation returns a subset of the database, even when the result
+is unique, and <code>aircraft.query()</code> filters the database with regular
+expressions on its columns, e.g. the EC145 helicopters registered in France:</p>
+<div class="highlight"><pre><span></span><code><span class="n">aircraft</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">registration</span><span class="o">=</span><span class="s2">"^F-"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"EC45"</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>icao24</th>
+<th>registration</th>
+<th>typecode</th>
+<th>serial</th>
+<th>owner</th>
+<th>operator</th>
+<th>model</th>
+<th>age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>3856fb</code></td>
+<td><code>F-WJXL</code></td>
+<td><code>EC45</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>398492</code></td>
+<td><code>F-HBES</code></td>
+<td><code>EC45</code></td>
+<td><code>21070</code></td>
+<td></td>
+<td></td>
+<td><code>Airbus Helicopters H145</code></td>
+<td><code>Jan 2021</code></td>
+</tr>
+<tr>
+<td><code>398620</code></td>
+<td><code>F-HBRA</code></td>
+<td><code>EC45</code></td>
+<td><code>21020</code></td>
+<td></td>
+<td></td>
+<td><code>Airbus Helicopters H145</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>39880e</code></td>
+<td><code>F-HCAO</code></td>
+<td><code>EC45</code></td>
+<td><code>21210</code></td>
+<td></td>
+<td></td>
+<td><code>Airbus Helicopters H145</code></td>
+<td><code>Jan 2023</code></td>
+</tr>
+<tr>
+<td><code>3988f4</code></td>
+<td><code>F-HCHU</code></td>
+<td><code>EC45</code></td>
+<td><code>20183</code></td>
+<td></td>
+<td><code>SAMU</code></td>
+<td><code>Airbus Helicopter H145</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<h2 id="type-of-aircraft">Type of aircraft<a class="headerlink" href="#type-of-aircraft" title="Permanent link">&para;</a></h2>
+<p>The <code>typecode</code> column holds the ICAO aircraft type designator (<code>A320</code>,
+<code>B738</code>, <code>EC35</code>). ICAO Doc 8643 also describes each type with a
+three-character code: <code>L2J</code> for a landplane with two jet engines, <code>H1T</code> for
+a helicopter with one turboshaft engine. <code>enrich_type()</code> adds this
+description to any database with a <code>typecode</code> column:</p>
+<ul>
+<li><code>type_description</code>: the code, e.g. <code>L2J</code>;</li>
+<li><code>category</code>: landplane, seaplane, amphibian, gyrocopter, helicopter or
+  tiltrotor;</li>
+<li><code>engine_count</code>: a string, as <code>C</code> stands for coupled engines;</li>
+<li><code>engine_type</code>: jet, turboprop (or turboshaft), piston, electric or rocket.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="n">types</span> <span class="o">=</span> <span class="n">aircraft</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'typecode in ["A320", "B738", "EC35", "C172", "DHC6"]'</span><span class="p">)</span>
+<span class="n">types</span><span class="o">.</span><span class="n">enrich_type</span><span class="p">()</span><span class="o">.</span><span class="n">data</span><span class="p">[</span>
+    <span class="p">[</span><span class="s2">"registration"</span><span class="p">,</span> <span class="s2">"typecode"</span><span class="p">,</span> <span class="s2">"type_description"</span><span class="p">,</span> <span class="s2">"category"</span><span class="p">,</span> <span class="s2">"engine_count"</span><span class="p">,</span> <span class="s2">"engine_type"</span><span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">(</span><span class="s2">"typecode"</span><span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>registration</th>
+<th>typecode</th>
+<th>type_description</th>
+<th>category</th>
+<th>engine_count</th>
+<th>engine_type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HL8048</code></td>
+<td><code>B738</code></td>
+<td><code>L2J</code></td>
+<td><code>landplane</code></td>
+<td><code>2</code></td>
+<td><code>jet</code></td>
+</tr>
+<tr>
+<td><code>C9-ACE</code></td>
+<td><code>A320</code></td>
+<td><code>L2J</code></td>
+<td><code>landplane</code></td>
+<td><code>2</code></td>
+<td><code>jet</code></td>
+</tr>
+<tr>
+<td><code>ZS-AFI</code></td>
+<td><code>C172</code></td>
+<td><code>L1P</code></td>
+<td><code>landplane</code></td>
+<td><code>1</code></td>
+<td><code>piston</code></td>
+</tr>
+<tr>
+<td><code>SU-CBU</code></td>
+<td><code>EC35</code></td>
+<td><code>H2T</code></td>
+<td><code>helicopter</code></td>
+<td><code>2</code></td>
+<td><code>turboprop</code></td>
+</tr>
+<tr>
+<td><code>TS-LSF</code></td>
+<td><code>DHC6</code></td>
+<td><code>L2T</code></td>
+<td><code>landplane</code></td>
+<td><code>2</code></td>
+<td><code>turboprop</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<p>The ICAO table may not be redistributed, but the OpenSky aircraft database
+carries the same description for each aircraft. traffic ships a table which
+maps each type designator to its most frequent description in the OpenSky
+database (the description depends on the type designator alone, except for
+a handful of typing errors). The script
+<a href="https://github.com/xoolive/traffic/blob/master/scripts/aircraft_types.py"><code>scripts/aircraft_types.py</code></a>
+explains how it is generated. The idea comes from a
+<a href="https://github.com/xoolive/traffic/pull/584">contribution</a> by Miguel Pinto.</p>
+<p>On trajectories, <code>Traffic.enrich_type()</code> first looks up the typecode in the
+aircraft database, if necessary. For instance, to count the trajectories of
+the <code>switzerland</code> sample by category and type of engines, or to remove
+helicopters:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">switzerland</span>
+
+<span class="n">enriched</span> <span class="o">=</span> <span class="n">switzerland</span><span class="o">.</span><span class="n">enrich_type</span><span class="p">()</span>
+<span class="p">(</span>
+    <span class="n">enriched</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">([</span><span class="s2">"icao24"</span><span class="p">,</span> <span class="s2">"callsign"</span><span class="p">])</span>
+    <span class="o">.</span><span class="n">value_counts</span><span class="p">([</span><span class="s2">"category"</span><span class="p">,</span> <span class="s2">"engine_type"</span><span class="p">],</span> <span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"trajectories"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="p">)</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>category</th>
+<th>engine_type</th>
+<th style="text-align: right;">trajectories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>landplane</code></td>
+<td><code>jet</code></td>
+<td style="text-align: right;">1197</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td><code>landplane</code></td>
+<td><code>piston</code></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td><code>landplane</code></td>
+<td><code>turboprop</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td><code>helicopter</code></td>
+<td><code>turboprop</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">no_helicopters</span> <span class="o">=</span> <span class="n">enriched</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'category != "helicopter"'</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="a-custom-database">A custom database<a class="headerlink" href="#a-custom-database" title="Permanent link">&para;</a></h2>
+<p>Any file that pandas can open (<code>.csv</code>, <code>.parquet</code>, etc.) may replace the
+OpenSky database, with a path in the <code>[aircraft]</code> section of the
+configuration file. The required columns are:</p>
+<ul>
+<li><code>icao24</code>: the hexadecimal transponder address;</li>
+<li><code>registration</code>: the tail number of the aircraft;</li>
+<li><code>typecode</code>: the ICAO aircraft type designator;</li>
+<li><code>model</code>: the full name of the aircraft.</li>
+</ul>
+<p>If the columns have other names in your file, map them in the configuration
+file:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[aircraft]</span>
+
+<span class="na">database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/home/user/Downloads/aircraft_db.csv</span>
+
+<span class="na">icao24</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">icao</span>
+<span class="na">registration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">regid</span>
+<span class="na">typecode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">mdl</span>
+<span class="na">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">type</span>
+</code></pre></div>
 
 <!-- Source file information -->
 

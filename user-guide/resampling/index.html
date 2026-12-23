@@ -3719,9 +3719,9 @@ velocities and altitudes are sent in different messages. The nearest line may
 then have no position or no altitude. In that case, or if timestamps are
 repeated, the trajectory is first resampled at 1 second, and a warning is
 raised:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">full_flight_short</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data.samples</span><span class="w"> </span><span class="kn">import</span> <span class="n">af7402</span>
 
-<span class="n">full_flight_short</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="n">af7402</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 <span class="c1"># UserWarning: Some features are missing on some lines, or timestamps are</span>
 <span class="c1"># repeated: resampling at 1s before keeping 100 points.</span>
 </code></pre></div>

@@ -3098,6 +3098,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.core.traffic.Traffic.enrich_type" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        enrich_type
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.core.traffic.Traffic.fillna" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4275,6 +4286,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         end_time
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.core.traffic.Traffic.enrich_type" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        enrich_type
       </span>
     </span>
   </a>
@@ -5673,6 +5695,38 @@ structure.</p>
     <div class="doc doc-contents ">
 
         <p>Returns the latest timestamp in the DataFrame.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.core.traffic.Traffic.enrich_type" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">enrich_type</span>
+
+
+<a href="#traffic.core.traffic.Traffic.enrich_type" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">enrich_type</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="s1">'Traffic'</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add the description of the aircraft type (category, number and type
+of engines), based on the typecode.</p>
+<p>The typecode comes from the <code>aircraft database &lt;aircraft.html&gt;</code>_ if
+the trajectories do not have one yet. See
+:meth:<code>traffic.data.basic.aircraft.Aircraft.enrich_type</code> for the
+columns. For instance, to remove helicopters:</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>t.enrich_type().query('category != "helicopter"')  # doctest: +SKIP</p>
+</blockquote>
+</blockquote>
+</blockquote>
 
 
     </div>
