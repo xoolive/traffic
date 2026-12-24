@@ -242,7 +242,9 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
           :meth:`takeoff`,
           :meth:`holding_pattern`,
           :meth:`point_merge`,
-          :meth:`go_around`
+          :meth:`go_around`,
+          :meth:`descent`,
+          :meth:`continuous_descent`
 
         - airborne events:
           :meth:`emergency`,
@@ -2444,6 +2446,74 @@ class Flight(HBoxMixin, GeographyMixin, ShapelyMixin, metaclass=MetaFlight):
         )
 
         yield from method.apply(self)
+
+    def descent(
+        self,
+        *args: Any,
+        method: Literal["default"] | ApplyOptionalBase = "default",
+        **kwargs: Any,
+    ) -> Optional["Flight"]:
+        """Returns the descent to an airport, from the top of descent.
+
+        The only available (default) method is
+        :class:`~traffic.algorithms.navigation.descent.DescentDetection`. Check
+        the documentation there for more details.
+
+        Usage:
+
+        ```pycon
+        >>> flight.descent("LFPG")
+        ```
+
+        See: the page *Top of descent* of the user guide.
+
+        :return: the part of the trajectory from the top of descent until 1800
+            ft above the airport, with the flight phases in a ``phase`` column;
+            or None if the aircraft does not land at this airport.
+        """
+        from ..algorithms.navigation import ApplyOptionalBase, descent
+
+        if len(args) and isinstance(args[0], ApplyOptionalBase):
+            method = args[0]
+            args = args[1:]
+
+        method_dict = dict(default=descent.DescentDetection)
+
+        method = (
+            method_dict[method](*args, **kwargs)
+            if isinstance(method, str)
+            else method
+        )
+
+        return method.apply(self)
+
+    def continuous_descent(
+        self,
+        airport: str | Airport,
+        ratio_threshold: float = 0.05,
+        **kwargs: Any,
+    ) -> bool:
+        """Returns True if the flight descends continuously to the airport.
+
+        The method returns False if the aircraft does not land at this airport.
+
+        Usage:
+
+        ```pycon
+        >>> flight.continuous_descent("LFPG")
+        ```
+
+        See: the page *Top of descent* of the user guide.
+
+        :param airport: the landing airport
+        :param ratio_threshold: the descent is continuous if the share of the
+            time spent in level flight is below this value
+        :param kwargs: are passed to :meth:`descent`
+        """
+        from ..algorithms.navigation.descent import level_ratio
+
+        descent = self.descent(airport, **kwargs)
+        return descent is not None and level_ratio(descent) < ratio_threshold
 
     @flight_iterator
     def holding_pattern(
