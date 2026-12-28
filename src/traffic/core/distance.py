@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import pitot.geodesy as geo
 
@@ -40,7 +40,7 @@ def closest_point(
     )
 
 
-def minimal_angular_difference(angle1: float, angle2: float) -> float:
+def minimal_angular_difference(angle1: Any, angle2: Any) -> Any:
     """
     Calculate the min diff between two angles, considering circularity.
 
@@ -51,5 +51,6 @@ def minimal_angular_difference(angle1: float, angle2: float) -> float:
     Returns:
         float: Minimal angular difference in degrees.
     """
-    diff = abs(angle1 - angle2) % 360
-    return min(diff, 360 - diff)
+    # not based on %, which pandas does not implement for Arrow-backed columns
+    delta = np.radians(angle1 - angle2)
+    return np.degrees(np.abs(np.arctan2(np.sin(delta), np.cos(delta))))
