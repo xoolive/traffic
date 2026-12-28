@@ -36,6 +36,18 @@ def test_eurocontrol_cycle_in_effect() -> None:
     cycles = configured("eurocontrol.aixm").all()
     if not {"2202", "2404"} <= set(cycles):
         pytest.skip("AIRAC 2202 and 2404 of EUROCONTROL are needed")
+    # the points are read with the whole data set (traffic_data only holds
+    # the navaids of these cycles, for the tests of thrust)
+    features = ["AirportHeliport", "DesignatedPoint", "Navaid", "Route"]
+    features.append("RouteSegment")
+    if not all(
+        (Path(cycles[c]) / f"{f}.BASELINE.zip").exists()
+        for c in ["2202", "2404"]
+        for f in features
+    ):
+        pytest.skip(
+            "The whole AIXM data sets of AIRAC 2202 and 2404 are needed"
+        )
     resolver = Resolver(providers=[])
     for cycle in ["2202", "2404"]:
         resolver.eurocontrol(aixm=cycles[cycle], airac=cycle)

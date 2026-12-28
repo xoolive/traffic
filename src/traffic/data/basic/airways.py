@@ -27,19 +27,22 @@ class Airways(GeoDBMixin):
     appropriate ATS authority, the lowest safe altitude. (ICAO Annex 11 - Air
     Traffic Services)
 
-    A (deprecated) database of world ATS routes is available as:
+    The ATS routes of the world are available as:
 
     >>> from traffic.data import airways
 
+    They come from the sources of the resolver: the navigation data of
+    X-Plane (those bundled with traffic, or the cycle of ``[airac.xplane]``),
+    and the AIRAC data listed in the configuration file, which come first.
+    The points of a route then depend on the data configured.
 
     Any ATS route can be accessed by the bracket notation:
 
     >>> airways['Z50']
-    Route('Z50', navaids=['EGOBA', 'SOT', 'BULTI', 'AYE', 'AVMON', ...])
-
+    Route('Z50', navaids=[...])
 
     >>> airways.extent((-0.33, 4.85, 42.34, 45.05))["UN869"]
-    Route('UN869', navaids=['XOMBO', 'TIVLI', 'AGN', 'NARAK', 'NASEP', ...])
+    Route('UN869', navaids=[...])
 
 
     !!! note
