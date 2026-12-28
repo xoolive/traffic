@@ -244,9 +244,24 @@
   opacity: 0.5;
 }
 
+.nav-card .row {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.nav-card .row .key {
+  color: rgb(255 255 255 / 60%);
+}
+
 .nav-card .caption {
   color: rgb(190 210 205 / 75%);
   font-size: 11px;
+}
+
+/* An exception raised by a block of code (tab:red) */
+.md-typeset .traceback pre > code {
+  color: #d62728;
 }
 
 /* Rich output of a notebook cell (_repr_html_) */

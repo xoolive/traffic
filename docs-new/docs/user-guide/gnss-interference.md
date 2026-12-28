@@ -183,7 +183,7 @@ print(f"{len(reports):,} positions, {reports.icao24.nunique()} aircraft")
 
 <!-- /output -->
 
-As in the notebook, the area is divided in hexagonal cells. In each cell, we
+As in the notebook, the area is divided into hexagonal cells. In each cell, we
 count the aircraft, and those with a containment radius above 0.2 NM
 (370.4 m, a NIC of 6 or less) at least once. A few aircraft always report a
 NIC of 7, hence a threshold above 0.1 NM.
@@ -243,8 +243,8 @@ cells.sort_values("impacted", ascending=False).head()
 |    39.75 |  32.4557 |       57 |       29 |  0.51 |
 |     40.5 |  33.0681 |       71 |       22 |  0.31 |
 |    39.75 |  33.6805 |       81 |       19 |  0.23 |
-|     40.5 |  31.8434 |       93 |       16 |  0.17 |
 |    41.25 |   41.029 |       66 |       16 |  0.24 |
+|     40.5 |  31.8434 |       93 |       16 |  0.17 |
 
 </div>
 <!-- /output -->
@@ -277,7 +277,8 @@ m = Map(center=(44.5, 33.5), zoom=5)
 
 # the five flight information regions of Ukraine, closed to civil traffic
 firs = ["UKBV", "UKDV", "UKFV", "UKLV", "UKOV"]
-ukraine = unary_union([airspaces[fir].shape for fir in firs]).simplify(0.01)
+shapes = [airspaces.type("FIR")[fir].shape for fir in firs]
+ukraine = unary_union(shapes).simplify(0.01)
 m.add(
     Polygon(
         locations=[(lat, lon) for lon, lat in ukraine.exterior.coords],
@@ -322,9 +323,10 @@ impossible speeds. Where enough receivers pick up the signals of an
 aircraft,
 [multilateration](https://mode-s.org/aviationbook/chapters/background/surveillance-systems.html#multilateration)
 gives an independent position, computed on the ground from the times of
-arrival of the messages: it does not depend on satellite navigation. The OpenSky Network computes such positions (MLAT
-below); Flightradar24 also computes them with its own receivers, and
-merges them in its track, which serves as another reference.
+arrival of the messages: it does not depend on satellite navigation. The
+OpenSky Network computes such positions (MLAT below); Flightradar24 also
+computes them with its own receivers, and merges them in its track, which
+serves as another reference.
 
 On the maps, each dot is a position received by the OpenSky Network,
 coloured by its NIC, and joined to the next one in time order: the jumps

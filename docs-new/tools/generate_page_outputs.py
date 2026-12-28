@@ -25,7 +25,8 @@ each block, the output is written between two markers, replaced at each run:
   as a Leaflet map of `something` (ipyleaflet is not needed): trajectories,
   or an Airport, a Navaid or a Route (an airway) as points, lines and shapes,
   with an information card on hover; a dict {name: ...} of them (the value
-  of the last line, or with `.leaflet()`) as layers;
+  of the last line, or with `.leaflet()`) as layers; a Procedure (a SID or
+  a STAR) as its path and its points, their constraints on hover;
 - other objects of traffic as in a notebook: their HTML representation if
   any, the table of their data for collections, their text representation
   otherwise.
@@ -140,12 +141,12 @@ def feet(value: Any) -> str:
     return "" if value is None or pd.isna(value) else f"{value:,.0f} ft"
 
 
-def parse_card(html: str) -> None | dict[str, str]:
+def parse_card(html: str) -> None | dict[str, Any]:
     """The content of an information card from traffic.visualize.symbols."""
     kind = re.search(r'data-kind="([^"]+)"', html)
     if kind is None:
         return None
-    card = {"kind": unescape(kind[1])}
+    card: dict[str, Any] = {"kind": unescape(kind[1])}
     for field in ("title", "extra", "subtitle", "caption"):
         # the whole element, without inner tags (e.g. the icao24 <span>)
         pattern = rf'<(\w+) class="{field}"[^>]*>(.*?)</\1>'
@@ -154,6 +155,13 @@ def parse_card(html: str) -> None | dict[str, str]:
             prefix = r'<span class="prefix"[^>]*>[^<]*</span>'  # "0x"
             text = re.sub(prefix, "", match[2])
             card[field] = unescape(re.sub(r"<[^>]+>", "", text))
+    rows = re.findall(
+        r'<div class="row"[^>]*><span class="key"[^>]*>(.*?)</span>'
+        r'<span class="value"[^>]*>(.*?)</span></div>',
+        html,
+    )
+    if rows:
+        card["rows"] = [[unescape(k), unescape(v.strip())] for k, v in rows]
     return card
 
 
@@ -545,6 +553,29 @@ def table(df: pd.DataFrame, rows: int = 12, scroll: bool = False) -> str:
     )
 
 
+def traceback_text(error: Exception, code: str) -> str:
+    """A traceback as Python prints it, with the frames of the block only:
+    the frames inside the library are replaced by an ellipsis."""
+    lines = code.splitlines()
+    out = ["Traceback (most recent call last):"]
+    frame = error.__traceback__
+    # the frames of the generator first, then the block, then the library
+    while frame is not None and frame.tb_frame.f_code.co_filename != "<block>":
+        frame = frame.tb_next
+    elided = False
+    while frame is not None:
+        if frame.tb_frame.f_code.co_filename == "<block>":
+            line = lines[frame.tb_lineno - 1].strip()
+            out.append(f'  File "<stdin>", line {frame.tb_lineno}, in <module>')
+            out.append(f"    {line}")
+        elif not elided:
+            out.append("  ...")
+            elided = True
+        frame = frame.tb_next
+    out.append(f"{type(error).__name__}: {error}")
+    return "\n".join(out)
+
+
 def output(
     page: str,
     name: str,
@@ -583,6 +614,14 @@ def output(
         m = Map()
         m.add(value.leaflet(**leaflet))
         layers, _ = map_layers(m, style)
+        path = save_layers(name, layers)
+        parts.append(
+            f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
+        )
+    elif leaflet is not None and type(value).__name__ == "Procedure":
+        # Procedure.map_leaflet(**kwargs), drawn by traffic: the map fits
+        # the procedure, the constraints on its points show on hover
+        layers, _ = map_layers(value.map_leaflet(**leaflet), style)
         path = save_layers(name, layers)
         parts.append(
             f'<div class="leaflet-map" data-src="{relative(page, path)}"></div>'
@@ -703,7 +742,10 @@ def output(
     elif type(value).__module__.startswith("traffic") and not parts:
         # as in a notebook
         data = getattr(value, "data", None)
-        if isinstance(data, pd.DataFrame):
+        if type(value).__name__ == "Procedure":
+            # its name and number of legs; its legs with ``.data``
+            parts.append("```text\n" + repr(value) + "\n```")
+        elif isinstance(data, pd.DataFrame):
             parts.append(table(data))
         elif callable(getattr(value, "_repr_html_", None)):
             html = value._repr_html_().replace("\n", " ")
@@ -780,16 +822,29 @@ def process(page: str) -> None:
                 return session(match["session"], ns)
         i = next(counter)
         printed = io.StringIO()
+        style = json.loads(match["style"]) if match["style"] else None
         # relative paths in the blocks are relative to the page
         with (
             contextlib.redirect_stdout(printed),
             contextlib.chdir(path.parent),
         ):
-            value, leaflet = run(match["code"], ns)
+            try:
+                value, leaflet = run(match["code"], ns)
+            except Exception as error:
+                # an exception the block shows ({"raises": "ValueError"})
+                if type(error).__name__ != (style or {}).get("raises"):
+                    raise
+                # shown as a traceback (in red), not as printed text
+                text = traceback_text(error, match["code"])
+                return match["block"] + (
+                    "\n<!-- output -->\n"
+                    '<div class="traceback" markdown>\n\n'
+                    f"```text\n{text}\n```\n\n</div>\n"
+                    "<!-- /output -->\n"
+                )
         if match["skip"]:
             plt.close("all")
             return match["block"] + match["skip"]
-        style = json.loads(match["style"]) if match["style"] else None
         return match["block"] + output(
             page, f"{stem}-{i}", value, leaflet, printed.getvalue(), style
         )

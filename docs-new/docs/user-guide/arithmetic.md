@@ -177,14 +177,16 @@ switzerland["EZY12VJ"]  # the flight with callsign EZY12VJ
 Selecting with a `DataFrame` combines well with `summary()`: compute one line
 of statistics per flight, filter the lines with pandas, then get the
 corresponding flights. In the following example, we select the flights leaving
-the Swiss airspace (the LSAS flight information region) between 15:30 and 15:40:
+the Swiss airspace (the LSAS flight information region, from the
+[AIRAC data](airspace.md) of EUROCONTROL) between 15:30 and 15:40:
 
 ```python
 import pandas as pd
-from traffic.data import eurofirs
+from traffic.data import airspaces
 
+lsas = airspaces.type("FIR")["LSAS"]
 stats = (
-    switzerland.clip(eurofirs["LSAS"])
+    switzerland.clip(lsas)
     .summary(["icao24", "callsign", "start", "stop"])
     .eval(max_workers=2)
 )
@@ -206,7 +208,7 @@ select by identifier:
 ```python
 flights = switzerland.assign_id().eval()
 stats = (
-    flights.clip(eurofirs["LSAS"])
+    flights.clip(lsas)
     .summary(["flight_id", "start", "stop"])
     .eval(max_workers=2)
 )

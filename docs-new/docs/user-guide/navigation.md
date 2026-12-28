@@ -63,12 +63,12 @@ navaids.search("KLO")
 <!-- output -->
 <div class="dataframe" markdown>
 
-| name  | type  |    latitude |    longitude | altitude | frequency | magnetic_variation | description             |
-| ----- | ----- | ----------: | -----------: | -------: | --------: | -----------------: | ----------------------- |
-| `KLO` | `VOR` | 11.68355278 | 122.38328056 |     50.0 |     113.0 |               -1.0 | `KALIBO VOR-DME`        |
-| `KLO` | `VOR` | 47.45713889 |   8.54558333 |   1410.0 |    114.85 |                2.0 | `KLOTEN ZURICH VOR-DME` |
-| `KLO` | `DME` | 11.68355278 | 122.38328056 |     50.0 |     113.0 |                    | `KALIBO VOR-DME`        |
-| `KLO` | `DME` | 47.45713889 |   8.54558333 |   1410.0 |    114.85 |                    | `KLOTEN ZURICH VOR-DME` |
+| name  | type  |     latitude |     longitude | altitude | frequency | magnetic_variation | description               |
+| ----- | ----- | -----------: | ------------: | -------: | --------: | -----------------: | ------------------------- |
+| `KLO` | `VOR` | 47.457138889 |   8.545583333 |   1410.0 |    114.85 |                2.0 | `KLOTEN (ZURICH) VOR/DME` |
+| `KLO` | `DME` | 47.457138889 |   8.545583333 |   1410.0 |    114.85 |                    | `KLOTEN (ZURICH) VOR/DME` |
+| `KLO` | `VOR` | 11.683552778 | 122.383280556 |     50.0 |     113.0 |               -1.0 | `KALIBO VOR/DME`          |
+| `KLO` | `DME` | 11.683552778 | 122.383280556 |     50.0 |     113.0 |                    | `KALIBO VOR/DME`          |
 
 </div>
 <!-- /output -->
@@ -102,7 +102,7 @@ airways["L888"]
 ```
 
 <!-- output -->
-<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7117233184 -1105576.7685553897 1852549.012552082 2283502.3783898954" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.841279116)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.34918926597" points="929784.1386661748,-1021002.606392801 920368.0897425212,-994735.7074787436 875540.0081833728,-869180.0288247431 859107.7125824743,-822667.6430762578 840131.1327494386,-768935.2049810245 836583.4460603026,-758780.7143964604 803874.8477396462,-664898.8881314402 791914.8553130626,-504170.89935203135 787706.2629127771,-447612.4528277135 768302.0409000835,-186842.9249978146 762898.4546098621,-114225.19033329713 753966.3119641445,5812.120037062993 656576.9498030446,66815.52551005507 600677.9599211379,103153.79468911937 418286.4374592482,223647.80748407633 206096.24815754074,367880.7890798853 120641.11936702087,428139.4127895747 -149754.0815474146,625830.2780872377 -190201.66043344047,656092.7797670361 -276215.6785515103,720155.1758063661 -501035.90621082776,897471.6370921587 -623449.4353731073,992947.9678325342 -753616.5495607298,1093351.447671917" opacity="0.8" /></g></svg></div></div>
+<div class="notebook-output"><h4><b>Route L888</b></h4><div style="white-space: nowrap"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="-838190.7117233184 -1105576.7685553897 1852549.012552082 2283502.3783898954" preserveAspectRatio="xMinYMin meet"><g transform="matrix(1,0,0,-1,0,72348.841279116)"><polyline fill="none" stroke="#66cc99" stroke-width="15223.34918926597" points="-753616.5495607298,1093351.447671917 -623449.4353731073,992947.9678325342 -501035.90621082776,897471.6370921587 -276215.6785515103,720155.1758063661 -190201.66043344047,656092.7797670361 -149754.0815474146,625830.2780872377 120641.11936702087,428139.4127895747 206096.24815754074,367880.7890798853 418286.4374592482,223647.80748407633 600677.9599211379,103153.79468911937 656576.9498030446,66815.52551005507 753966.3119641445,5812.120037062993 762898.4546098621,-114225.19033329713 768302.0409000835,-186842.9249978146 787706.2629127771,-447612.4528277135 791914.8553130626,-504170.89935203135 803874.8477396462,-664898.8881314402 836583.4460603026,-758780.7143964604 840131.1327494386,-768935.2049810245 859107.7125824743,-822667.6430762578 875540.0081833728,-869180.0288247431 920368.0897425212,-994735.7074787436 929784.1386661748,-1021002.606392801" opacity="0.8" /></g></svg></div></div>
 <!-- /output -->
 
 ```python
@@ -122,6 +122,176 @@ airways["UN869"].map_leaflet()
 <!-- output -->
 <div class="leaflet-map" data-src="../assets/maps/navigation-6.json"></div>
 <!-- /output -->
+
+## Procedures
+
+Standard instrument departures (SID) and arrivals (STAR) connect the runways
+of an airport to the airways (see
+[procedures](https://mode-s.org/aviationbook/chapters/data_sources/aeronautical-information.html#procedures)).
+A procedure is a sequence of legs: each leg has a path terminator (`TF`, a
+track to a fix; `DF`, direct to a fix; `CA`, a course to an altitude…), and
+may constrain the altitude and the speed at its end. Their designator is not
+unique: the same SID is often published for several runways of an airport,
+sometimes for several airports.
+
+The `resolver` resolves them from the sources which publish them:
+
+- the AIXM data of EUROCONTROL (the legs with their vertical limits, without runway),
+- the DDR (the points only),
+- the NASR of the FAA (the points, the runways and the transitions),
+- and the archives of aiploader (China, Japan…: the legs with all their
+  attributes).
+
+Not all sources give the same details: depending on the data set, a
+procedure may come without its runways, its transitions or the constraints
+of its legs.
+
+In this example, Tianjin Binhai (`ZBTJ`) publishes `BOTPU3T`, to the
+north-west, for its two runways `34L` and `34R`: without them, the resolver
+cannot choose, and lists the candidates:
+
+```python
+from traffic.data import resolver
+
+resolver.resolve(sid="BOTPU3T")
+```
+
+<!-- style {"raises": "AmbiguousProcedureError"} -->
+
+<!-- output -->
+<div class="traceback" markdown>
+
+```text
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+    resolver.resolve(sid="BOTPU3T")
+  ...
+AmbiguousProcedureError: 2 procedures match BOTPU3T:
+  - BOTPU3T/BOTP3T (SID, airport=ZBTJ, runway=34L) [aiploader_china]
+  - BOTPU3T/BOTP3T (SID, airport=ZBTJ, runway=34R) [aiploader_china]
+Select one with airport=... and/or runway=... (or transition=...)
+```
+
+</div>
+<!-- /output -->
+
+!!! warning "Procedures have two names"
+
+    Navigation databases (ARINC 424) limit the designator of a procedure to
+    six characters: a longer designator is shortened, its name cut so that
+    the number and the letter fit (`BOTPU3T` becomes `BOTP3T`, `IDKEX5Y`
+    becomes `IDKE5Y` in Beijing). When the procedure is named after a point
+    whose name has more than five letters, the identifier of the point is
+    used instead (`OSHIMA1A` becomes `XAC1A` in Tokyo, after the VORTAC of
+    Oshima). Flight plans may contain either name, so both are kept and
+    both resolve to the same procedure: see [flight plans](flight-plans.md).
+
+The airport and the runway select one of them; `procedure` gives its legs,
+with their constraints (here in metres, as published in China):
+
+```python
+sid = resolver.resolve(sid="BOTPU3T", airport="ZBTJ", runway="34L").procedure
+sid
+```
+
+<!-- output -->
+
+```text
+Procedure(BOTPU3T/BOTP3T (SID ZBTJ RWY 34L), 11 legs)
+```
+
+<!-- /output -->
+
+```python
+sid.data
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| sequence | path_terminator | fix     |   latitude |   longitude | altitude | speed      | course | turn | navigation |
+| -------: | --------------- | ------- | ---------: | ----------: | -------- | ---------- | -----: | ---- | ---------- |
+|        1 | `CA`            |         |            |             | `130 m`  | `≤ 205 kt` |  341.0 |      | `RNAV1`    |
+|        2 | `DF`            | `TJ896` |       39.1 | 117.4930556 |          | `≤ 230 kt` |        | `R`  | `RNAV1`    |
+|        3 | `TF`            | `TJ833` |    39.0875 | 117.7263889 |          |            |        |      | `RNAV1`    |
+|        4 | `TF`            | `TJ834` | 38.9798056 | 117.7146111 |          | `≤ 250 kt` |        |      | `RNAV1`    |
+|        5 | `TF`            | `TJ813` |   38.92475 | 117.3502778 |          |            |        |      | `RNAV1`    |
+|        6 | `TF`            | `TJ836` | 39.1176667 | 117.1419444 | `3600 m` |            |        |      | `RNAV1`    |
+|        7 | `TF`            | `TJ837` |     39.385 | 117.0233333 | `3900 m` |            |        |      | `RNAV1`    |
+|        8 | `TF`            | `TJ839` | 39.6456389 | 117.0331667 |          |            |        |      | `RNAV1`    |
+|        9 | `TF`            | `TJ851` | 39.9936111 | 116.9809444 | `5400 m` |            |        |      | `RNAV1`    |
+|       10 | `TF`            | `TJ892` | 40.1249722 | 116.3683333 |          |            |        |      | `RNAV1`    |
+|       11 | `TF`            | `BOTPU` | 39.9852778 |     115.475 | `4800 m` |            |        |      | `RNAV1`    |
+
+</div>
+<!-- /output -->
+
+The first leg climbs on the runway heading (`CA`, course 341°) to 130 m,
+below 205 kt, then turns right direct to `TJ896` (`DF`). The first leg ends
+at an altitude, not at a point: the path on the map starts at `TJ896`. The
+constraints show when hovering the points:
+
+```python
+sid.map_leaflet(color="#1f77b4")
+```
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/navigation-10.json"></div>
+<!-- /output -->
+
+At Tokyo Haneda (`RJTT`), the arrival `OSHIMA1A` to the runways `34L` and
+`34R` starts at the VORTAC of Oshima (`XAC`), which gives its name to the
+procedure in the navigation databases (`XAC1A`). Either name gives the same
+procedure; the AIP of Japan publishes the altitudes in feet:
+
+```python
+oshima = resolver.resolve(star="XAC1A", airport="RJTT").procedure
+oshima
+```
+
+<!-- output -->
+
+```text
+Procedure(OSHIMA1A/XAC1A (STAR RJTT RWY 34R/34L), 9 legs)
+```
+
+<!-- /output -->
+
+```python
+oshima.data
+```
+
+<!-- output -->
+<div class="dataframe" markdown>
+
+| sequence | path_terminator | fix     |  latitude |  longitude | altitude   | speed    | course | navigation | distance |
+| -------: | --------------- | ------- | --------: | ---------: | ---------- | -------- | -----: | ---------- | -------: |
+|        1 | `IF`            | `XAC`   | 34.712253 | 139.414017 |            |          |        | `RNAV1`    |          |
+|        2 | `TF`            | `ANZAC` | 34.841333 | 139.696306 | `13000 ft` | `230 kt` |   69.0 | `RNAV1`    |     15.9 |
+|        3 | `TF`            | `TT450` | 34.881667 |    139.785 |            |          |   69.0 | `RNAV1`    |      5.0 |
+|        4 | `TF`            | `TT451` |    34.838 | 139.959528 |            |          |  115.0 | `RNAV1`    |      9.0 |
+|        5 | `TF`            | `TT452` | 34.853667 | 140.100028 |            |          |   90.0 | `RNAV1`    |      7.0 |
+|        6 | `TF`            | `TT453` | 34.910694 | 140.223861 |            |          |   69.0 | `RNAV1`    |      7.0 |
+|        7 | `TF`            | `WANDA` | 35.032028 | 140.331694 | `13000 ft` | `230 kt` |   44.0 | `RNAV1`    |      9.0 |
+|        8 | `TF`            | `WEDGE` | 35.150111 | 139.979583 | `8000 ft`  |          |  300.0 | `RNAV1`    |     18.7 |
+|        9 | `TF`            | `ARLON` | 35.257028 | 139.983278 |            |          |    9.0 | `RNAV1`    |      6.4 |
+
+</div>
+<!-- /output -->
+
+```python
+oshima.map_leaflet()
+```
+
+<!-- output -->
+<div class="leaflet-map" data-src="../assets/maps/navigation-13.json"></div>
+<!-- /output -->
+
+The data of EUROCONTROL give the legs of the procedures with their vertical
+limits, but not their runway: see the departures `OPALE` from
+Paris-Charles de Gaulle in [flight plans](flight-plans.md#runways). The same
+procedures are expanded in routes, for the runway of the departure or the
+arrival: `origin={"airport": "ZBTJ", "runway": "34L"}`.
 
 ## North Atlantic Tracks
 
@@ -143,10 +313,10 @@ from traffic.data.basic.nat import NATracks
 tracks = NATracks.fetch().resolve()  # (1)!
 ```
 
-1.  `fetch()` returns the tracks in force when the page is read. This page
-    shows the tracks published on 16 December 2026, stored as JSON, and
-    loaded with
-    `NATracks.from_json("../assets/data/nat-2026-12-16.json")`.
+1. `fetch()` returns the tracks in force when the page is read. This page
+   shows the tracks published on 16 December 2026, stored as JSON, and
+   loaded with
+   `NATracks.from_json("../assets/data/nat-2026-12-16.json")`.
 
 <!-- run
 from traffic.data.basic.nat import NATracks
@@ -197,7 +367,7 @@ m
 <!-- style {"layers": [{"name": "eastbound (Gander)"}, {"name": "westbound (Shanwick)"}, {"name": "named points"}]} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/navigation-8.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-15.json"></div>
 <!-- /output -->
 
 Flight plans refer to the tracks by their letter (e.g. `NATD`): see
@@ -220,16 +390,19 @@ EUROCONTROL, of the FAA, or of the states, described below.
     each with its period of validity. The data sets of EUROCONTROL and of
     China are published in AIXM 5.1, one data set per AIRAC cycle.
 
-| Source             | Airports | Fix/Navaid | Airways | Airspaces | Access            |
-| ------------------ | -------- | ---------- | ------- | --------- | ----------------- |
-| `ourairports`      | yes      | no         | no      | no        | open              |
-| `xplane`           | no       | yes        | yes     | no        | open              |
-| `eurocontrol_aixm` | yes      | yes        | yes     | yes       | limited           |
-| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       | limited           |
-| `eaipchina_aixm`   | yes      | yes        | yes     | yes       | upon registration |
-| `faa_nasr`         | yes      | yes        | yes     | yes       | open              |
-| `faa_arcgis`       | yes      | yes        | yes     | yes       | open              |
-| `aiploader`        | depends  | depends    | depends | depends   | depends           |
+| Source                | Airports | Fix/Navaid | Airways | Airspaces | Access            |
+| --------------------- | -------- | ---------- | ------- | --------- | ----------------- |
+| `ourairports`         | yes      | no         | no      | no        | open              |
+| `xplane`              | no       | yes        | yes     | no        | open              |
+| `eurocontrol_aixm`    | yes      | yes        | yes     | yes       | limited           |
+| `eurocontrol_ddr`     | yes      | yes        | yes     | yes       | limited           |
+| `eaipchina_aixm`      | yes      | yes        | yes     | yes       | upon registration |
+| `open_aixm_<country>` | yes      | yes        | yes     | yes       | open              |
+| `sia_france`          | yes      | yes        | yes     | yes       | free account      |
+| `faa_nasr`            | yes      | yes        | yes     | yes       | open              |
+| `faa_arcgis`          | yes      | yes        | yes     | yes       | open              |
+| `faa_cifp`            | no       | no         | no      | no        | open              |
+| `aiploader`           | depends  | depends    | depends | depends   | depends           |
 
 ### EUROCONTROL
 
@@ -250,15 +423,41 @@ it grants access to:
 
 ### Federal Aviation Administration (FAA)
 
-The FAA publishes the data of the United States in two forms:
+The FAA publishes the data of the United States in three forms:
 
 - `faa_nasr` is the National Airspace System Resources (NASR) subscription,
-  one archive per 28-day cycle, downloaded from the FAA for the cycle in
-  effect at a given date: airports, navaids, fixes, airways, preferred routes
-  and procedures (SID, STAR). The data of a past date can be read again.
+  one archive per 28-day cycle (`28DaySubscription_Effective_<date>.zip`):
+  airports, navaids, fixes, airways, preferred routes, procedures (SID,
+  STAR) and special use airspaces. The data of a past date can be read
+  again.
 - `faa_arcgis` are the layers of the FAA open data portal (ArcGIS):
   airports, navaids, designated points, airways and airspaces as GeoJSON,
-  for the current data only, cached and downloaded again when expired.
+  for the current data only.
+- `faa_cifp` are the Coded Instrument Flight Procedures, one archive per
+  cycle (`CIFP_YYMMDD.zip`), in ARINC 424: the SIDs, STARs and approaches
+  with all the attributes of their legs (path terminator, altitude and
+  speed constraints, course, turn…; the legs of the missed approach
+  flagged `missed`), the runways of their bodies, their transitions. Their
+  procedures come before those of the NASR, in `resolve()` and in the
+  routes of `parse_route()`.
+
+The navigation data of X-Plane (`xplane`) hold the procedures of each
+airport in ARINC 424 too (`CIFP/<ICAO>.dat`): `resolver.xplane(path)`, or the
+section `[airac.xplane]`, adds them after the official sources, in
+`resolve()` (`resolve(sid="AFRI5A", runway="14R")`; without airport, the
+airports with a procedure of this name are found in an index of the files,
+built at the first query, in a fraction of a second) and in the routes of
+`parse_route()` as their source of last resort: a route is resolved with
+the other sources first, and only its points, airways, SIDs and STARs found
+nowhere else are read from X-Plane (a route fully resolved otherwise does
+not read X-Plane).
+
+An approach is resolved by its ARINC 424 identifier
+(`resolve(approach="I25L", airport="KLAX", transition="SEAVU")`).
+
+The NASR files are downloaded into the folder where the resolver looks for
+them, when the cycle asked for is not there; the ArcGIS layers on request
+only ([below](#faa-downloads)).
 
 ### China
 
@@ -266,24 +465,67 @@ The AIP data set of China, published by its civil aviation authority on
 [eaipchina.cn](https://www.eaipchina.cn/) as `CN_AIP-DS_*.zip` archives (one
 per AIRAC cycle, for registered users), is read as `eaipchina_aixm`.
 
+This data set gives the airports and their runways, the points, the navaids,
+the ATS routes and the airspaces, but no procedure. The rest of the
+information comes from aiploader, which parses the pages of the eAIP saved
+for the airports of your choice (in this documentation: Tianjin Binhai): their
+runways and declared distances, their SIDs and STARs with their legs, and
+their airspaces (AD 2.17), in the source `aiploader_china` (see
+[aiploader](#other-states-aiploader)).
+
 !!! warning "Terms of use"
 
     The AIP data set of China is distributed to registered users, and marked
     as a trial: it is not to be used for operations. Check its terms before
     publishing data derived from it.
 
+### France
+
+The SIA (Service de l'Information Aéronautique) publishes for each AIRAC
+cycle an export of its database, `export_xml_bd_sia_<date>-v<NN>.zip`,
+free under the Licence Ouverte (a free account of its
+[shop](https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html)
+is needed). It is read as it is downloaded, as `sia_france`: aerodromes,
+points, navaids, ATS routes and airspaces of France and its overseas
+territories, from its AIXM 4.5 data set. Put the zip files in a folder,
+directly or one sub-folder per cycle (`20261126/`); of several versions of
+a cycle, the highest one is read.
+
+The airspaces sharing a type and a designator are one airspace with several
+volumes (the parts of a restricted area); the CTR and the TMA `LFBO` stay
+apart. About 2000 airspaces (model flying, gliding, parachuting, balloons)
+are published as a point only: their volumes have a `point` (longitude,
+latitude) and no `coordinates`.
+
+### States publishing AIXM: open_aixm
+
+Some states publish their AIP data set in AIXM 5.1 for each AIRAC cycle,
+free of charge:
+[Germany](https://aip.dfs.de/datasets/rest/) (DFS),
+[Spain](https://aip.enaire.es/AIP/DatosDigitales-es.html) (ENAIRE),
+the [United Kingdom](https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/digital-datasets/)
+(NATS) and [Georgia](https://ais.airnav.ge/en/aip-dataset). Laid out as the
+data sets of EUROCONTROL, one folder per country and per cycle
+(`<root>/<country>/AIRAC_2613/`, one archive per feature), they are read by
+`resolver.open_aixm(root)`, or the section `[airac.open_aixm]`: one source
+per country (`open_aixm_uk`, `open_aixm_germany`…), with its airports,
+points, navaids, ATS routes and airspaces, in more detail than in the data
+set of EUROCONTROL, and no procedure. Check the licence of each state
+before publishing data derived from them.
+
 ### Other states: aiploader
 
 Elsewhere, the ATS routes are only published in the AIP of each state, as
 web pages (eAIP) or PDF documents.
-[aiploader](https://github.com/xoolive/aiploader) downloads them and parses
+[aiploader](https://github.com/open-aviation/aiploader) downloads them and parses
 them, the pages of eAIPs and the tables of the PDF documents, into a common
-format: one archive per edition (`<root>/<country>/<date>.tar.zst`), with
+format: one archive per edition
+(`<root>/<region>/<country>/<date>.tar.zst`, e.g. `asia/japan/`), with
 the points, airports, routes and procedures of the edition. Each country is
 a source of its own (`aiploader_japan`, `aiploader_korea`…), with the
 edition in effect at the date.
 
-See its [documentation](https://github.com/xoolive/aiploader) for the
+See its [documentation](https://mode-s.org/aiploader/) for the
 states covered and the way to build the archives.
 
 ### North Atlantic Tracks
@@ -309,10 +551,22 @@ root = ~/Documents/data/airac/eurocontrol_aixm/
 root = ~/Documents/data/airac/eurocontrol_ddr/
 
 [airac.eaipchina]
-root = ~/Documents/data/airac/eaipchina/
+root = ~/Documents/data/airac/other_aixm/china/
+
+[airac.open_aixm]
+root = ~/Documents/data/airac/open_aixm/
+
+[airac.sia_france]
+root = ~/Documents/data/airac/other_aixm/france/
 
 [airac.faa.nasr]
 root = ~/Documents/data/airac/faa_nasr/
+
+[airac.faa.arcgis]
+root = ~/Documents/data/airac/faa_arcgis/
+
+[airac.faa.cifp]
+root = ~/Documents/data/airac/faa_cifp/
 
 [airac.aiploader]
 root = ~/Documents/data/airac/aiploader/
@@ -337,9 +591,9 @@ from traffic.data import resolver
 resolver.sources_frame()  # (1)!
 ```
 
-1.  The page shows the cycles 2606 and 2612 of EUROCONTROL (AIXM), the
-    NASR of the FAA, and aiploader for Japan, Korea and Singapore:
-    `resolver.sources_frame().query("(label == 'eurocontrol_aixm' and airac in ['2606', '2612']) or label in ['faa_nasr', 'aiploader_japan', 'aiploader_korea', 'aiploader_singapore']")[["family", "label", "airac", "effective"]]`
+1. The page shows the cycles 2606 and 2612 of EUROCONTROL (AIXM), the
+   NASR of the FAA, and aiploader for Japan, Korea and Singapore:
+   `resolver.sources_frame().query("(label == 'eurocontrol_aixm' and airac in ['2606', '2612']) or label in ['faa_nasr', 'aiploader_japan', 'aiploader_korea', 'aiploader_singapore']")[["family", "label", "airac", "effective"]]`
 
 <!-- run with output
 from traffic.data import resolver
@@ -358,12 +612,16 @@ resolver.sources_frame().query(
 | ------------- | --------------------- | ------ | ------------ |
 | `eurocontrol` | `eurocontrol_aixm`    | `2606` | `2026-06-11` |
 | `eurocontrol` | `eurocontrol_aixm`    | `2612` | `2026-11-26` |
+| `faa`         | `faa_nasr`            | `2602` | `2026-02-19` |
 | `faa`         | `faa_nasr`            | `2608` | `2026-08-06` |
 | `faa`         | `faa_nasr`            | `2612` | `2026-11-26` |
+| `faa`         | `faa_nasr`            | `2613` | `2026-12-24` |
 | `aiploader`   | `aiploader_japan`     | `2612` | `2026-11-26` |
 | `aiploader`   | `aiploader_japan`     | `2613` | `2026-12-24` |
 | `aiploader`   | `aiploader_korea`     |        | `2026-12-10` |
+| `aiploader`   | `aiploader_korea`     |        | `2026-12-23` |
 | `aiploader`   | `aiploader_singapore` |        | `2026-12-10` |
+| `aiploader`   | `aiploader_singapore` | `2613` | `2026-12-24` |
 
 </div>
 <!-- /output -->
@@ -380,10 +638,13 @@ resolver.resolve(fix="NARAK").to_frame()
 <!-- output -->
 <div class="dataframe" markdown>
 
-| source             | airac  | confidence | name    |          latitude |         longitude | identifier | point_type | type  |
-| ------------------ | ------ | ---------: | ------- | ----------------: | ----------------: | ---------- | ---------- | ----- |
-| `eurocontrol_aixm` | `2612` |       0.95 |         | 44.29527777777778 | 1.748888888888889 | `NARAK`    | `ICAO`     |       |
-| `xplane`           |        |       0.65 | `NARAK` |       44.29527778 |        1.74888889 |            |            | `FIX` |
+| source             | airac  | confidence | name    |          latitude |         longitude | identifier | point_type | region   | type  |
+| ------------------ | ------ | ---------: | ------- | ----------------: | ----------------: | ---------- | ---------- | -------- | ----- |
+| `eurocontrol_aixm` | `2613` |       0.95 |         | 44.29527777777778 | 1.748888888888889 | `NARAK`    | `ICAO`     |          |       |
+| `eurocontrol_ddr`  | `2111` |        0.9 | `NARAK` |  44.2952777777778 |  1.74888888888889 | `NARAK`    | `WP`       |          |       |
+| `sia_france`       | `2612` |        0.9 | `NARAK` |        44.2952778 |         1.7488889 | `NARAK`    | `ICAO`     | `france` |       |
+| `aiploader_france` | `2612` |        0.9 | `NARAK` |        44.2952778 |         1.7488889 | `NARAK`    | `ICAO`     | `france` |       |
+| `xplane`           |        |       0.65 | `NARAK` |      44.295277778 |       1.748888889 |            |            |          | `FIX` |
 
 </div>
 <!-- /output -->
@@ -455,7 +716,7 @@ The symbol of the navaid changes with the date:
 <!-- style {"exclusive": true} -->
 
 <!-- output -->
-<div class="leaflet-map" data-src="../assets/maps/navigation-11.json"></div>
+<div class="leaflet-map" data-src="../assets/maps/navigation-18.json"></div>
 <!-- /output -->
 
 Flight plans are resolved in the same way, on the cycle in effect at the
@@ -464,7 +725,7 @@ date of the flight (see [flight plans](flight-plans.md)).
 ### Adding sources
 
 Each method of the resolver adds a source: `eurocontrol()`, `faa()`,
-`eaipchina()`, `aiploader()`. With a folder, all the cycles in the folder
+`eaipchina()`, `sia_france()`, `aiploader()`, `xplane()`. With a folder, all the cycles in the folder
 are added, or with `when=`, the cycle in effect at that date only:
 
 ```py
@@ -478,20 +739,45 @@ resolver.aiploader("~/Documents/data/airac/aiploader", when="2026-12-19")
 `resolver.from_config()` adds the data of the configuration file again,
 after a change of the file.
 
-### NASR downloads
+### FAA downloads
 
-`faa(nasr=...)` adds all the NASR subscription files of the folder; with
-`when=`, the file of the cycle in effect at that date, downloaded if it is
-missing. The current cycle is downloaded into an empty folder. With
-`nasr_policy="latest_cached_only"`, nothing is downloaded:
+The data of the FAA are downloaded into a folder, under their official
+names:
+
+```py
+from traffic.data.resolver import (
+    download_cifp,
+    download_faa_arcgis,
+    download_nasr,
+)
+
+download_nasr("~/Documents/data/airac/faa_nasr", airac="2612")
+download_nasr("~/Documents/data/airac/faa_nasr")  # the current cycle
+download_cifp("~/Documents/data/airac/faa_cifp")  # CIFP_261224.zip
+download_faa_arcgis("~/Documents/data/airac/faa_arcgis")
+```
+
+The FAA keeps only the current and the next cycles of the CIFP online:
+download each cycle while it is published to keep the former ones.
+
+From Python 3.14, the layers of ArcGIS are written compressed with
+Zstandard (`faa_class_airspace.json.zst`: 116 MB instead of 560 MB); the
+`.json` files of an older download are read as well.
+
+`faa(nasr=folder)` adds all the NASR subscription files of the folder (the
+current cycle is downloaded into an empty folder). With `airac=` or
+`when=`, it adds the file of this cycle (or of the cycle in effect at that
+date): when it is not in the folder, it is downloaded there; if
+this fails, the file in effect at that date is used (the latest one
+effective then; before them all, the earliest one, with a warning). A
+missing file of the official name (`28DaySubscription_Effective_<date>.zip`)
+is downloaded into its folder. The NASR data are only downloaded into the
+folder given (`[airac.faa.nasr]` in the configuration file, or `nasr=`),
+never elsewhere; the ArcGIS layers are never downloaded by the resolver:
 
 ```py
 resolver.faa(nasr="~/Documents/data/airac/faa_nasr", when="2026-02-19")
-resolver.faa(
-    nasr="~/Documents/data/airac/faa_nasr",
-    when="2026-02-19",
-    nasr_policy="latest_cached_only",
-)
+resolver.faa(arcgis="~/Documents/data/airac/faa_arcgis")
 ```
 
 ### Restricting to one source
@@ -507,7 +793,7 @@ resolver.resolve(airport="KLAX", source="faa_nasr").to_frame()
 
 | source     | airac  | confidence | name               | icao   |    latitude |     longitude |
 | ---------- | ------ | ---------: | ------------------ | ------ | ----------: | ------------: |
-| `faa_nasr` | `2612` |       0.85 | `LOS ANGELES INTL` | `KLAX` | 33.94249638 | -118.40804861 |
+| `faa_nasr` | `2613` |       0.85 | `LOS ANGELES INTL` | `KLAX` | 33.94249638 | -118.40804861 |
 
 </div>
 <!-- /output -->
@@ -518,13 +804,13 @@ returned as it is:
 
 ```pycon
 >>> airports.get("LFBO", source="eurocontrol_aixm")
-Airport(icao='LFBO', iata='TLS', name='TOULOUSE', latitude=43.635, longitude=1.3677777777777778)
+Airport(icao='LFBO', iata='TLS', name='TOULOUSE BLAGNAC', latitude=43.635, longitude=1.3677777777777778)
 >>> airports.source("faa_nasr")["KLAX"]
 Airport(icao='KLAX', name='LOS ANGELES INTL', latitude=33.94249638, longitude=-118.40804861)
 >>> navaids.source("faa_nasr")["BAF"]
 Navaid('BAF', type='VORTAC', latitude=42.16195908, longitude=-72.7161995, altitude=0.0, description='BARNES WESTFIELD/SPRINGFIELD VORTAC', frequency='113.0MHz')
 >>> navaids.get("BAF", source="xplane")
-Navaid('BAF', type='VOR', latitude=42.16195833, longitude=-72.7162, altitude=267.0, description='BARNES WESTFIELD/SPRINGFIELD VORTAC', frequency='113.0MHz')
+Navaid('BAF', type='VOR', latitude=42.161958333, longitude=-72.7162, altitude=267.0, description='BARNES (WESTFIELD/SPRINGF VORTAC', frequency='113.0MHz')
 >>> airways.source("faa_nasr")["Q448"]
 Route('Q448', navaids=['PTW', 'LANNA', 'DBABE', 'BASYE', 'TRIBS', 'BIGGO', 'BAF'])
 ```
@@ -544,13 +830,13 @@ resolver.resolve(navaid="BAF").to_frame()[
 <!-- output -->
 <div class="dataframe" markdown>
 
-| source             | confidence |           latitude |         longitude | description                           |
-| ------------------ | ---------: | -----------------: | ----------------: | ------------------------------------- |
-| `eurocontrol_aixm` |       0.95 | 42.161944444444444 | -72.7161111111111 | `BARNES`                              |
-| `eurocontrol_ddr`  |        0.9 |   42.1619444444444 | -72.7161111111111 | `BARNES`                              |
-| `faa_nasr`         |       0.85 |        42.16195908 |       -72.7161995 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
-| `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
-| `xplane`           |       0.65 |        42.16195833 |          -72.7162 | `BARNES WESTFIELD/SPRINGFIELD VORTAC` |
+| source             | confidence |           latitude |         longitude | description                            |
+| ------------------ | ---------: | -----------------: | ----------------: | -------------------------------------- |
+| `eurocontrol_aixm` |       0.95 | 42.161944444444444 | -72.7161111111111 | `BARNES`                               |
+| `eurocontrol_ddr`  |        0.9 |   42.1619444444444 | -72.7161111111111 | `BARNES`                               |
+| `faa_nasr`         |       0.85 |        42.16195908 |       -72.7161995 | `BARNES WESTFIELD/SPRINGFIELD VORTAC`  |
+| `xplane`           |       0.65 |       42.161958333 |          -72.7162 | `BARNES (WESTFIELD/SPRINGF VORTAC`     |
+| `xplane`           |       0.65 |       42.161958333 |          -72.7162 | `BARNES (WESTFIELD/SPRINGF VORTAC DME` |
 
 </div>
 <!-- /output -->
@@ -583,7 +869,7 @@ for candidate in (result.selected, *result.alternatives):
 <!-- output -->
 
 ```text
-eurocontrol, AIRAC 2612 (7 points)
+eurocontrol, AIRAC 2613 (7 points)
 GALTO RBT SLK PELAX MABAP ADM RUSIK
 
 eurocontrol, AIRAC 2111 (35 points)
@@ -592,10 +878,10 @@ XOMBO ELSAP *ZAR EXEMU PISUS EDIMU ADUXO NUSGO OBIBO NASOS ANZAN BLN MGA
 PIMOS GALTO *RBT1 SLK PELAX MABAP ADM RUSIK FTV
 
 xplane (52 points)
-FTV RUSIK ADM MABAP PELAX SLK RBT GALTO PIMOS MGA BLN ANZAN NASOS ADUXO
-EDIMU PISUS EXEMU ZAR ELSAP XOMBO TIVLI AGN NARAK NASEP ROMAK MINSO MOKDI
-LERGA TITVA REPSI MEBAK NINTU MILPA GVA10 VEROX NEMOS BENOT LUTIX OLBEN
-RINLI NATOR TEDGO GUPIN DKB ODEGU AMOSA KEGOS ANELA KEPOM NOGRA RONIG OKG
+OKG RONIG NOGRA KEPOM ANELA KEGOS AMOSA ODEGU DKB GUPIN TEDGO NATOR RINLI
+OLBEN LUTIX BENOT NEMOS VEROX GVA10 MILPA NINTU MEBAK REPSI TITVA LERGA
+MOKDI MINSO ROMAK NASEP NARAK AGN TIVLI XOMBO ELSAP ZAR EXEMU PISUS EDIMU
+ADUXO NASOS ANZAN BLN MGA PIMOS GALTO RBT SLK PELAX MABAP ADM RUSIK FTV
 ```
 
 <!-- /output -->
@@ -614,7 +900,7 @@ resolver.resolve(airport="KLAX").to_frame()[
 
 | source             | confidence | name                                |    latitude |     longitude |
 | ------------------ | ---------: | ----------------------------------- | ----------: | ------------: |
-| `eurocontrol_aixm` |       0.95 | `LOS ANGELES`                       |       33.95 |        -118.4 |
+| `eurocontrol_aixm` |       0.95 | `LOS ANGELES INTL`                  |       33.95 |        -118.4 |
 | `eurocontrol_ddr`  |        0.9 |                                     |       33.95 |        -118.4 |
 | `faa_nasr`         |       0.85 | `LOS ANGELES INTL`                  | 33.94249638 | -118.40804861 |
 | `flightradar24`    |        0.8 | `Los Angeles International Airport` |    33.94252 |   -118.406998 |

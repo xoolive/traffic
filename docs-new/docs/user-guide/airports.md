@@ -51,7 +51,8 @@ airports.search("Toulouse").data[["icao", "iata", "name", "country"]]
 The `resolver` looks into several sources, and says which one gave each
 candidate (see [navigation data](navigation.md#resolver-structure)).
 Castelsarrasin-Moissac airfield (`LFCX`) is not in the flightradar24
-database, but it is in the AIRAC data of EUROCONTROL and in OurAirports:
+database, but it is in the AIRAC data of EUROCONTROL, in the data set of
+the French SIA (read directly, and by aiploader) and in OurAirports:
 
 ```python
 from traffic.data import resolver
@@ -64,8 +65,10 @@ resolver.resolve(airport="LFCX").to_frame()[["source", "airac", "name"]]
 
 | source             | airac  | name                                  |
 | ------------------ | ------ | ------------------------------------- |
-| `eurocontrol_aixm` | `2612` | `CASTELSARRASIN`                      |
+| `eurocontrol_aixm` | `2613` | `CASTELSARRASIN MOISSAC`              |
 | `eurocontrol_ddr`  | `2111` |                                       |
+| `sia_france`       | `2612` | `CASTELSARRASIN MOISSAC`              |
+| `aiploader_france` | `2612` | `CASTELSARRASIN MOISSAC`              |
 | `ourairports`      |        | `Aérodrome de Castelsarrasin Moissac` |
 
 </div>

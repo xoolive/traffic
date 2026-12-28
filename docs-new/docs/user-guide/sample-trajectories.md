@@ -409,8 +409,6 @@ positions, and the Comm-B replies (`bds` column) used in the
 
 ## Other sources
 
-- `samples.fr24`: trajectories saved from Flightradar24, loaded with
-  `flight("4295732f")`, for example in the [GNSS
-  interference](gnss-interference.md) page;
-- `lfbo_tma`: an airspace around Toulouse airport (despite its name, the flight
-  information sector SIV Toulouse, from the surface to FL145).
+`samples.fr24` holds trajectories saved from Flightradar24, loaded by their
+identifier with its `flight()` function (`flight("4295732f")`), for example
+in the [GNSS interference](gnss-interference.md) page.
