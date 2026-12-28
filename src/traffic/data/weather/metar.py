@@ -95,7 +95,6 @@ class METAR:  # coverage: ignore
                         .replace(tzinfo=timezone.utc)
                         .year,
                         strict=False,
-                        utcdelta=timedelta(hours=0),
                     )
                 )
                 for m in list_[1:]

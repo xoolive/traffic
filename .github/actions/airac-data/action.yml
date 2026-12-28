@@ -1,0 +1,69 @@
+name: AIRAC data
+description: >
+  Checks out the private repository xoolive/traffic_data (Git LFS) and sets
+  AIRAC_DATA to its airac/ folder (one sub-folder per source, as
+  $AIRAC_DATA on a computer), with a root in traffic.conf for the sources of the default resolver.
+
+inputs:
+  token:
+    description: A token with read access to xoolive/traffic_data
+    required: true
+  include:
+    description: The LFS files to download (git lfs pull --include)
+    default: "airac/**"
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout the private repository
+      uses: actions/checkout@v6
+      with:
+        repository: xoolive/traffic_data
+        token: ${{ inputs.token }}
+        persist-credentials: false
+        path: ./traffic_data
+
+    - name: Create LFS file list
+      working-directory: ./traffic_data
+      shell: bash
+      run: |
+        git lfs ls-files -l -I "${{ inputs.include }}" | cut -d' ' -f1 | sort > .lfs-assets-id
+
+    - name: Restore LFS cache
+      uses: actions/cache@v5
+      with:
+        path: ./traffic_data/.git/lfs
+        key: lfs-${{ hashFiles('./traffic_data/.lfs-assets-id') }}-v2
+
+    - name: Git LFS pull
+      working-directory: ./traffic_data
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+      run: |
+        git remote set-url origin "https://x-access-token:${TOKEN}@github.com/xoolive/traffic_data.git"
+        git lfs pull --include "${{ inputs.include }}"
+        git remote set-url origin https://github.com/xoolive/traffic_data.git
+
+    # sia_france and faa_arcgis are read by their tests from $AIRAC_DATA,
+    # not by the default resolver (as on the computers of the developers)
+    - name: AIRAC_DATA and traffic.conf
+      shell: bash
+      run: |
+        AIRAC_DATA="${GITHUB_WORKSPACE}/traffic_data/airac"
+        echo "AIRAC_DATA=${AIRAC_DATA}" >> "$GITHUB_ENV"
+        mkdir -p ~/.config/traffic
+        cat > ~/.config/traffic/traffic.conf <<CONF
+        [airac.eurocontrol.aixm]
+        root = ${AIRAC_DATA}/eurocontrol_aixm
+        [airac.eurocontrol.ddr]
+        root = ${AIRAC_DATA}/eurocontrol_ddr
+        [airac.eaipchina]
+        root = ${AIRAC_DATA}/eaipchina
+        [airac.faa.nasr]
+        root = ${AIRAC_DATA}/faa_nasr
+        [airac.faa.cifp]
+        root = ${AIRAC_DATA}/faa_cifp
+        [airac.aiploader]
+        root = ${AIRAC_DATA}/aiploader
+        CONF

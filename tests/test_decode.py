@@ -1,8 +1,13 @@
+from pathlib import Path
+
 import pytest
 
 from traffic.core import Flight
 from traffic.data.adsb.decode import RawData
-from traffic.data.samples import fr24, sample_dump1090, switzerland
+from traffic.data.samples import fr24, switzerland
+
+# Beast frames recorded near Toulouse, decoded by from_dump1090_output
+sample_dump1090 = Path(__file__).parent / "data" / "beast_toulouse.bin"
 
 
 def long_enough(flight: Flight) -> bool:

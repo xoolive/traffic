@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from cartopy.crs import Projection
 
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+import pyproj
 from shapely import shortest_line
 from shapely.geometry import Point
 from shapely.geometry.base import BaseGeometry
@@ -14,13 +15,23 @@ from shapely.geometry.base import BaseGeometry
 from ...data import airports
 from ..filters.kalman import ProcessXYFilterBase, TrackVariable
 
+if TYPE_CHECKING:
+    from .map_matching import TaxiwayNetwork
+
 
 class KalmanTaxiway(ProcessXYFilterBase):
     """A Kalman filter that adds a contraint to snap a trajectory
     to documented taxiways of an airport.
 
     :param airport: The airport ICAO code to be considered.
-    :param projection: A local projection used to compute x and y.
+    :param projection: A local projection used to compute x and y (a cartopy
+        projection or a ``pyproj.Proj``, e.g. ``Flight.projection()``).
+    :param route: if True, the most likely route on the taxiway network is
+        found first (see :mod:`~traffic.algorithms.ground.map_matching`), and
+        the position is only snapped to the lines of the route around each
+        point. Otherwise, it is snapped to the closest line.
+    :param match_kw: arguments passed to
+        :meth:`~traffic.algorithms.ground.map_matching.TaxiwayNetwork.match`
     """
 
     # Descriptors are convenient to store the evolution of the process
@@ -42,9 +53,11 @@ class KalmanTaxiway(ProcessXYFilterBase):
     def __init__(
         self,
         airport: str,
-        projection: Projection,
+        projection: Projection | pyproj.Proj,
         closest: None | list[BaseGeometry] = None,
         option: str = "xs",
+        route: bool = False,
+        match_kw: None | dict[str, float] = None,
     ) -> None:
         super().__init__()
 
@@ -77,7 +90,8 @@ class KalmanTaxiway(ProcessXYFilterBase):
             .assign(geom_type=lambda df: df.geom_type)
             .query('geom_type == "LineString"')
             .data.set_crs(epsg=4326)
-            .to_crs(self.projection.proj4_init)  # type: ignore
+            # a cartopy projection or a pyproj.Proj (e.g. Flight.projection())
+            .to_crs(getattr(projection, "proj4_init", None) or projection.srs)
         )
         self.closest = closest
         if closest is not None:
@@ -85,23 +99,40 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         self.option = option
 
+        self.network: None | TaxiwayNetwork = None
+        self.match_kw = match_kw or {}
+        self.allowed: None | list[None | list[BaseGeometry]] = None
+        if route:
+            from .graphs import AirportGraph
+            from .map_matching import TaxiwayNetwork
+
+            graph = AirportGraph.from_airport(airports[airport], projection)
+            self.network = TaxiwayNetwork(graph)
+
     def distance(
         self, prediction: npt.NDArray[np.float64], idx: int
     ) -> tuple[float, float, float]:
-        point_mes = Point(*self.x_mes[:2])
         point_pre = Point(*prediction[:2])
+        # the closest line to the measured position, or to the prediction
+        missing = np.isnan(self.x_mes[:2].astype(float)).any()
+        point = point_pre if missing else Point(*self.x_mes[:2])
 
-        if False:  # self.closest is not None:
-            idx = self.closest_line = self.closest[idx]
+        candidates = self.allowed[idx] if self.allowed is not None else None
+        if candidates:
+            # only the lines of the route around this point; two lines may be
+            # at the same distance (from their common end): then keep the
+            # line closest to the prediction, to avoid flipping between them
+            closest_line = min(
+                candidates,
+                key=lambda line: (
+                    round(point.distance(line)),
+                    point_pre.distance(line),
+                ),
+            )
+            self.closest_line = -1
         else:
-            if (self.x_mes[:2] != self.x_mes[:2]).any():
-                distance_to_taxiway = self.taxiways.distance(point_pre)
-            else:
-                distance_to_taxiway = self.taxiways.distance(point_mes)
-
-            idx = self.closest_line = distance_to_taxiway.argmin()
-
-        closest_line = self.taxiways.iloc[idx].geometry
+            idx = self.closest_line = self.taxiways.distance(point).argmin()
+            closest_line = self.taxiways.iloc[idx].geometry
         self.shl = shortest_line(closest_line, point_pre)
 
         if self.shl is None:
@@ -116,7 +147,14 @@ class KalmanTaxiway(ProcessXYFilterBase):
         return distance, dx, dy
 
     def apply(self, data: pd.DataFrame) -> pd.DataFrame:
-        df = self.preprocess(data)[["x", "y", "dx", "dy"]]
+        # float64: missing values are NaN (not pd.NA), as expected below
+        df = self.preprocess(data)[["x", "y", "dx", "dy"]].astype("float64")
+
+        if self.network is not None:
+            route = self.network.match(
+                df.x.to_numpy(), df.y.to_numpy(), **self.match_kw
+            )
+            self.allowed = self.network.allowed_lines(route, len(df))
 
         for cumul in self.tracked_variables.values():
             cumul.clear()
@@ -127,18 +165,21 @@ class KalmanTaxiway(ProcessXYFilterBase):
 
         self.x_mes = df.iloc[0].values
         self.x_pre = self.x_mes
-        self.x1_cor = df.iloc[0].values
+        self.x1_cor = np.nan_to_num(df.iloc[0].to_numpy(dtype=float))
         self.p1_cor = _id4 * 1e5
 
         # >>> First FORWARD  <<<
 
         for i in range(1, df.shape[0]):
             # measurement
+            # missing values stay NaN: they are left out of the update below,
+            # and the closest line is then chosen from the prediction
             self.x_mes = df.iloc[i].values
-            self.x_mes = np.where(~np.isnan(self.x_mes), self.x_mes, self.x_pre)
             # prediction
             A = np.eye(4) + dt * np.eye(4, k=2)
-            x1_cor = self.x1_cor
+            # a copy: the logged state is not to be modified in place (and
+            # with pandas copy-on-write, the first one is read-only)
+            x1_cor = self.x1_cor.copy()
             x1_cor[2:] = np.where(~np.isnan(x1_cor[2:]), x1_cor[2:], 0)
 
             x_pre = A @ x1_cor
@@ -179,7 +220,9 @@ class KalmanTaxiway(ProcessXYFilterBase):
         self.p2_cor = 100 * self.p1_cor
         dt = -dt
 
-        for i in range(df.shape[0] - 1, 0, -1):
+        # the last state comes from the forward pass: the backward pass
+        # starts from there, back to the first measurement
+        for i in range(df.shape[0] - 2, -1, -1):
             # measurement
             self.x_mes = df.iloc[i].values
 

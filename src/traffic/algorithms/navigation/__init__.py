@@ -1,6 +1,4 @@
-from typing import Iterator, Protocol
-
-from typing_extensions import runtime_checkable
+from typing import Iterator, Protocol, runtime_checkable
 
 from ...core import Flight
 

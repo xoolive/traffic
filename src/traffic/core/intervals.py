@@ -396,7 +396,7 @@ class IntervalCollection(DataFrameMixin):
 
         :param other: the second interval or collection of intervals
 
-        .. note::
+        !!! note
 
             The binary operator `|` is equivalent to this method.
 
@@ -420,7 +420,7 @@ class IntervalCollection(DataFrameMixin):
 
         :return: may be `None` if the intersection is empty
 
-        .. note::
+        !!! note
 
             The binary operator `&` is equivalent to this method.
 

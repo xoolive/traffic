@@ -263,7 +263,17 @@ class LandingAnyAttempt:
                 candidate_airport = point.infer_airport(
                     method=LandingAirportInference(dataset=self.dataset)
                 )
-                if candidate_airport.runways is not None:
+                # same conditions as LandingAlignedOnILS, which raises
+                # otherwise; runway data with missing coordinates makes the
+                # shape fail
+                try:
+                    has_runways = (
+                        candidate_airport.runways is not None
+                        and not candidate_airport.runways.shape.is_empty
+                    )
+                except Exception:
+                    has_runways = False
+                if has_runways:
                     chunk = chunk.assign(airport=candidate_airport.icao)
                     method = LandingAlignedOnILS(
                         airport=candidate_airport, **self.kwargs

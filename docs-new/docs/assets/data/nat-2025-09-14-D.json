@@ -1,0 +1,41 @@
+[
+  {
+    "system": "NAT",
+    "ident": "D",
+    "direction": "west",
+    "source": "EGGX",
+    "tmi": "257",
+    "points": [
+      {
+        "name": "PIKIL"
+      },
+      {
+        "name": "57/20",
+        "latitude": 57.0,
+        "longitude": -20.0
+      },
+      {
+        "name": "58/30",
+        "latitude": 58.0,
+        "longitude": -30.0
+      },
+      {
+        "name": "58/40",
+        "latitude": 58.0,
+        "longitude": -40.0
+      },
+      {
+        "name": "57/50",
+        "latitude": 57.0,
+        "longitude": -50.0
+      },
+      {
+        "name": "HOIST"
+      }
+    ],
+    "east_levels": [],
+    "west_levels": [],
+    "nar": ["N756C"],
+    "eur": []
+  }
+]

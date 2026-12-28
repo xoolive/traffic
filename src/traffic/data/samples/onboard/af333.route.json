@@ -1,0 +1,347 @@
+{
+  "route": "N0490F390 LBSTA8 LBSTA DCT ALLEX N431B ELSIR/M085F400 NATX DOGAL/N0487F400 NATX BEXET/N0486F390 DCT MORAG DCT NUCHU L18 MID/N0442F350 Y803 SFD/N0402F250 UM605 BIBAX BIBAX9W",
+  "origin": "KBOS",
+  "destination": "LFPG",
+  "when": "2026-09-18 01:00",
+  "segments": [
+    {
+      "start": { "name": "KBOS", "latitude": 42.36197, "longitude": -71.0079 },
+      "end": {
+        "latitude": 42.43972222222222,
+        "longitude": -70.96666666666667,
+        "name": "NHANT"
+      }
+    },
+    {
+      "start": {
+        "latitude": 42.43972222222222,
+        "longitude": -70.96666666666667,
+        "name": "NHANT"
+      },
+      "end": {
+        "latitude": 42.46083333333333,
+        "longitude": -70.85194444444444,
+        "name": "HURBE"
+      },
+      "name": "LBSTA8"
+    },
+    {
+      "start": {
+        "latitude": 42.46083333333333,
+        "longitude": -70.85194444444444,
+        "name": "HURBE"
+      },
+      "end": {
+        "latitude": 42.574444444444445,
+        "longitude": -70.73166666666667,
+        "name": "JENAA"
+      },
+      "name": "LBSTA8"
+    },
+    {
+      "start": {
+        "latitude": 42.574444444444445,
+        "longitude": -70.73166666666667,
+        "name": "JENAA"
+      },
+      "end": {
+        "latitude": 42.67611111111111,
+        "longitude": -70.64083333333333,
+        "name": "SHAUN"
+      },
+      "name": "LBSTA8"
+    },
+    {
+      "start": {
+        "latitude": 42.67611111111111,
+        "longitude": -70.64083333333333,
+        "name": "SHAUN"
+      },
+      "end": {
+        "latitude": 42.8,
+        "longitude": -70.61361111111111,
+        "name": "LBSTA"
+      },
+      "name": "LBSTA8"
+    },
+    {
+      "start": {
+        "latitude": 42.8,
+        "longitude": -70.61361111111111,
+        "name": "LBSTA"
+      },
+      "end": {
+        "latitude": 44.416666666666664,
+        "longitude": -67.0,
+        "name": "ALLEX"
+      }
+    },
+    {
+      "start": {
+        "latitude": 44.416666666666664,
+        "longitude": -67.0,
+        "name": "ALLEX"
+      },
+      "end": { "latitude": 49.5, "longitude": -52.0, "name": "ELSIR" },
+      "name": "N431B"
+    },
+    {
+      "start": { "latitude": 49.5, "longitude": -52.0, "name": "ELSIR" },
+      "end": { "name": "50/50", "latitude": 50.0, "longitude": -50.0 },
+      "name": "NATX"
+    },
+    {
+      "start": { "name": "50/50", "latitude": 50.0, "longitude": -50.0 },
+      "end": { "name": "52/40", "latitude": 52.0, "longitude": -40.0 },
+      "name": "NATX"
+    },
+    {
+      "start": { "name": "52/40", "latitude": 52.0, "longitude": -40.0 },
+      "end": { "name": "54/30", "latitude": 54.0, "longitude": -30.0 },
+      "name": "NATX"
+    },
+    {
+      "start": { "name": "54/30", "latitude": 54.0, "longitude": -30.0 },
+      "end": { "name": "54/20", "latitude": 54.0, "longitude": -20.0 },
+      "name": "NATX"
+    },
+    {
+      "start": { "name": "54/20", "latitude": 54.0, "longitude": -20.0 },
+      "end": { "latitude": 54.0, "longitude": -15.0, "name": "DOGAL" },
+      "name": "NATX"
+    },
+    {
+      "start": { "latitude": 54.0, "longitude": -15.0, "name": "DOGAL" },
+      "end": { "latitude": 54.0, "longitude": -14.0, "name": "BEXET" },
+      "name": "NATX"
+    },
+    {
+      "start": { "latitude": 54.0, "longitude": -14.0, "name": "BEXET" },
+      "end": {
+        "latitude": 52.75277777777778,
+        "longitude": -5.5,
+        "name": "MORAG"
+      }
+    },
+    {
+      "start": {
+        "latitude": 52.75277777777778,
+        "longitude": -5.5,
+        "name": "MORAG"
+      },
+      "end": {
+        "latitude": 51.46888888888889,
+        "longitude": -1.676388888888889,
+        "name": "NUCHU"
+      }
+    },
+    {
+      "start": {
+        "latitude": 51.46888888888889,
+        "longitude": -1.676388888888889,
+        "name": "NUCHU"
+      },
+      "end": {
+        "latitude": 51.338055555555556,
+        "longitude": -1.2322222222222223,
+        "name": "NUBRI"
+      },
+      "name": "L18"
+    },
+    {
+      "start": {
+        "latitude": 51.338055555555556,
+        "longitude": -1.2322222222222223,
+        "name": "NUBRI"
+      },
+      "end": {
+        "latitude": 51.31305555555556,
+        "longitude": -1.1708333333333334,
+        "name": "NIGIT"
+      },
+      "name": "L18"
+    },
+    {
+      "start": {
+        "latitude": 51.31305555555556,
+        "longitude": -1.1708333333333334,
+        "name": "NIGIT"
+      },
+      "end": {
+        "latitude": 51.25388888888889,
+        "longitude": -1.045,
+        "name": "VAPID"
+      },
+      "name": "L18"
+    },
+    {
+      "start": {
+        "latitude": 51.25388888888889,
+        "longitude": -1.045,
+        "name": "VAPID"
+      },
+      "end": {
+        "latitude": 51.05388888888889,
+        "longitude": -0.625,
+        "name": "MID"
+      },
+      "name": "L18"
+    },
+    {
+      "start": {
+        "latitude": 51.05388888888889,
+        "longitude": -0.625,
+        "name": "MID"
+      },
+      "end": {
+        "latitude": 50.760555555555555,
+        "longitude": 0.12194444444444444,
+        "name": "SFD"
+      },
+      "name": "Y803"
+    },
+    {
+      "start": {
+        "latitude": 50.760555555555555,
+        "longitude": 0.12194444444444444,
+        "name": "SFD"
+      },
+      "end": {
+        "latitude": 50.5825,
+        "longitude": 0.3497222222222222,
+        "name": "WAFFU"
+      },
+      "name": "UM605"
+    },
+    {
+      "start": {
+        "latitude": 50.5825,
+        "longitude": 0.3497222222222222,
+        "name": "WAFFU"
+      },
+      "end": {
+        "latitude": 50.471111111111114,
+        "longitude": 0.4911111111111111,
+        "name": "HARDY"
+      },
+      "name": "UM605"
+    },
+    {
+      "start": {
+        "latitude": 50.471111111111114,
+        "longitude": 0.4911111111111111,
+        "name": "HARDY"
+      },
+      "end": {
+        "latitude": 50.35166666666667,
+        "longitude": 0.6413888888888889,
+        "name": "XIDIL"
+      },
+      "name": "UM605"
+    },
+    {
+      "start": {
+        "latitude": 50.35166666666667,
+        "longitude": 0.6413888888888889,
+        "name": "XIDIL"
+      },
+      "end": {
+        "latitude": 50.18666666666667,
+        "longitude": 0.8480555555555556,
+        "name": "PETAX"
+      },
+      "name": "UM605"
+    },
+    {
+      "start": {
+        "latitude": 50.18666666666667,
+        "longitude": 0.8480555555555556,
+        "name": "PETAX"
+      },
+      "end": {
+        "latitude": 50.0575,
+        "longitude": 1.0080555555555555,
+        "name": "BIBAX"
+      },
+      "name": "UM605"
+    },
+    {
+      "start": {
+        "latitude": 50.0575,
+        "longitude": 1.0080555555555555,
+        "name": "BIBAX"
+      },
+      "end": {
+        "latitude": 49.3,
+        "longitude": 1.5705555555555555,
+        "name": "KOLIV"
+      },
+      "name": "BIBAX9W"
+    },
+    {
+      "start": {
+        "latitude": 49.3,
+        "longitude": 1.5705555555555555,
+        "name": "KOLIV"
+      },
+      "end": {
+        "latitude": 49.291666666666664,
+        "longitude": 1.7572222222222222,
+        "name": "MOPAR"
+      },
+      "name": "BIBAX9W"
+    },
+    {
+      "start": {
+        "latitude": 49.291666666666664,
+        "longitude": 1.7572222222222222,
+        "name": "MOPAR"
+      },
+      "end": {
+        "latitude": 49.25527777777778,
+        "longitude": 2.5147222222222223,
+        "name": "CRL"
+      },
+      "name": "BIBAX9W"
+    },
+    {
+      "start": {
+        "latitude": 49.25527777777778,
+        "longitude": 2.5147222222222223,
+        "name": "CRL"
+      },
+      "end": {
+        "latitude": 49.18833333333333,
+        "longitude": 3.0566666666666666,
+        "name": "BSN"
+      },
+      "name": "BIBAX9W"
+    },
+    {
+      "start": {
+        "latitude": 49.18833333333333,
+        "longitude": 3.0566666666666666,
+        "name": "BSN"
+      },
+      "end": {
+        "latitude": 49.04833333333333,
+        "longitude": 2.9586111111111113,
+        "name": "CH27R"
+      },
+      "name": "BIBAX9W"
+    },
+    {
+      "start": {
+        "latitude": 49.04833333333333,
+        "longitude": 2.9586111111111113,
+        "name": "CH27R"
+      },
+      "end": {
+        "latitude": 49.00972222222222,
+        "longitude": 2.5477777777777777,
+        "name": "LFPG"
+      },
+      "name": "BIBAX9W"
+    }
+  ]
+}

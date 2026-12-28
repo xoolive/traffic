@@ -33,7 +33,7 @@ class ParkingPositionGeometricIntersection:
     >>> parking.parking_position_max
     '702'
 
-    .. warning::
+    !!! warning
 
         This method has been well tested for aircraft taking off, but should
         be double checked for landing trajectories.

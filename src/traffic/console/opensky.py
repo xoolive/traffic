@@ -9,7 +9,7 @@ def opensky_data(
 ) -> None:
     from cartes.osm import Nominatim
 
-    from ..data import nm_airspaces, opensky
+    from ..data import airspaces, opensky
 
     if kwargs["bounds"] is not None:
         bounds = kwargs["bounds"]
@@ -17,7 +17,8 @@ def opensky_data(
             kwargs["bounds"] = tuple(float(f) for f in bounds.split(","))
         else:
             try:
-                sector = nm_airspaces[bounds]
+                # an airspace of the AIRAC data, through the resolver
+                sector = airspaces[bounds]
                 if sector is not None:
                     kwargs["bounds"] = sector
                 else:

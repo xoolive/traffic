@@ -285,12 +285,13 @@ class RawData(DataFrameMixin):
         :param filename: the path to the file containing the data
         :param reference: the reference location, as specified above
 
-        .. warning::
+        !!! warning
 
             dump1090 must be run the ``--mlat`` option.
 
         """
-        now = pd.Timestamp(reference_time, tz="utc")
+        # never NaT: reference_time is "now" or a date
+        now = cast(pd.Timestamp, pd.Timestamp(reference_time, tz="utc"))
 
         if isinstance(reference, str):
             reference = airports[reference]
@@ -319,7 +320,7 @@ class RawData(DataFrameMixin):
             timestamps, msg_iter = zip(*msgs)
 
             decoded = rs1090.decode(
-                msg_iter,
+                list(msg_iter),
                 [t.timestamp() for t in timestamps],
                 reference=ref_tuple,
             )
@@ -415,7 +416,7 @@ class RawData(DataFrameMixin):
             timestamps, msg_iter = zip(*msgs)
 
         decoded = rs1090.decode(
-            msg_iter,
+            list(msg_iter),
             [t.timestamp() for t in timestamps],
             reference=ref_tuple,
         )

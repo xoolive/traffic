@@ -1,8 +1,9 @@
 import pickle
+from typing import Any
 
 import pytest
 
-from traffic.data import airways, eurofirs
+from traffic.data import airways
 
 
 def test_basic() -> None:
@@ -16,7 +17,7 @@ def test_basic() -> None:
     assert 2.8e6 < l888_shape.length < 3e6
 
 
-def test_through_extent() -> None:
+def test_search() -> None:
     narak_airways = set(
         route
         for route in airways.search("NARAK").data.route
@@ -24,7 +25,9 @@ def test_through_extent() -> None:
     )
     assert narak_airways == {"UN859", "UN869", "UT122", "UY155", "UZ365"}
 
-    LSAS = eurofirs["LSAS"]
+
+def test_extent(fir: Any) -> None:
+    LSAS = fir("LSAS")
     assert LSAS is not None
     air_ext = airways.extent(LSAS)
     assert air_ext is not None
@@ -42,7 +45,7 @@ def test_through_extent() -> None:
     )
     assert swiss_length < 1e6 < full_length
 
-    LFBB = eurofirs["LFBB"]
+    LFBB = fir("LFBB")
     air_ext = airways.extent(LFBB)
     assert air_ext is not None
 

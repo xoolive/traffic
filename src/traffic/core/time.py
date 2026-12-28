@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime, timezone  # noqa: F401
-from numbers import Real
+from typing import cast
 
 from pyopensky.time import (
     deltalike,
@@ -38,12 +38,14 @@ def to_datetime(time: timelike) -> pd.Timestamp:
     """
 
     if isinstance(time, str):
-        time = pd.Timestamp(time, tz="utc")
-    if isinstance(time, datetime):
-        time = pd.Timestamp(time)
-    if isinstance(time, Real):
-        time = pd.Timestamp(float(time), tz="utc", unit="s")
-    if time.tzinfo is None:  # coverage: ignore
+        ts = pd.Timestamp(time, tz="utc")
+    elif isinstance(time, datetime):
+        ts = pd.Timestamp(time)
+    else:
+        ts = pd.Timestamp(float(time), tz="utc", unit="s")
+    # pd.Timestamp() only returns NaT for NaT-like inputs (e.g. "NaT")
+    ts = cast(pd.Timestamp, ts)
+    if ts.tzinfo is None:  # coverage: ignore
         _log.warning(
             "This timestamp is tz-naive. Things may not work as expected. "
             "If you construct your timestamps manually, consider passing a "
@@ -51,4 +53,4 @@ def to_datetime(time: timelike) -> pd.Timestamp:
             "automatically, look at the tzinfo (resp. tz) argument of the "
             "datetime (resp. pd.Timestamp) constructor."
         )
-    return time
+    return ts

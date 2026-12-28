@@ -1,26 +1,33 @@
 import pickle
+from typing import Any
 
-from traffic.data import eurofirs, navaids
+import pytest
+
+from traffic.data import navaids
 
 
 def test_getter() -> None:
     narak = navaids["NARAK"]
-    assert narak.latlon == (44.29527778, 1.74888889)
-    assert narak.lat == 44.29527778
-    assert narak.lon == 1.74888889
+    assert narak.latlon == pytest.approx((44.29527778, 1.74888889))
+    assert narak.lat == pytest.approx(44.29527778)
+    assert narak.lon == pytest.approx(1.74888889)
     assert narak.type == "FIX"
 
 
-def test_extent() -> None:
-    gaithersburg = navaids["GAI"]
-    assert gaithersburg.type == "NDB"
-    LFBB = eurofirs["LFBB"]
+def test_global() -> None:
+    # GAI: a VOR (Gaillac, France) and an NDB elsewhere in the world
+    found = navaids.search("GAI").data
+    assert set(found["type"]) >= {"NDB", "VOR"}
+
+
+def test_extent(fir: Any) -> None:
+    LFBB = fir("LFBB")
     assert LFBB is not None
     nav_ext = navaids.extent(LFBB)
     assert nav_ext is not None
     gaillac = nav_ext["GAI"]
     assert gaillac.type == "VOR"
-    assert gaillac.latlon == (43.95405556, 1.82416667)
+    assert gaillac.latlon == pytest.approx((43.95405556, 1.82416667))
 
 
 def test_search() -> None:

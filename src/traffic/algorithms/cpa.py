@@ -213,7 +213,7 @@ def closest_point_of_approach(
         round_t=lambda df: df.timestamp.dt.round(round_t)
     )
 
-    cumul = list()
+    cumul: list[pd.DataFrame] = list()
 
     # Multiprocessing is implemented on each timerange slot only.
     # TODO: it would probably be more efficient to multiprocess over each
@@ -227,7 +227,10 @@ def closest_point_of_approach(
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
             tasks = {
                 executor.submit(
-                    cast(Callable[[Flight, Flight], Flight], Flight.distance),
+                    cast(
+                        Callable[[Flight, Flight], None | pd.DataFrame],
+                        Flight.distance,
+                    ),
                     first,
                     second,  # typing: ignore
                 ): (

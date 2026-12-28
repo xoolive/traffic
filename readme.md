@@ -3,7 +3,7 @@
 [![Documentation Status](https://github.com/xoolive/traffic/workflows/docs/badge.svg)](https://traffic-viz.github.io/)
 [![tests](https://github.com/xoolive/traffic/actions/workflows/run-tests.yml/badge.svg?branch=master&event=push)](https://github.com/xoolive/traffic/actions/workflows/run-tests.yml)
 [![Code Coverage](https://img.shields.io/codecov/c/github/xoolive/traffic.svg)](https://codecov.io/gh/xoolive/traffic)
-[![Checked with mypy](https://img.shields.io/badge/mypy-checked-blue.svg)](https://mypy.readthedocs.io/)
+[![Checked with ty](https://img.shields.io/badge/ty-checked-blue.svg)](https://docs.astral.sh/ty/)
 ![License](https://img.shields.io/pypi/l/traffic.svg)  
 [![Join the chat at https://gitter.im/xoolive/traffic](https://badges.gitter.im/xoolive/traffic.svg)](https://gitter.im/xoolive/traffic?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 ![PyPI version](https://img.shields.io/pypi/v/traffic)
@@ -30,7 +30,7 @@ Static visualization (images) exports are accessible via Matplotlib/Cartopy. Mor
   conda create -n traffic -c conda-forge python=3.12 traffic
   ```
 
-- Adjust the Python version you need (>=3.10) and append packages you need for working efficiently, such as Jupyter Lab, xarray, PyTorch or more.
+- Adjust the Python version you need (>=3.12) and append packages you need for working efficiently, such as Jupyter Lab, xarray, PyTorch or more.
 - Then activate the environment every time you need to use the `traffic` library:
 
   ```sh
@@ -78,7 +78,7 @@ Join the Gitter chat for assistance: https://gitter.im/xoolive/traffic
 [![tests](https://github.com/xoolive/traffic/actions/workflows/run-tests.yml/badge.svg?branch=master&event=push)](https://github.com/xoolive/traffic/actions/workflows/run-tests.yml)
 [![Code Coverage](https://img.shields.io/codecov/c/github/xoolive/traffic.svg)](https://codecov.io/gh/xoolive/traffic)
 [![Codacy Badge](https://img.shields.io/codacy/grade/eea673ed15304f1b93490726295d6de0)](https://www.codacy.com/manual/xoolive/traffic)
-[![Checked with mypy](https://img.shields.io/badge/mypy-checked-blue.svg)](https://mypy.readthedocs.io/)
+[![Checked with ty](https://img.shields.io/badge/ty-checked-blue.svg)](https://docs.astral.sh/ty/)
 
 Unit and non-regression tests are written in the `tests/` directory. You may run `pytest` from the root directory.
 
@@ -86,8 +86,8 @@ Tests are checked on [Github Actions](https://github.com/xoolive/traffic/actions
 
 In addition to unit tests, code is checked against:
 
-- linting and formatting with [ruff](https://beta.ruff.rs/docs/);
-- static typing with [mypy](https://mypy.readthedocs.io/)
+- linting and formatting with [ruff](https://docs.astral.sh/ruff/);
+- static typing with [ty](https://docs.astral.sh/ty/).
 
 [pre-commit](https://pre-commit.com/) hooks are available in the repository.
 

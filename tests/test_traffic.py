@@ -1,12 +1,61 @@
 import pickle
 from typing import Any, cast
 
+import matplotlib.pyplot as plt
 import pytest
+from cartes.crs import Mercator
 
 import pandas as pd
-from traffic.core import Flight
-from traffic.data import eurofirs
+from traffic.core import Flight, Traffic
 from traffic.data.samples import switzerland
+
+
+def test_cartes_extent() -> None:
+    flight = switzerland[0]
+    figure, ax = plt.subplots(subplot_kw={"projection": Mercator()})
+
+    ax.set_extent(flight)
+    ax.set_extent(switzerland)
+    plt.close(figure)
+
+    assert switzerland.bounds == (
+        float(switzerland.data.longitude.min()),
+        float(switzerland.data.latitude.min()),
+        float(switzerland.data.longitude.max()),
+        float(switzerland.data.latitude.max()),
+    )
+    assert switzerland.extent == (
+        switzerland.bounds[0],
+        switzerland.bounds[2],
+        switzerland.bounds[1],
+        switzerland.bounds[3],
+    )
+
+    subset = switzerland[:2]
+    geo_interface = subset.__geo_interface__
+    assert geo_interface["type"] == "GeometryCollection"
+    assert len(geo_interface["geometries"]) == 2
+
+    partial_positions = Traffic(
+        pd.DataFrame(
+            {
+                "longitude": [1, 999, 2],
+                "latitude": [50, float("nan"), 51],
+            }
+        )
+    )
+    assert partial_positions.bounds == (1, 50, 2, 51)
+
+    no_positions = Traffic(
+        pd.DataFrame(
+            {
+                "longitude": [1, float("nan")],
+                "latitude": [float("nan"), 50],
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="no valid positions"):
+        _ = no_positions.bounds
 
 
 def test_properties() -> None:
@@ -88,15 +137,46 @@ def high_altitude(flight: Flight) -> bool:
     return float(flight.altitude_min) > 35000
 
 
+#: the bounding box of the Switzerland FIR in the AIXM data set of
+#: EUROCONTROL, AIRAC 2508 (``FIR_CYCLE`` in conftest.py)
+LSAS_BOUNDS = (5.9722, 45.8517, 10.4889, 47.8833)
+
+
+def check_chaining(sw_filtered: Traffic) -> None:
+    """The flights of 1 August 2018 above FL350 in the bounding box of LSAS.
+
+    The former eurofirs.json (2015) drew LSAS a little larger, to the west
+    (5.9561) and to the south (45.8258): it kept 784 flights, the shortest
+    with 60 samples. With AIRAC 2508:
+
+    - BAW79PL and EWG5EB are kept: they were not yet above FL350 (34750 ft,
+      35000 ft) in the strip south of 45.8517, now out of the box;
+    - GMI12HJ and IBK6622 skim the western edge: their first 10 and 11
+      samples were west of 5.9722, hence 52 samples (instead of 62, 63).
+    """
+    assert len(sw_filtered) == 786
+    assert sw_filtered.data.shape[0] > 80000
+    shortest = min(len(f) for f in sw_filtered)
+    assert shortest == 52
+    assert {f.callsign for f in sw_filtered if len(f) == shortest} == {
+        "GMI12HJ",
+        "IBK6622",
+    }
+    assert {"BAW79PL", "EWG5EB"} <= sw_filtered.callsigns
+    assert sw_filtered.data.altitude.max() == 47000.0
+
+
 @pytest.mark.slow
-def test_chaining() -> None:
+def test_chaining(fir: Any) -> None:
+    LSAS = fir("LSAS")
+    assert LSAS.flatten().bounds == pytest.approx(LSAS_BOUNDS, abs=1e-4)
     subset = switzerland.between("2018-08-01", "2018-08-02")
     assert subset is not None
     # TODO improve that typing, it's not great that we have to cast to Any
     # to be able to chain the methods
     subset_any = cast(Any, subset)
     sw_filtered = (
-        subset_any.inside_bbox(eurofirs["LSAS"])
+        subset_any.inside_bbox(LSAS)
         .assign_id()
         .pipe(high_altitude)
         .resample("10s")
@@ -106,11 +186,7 @@ def test_chaining() -> None:
         .airborne()
         .eval(max_workers=4)
     )
-
-    assert len(sw_filtered) == 784
-    assert sw_filtered.data.shape[0] > 80000
-    assert min(len(f) for f in sw_filtered) == 60
-    assert sw_filtered.data.altitude.max() == 47000.0
+    check_chaining(sw_filtered)
 
     # not smart to pop this out
     flight_id: str = sw_filtered.flight_ids.pop()
@@ -120,14 +196,14 @@ def test_chaining() -> None:
 
 
 @pytest.mark.slow
-def test_chaining_with_lambda() -> None:
+def test_chaining_with_lambda(fir: Any) -> None:
     subset = switzerland.between("2018-08-01", "2018-08-02")
     assert subset is not None
     # TODO improve that typing, it's not great that we have to cast to Any
     # to be able to chain the methods
     subset_any = cast(Any, subset)
     sw_filtered = (
-        subset_any.inside_bbox(eurofirs["LSAS"])
+        subset_any.inside_bbox(fir("LSAS"))
         .assign_id()
         .pipe(lambda flight: flight.altitude_min > 35000)
         .resample("10s")
@@ -137,11 +213,7 @@ def test_chaining_with_lambda() -> None:
         .airborne()
         .eval(max_workers=4)
     )
-
-    assert len(sw_filtered) == 784
-    assert sw_filtered.data.shape[0] > 80000
-    assert min(len(f) for f in sw_filtered) == 60
-    assert sw_filtered.data.altitude.max() == 47000.0
+    check_chaining(sw_filtered)
 
 
 def test_none() -> None:
@@ -153,6 +225,7 @@ def test_none() -> None:
 
 
 def test_aggregate() -> None:
+    pytest.importorskip("xarray", reason="the xarray extra is not installed")
     s_0 = switzerland[0]
     assert s_0 is not None
     s_0 = s_0.compute_xy()
@@ -224,3 +297,23 @@ def test_pickling() -> None:
     p = pickle.dumps(original)
     restored = pickle.loads(p)
     assert restored is not None
+
+
+def test_enrich_type() -> None:
+    # from the aircraft database, then the description of the type (#176)
+    t = switzerland.enrich_type()
+    assert len(t) == len(switzerland)
+    assert {"typecode", "category", "engine_type"} <= set(t.data.columns)
+    landplanes = t.query('category == "landplane"')
+    assert landplanes is not None
+    assert 0 < len(landplanes) <= len(t)
+
+
+def test_sample_category_traffic() -> None:
+    # all the samples of a category in one Traffic
+    from traffic.data.samples import calibration
+
+    t = calibration.traffic
+    assert isinstance(t, Traffic)
+    assert len(t) == len(calibration.__all__)
+    assert calibration.unknown is None

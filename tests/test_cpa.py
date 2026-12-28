@@ -1,10 +1,13 @@
-from typing import cast
+from typing import Any, cast
 
+import cartes.crs
 import pytest
-from cartes.crs import CH1903p  # type: ignore
 
 from traffic.core import Traffic
 from traffic.data.samples import collections, get_sample
+
+# projections are classes built by a metaclass, which ty does not follow
+CH1903p: Any = cartes.crs.CH1903p
 
 
 @pytest.mark.slow

@@ -84,7 +84,7 @@ class FlightPlanPredict:
         Raises:
             AssertionError: If the flight or window data is invalid.
         """
-        start_ts = pd.Timestamp(self.start)
+        start_ts = cast(pd.Timestamp, pd.Timestamp(self.start))  # not NaT
 
         data_points: Dict[str, List[Union[float, str, pd.Timestamp]]] = {
             "latitude": [],

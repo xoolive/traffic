@@ -115,8 +115,8 @@ traffic comes with some pre-implemented filters to be passed to the
     chart(kalman)
 
 - :class:`~traffic.algorithms.filters.kalman.KalmanSmoother6D` is a Kalman
-  smoother (a two-pass filter averaging the covariance of the errors on both
-  sides) applied to the 6D state vector (latitude, longitude, altitude, track
+  smoother (a Kalman filter followed by a Rauch-Tung-Striebel backward pass)
+  applied to the 6D state vector (latitude, longitude, altitude, track
   angle, groundspeed, vertical rate)
 
 .. code:: python

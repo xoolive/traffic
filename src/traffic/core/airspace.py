@@ -170,8 +170,28 @@ class Airspace(ShapelyMixin):
         )
 
     def flatten(self) -> Polygon:
-        """Returns the 2D footprint of the airspace."""
-        return orient(unary_union([p.polygon for p in self]), -1)
+        """Returns the 2D footprint of the airspace.
+
+        Volumes published as adjacent pieces (e.g. a stepped control zone)
+        rarely share exactly the same edges: the slivers left between them
+        (holes thinner than about 10 cm) are removed from the footprint.
+        """
+        shape = unary_union([p.polygon for p in self])
+
+        def fill(piece: Polygon) -> Polygon:
+            # thickness of a hole: twice its area over its perimeter
+            holes = [
+                ring
+                for ring in piece.interiors
+                if 2 * Polygon(ring).area / ring.length > 1e-6
+            ]
+            return Polygon(piece.exterior, holes)
+
+        if shape.geom_type == "Polygon":
+            shape = fill(shape)
+        elif shape.geom_type == "MultiPolygon":
+            shape = unary_union([fill(piece) for piece in shape.geoms])
+        return orient(shape, -1)
 
     @property
     def shape(self) -> "BaseGeometry":

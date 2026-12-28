@@ -1,0 +1,242 @@
+{
+  "route": "N0490F360 ELCOB6B ELCOB UT300 SENLO UN502 JSY DCT LIZAD DCT MOPAT DCT LUNIG DCT MOMIN DCT PIKIL/M084F380 NATD HOIST/N0490F380 N756C ANATI/N0441F340 DCT MIVAX DCT OBTEK DCT XORLO ROCKT2",
+  "origin": "LFPG",
+  "destination": "CYUL",
+  "when": "2025-09-14 11:55:00",
+  "segments": [
+    {
+      "start": {
+        "latitude": 49.00972222222222,
+        "longitude": 2.5477777777777777,
+        "name": "LFPG"
+      },
+      "end": {
+        "latitude": 48.990833333333335,
+        "longitude": 2.465,
+        "name": "PG263"
+      },
+      "name": "ELCOB6B"
+    },
+    {
+      "start": {
+        "latitude": 48.990833333333335,
+        "longitude": 2.465,
+        "name": "PG263"
+      },
+      "end": {
+        "latitude": 48.98416666666667,
+        "longitude": 2.346388888888889,
+        "name": "PG264"
+      },
+      "name": "ELCOB6B"
+    },
+    {
+      "start": {
+        "latitude": 48.98416666666667,
+        "longitude": 2.346388888888889,
+        "name": "PG264"
+      },
+      "end": {
+        "latitude": 48.958333333333336,
+        "longitude": 1.8925,
+        "name": "PG286"
+      },
+      "name": "ELCOB6B"
+    },
+    {
+      "start": {
+        "latitude": 48.958333333333336,
+        "longitude": 1.8925,
+        "name": "PG286"
+      },
+      "end": {
+        "latitude": 49.031666666666666,
+        "longitude": 1.2208333333333334,
+        "name": "ELCOB"
+      },
+      "name": "ELCOB6B"
+    },
+    {
+      "start": {
+        "latitude": 49.031666666666666,
+        "longitude": 1.2208333333333334,
+        "name": "ELCOB"
+      },
+      "end": {
+        "latitude": 49.06916666666667,
+        "longitude": -0.25,
+        "name": "RUBIX"
+      },
+      "name": "UT300"
+    },
+    {
+      "start": {
+        "latitude": 49.06916666666667,
+        "longitude": -0.25,
+        "name": "RUBIX"
+      },
+      "end": {
+        "latitude": 49.083333333333336,
+        "longitude": -1.1783333333333332,
+        "name": "SENLO"
+      },
+      "name": "UT300"
+    },
+    {
+      "start": {
+        "latitude": 49.083333333333336,
+        "longitude": -1.1783333333333332,
+        "name": "SENLO"
+      },
+      "end": {
+        "latitude": 49.221111111111114,
+        "longitude": -2.046111111111111,
+        "name": "JSY"
+      },
+      "name": "UN502"
+    },
+    {
+      "start": {
+        "latitude": 49.221111111111114,
+        "longitude": -2.046111111111111,
+        "name": "JSY"
+      },
+      "end": {
+        "latitude": 49.59027777777778,
+        "longitude": -4.330277777777778,
+        "name": "LIZAD"
+      }
+    },
+    {
+      "start": {
+        "latitude": 49.59027777777778,
+        "longitude": -4.330277777777778,
+        "name": "LIZAD"
+      },
+      "end": {
+        "latitude": 51.49861111111111,
+        "longitude": -7.0936111111111115,
+        "name": "MOPAT"
+      }
+    },
+    {
+      "start": {
+        "latitude": 51.49861111111111,
+        "longitude": -7.0936111111111115,
+        "name": "MOPAT"
+      },
+      "end": {
+        "latitude": 52.397222222222226,
+        "longitude": -8.276111111111112,
+        "name": "LUNIG"
+      }
+    },
+    {
+      "start": {
+        "latitude": 52.397222222222226,
+        "longitude": -8.276111111111112,
+        "name": "LUNIG"
+      },
+      "end": {
+        "latitude": 53.11333333333334,
+        "longitude": -9.392777777777777,
+        "name": "MOMIN"
+      }
+    },
+    {
+      "start": {
+        "latitude": 53.11333333333334,
+        "longitude": -9.392777777777777,
+        "name": "MOMIN"
+      },
+      "end": { "latitude": 56.0, "longitude": -15.0, "name": "PIKIL" }
+    },
+    {
+      "start": { "latitude": 56.0, "longitude": -15.0, "name": "PIKIL" },
+      "end": { "name": "57/20", "latitude": 57.0, "longitude": -20.0 },
+      "name": "NATD"
+    },
+    {
+      "start": { "name": "57/20", "latitude": 57.0, "longitude": -20.0 },
+      "end": { "name": "58/30", "latitude": 58.0, "longitude": -30.0 },
+      "name": "NATD"
+    },
+    {
+      "start": { "name": "58/30", "latitude": 58.0, "longitude": -30.0 },
+      "end": { "name": "58/40", "latitude": 58.0, "longitude": -40.0 },
+      "name": "NATD"
+    },
+    {
+      "start": { "name": "58/40", "latitude": 58.0, "longitude": -40.0 },
+      "end": { "name": "57/50", "latitude": 57.0, "longitude": -50.0 },
+      "name": "NATD"
+    },
+    {
+      "start": { "name": "57/50", "latitude": 57.0, "longitude": -50.0 },
+      "end": {
+        "latitude": 55.03333333333333,
+        "longitude": -57.0,
+        "name": "HOIST"
+      },
+      "name": "NATD"
+    },
+    {
+      "start": {
+        "latitude": 55.03333333333333,
+        "longitude": -57.0,
+        "name": "HOIST"
+      },
+      "end": {
+        "latitude": 53.319722222222225,
+        "longitude": -60.29472222222222,
+        "name": "YYR"
+      },
+      "name": "N756C"
+    },
+    {
+      "start": {
+        "latitude": 53.319722222222225,
+        "longitude": -60.29472222222222,
+        "name": "YYR"
+      },
+      "end": {
+        "latitude": 47.756388888888885,
+        "longitude": -69.5886111111111,
+        "name": "ANATI"
+      },
+      "name": "N756C"
+    },
+    {
+      "start": {
+        "latitude": 47.756388888888885,
+        "longitude": -69.5886111111111,
+        "name": "ANATI"
+      },
+      "end": {
+        "latitude": 47.439166666666665,
+        "longitude": -70.15944444444445,
+        "name": "MIVAX"
+      }
+    },
+    {
+      "start": {
+        "latitude": 47.439166666666665,
+        "longitude": -70.15944444444445,
+        "name": "MIVAX"
+      },
+      "end": {
+        "latitude": 46.790277777777774,
+        "longitude": -71.28333333333333,
+        "name": "OBTEK"
+      }
+    },
+    {
+      "start": {
+        "latitude": 46.790277777777774,
+        "longitude": -71.28333333333333,
+        "name": "OBTEK"
+      },
+      "end": { "name": "CYUL", "latitude": 45.467837, "longitude": -73.742294 }
+    }
+  ]
+}
