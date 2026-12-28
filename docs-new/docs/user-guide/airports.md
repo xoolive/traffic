@@ -67,7 +67,7 @@ resolver.resolve(airport="LFCX").to_frame()[["source", "airac", "name"]]
 | ------------------ | ------ | ------------------------------------- |
 | `eurocontrol_aixm` | `2613` | `CASTELSARRASIN MOISSAC`              |
 | `eurocontrol_ddr`  | `2111` |                                       |
-| `sia_france`       | `2612` | `CASTELSARRASIN MOISSAC`              |
+| `aixm_france`      | `2612` | `CASTELSARRASIN MOISSAC`              |
 | `aiploader_france` | `2612` | `CASTELSARRASIN MOISSAC`              |
 | `ourairports`      |        | `Aérodrome de Castelsarrasin Moissac` |
 

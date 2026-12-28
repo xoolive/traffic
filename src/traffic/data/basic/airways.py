@@ -41,8 +41,8 @@ class Airways(GeoDBMixin):
     >>> airways['Z50']
     Route('Z50', navaids=[...])
 
-    >>> airways.extent((-0.33, 4.85, 42.34, 45.05))["UN869"]
-    Route('UN869', navaids=[...])
+    >>> airways.extent((-0.33, 4.85, 42.34, 45.05))["N869"]
+    Route('N869', navaids=[...])
 
 
     !!! note

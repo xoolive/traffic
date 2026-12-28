@@ -25,7 +25,7 @@ from .aiploader import (
 )
 
 #: The label of the source
-SOURCE = "sia_france"
+SOURCE = "aixm_france"
 
 
 class _SiaFranceProvider:
@@ -33,14 +33,17 @@ class _SiaFranceProvider:
     _class = ("", "")
 
     def __init__(
-        self, path: str | Path, when: None | str | pd.Timestamp = None
+        self,
+        path: str | Path,
+        when: None | str | pd.Timestamp = None,
+        source: str = SOURCE,
     ) -> None:
         self.root = Path(path).expanduser()
         self.when = when
         self.country = None
-        self.source = SOURCE
+        self.source = source
         self.priority = 100
-        self.name = f"{SOURCE}_{self._kind}:{self.root.as_posix()}:{when}"
+        self.name = f"{source}_{self._kind}:{self.root.as_posix()}:{when}"
         source = _thrust(*self._class)
         moment: Any = None if when is None else pd.Timestamp(when).isoformat()
         self._source = source(self.root.as_posix(), moment)

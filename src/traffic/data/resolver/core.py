@@ -630,7 +630,7 @@ class Resolver:
         self,
         path: str,
         cycle: None | str,
-        family: Literal["eurocontrol", "eaipchina", "open_aixm"],
+        family: Literal["eurocontrol", "aixm"],
         label: str,
         metadata: dict[str, Any],
     ) -> None:
@@ -655,10 +655,8 @@ class Resolver:
             )
         ]
         self._add_cycle(source, providers, start)
-        # one data set of each country in the routes (open_aixm_uk…)
-        self._add_route_data(
-            label if family == "open_aixm" else family, path, start
-        )
+        # one data set of each country in the routes (aixm_uk…)
+        self._add_route_data(label if family == "aixm" else family, path, start)
 
     def eurocontrol(
         self,
@@ -712,7 +710,7 @@ class Resolver:
         """Add all the AIRAC data listed in the configuration file.
 
         Sections ``[airac.eurocontrol.aixm]``, ``[airac.eurocontrol.ddr]``,
-        ``[airac.eaipchina]``, ``[airac.open_aixm]``, ``[airac.sia_france]``,
+        ``[airac.aixm]`` (several folders, one per line),
         ``[airac.faa.nasr]``,
         ``[airac.faa.arcgis]``, ``[airac.faa.cifp]``, ``[airac.aiploader]``
         and ``[airac.xplane]`` (its procedures) give the folder of
@@ -734,9 +732,12 @@ class Resolver:
                 self.eaipchina(china.root)
             for path in china.cycles.values():
                 self.eaipchina(path)
-        if (states := entries.get("open_aixm")) is not None:
-            if states.root is not None:
-                self.open_aixm(states.root)
+        if (states := entries.get("aixm")) is not None:
+            for root in states.roots:
+                try:
+                    self.aixm(root)
+                except FileNotFoundError as exc:
+                    logger.warning(f"[airac.aixm] is not read: {exc}")
         if (sia := entries.get("sia_france")) is not None:
             for path in [sia.root, *sia.cycles.values()]:
                 if path is None:
@@ -778,6 +779,7 @@ class Resolver:
         path: str | Path,
         *,
         when: None | str | pd.Timestamp = None,
+        label: str = "aixm_china",
         **metadata: Any,
     ) -> "Resolver":
         """Add the AIP data set of China (`eaipchina.cn`): an archive
@@ -803,22 +805,25 @@ class Resolver:
         else:
             archives = [_eaipchina_archive(normalized, timestamp)]
         for archive, cycle in archives:
-            self._add_aixm(
-                archive, cycle, "eaipchina", "eaipchina_aixm", metadata
-            )
+            self._add_aixm(archive, cycle, "aixm", label, metadata)
         return self
 
-    def open_aixm(
+    def aixm(
         self,
         root: str | Path,
         *,
         when: None | str | pd.Timestamp = None,
         **metadata: Any,
     ) -> "Resolver":
-        """Add the AIXM 5.1 data sets published by states
-        (``<root>/<country>/AIRAC_2613/``: Germany, Spain, the United
-        Kingdom, Georgia…): one source per country (``open_aixm_uk``), with
-        all its cycles, or the one in effect at ``when``.
+        """Add the AIXM data sets of states: a folder of one folder per
+        country, one source per country (``aixm_<country>``, e.g.
+        ``aixm_uk``), with all its cycles, or the one in effect at ``when``.
+
+        Each folder is read in its format: AIXM 5.1 data sets, one folder
+        per cycle (``uk/AIRAC_2613/``: Germany, Spain, the United Kingdom,
+        Georgia, as aiploader downloads them), the archives of the AIP data
+        set of China (``china/CN_AIP-DS_*.zip``, see :meth:`eaipchina`), or
+        the exports of the SIA (``france/``, see :meth:`sia_france`).
 
         Points, airports, airways and airspaces are resolved from these data
         and the others, and routes (``parse_route()``) across them.
@@ -828,21 +833,27 @@ class Resolver:
             return self
         timestamp = _utc(when)
         folder = Path(normalized).expanduser()
+        if not folder.is_dir():
+            raise FileNotFoundError(f"No folder of AIXM data sets: {folder}")
         for country in sorted(p for p in folder.iterdir() if p.is_dir()):
-            cycles = AiracCycles(root=country).all()
-            if not cycles:
+            label = f"aixm_{country.name}"
+            if any(country.glob("CN_AIP-DS_*.zip")):
+                self.eaipchina(country, when=when, label=label, **metadata)
                 continue
-            if timestamp is not None:
-                cycle, selected, _ = select_cycle(cycles, None, timestamp)
-                cycles = {cycle: selected}
-            for cycle, path in sorted(cycles.items()):
-                self._add_aixm(
-                    path.as_posix(),
-                    cycle,
-                    "open_aixm",
-                    f"open_aixm_{country.name}",
-                    metadata,
-                )
+            cycles = AiracCycles(root=country).all()
+            if cycles:
+                if timestamp is not None:
+                    cycle, selected, _ = select_cycle(cycles, None, timestamp)
+                    cycles = {cycle: selected}
+                for cycle, path in sorted(cycles.items()):
+                    self._add_aixm(
+                        path.as_posix(), cycle, "aixm", label, metadata
+                    )
+                continue
+            try:
+                self.sia_france(country, when=when, label=label, **metadata)
+            except FileNotFoundError:
+                logger.warning(f"No AIXM data set read in {country}")
         return self
 
     def sia_france(
@@ -850,6 +861,7 @@ class Resolver:
         path: str | Path,
         *,
         when: None | str | pd.Timestamp = None,
+        label: str = "aixm_france",
         **metadata: Any,
     ) -> "Resolver":
         """Add the export of the database of the SIA (France), as published
@@ -860,7 +872,7 @@ class Resolver:
         several versions of the export of a cycle, the highest one is read.
 
         Its aerodromes, points, ATS routes and airspaces (source
-        ``sia_france``) are resolved with the other data sets, and routes
+        ``aixm_france``) are resolved with the other data sets, and routes
         (``parse_route()``) across them. The airspaces defined by a point
         only (model flying, parachuting…) have a ``point`` and no
         coordinates.
@@ -899,15 +911,15 @@ class Resolver:
             cycle = export["airac"]
             start = _airac_start(cycle)
             source = ResolverSource(
-                family="sia_france",
-                label="sia_france",
+                family="aixm",
+                label=label,
                 path=file,
                 airac=cycle,
                 effective=_day(start),
                 metadata=metadata,
             )
             providers: list[tuple[Any, ...]] = [
-                (cls, file)
+                (partial(cls, source=label), file)
                 for cls in (
                     SiaFranceAirportsProvider,
                     SiaFranceNavpointsProvider,
@@ -916,7 +928,7 @@ class Resolver:
                 )
             ]
             self._add_cycle(source, providers, start)
-            self._add_route_data("sia_france", ("sia_france", file), start)
+            self._add_route_data(label, ("sia_france", file), start)
         return self
 
     def aiploader(

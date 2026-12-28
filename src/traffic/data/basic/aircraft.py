@@ -1,13 +1,17 @@
 # ruff: noqa: E501
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import io
 import json
 import logging
 import re
+import zipfile
+from configparser import ConfigParser
 from functools import reduce
 from pathlib import Path
-from typing import Any, ClassVar, Dict, TypeVar
+from typing import Any, ClassVar, Dict, Sequence, TypeVar
 
 import rich.repr
 
@@ -156,6 +160,83 @@ def country(reg: Dict[str, str]) -> Dict[str, Any]:
     return candidate
 
 
+#: Where the OpenSky Network publishes its aircraft database
+OPENSKY_METADATA = "https://s3.opensky-network.org/data-samples"
+#: Where jetvision.de publishes its BaseStation database
+BASESTATION_URL = "https://jetvision.de/resources/sqb_databases/basestation.zip"
+
+#: The columns of a BaseStation database (table Aircraft), as in traffic
+BASESTATION_COLUMNS = {
+    "ModeS": "icao24",
+    "Registration": "registration",
+    "ICAOTypeCode": "typecode",
+    "Type": "model",
+    "Manufacturer": "manufacturername",
+    "RegisteredOwners": "owner",
+    "OperatorFlagCode": "operatoricao",
+    "SerialNo": "serialnumber",
+    "YearBuilt": "built",
+}
+
+
+def _normalized(frame: pd.DataFrame) -> pd.DataFrame:
+    """The addresses in lower case and the type designators in upper case,
+    as in the OpenSky database."""
+    frame = frame.astype({"icao24": str})
+    frame["icao24"] = frame["icao24"].str.strip().str.lower()
+    if "typecode" in frame.columns:
+        frame["typecode"] = frame["typecode"].fillna("").astype(str)
+        frame["typecode"] = frame["typecode"].str.strip().str.upper()
+    return frame
+
+
+def read_basestation(path: str | Path) -> pd.DataFrame:
+    """The aircraft of a BaseStation database (``basestation.sqb``, as
+    jetvision.de publishes it), with the names of the columns of traffic
+    (see ``BASESTATION_COLUMNS``)."""
+    import sqlite3
+
+    uri = f"file:{Path(path).expanduser().as_posix()}?mode=ro&immutable=1"
+    columns = ", ".join(BASESTATION_COLUMNS)
+    with contextlib.closing(sqlite3.connect(uri, uri=True)) as connection:
+        frame = pd.read_sql_query(f"SELECT {columns} FROM Aircraft", connection)
+    return _normalized(frame.rename(columns=BASESTATION_COLUMNS))
+
+
+def read_aircraft_file(
+    path: str | Path, columns: None | dict[str, str] = None
+) -> pd.DataFrame:
+    """An aircraft database of the user: a BaseStation database (``.sqb``),
+    or a table (``.csv``, ``.csv.gz``, ``.parquet``…), its columns renamed
+    after ``columns`` (``{"icao": "icao24"}``)."""
+    file = Path(path).expanduser()
+    if file.suffix.lower() in (".sqb", ".sqlite", ".db"):
+        return read_basestation(file)
+    if file.suffix.lower() == ".parquet":
+        frame = pd.read_parquet(file)
+    elif ".csv" in file.suffixes:
+        frame = pd.read_csv(file, dtype=str, keep_default_na=False)
+    else:
+        frame = DataFrameMixin.from_file(file).data  # type: ignore[union-attr]
+    return _normalized(frame.rename(columns=columns or {}))
+
+
+def merge_aircraft(frames: list[pd.DataFrame]) -> pd.DataFrame:
+    """The aircraft databases merged by address (``icao24``), in order: for
+    each field, the first database which knows it wins."""
+    frames = [f for f in frames if not f.empty]
+    if not frames:
+        return pd.DataFrame(columns=["icao24", "registration", "typecode"])
+    if len(frames) == 1:
+        return frames[0]
+    data = pd.concat(
+        [f.astype(object).replace("", None) for f in frames], ignore_index=True
+    )
+    merged = data.groupby("icao24", sort=False).first().reset_index()
+    # the columns of several databases, as text (e.g. the booleans of OpenSky)
+    return merged.fillna("").astype(str)
+
+
 @rich.repr.auto()
 class Tail(Dict[str, str], FormatMixin):
     def __getattr__(self, name: str) -> None | str:
@@ -206,25 +287,17 @@ class Aircraft(DataFrameMixin):
 
     !!! tip
 
-        Different custom databases may also be used as a replacement if you
-        provide a path in the configuration file.
-
-    | You may set the path to any file that pandas can open (.csv, .pickle, etc.).
-    | Required columns for the library are:
-
-    - icao24: the hexadecimal transponder identifier
-    - registration: the tail number of the aircraft
-    - typecode: the short identifier for the type of aircraft
-    - model: the full name of the aircraft
-
-    If the columns have other names in your file, map them in the
-    configuration file:
+        Your own files and the BaseStation database of jetvision.de may
+        come before the OpenSky database: for each field, the first database
+        which knows it wins (see :meth:`from_sources`). List them in the
+        configuration file, with the names of their columns if they differ:
 
     .. parsed-literal::
 
         [aircraft]
 
         database = /home/user/Downloads/aircraft_db.csv
+        basestation = /home/user/Downloads/basestation.sqb
 
         icao24 = icao
         registration = regid
@@ -249,16 +322,122 @@ class Aircraft(DataFrameMixin):
                 if self.columns_options is not None:
                     self.columns_options[column] = dict(max_width=30)
 
-    def download_opensky(self) -> None:  # coverage: ignore
-        """Downloads the latest version of the OpenSky aircraft database.
+    @classmethod
+    def from_sources(
+        cls,
+        files: Sequence[tuple[str | Path, dict[str, str]]] = (),
+        basestation: None | str | Path = None,
+    ) -> "Aircraft":
+        """The aircraft databases merged by address, in order: the files of
+        the user (each with the renaming of its columns), the BaseStation
+        database (``basestation``, a ``.sqb`` file, else the one downloaded
+        by :meth:`download_basestation`, if any), then the OpenSky database.
+        For each field, the first database which knows it wins.
 
-        Reference: https://opensky-network.org/aircraft-database
+        The merged database is kept in the cache, until one of its sources
+        changes."""
+        sources: list[tuple[str, Any]] = [
+            ("file", (Path(path).expanduser(), columns))
+            for path, columns in files
+        ]
+        if basestation is not None:
+            sources.append(("basestation", Path(basestation).expanduser()))
+        elif (cls.cache_path / "basestation.parquet").exists():
+            sources.append(("parquet", cls.cache_path / "basestation.parquet"))
+        if not sources:
+            return cls()
+        opensky = cls.cache_path / "opensky_db.parquet"
+        if not opensky.exists():
+            cls().download_opensky()
+        sources.append(("parquet", opensky))
+
+        def stamp(kind: str, spec: Any) -> str:
+            path = spec[0] if kind == "file" else spec
+            stat = path.stat()
+            return f"{kind}:{spec}:{stat.st_mtime_ns}:{stat.st_size}"
+
+        key = hashlib.sha1(
+            "|".join(stamp(*s) for s in sources).encode()
+        ).hexdigest()[:12]
+        cached = cls.cache_path / f"aircraft_{key}.parquet"
+        if cached.exists():
+            _log.info("Loading the merged aircraft database")
+            return cls(pd.read_parquet(cached))
+
+        frames = []
+        for kind, spec in sources:
+            _log.info(f"Reading the aircraft of {spec}")
+            if kind == "file":
+                frames.append(read_aircraft_file(*spec))
+            elif kind == "basestation":
+                frames.append(read_basestation(spec))
+            else:
+                frames.append(_normalized(pd.read_parquet(spec)))
+        merged = merge_aircraft(frames)
+        for former in cls.cache_path.glob("aircraft_*.parquet"):
+            former.unlink()
+        merged.to_parquet(cached)
+        return cls(merged)
+
+    @classmethod
+    def from_config(
+        cls, config: ConfigParser, database: None | str = None
+    ) -> "Aircraft":
+        """The aircraft databases of the section ``[aircraft]`` of the
+        configuration file (see :meth:`from_sources`): ``database``, the
+        files of the user, one per line (or ``database``, e.g. the variable
+        ``TRAFFIC_AIRCRAFTDB``), ``basestation``, a BaseStation database,
+        and the renaming of the columns of the files (``icao24 = icao``)."""
+        section = config["aircraft"] if config.has_section("aircraft") else {}
+        if database is None:
+            database = section.get("database", "")
+        files = [line.strip() for line in database.splitlines() if line.strip()]
+        columns = {
+            value: key  # the name in the file, as the name in traffic
+            for key, value in section.items()
+            if key not in ("database", "basestation")
+            and key not in config.defaults()
+        }
+        basestation = section.get("basestation", "").strip() or None
+        return cls.from_sources([(f, columns) for f in files], basestation)
+
+    @classmethod
+    def download_basestation(cls) -> None:  # coverage: ignore
+        """Downloads the BaseStation database of jetvision.de into the cache,
+        where :meth:`from_sources` finds it (about 100 MB to download, 1.3
+        million aircraft)."""
+        _log.warning("Downloading the BaseStation database (jetvision.de)")
+        response = client.get(BASESTATION_URL)
+        response.raise_for_status()
+        sqb = cls.cache_path / "basestation.sqb"
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            name = next(
+                n for n in archive.namelist() if n.lower().endswith(".sqb")
+            )
+            sqb.write_bytes(archive.read(name))
+        try:
+            read_basestation(sqb).to_parquet(
+                cls.cache_path / "basestation.parquet"
+            )
+        finally:
+            sqb.unlink()
+
+    def download_opensky(self) -> None:  # coverage: ignore
+        """Downloads the latest version of the OpenSky aircraft database
+        (``aircraft-database-complete-YYYY-MM.csv``).
+
+        Reference: https://opensky-network.org/datasets/#metadata/
 
         """
 
         _log.warning("Downloading OpenSky aircraft database")
-        file_url = "https://s3.opensky-network.org/data-samples/metadata/aircraftDatabase.csv"
-        f = client.get(file_url)
+        listing = client.get(f"{OPENSKY_METADATA}?prefix=metadata/")
+        names = re.findall(
+            r"<Key>(metadata/aircraft-database-complete-[\d-]+\.csv)</Key>",
+            listing.text,
+        )
+        name = max(names) if names else "metadata/aircraftDatabase.csv"
+        f = client.get(f"{OPENSKY_METADATA}/{name}")
         total = int(f.headers["Content-Length"])
         buffer = io.BytesIO()
         for chunk in tqdm(
@@ -269,12 +448,22 @@ class Aircraft(DataFrameMixin):
             buffer.write(chunk)
 
         buffer.seek(0)
-        self.data = pd.read_csv(
+        data = pd.read_csv(
             buffer,
-            dtype={"icao24": str, "operator": str},
-            skiprows=[1],
+            dtype=str,
+            quotechar="'" if names else '"',
             engine="c",
             keep_default_na=False,
+        )
+        # the names of the columns of the former files
+        renamed = {"icaoAircraftClass": "icaoaircrafttype"}
+        self.data = _normalized(
+            data.rename(
+                columns=lambda c: (
+                    renamed.get(c)
+                    or (c if c == "categoryDescription" else c.lower())
+                )
+            ).query("icao24 != ''")
         )
         self.data.to_parquet(self.cache_path / "opensky_db.parquet")
 

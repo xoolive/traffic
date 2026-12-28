@@ -73,17 +73,8 @@ def __getattr__(name: str) -> Any:
 
         Aircraft.cache_path = cache_path
 
-        if aircraft_db_path is not None and aircraft_db_path != "":
-            res = Aircraft.from_file(aircraft_db_path)
-            rename_cols = dict(
-                (value, key)  # yes, reversed...
-                for key, value in config["aircraft"].items()
-                if key != "database"
-            )
-            if len(rename_cols) > 0:
-                res = res.rename(columns=rename_cols)
-        else:
-            res = Aircraft()
+        # the files of the user, BaseStation, then OpenSky
+        res = Aircraft.from_config(config, database=aircraft_db_path or None)
         _cached_imports[name] = res.fillna("")
         return res.fillna("")
 

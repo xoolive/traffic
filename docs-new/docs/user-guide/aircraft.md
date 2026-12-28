@@ -7,7 +7,9 @@ downloads the
 the first time it is needed, then keeps it in the cache.
 
 Keeping such a database up to date, and legally, is an arduous task: traffic
-lets you use your own file instead (see [below](#a-custom-database)).
+lets you add your own files, and the BaseStation database of
+[jetvision.de](https://jetvision.de/), before the OpenSky database (see
+[below](#several-databases)).
 
 ## Looking up an aircraft
 
@@ -129,24 +131,36 @@ enriched = switzerland.enrich_type()
 no_helicopters = enriched.query('category != "helicopter"')
 ```
 
-## A custom database
+## Several databases
 
-Any file that pandas can open (`.csv`, `.parquet`, etc.) may replace the
-OpenSky database, with a path in the `[aircraft]` section of the
-configuration file. The required columns are:
+The `aircraft` database may gather several databases, in order: your own
+files, the BaseStation database, then the OpenSky database. For each
+aircraft, each field comes from the first database which knows it: a
+registration missing from your file is taken from BaseStation, an operator
+missing from BaseStation from OpenSky. The merged database is kept in the
+cache until one of its sources changes.
 
-- `icao24`: the hexadecimal transponder address;
-- `registration`: the tail number of the aircraft;
-- `typecode`: the ICAO aircraft type designator;
-- `model`: the full name of the aircraft.
+- Your files are listed in the `[aircraft]` section of the configuration
+  file, one per line: BaseStation databases (`.sqb`), or any table pandas can
+  open (`.csv`, `.csv.gz`, `.parquet`…) with at least the columns `icao24`
+  (the hexadecimal transponder address), and `registration` or `typecode`
+  (the ICAO aircraft type designator), and possibly `model`, `operator`,
+  `owner`.
+- The BaseStation database of [jetvision.de](https://jetvision.de/) (1.3
+  million aircraft) is downloaded into the cache with
+  `aircraft.download_basestation()`, or given by its path
+  (`basestation = ...`), e.g. the copy of another application.
+- The OpenSky database is downloaded the first time it is needed;
+  `aircraft.download_opensky()` downloads its latest version.
 
-If the columns have other names in your file, map them in the configuration
-file:
+If the columns of your files have other names, map them in the
+configuration file:
 
 ```ini
 [aircraft]
-
 database = /home/user/Downloads/aircraft_db.csv
+           /home/user/Downloads/my_aircraft.csv.gz
+basestation = /home/user/Downloads/basestation.sqb
 
 icao24 = icao
 registration = regid

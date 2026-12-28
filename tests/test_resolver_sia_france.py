@@ -68,22 +68,24 @@ def exports(tmp_path: Path) -> Path:
 
 def test_sia_france_cycles(exports: Path) -> None:
     resolver = Resolver([]).sia_france(exports)
-    sources = [s for s in resolver.sources if s.label == "sia_france"]
+    sources = [s for s in resolver.sources if s.label == "aixm_france"]
     # one source per cycle, its highest version
     assert [s.airac for s in sources] == ["2611", "2612"]
     assert sources[-1].path.endswith("2026-11-26-v03.zip")
 
     fix = resolver.resolve(fix="AAAAA", when="2026-12-01").selected
-    assert fix is not None and fix.source == "sia_france"
+    assert fix is not None and fix.source == "aixm_france"
     assert fix.payload["latitude"] == pytest.approx(44.2953, abs=1e-4)
     navaid = resolver.resolve(navaid="ZZZ").selected
     assert navaid is not None and navaid.payload["point_type"] == "VOR"
     airport = resolver.resolve(airport="LFZZ").selected
-    assert airport is not None and airport.source == "sia_france"
+    assert airport is not None and airport.source == "aixm_france"
 
     # the cycle in effect at a date only
     one = Resolver([]).sia_france(exports, when="2026-11-01")
-    assert [s.airac for s in one.sources if s.label == "sia_france"] == ["2611"]
+    assert [s.airac for s in one.sources if s.label == "aixm_france"] == [
+        "2611"
+    ]
     with pytest.raises(FileNotFoundError):
         Resolver([]).sia_france(exports / "nothing")
 
@@ -106,7 +108,7 @@ def test_sia_france_airspaces(exports: Path) -> None:
     assert model.payload["point"] == pytest.approx((1.0269444, 44.0777778))
     assert model.payload["radius"] is None
 
-    frame = resolver.data(source="sia_france", kind="airspace")
+    frame = resolver.data(source="aixm_france", kind="airspace")
     assert {"point", "radius"} <= set(frame.columns)
     assert frame["point"].notna().sum() == 1
 
@@ -126,7 +128,7 @@ def test_sia_france_configuration(
     config.read_string(f"[airac.sia_france]\nroot = {exports}\n")
     monkeypatch.setattr(traffic, "config", config)
     resolver = Resolver([]).from_config()
-    assert [s.airac for s in resolver.sources if s.label == "sia_france"] == [
+    assert [s.airac for s in resolver.sources if s.label == "aixm_france"] == [
         "2611",
         "2612",
     ]
@@ -165,7 +167,7 @@ def test_sia_france_siv_toulouse(
     monkeypatch.setattr(
         module, "_DEFAULT_RESOLVER", Resolver([]).sia_france(folder)
     )
-    siv = Airspaces().get("SIV TOULOUSE", source="sia_france")
+    siv = Airspaces().get("SIV TOULOUSE", source="aixm_france")
     assert siv.designator == "LFBOFS1"
     assert siv.type == "SIV"
     assert [(e.lower, e.upper) for e in siv] == [(0.0, 115.0)]

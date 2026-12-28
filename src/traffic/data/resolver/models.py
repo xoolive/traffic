@@ -21,9 +21,7 @@ EntityKind = Literal[
 class ResolverSource:
     family: Literal[
         "eurocontrol",
-        "eaipchina",
-        "open_aixm",
-        "sia_france",
+        "aixm",
         "faa",
         "aiploader",
         "xplane",

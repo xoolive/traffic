@@ -90,7 +90,7 @@ EXPECTED = {
     "cls, source",
     [
         (AIXMAirspacesProvider, "eurocontrol_aixm"),
-        (AIXMAirspacesProvider, "eaipchina_aixm"),
+        (AIXMAirspacesProvider, "aixm_china"),
         (DDRAirspacesProvider, "eurocontrol_ddr"),
     ],
 )

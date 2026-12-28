@@ -10,31 +10,31 @@ One section per provider, under ``airac``: the folder of all the cycles
     [airac.eurocontrol.ddr]
     2111 = ~/Documents/data/airac/eurocontrol_ddr/ENV_PostOPS_AIRAC_2111.zip
 
-    [airac.eaipchina]
-    root = ~/Documents/data/airac/other_aixm/china/
-
-    [airac.open_aixm]
-    root = ~/Documents/data/airac/open_aixm/  # <country>/AIRAC_2613/
-
-    [airac.sia_france]
-    root = ~/Documents/data/airac/other_aixm/france/  # export_xml_bd_sia_*.zip
+    [airac.aixm]
+    # one folder per country: china/, france/, uk/…
+    root = ~/Documents/data/airac/open_aixm/
+           ~/Documents/data/airac/other_aixm/
 
     [airac.faa.nasr]
-    root = ~/.cache/traffic/nasr/  # 28DaySubscription_Effective_*.zip
+    # 28DaySubscription_Effective_*.zip
+    root = ~/.cache/traffic/nasr/
 
     [airac.faa.cifp]
-    root = ~/Documents/data/airac/faa_cifp/  # CIFP_YYMMDD.zip
+    # CIFP_YYMMDD.zip
+    root = ~/Documents/data/airac/faa_cifp/
 
     [airac.aiploader]
     # <region>/<country>/<date>.tar.zst
     root = ~/Documents/data/airac/aiploader/
 
     [airac.xplane]
-    root = ~/Documents/data/airac/xplane/  # xplane11_native_1901.zip
+    # xplane11_native_1901.zip
+    root = ~/Documents/data/airac/xplane/
 
 In a ``root`` folder, the cycle of each file or folder is read in its name
 (``AIRAC_2612``, ``AIRAC 1903``, ``_AIRAC2612_``, and else a folder named
-``1901`` or an archive named ``..._1901.zip``). A cycle given by its own
+``1901`` or an archive named ``..._1901.zip`` or
+``...-2613-r1.zip``). A cycle given by its own
 key comes first. A section written ``[[...]]`` is read as ``[...]``.
 """
 
@@ -51,8 +51,9 @@ import pandas as pd
 SECTIONS = {
     "airac.eurocontrol.aixm": "eurocontrol.aixm",
     "airac.eurocontrol.ddr": "eurocontrol.ddr",
+    "airac.aixm": "aixm",
+    # the former sections of the data sets of China and France
     "airac.eaipchina": "eaipchina",
-    "airac.open_aixm": "open_aixm",
     "airac.sia_france": "sia_france",
     "airac.faa.arcgis": "faa.arcgis",
     "airac.faa.nasr": "faa.nasr",
@@ -62,8 +63,11 @@ SECTIONS = {
 }
 
 _CYCLE = re.compile(r"AIRAC[ _]?(\d{4})(?!\d)", re.IGNORECASE)
-#: Otherwise, a folder ``1901`` or an archive ``xplane11_native_1901.zip``
-_BARE_CYCLE = re.compile(r"^(\d{4})$|_(\d{4})\.zip$", re.IGNORECASE)
+#: Otherwise, a folder ``1901`` or an archive ``xplane11_native_1901.zip``,
+#: ``xplane12-native-2613-r1.zip`` (with the revision of the cycle)
+_BARE_CYCLE = re.compile(
+    r"^(\d{4})$|[_-](\d{4})(?:[_-]r\d+)?\.zip$", re.IGNORECASE
+)
 
 
 @dataclass
@@ -72,6 +76,8 @@ class AiracCycles:
 
     root: None | Path = None
     cycles: dict[str, Path] = field(default_factory=dict)
+    #: all the folders of ``root`` (one per line), the first one in ``root``
+    roots: list[Path] = field(default_factory=list)
 
     def all(self) -> dict[str, Path]:
         """Every cycle available: in ``root``, then given one by one."""
@@ -139,9 +145,15 @@ def read_config(config: configparser.ConfigParser) -> dict[str, AiracCycles]:
         for key, value in config[section].items():
             if key in config.defaults():
                 continue
-            path = Path(value).expanduser()
             if key == "root":
-                entry.root = path
-            elif re.fullmatch(r"\d{4}", key):
+                entry.roots = [
+                    Path(line.strip()).expanduser()
+                    for line in value.splitlines()
+                    if line.strip()
+                ]
+                entry.root = entry.roots[0] if entry.roots else None
+                continue
+            path = Path(value).expanduser()
+            if re.fullmatch(r"\d{4}", key):
                 entry.cycles[key] = path
     return result

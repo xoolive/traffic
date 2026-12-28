@@ -75,6 +75,7 @@ __all__ = [
     "ResolverProvider",
     "ResolverSource",
     "aiploader",
+    "aixm",
     "data",
     "download_cifp",
     "download_faa_arcgis",
@@ -84,7 +85,6 @@ __all__ = [
     "faa",
     "from_config",
     "nat",
-    "open_aixm",
     "parse_route",
     "register",
     "resolve",
@@ -169,15 +169,15 @@ def aiploader(
     return _default()
 
 
-def open_aixm(
+def aixm(
     root: str | Path,
     *,
     when: None | str | pd.Timestamp = None,
     **metadata: Any,
 ) -> Resolver:
-    """Add the AIXM data sets of states; see :meth:`Resolver.open_aixm`."""
+    """Add the AIXM data sets of states; see :meth:`Resolver.aixm`."""
     global _DEFAULT_RESOLVER
-    _DEFAULT_RESOLVER = _default().open_aixm(root, when=when, **metadata)
+    _DEFAULT_RESOLVER = _default().aixm(root, when=when, **metadata)
     return _default()
 
 

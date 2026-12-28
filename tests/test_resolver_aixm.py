@@ -144,12 +144,12 @@ def test_china_archive_in_resolver(tmp_path: Path) -> None:
     resolver = Resolver().eaipchina(archive)
 
     source = resolver.sources[-1]
-    assert (source.family, source.label) == ("eaipchina", "eaipchina_aixm")
+    assert (source.family, source.label) == ("aixm", "aixm_china")
     assert source.airac == "2612"
 
     result = resolver.resolve(fix="BBBBB")
     assert result.selected is not None
-    assert result.selected.source == "eaipchina_aixm"
+    assert result.selected.source == "aixm_china"
 
     segments = resolver.parse_route("AAAAA A999 CCCCC").data
     assert segments["name"].tolist() == ["A999", "A999"]
@@ -248,9 +248,9 @@ root = {china}
         str(s.airac) for s in resolver.sources if s.label == "eurocontrol_aixm"
     ]
     assert sorted(cycles) == ["2611", "2612", "2613"]
-    assert [
-        s.airac for s in resolver.sources if s.label == "eaipchina_aixm"
-    ] == ["2612"]
+    assert [s.airac for s in resolver.sources if s.label == "aixm_china"] == [
+        "2612"
+    ]
 
     def in_effect(when: None | str) -> set[str]:
         moment = None
@@ -260,7 +260,7 @@ root = {china}
         return {
             p.name.split(":", 1)[-1]  # C:/... on Windows
             for p in resolver._in_effect(moment)
-            if p.source in ("eurocontrol_aixm", "eaipchina_aixm")
+            if p.source in ("eurocontrol_aixm", "aixm_china")
         }
 
     # the cycle in effect at the date; without a date, the most recent one
@@ -283,7 +283,7 @@ def test_china_data_set(airac_data: Any) -> None:
     assert [s.airac for s in resolver.sources] == ["2613"]
 
     tianjin = resolver.resolve(airport="ZBTJ").selected
-    assert tianjin is not None and tianjin.source == "eaipchina_aixm"
+    assert tianjin is not None and tianjin.source == "aixm_china"
     assert tianjin.payload["name"] == "BINHAI"
     assert tianjin.payload["latitude"] == pytest.approx(39.1233, abs=1e-3)
     assert tianjin.payload["longitude"] == pytest.approx(117.345, abs=1e-3)
@@ -296,27 +296,27 @@ def test_china_data_set(airac_data: Any) -> None:
     assert airway is not None and airway.kind == "airway"
 
 
-def test_open_aixm(airac_data: Any) -> None:
+def test_aixm_of_states(airac_data: Any) -> None:
     """The AIXM data sets of states in ``$AIRAC_DATA/open_aixm``
     (``<country>/AIRAC_2613/``): one source per country."""
     root = airac_data("open_aixm")
-    resolver = Resolver(providers=[]).open_aixm(root)
+    resolver = Resolver(providers=[]).aixm(root)
     labels = set(resolver.sources_frame()["label"])
-    assert {"open_aixm_uk", "open_aixm_germany"} <= labels
+    assert {"aixm_uk", "aixm_germany"} <= labels
 
     heathrow = resolver.resolve(airport="EGLL").selected
-    assert heathrow is not None and heathrow.source == "open_aixm_uk"
+    assert heathrow is not None and heathrow.source == "aixm_uk"
     assert heathrow.payload["name"] == "LONDON HEATHROW"
     frankfurt = resolver.resolve(airport="EDDF").selected
-    assert frankfurt is not None and frankfurt.source == "open_aixm_germany"
+    assert frankfurt is not None and frankfurt.source == "aixm_germany"
 
     big = resolver.resolve(navaid="BIG").selected
-    assert big is not None and big.source == "open_aixm_uk"
+    assert big is not None and big.source == "aixm_uk"
     l9 = resolver.resolve(airway="L9").selected
     assert l9 is not None and l9.kind == "airway"
-    if "open_aixm_georgia" in labels:
+    if "aixm_georgia" in labels:
         fir = resolver.resolve(airspace="UGGG").selected
-        assert fir is not None and fir.source == "open_aixm_georgia"
+        assert fir is not None and fir.source == "aixm_georgia"
 
     # a route across the data set of the United Kingdom
     segments = resolver.parse_route("DVR L9 KONAN", origin="EGLL")
@@ -326,5 +326,18 @@ def test_open_aixm(airac_data: Any) -> None:
     assert names == ["EGLL", "DVR", "KONAN"]
 
     # the cycle in effect at a date
-    cycles = Resolver(providers=[]).open_aixm(root, when="2027-01-10")
+    cycles = Resolver(providers=[]).aixm(root, when="2027-01-10")
     assert set(cycles.sources_frame()["label"]) == labels
+
+
+def test_aixm_china_and_france(airac_data: Any) -> None:
+    """A folder of the data sets of China and France, ``other_aixm/``: each
+    country read in its format."""
+    root = airac_data("other_aixm")
+    resolver = Resolver(providers=[]).aixm(root, when="2026-12-28")
+    labels = set(resolver.sources_frame()["label"])
+    assert {"aixm_china", "aixm_france"} <= labels
+    tianjin = resolver.resolve(airport="ZBTJ").selected
+    assert tianjin is not None and tianjin.source == "aixm_china"
+    blagnac = resolver.resolve(airport="LFBO").selected
+    assert blagnac is not None and blagnac.source == "aixm_france"

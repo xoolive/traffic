@@ -1,4 +1,5 @@
 import pickle
+from pathlib import Path
 
 import pytest
 
@@ -133,3 +134,49 @@ def test_enrich_type_custom_database() -> None:
     assert len(data) == 3
     assert data.category.tolist()[:2] == ["landplane", "helicopter"]
     assert data.category.isna().tolist() == [False, False, True]
+
+
+def test_merge_aircraft(tmp_path: Path) -> None:
+    """For each field, the first database which knows it wins."""
+    import sqlite3
+
+    from traffic.data.basic.aircraft import (
+        merge_aircraft,
+        read_aircraft_file,
+        read_basestation,
+    )
+
+    sqb = tmp_path / "basestation.sqb"
+    with sqlite3.connect(sqb) as connection:
+        connection.execute(
+            "CREATE TABLE Aircraft (ModeS, Registration, ICAOTypeCode, Type, "
+            "Manufacturer, RegisteredOwners, OperatorFlagCode, SerialNo, "
+            "YearBuilt)"
+        )
+        connection.execute(
+            "INSERT INTO Aircraft VALUES ('3991EA', 'F-HEPK', 'a320', "
+            "'A320 214SL', 'Airbus', 'Air France', 'AFR', '', '')"
+        )
+    basestation = read_basestation(sqb)
+    assert basestation.icao24.tolist() == ["3991ea"]
+    assert basestation.typecode.tolist() == ["A320"]
+
+    table = tmp_path / "mine.csv"
+    table.write_text("icao,regid\n3991EA,F-TEST\n4ca7b5,\n")
+    mine = read_aircraft_file(
+        table, {"icao": "icao24", "regid": "registration"}
+    )
+    opensky = pd.DataFrame(
+        dict(
+            icao24=["3991ea", "4ca7b5"],
+            registration=["F-HEPK", "EI-EFZ"],
+            typecode=["A320", "B738"],
+            operator=["", "Ryanair"],
+        )
+    )
+    merged = merge_aircraft([mine, basestation, opensky]).set_index("icao24")
+    assert merged.loc["3991ea", "registration"] == "F-TEST"
+    assert merged.loc["3991ea", "model"] == "A320 214SL"
+    assert merged.loc["3991ea", "operator"] == ""
+    assert merged.loc["4ca7b5", "registration"] == "EI-EFZ"
+    assert merged.loc["4ca7b5", "operator"] == "Ryanair"

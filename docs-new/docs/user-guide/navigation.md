@@ -390,19 +390,17 @@ EUROCONTROL, of the FAA, or of the states, described below.
     each with its period of validity. The data sets of EUROCONTROL and of
     China are published in AIXM 5.1, one data set per AIRAC cycle.
 
-| Source                | Airports | Fix/Navaid | Airways | Airspaces | Access            |
-| --------------------- | -------- | ---------- | ------- | --------- | ----------------- |
-| `ourairports`         | yes      | no         | no      | no        | open              |
-| `xplane`              | no       | yes        | yes     | no        | open              |
-| `eurocontrol_aixm`    | yes      | yes        | yes     | yes       | limited           |
-| `eurocontrol_ddr`     | yes      | yes        | yes     | yes       | limited           |
-| `eaipchina_aixm`      | yes      | yes        | yes     | yes       | upon registration |
-| `open_aixm_<country>` | yes      | yes        | yes     | yes       | open              |
-| `sia_france`          | yes      | yes        | yes     | yes       | free account      |
-| `faa_nasr`            | yes      | yes        | yes     | yes       | open              |
-| `faa_arcgis`          | yes      | yes        | yes     | yes       | open              |
-| `faa_cifp`            | no       | no         | no      | no        | open              |
-| `aiploader`           | depends  | depends    | depends | depends   | depends           |
+| Source             | Airports | Fix/Navaid | Airways | Airspaces | Access  |
+| ------------------ | -------- | ---------- | ------- | --------- | ------- |
+| `ourairports`      | yes      | no         | no      | no        | open    |
+| `xplane`           | no       | yes        | yes     | no        | open    |
+| `eurocontrol_aixm` | yes      | yes        | yes     | yes       | limited |
+| `eurocontrol_ddr`  | yes      | yes        | yes     | yes       | limited |
+| `aixm_<country>`   | yes      | yes        | yes     | yes       | depends |
+| `faa_nasr`         | yes      | yes        | yes     | yes       | open    |
+| `faa_arcgis`       | yes      | yes        | yes     | yes       | open    |
+| `faa_cifp`         | no       | no         | no      | no        | open    |
+| `aiploader`        | depends  | depends    | depends | depends   | depends |
 
 ### EUROCONTROL
 
@@ -459,59 +457,32 @@ The NASR files are downloaded into the folder where the resolver looks for
 them, when the cycle asked for is not there; the ArcGIS layers on request
 only ([below](#faa-downloads)).
 
-### China
+### States: `aixm_<country>`
 
-The AIP data set of China, published by its civil aviation authority on
-[eaipchina.cn](https://www.eaipchina.cn/) as `CN_AIP-DS_*.zip` archives (one
-per AIRAC cycle, for registered users), is read as `eaipchina_aixm`.
+Some states publish their AIP data set for each AIRAC cycle, each with its
+own terms, and the resolver reads them with `resolver.aixm(root)`, or the
+section `[airac.aixm]`: a folder of one folder per country, each a source of
+its own (`aixm_china`, `aixm_france`, `aixm_uk`…) with its airports, points,
+navaids, ATS routes and airspaces, and no procedure. Each folder is read in
+its format:
 
-This data set gives the airports and their runways, the points, the navaids,
-the ATS routes and the airspaces, but no procedure. The rest of the
-information comes from aiploader, which parses the pages of the eAIP saved
-for the airports of your choice (in this documentation: Tianjin Binhai): their
-runways and declared distances, their SIDs and STARs with their legs, and
-their airspaces (AD 2.17), in the source `aiploader_china` (see
-[aiploader](#other-states-aiploader)).
+- AIXM 5.1 data sets, one folder per cycle (`uk/AIRAC_2613/`, one archive
+  per feature, as the data sets of EUROCONTROL): Germany, Spain, the United
+  Kingdom and Georgia publish them openly, and
+  [aiploader](https://mode-s.org/aiploader/europe/#open-data-sets-in-aixm)
+  downloads them and sorts them in this layout;
+- the AIP data set of China (`china/CN_AIP-DS_*.zip`, AIXM 5.1, for
+  registered users of [eaipchina.cn](https://www.eaipchina.cn/));
+- the export of the database of the SIA (`france/`, AIXM 4.5, free with an
+  account of its
+  [shop](https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html)),
+  as it is downloaded: the zip files, directly or one sub-folder per cycle
+  (`20261126/`); of several versions of a cycle, the highest one is read.
 
-!!! warning "Terms of use"
-
-    The AIP data set of China is distributed to registered users, and marked
-    as a trial: it is not to be used for operations. Check its terms before
-    publishing data derived from it.
-
-### France
-
-The SIA (Service de l'Information Aéronautique) publishes for each AIRAC
-cycle an export of its database, `export_xml_bd_sia_<date>-v<NN>.zip`,
-free under the Licence Ouverte (a free account of its
-[shop](https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html)
-is needed). It is read as it is downloaded, as `sia_france`: aerodromes,
-points, navaids, ATS routes and airspaces of France and its overseas
-territories, from its AIXM 4.5 data set. Put the zip files in a folder,
-directly or one sub-folder per cycle (`20261126/`); of several versions of
-a cycle, the highest one is read.
-
-The airspaces sharing a type and a designator are one airspace with several
-volumes (the parts of a restricted area); the CTR and the TMA `LFBO` stay
-apart. About 2000 airspaces (model flying, gliding, parachuting, balloons)
-are published as a point only: their volumes have a `point` (longitude,
-latitude) and no `coordinates`.
-
-### States publishing AIXM: open_aixm
-
-Some states publish their AIP data set in AIXM 5.1 for each AIRAC cycle,
-free of charge:
-[Germany](https://aip.dfs.de/datasets/rest/) (DFS),
-[Spain](https://aip.enaire.es/AIP/DatosDigitales-es.html) (ENAIRE),
-the [United Kingdom](https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/digital-datasets/)
-(NATS) and [Georgia](https://ais.airnav.ge/en/aip-dataset). Laid out as the
-data sets of EUROCONTROL, one folder per country and per cycle
-(`<root>/<country>/AIRAC_2613/`, one archive per feature), they are read by
-`resolver.open_aixm(root)`, or the section `[airac.open_aixm]`: one source
-per country (`open_aixm_uk`, `open_aixm_germany`…), with its airports,
-points, navaids, ATS routes and airspaces, in more detail than in the data
-set of EUROCONTROL, and no procedure. Check the licence of each state
-before publishing data derived from them.
+See the [sources](https://mode-s.org/aiploader/sources/) of the
+documentation of aiploader for where to get each of them, and their terms.
+The data set of China is marked as a trial, not to be used for operations;
+the procedures of its airports come from aiploader (`aiploader_china`).
 
 ### Other states: aiploader
 
@@ -540,7 +511,8 @@ The AIRAC data of each provider can be listed in the configuration file
 (`traffic.conf`), one section per provider: the folder of all the cycles
 (`root`), where the cycle of each file or folder is read in its name
 (`AIRAC_2612`, `AIRAC 2111`, `_AIRAC2612_`), and/or the path of a cycle on
-its own line (`2612 = ...`):
+its own line (`2612 = ...`). The data sets of states (`[airac.aixm]`) may be
+in several folders, one per line, each holding one folder per country:
 
 ```ini
 [airac.eurocontrol.aixm]
@@ -550,14 +522,9 @@ root = ~/Documents/data/airac/eurocontrol_aixm/
 [airac.eurocontrol.ddr]
 root = ~/Documents/data/airac/eurocontrol_ddr/
 
-[airac.eaipchina]
-root = ~/Documents/data/airac/other_aixm/china/
-
-[airac.open_aixm]
+[airac.aixm]
 root = ~/Documents/data/airac/open_aixm/
-
-[airac.sia_france]
-root = ~/Documents/data/airac/other_aixm/france/
+       ~/Documents/data/airac/other_aixm/
 
 [airac.faa.nasr]
 root = ~/Documents/data/airac/faa_nasr/
@@ -642,7 +609,7 @@ resolver.resolve(fix="NARAK").to_frame()
 | ------------------ | ------ | ---------: | ------- | ----------------: | ----------------: | ---------- | ---------- | -------- | ----- |
 | `eurocontrol_aixm` | `2613` |       0.95 |         | 44.29527777777778 | 1.748888888888889 | `NARAK`    | `ICAO`     |          |       |
 | `eurocontrol_ddr`  | `2111` |        0.9 | `NARAK` |  44.2952777777778 |  1.74888888888889 | `NARAK`    | `WP`       |          |       |
-| `sia_france`       | `2612` |        0.9 | `NARAK` |        44.2952778 |         1.7488889 | `NARAK`    | `ICAO`     | `france` |       |
+| `aixm_france`      | `2612` |        0.9 | `NARAK` |        44.2952778 |         1.7488889 | `NARAK`    | `ICAO`     | `france` |       |
 | `aiploader_france` | `2612` |        0.9 | `NARAK` |        44.2952778 |         1.7488889 | `NARAK`    | `ICAO`     | `france` |       |
 | `xplane`           |        |       0.65 | `NARAK` |      44.295277778 |       1.748888889 |            |            |          | `FIX` |
 
@@ -725,7 +692,7 @@ date of the flight (see [flight plans](flight-plans.md)).
 ### Adding sources
 
 Each method of the resolver adds a source: `eurocontrol()`, `faa()`,
-`eaipchina()`, `sia_france()`, `aiploader()`, `xplane()`. With a folder, all the cycles in the folder
+`aixm()`, `eaipchina()`, `sia_france()`, `aiploader()`, `xplane()`. With a folder, all the cycles in the folder
 are added, or with `when=`, the cycle in effect at that date only:
 
 ```py

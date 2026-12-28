@@ -16,18 +16,16 @@ volumes, as one `ExtrudedPolygon` per range of levels. `source()` (or
 `source=`) restricts them to one source, and `when=` selects the AIRAC cycle
 (or the edition) in effect at a date.
 
-| Source                | Airspaces                                                    | Access            |
-| --------------------- | ------------------------------------------------------------ | ----------------- |
-| `eurocontrol_aixm`    | all the airspaces of the EUROCONTROL area                    | limited           |
-| `eurocontrol_ddr`     | sectors and airspaces as used by the Network Manager         | limited           |
-| `eaipchina_aixm`      | the airspaces of China                                       | upon registration |
-| `open_aixm_<country>` | the airspaces of Germany, Spain, the United Kingdom, Georgia | open              |
-| `faa_nasr`            | the special use airspaces of the United States               | open              |
-| `faa_arcgis`          | classes B, C, D, E and special use airspaces                 | open              |
-| `sia_france`          | the export of the SIA (France), read as published            | free account      |
-| `aiploader_france`    | the airspaces of the French AIP (export of the SIA)          | free account      |
-| `aiploader_china`     | Tianjin Binhai (ZBTJ), from the eAIP of China                | upon registration |
-| `aiploader_japan`…    | the airspaces of the AIP of other states                     | depends           |
+| Source             | Airspaces                                            | Access            |
+| ------------------ | ---------------------------------------------------- | ----------------- |
+| `eurocontrol_aixm` | all the airspaces of the EUROCONTROL area            | limited           |
+| `eurocontrol_ddr`  | sectors and airspaces as used by the Network Manager | limited           |
+| `aixm_<country>`   | the airspaces of the AIP data sets of states         | depends           |
+| `faa_nasr`         | the special use airspaces of the United States       | open              |
+| `faa_arcgis`       | classes B, C, D, E and special use airspaces         | open              |
+| `aiploader_france` | the airspaces of the French AIP (export of the SIA)  | free account      |
+| `aiploader_china`  | Tianjin Binhai (ZBTJ), from the eAIP of China        | upon registration |
+| `aiploader_japan`… | the airspaces of the AIP of other states             | depends           |
 
 ## Levels of the volumes
 
@@ -304,11 +302,11 @@ m
 
 ### China
 
-The airspaces of the AIP data set of China (`eaipchina_aixm`) are read in the
+The airspaces of the AIP data set of China (`aixm_china`) are read in the
 same way, by their designator, with the cycle in effect at a date:
 
 ```py
-airspaces.get("ZGZU", source="eaipchina_aixm", when="2026-12-01")  # Guangzhou FIR
+airspaces.get("ZGZU", source="aixm_china", when="2026-12-01")  # Guangzhou FIR
 ```
 
 !!! warning "Terms of use"
@@ -449,8 +447,9 @@ LFBOFS1 [(0.0, 115.0)]
 <!-- /output -->
 
 The export of the SIA is also read as it is published, without aiploader,
-as `sia_france` (`resolver.sia_france(path)`, or `[airac.sia_france]` in the
-configuration file), with the same airspaces. In both sources, the sites
+as `aixm_france` (the folder `france/` of `[airac.aixm]` in the configuration
+file, see [the data sets of states](navigation.md#states-aixm_country)), with
+the same airspaces. In both sources, the sites
 defined by a point only (model flying, parachuting) have a `point` and no
 polygon: `get()` makes no airspace of them.
 
@@ -473,10 +472,10 @@ print([(e.lower, e.upper) for e in tma])
 
 <!-- /output -->
 
-The SIV, the TMA, and the CTR of Blagnac, here from `sia_france`:
+The SIV, the TMA, and the CTR of Blagnac, here from `aixm_france`:
 
 ```python
-ctr = airspaces.get("LFBO", source="sia_france", type_="CTR", when="2026-12-01")
+ctr = airspaces.get("LFBO", source="aixm_france", type_="CTR", when="2026-12-01")
 m = Map(center=(43.6, 1.4), zoom=8)
 m.add(group("aiploader France (SIV)", [siv], "#f58518"))
 m.add(group("aiploader France (TMA)", [tma], "#54a24b"))

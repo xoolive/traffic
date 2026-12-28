@@ -28,9 +28,10 @@ def xplane_path() -> tuple[Path, None | str]:
     folder or of the cycles given one by one (``1901 = ...``)::
 
         [airac.xplane]
-        root = ~/Documents/data/airac/xplane/  # xplane11_native_1901.zip
+        root = ~/Documents/data/airac/xplane/
 
-    Each cycle holds ``earth_fix.dat``, ``earth_nav.dat``, ``earth_awy.dat``.
+    with archives such as ``xplane11_native_1901.zip`` or
+    ``xplane12-native-2613-r1.zip``. Each cycle holds ``earth_fix.dat``, ``earth_nav.dat``, ``earth_awy.dat``.
     Otherwise, the files bundled with traffic (June 2024, no cycle).
     """
     from ... import config

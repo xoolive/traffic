@@ -175,14 +175,8 @@ def geo_layer(value: Any, label: str, color: str) -> None | dict[str, Any]:
             "color": color,
             "labels": True,
             "points": [
-                [
-                    value.latitude,
-                    value.longitude,
-                    f"{value.name} {card['extra'].split()[0]}"
-                    if card["extra"]
-                    else value.name,
-                    card,
-                ]
+                # the frequency is in the card, on hover
+                [value.latitude, value.longitude, value.name, card]
             ],
         }
     if kind == "GeoDataFrame":
