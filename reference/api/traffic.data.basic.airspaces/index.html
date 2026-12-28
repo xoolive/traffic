@@ -3264,6 +3264,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Airspaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.airspaces.Airspaces.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3447,6 +3464,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Airspaces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.airspaces.Airspaces.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        get
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3622,6 +3656,42 @@
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.data.basic.airspaces.Airspaces.get" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">get</span>
+
+
+<a href="#traffic.data.basic.airspaces.Airspaces.get" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">get</span><span class="p">(</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">type_</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">union</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Airspace</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The airspace of a designator (or of a name, for some sources),
+from the resolver: in the source of the best match (<code>source=</code> to
+choose it), in the AIRAC cycle in effect at <code>when</code>.</p>
+<p>All the volumes of the airspaces of this designator and of the same
+type in the source make the airspace (the parts of a restricted
+area). Airspaces of different types sharing a designator (the FIR
+and the UIR <code>LFFF</code>, the CTR and the TMA <code>LFBO</code>) are not merged:
+choose one with <code>type_=</code> (or <code>airspaces.type(...)</code>), or ask
+for their union with <code>union=True</code>; otherwise, a <code>LookupError</code>
+lists them.</p>
+
+
+    </div>
+
+</div>
 
 
 

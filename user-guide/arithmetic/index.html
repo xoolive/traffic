@@ -3878,12 +3878,14 @@ time otherwise. <code>^</code> keeps the flights present in only one of the coll
 <p>Selecting with a <code>DataFrame</code> combines well with <code>summary()</code>: compute one line
 of statistics per flight, filter the lines with pandas, then get the
 corresponding flights. In the following example, we select the flights leaving
-the Swiss airspace (the LSAS flight information region) between 15:30 and 15:40:</p>
+the Swiss airspace (the LSAS flight information region, from the
+<a href="../airspace/">AIRAC data</a> of EUROCONTROL) between 15:30 and 15:40:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">eurofirs</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airspaces</span>
 
+<span class="n">lsas</span> <span class="o">=</span> <span class="n">airspaces</span><span class="o">.</span><span class="n">type</span><span class="p">(</span><span class="s2">"FIR"</span><span class="p">)[</span><span class="s2">"LSAS"</span><span class="p">]</span>
 <span class="n">stats</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">switzerland</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eurofirs</span><span class="p">[</span><span class="s2">"LSAS"</span><span class="p">])</span>
+    <span class="n">switzerland</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lsas</span><span class="p">)</span>
     <span class="o">.</span><span class="n">summary</span><span class="p">([</span><span class="s2">"icao24"</span><span class="p">,</span> <span class="s2">"callsign"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span>
     <span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="p">)</span>
@@ -3901,7 +3903,7 @@ trajectories, since only the overlapping parts are kept.</p>
 select by identifier:</p>
 <div class="highlight"><pre><span></span><code><span class="n">flights</span> <span class="o">=</span> <span class="n">switzerland</span><span class="o">.</span><span class="n">assign_id</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
 <span class="n">stats</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">flights</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">eurofirs</span><span class="p">[</span><span class="s2">"LSAS"</span><span class="p">])</span>
+    <span class="n">flights</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lsas</span><span class="p">)</span>
     <span class="o">.</span><span class="n">summary</span><span class="p">([</span><span class="s2">"flight_id"</span><span class="p">,</span> <span class="s2">"start"</span><span class="p">,</span> <span class="s2">"stop"</span><span class="p">])</span>
     <span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="p">)</span>

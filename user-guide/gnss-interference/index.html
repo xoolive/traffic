@@ -3935,7 +3935,7 @@ Black Sea, during the two hours of <code>AF162</code> flight over the area:</p>
 </code></pre></div>
 <!-- /output -->
 
-<p>As in the notebook, the area is divided in hexagonal cells. In each cell, we
+<p>As in the notebook, the area is divided into hexagonal cells. In each cell, we
 count the aircraft, and those with a containment radius above 0.2 NM
 (370.4 m, a NIC of 6 or less) at least once. A few aircraft always report a
 NIC of 7, hence a threshold above 0.1 NM.</p>
@@ -4019,18 +4019,18 @@ NIC of 7, hence a threshold above 0.1 NM.</p>
 <td style="text-align: right;">0.23</td>
 </tr>
 <tr>
-<td style="text-align: right;">40.5</td>
-<td style="text-align: right;">31.8434</td>
-<td style="text-align: right;">93</td>
-<td style="text-align: right;">16</td>
-<td style="text-align: right;">0.17</td>
-</tr>
-<tr>
 <td style="text-align: right;">41.25</td>
 <td style="text-align: right;">41.029</td>
 <td style="text-align: right;">66</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">0.24</td>
+</tr>
+<tr>
+<td style="text-align: right;">40.5</td>
+<td style="text-align: right;">31.8434</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.17</td>
 </tr>
 </tbody>
 </table>
@@ -4063,7 +4063,8 @@ aircraft:</p>
 
 <span class="c1"># the five flight information regions of Ukraine, closed to civil traffic</span>
 <span class="n">firs</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"UKBV"</span><span class="p">,</span> <span class="s2">"UKDV"</span><span class="p">,</span> <span class="s2">"UKFV"</span><span class="p">,</span> <span class="s2">"UKLV"</span><span class="p">,</span> <span class="s2">"UKOV"</span><span class="p">]</span>
-<span class="n">ukraine</span> <span class="o">=</span> <span class="n">unary_union</span><span class="p">([</span><span class="n">airspaces</span><span class="p">[</span><span class="n">fir</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">fir</span> <span class="ow">in</span> <span class="n">firs</span><span class="p">])</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">shapes</span> <span class="o">=</span> <span class="p">[</span><span class="n">airspaces</span><span class="o">.</span><span class="n">type</span><span class="p">(</span><span class="s2">"FIR"</span><span class="p">)[</span><span class="n">fir</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">fir</span> <span class="ow">in</span> <span class="n">firs</span><span class="p">]</span>
+<span class="n">ukraine</span> <span class="o">=</span> <span class="n">unary_union</span><span class="p">(</span><span class="n">shapes</span><span class="p">)</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
     <span class="n">Polygon</span><span class="p">(</span>
         <span class="n">locations</span><span class="o">=</span><span class="p">[(</span><span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span> <span class="k">for</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="ow">in</span> <span class="n">ukraine</span><span class="o">.</span><span class="n">exterior</span><span class="o">.</span><span class="n">coords</span><span class="p">],</span>
@@ -4105,9 +4106,10 @@ impossible speeds. Where enough receivers pick up the signals of an
 aircraft,
 <a href="https://mode-s.org/aviationbook/chapters/background/surveillance-systems.html#multilateration">multilateration</a>
 gives an independent position, computed on the ground from the times of
-arrival of the messages: it does not depend on satellite navigation. The OpenSky Network computes such positions (MLAT
-below); Flightradar24 also computes them with its own receivers, and
-merges them in its track, which serves as another reference.</p>
+arrival of the messages: it does not depend on satellite navigation. The
+OpenSky Network computes such positions (MLAT below); Flightradar24 also
+computes them with its own receivers, and merges them in its track, which
+serves as another reference.</p>
 <p>On the maps, each dot is a position received by the OpenSky Network,
 coloured by its NIC, and joined to the next one in time order: the jumps
 show as long straight lines.</p>

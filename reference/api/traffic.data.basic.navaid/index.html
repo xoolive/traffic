@@ -3160,6 +3160,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.navaid.Navaids.cache_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        cache_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.navaid.Navaids.assign" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3274,6 +3285,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.navaid.Navaids.parse_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        parse_data
       </span>
     </span>
   </a>
@@ -3721,6 +3743,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.navaid.Navaids.cache_file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        cache_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.navaid.Navaids.assign" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3835,6 +3868,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         merge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.navaid.Navaids.parse_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        parse_data
       </span>
     </span>
   </a>
@@ -4195,6 +4239,31 @@ Navaid('NARAK', type='FIX', latitude=44.29527778, longitude=1.74888889)</p>
 
 
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="traffic.data.basic.navaid.Navaids.cache_file" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">cache_file</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#traffic.data.basic.navaid.Navaids.cache_file" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">cache_file</span><span class="p">:</span> <span class="n">Path</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The cache of the navaids: one per AIRAC cycle of the configured
+X-Plane data, else the one of the files bundled with traffic.</p>
+
+    </div>
+
+</div>
+
 
 
 
@@ -4308,8 +4377,8 @@ structure.</p>
 <p>:class:<code>~traffic.data.basic.airways.Airways</code>,
 :class:<code>~traffic.data.basic.airports.Airports</code> or
 :class:<code>~traffic.data.basic.navaid.Navaids</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airways</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">airways</span><span class="o">.</span><span class="n">extent</span><span class="p">(</span><span class="n">eurofirs</span><span class="p">[</span><span class="s1">'LFBB'</span><span class="p">])</span>  <span class="c1"># doctest: +SKIP</span>
+<div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">airspaces</span><span class="p">,</span> <span class="n">airways</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">airways</span><span class="o">.</span><span class="n">extent</span><span class="p">(</span><span class="n">airspaces</span><span class="o">.</span><span class="n">type</span><span class="p">(</span><span class="s2">"FIR"</span><span class="p">)[</span><span class="s2">"LFBB"</span><span class="p">])</span>  <span class="c1"># doctest: +SKIP</span>
 <span class="go">  route    id   navaid   latitude    longitude</span>
 <span class="go"> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
 <span class="go">  A25      6    GODAN    47.64       -1.96</span>
@@ -4543,6 +4612,28 @@ underlying pandas DataFrame.</p>
         <p>Applies the Pandas :meth:<code>~pandas.DataFrame.merge</code> method to the
 underlying pandas DataFrame and get the result back in the same
 structure.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.data.basic.navaid.Navaids.parse_data" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">parse_data</span>
+
+
+<a href="#traffic.data.basic.navaid.Navaids.parse_data" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">parse_data</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Read the X-Plane navigation data (see :func:<code>xplane_path</code>) with
+thrust: the fixes, and the NDB, VOR, ILS, GS, DME and TACAN (row
+codes 2, 3, 4, 6, 12 and 13) navaids.</p>
 
 
     </div>

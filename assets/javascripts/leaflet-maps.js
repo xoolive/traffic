@@ -9,7 +9,7 @@
 // ({center: [latitude, longitude], zoom}); each track can be shown or hidden from the layer control.
 // Or it holds {"layers": [{name, color, geojson, lines, points, labels}, ...]}:
 // lines are lists of [latitude, longitude], points are [latitude, longitude,
-// label, card] (and tooltips, a label or a card per line), where the card ({kind, title, extra, subtitle, caption})
+// label, card] (and tooltips, a label or a card per line), where the card ({kind, title, extra, subtitle, rows, caption})
 // shows on hover;
 // labels are permanent when `labels` is true. A shape of the geojson shows
 // its card on hover (e.g. a taxiway with its sign), or its label. With
@@ -227,6 +227,14 @@ function cardHtml(card) {
   const caption = card.caption
     ? `<div class="caption">${escapeHtml(card.caption)}</div>`
     : "";
+  // the attributes of an element (e.g. the constraints of a leg)
+  const rows = (card.rows || [])
+    .map(
+      ([key, value]) =>
+        `<div class="row"><span class="key">${escapeHtml(key)}</span>` +
+        `<span class="value">${escapeHtml(value)}</span></div>`,
+    )
+    .join("");
   let head;
   if (card.kind in SIGNS) {
     // an element of an airport: its designator on its sign
@@ -238,7 +246,7 @@ function cardHtml(card) {
       `<div class="head">${navSymbol(card.kind)}` +
       `<span class="title">${escapeHtml(card.title)}</span>${extra}</div>`;
   }
-  return head + subtitle + caption;
+  return head + subtitle + rows + caption;
 }
 
 // A permanent label on each segment (e.g. what it is aligned on), placed on

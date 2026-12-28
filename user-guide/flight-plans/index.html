@@ -1348,6 +1348,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Resolution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#runways" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runways
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3469,6 +3486,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Resolution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#runways" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Runways
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -3584,9 +3618,9 @@ and Standard Terminal Arrival Routes (STAR), from the network to the approach
 <a href="https://mode-s.org/aviationbook/chapters/data_sources/aeronautical-information.html#procedures">procedures</a>):</p>
 <div class="highlight"><pre><span></span><code>N0430F300 FISTO7B FISTO DCT POI DCT PEPAX UT182 NIMER/N0401F240 UT182 KEPER KEPER9E
 </code></pre></div>
-<p>Turning it into a trajectory requires to split it into tokens, to resolve each
-point, to expand airways between their entry and exit points, and to expand
-the procedures: see
+<p>Turning it into a trajectory requires splitting it into tokens, resolving
+each point, expanding the airways between their entry and exit points, and
+expanding the procedures: see
 <a href="https://mode-s.org/aviationbook/chapters/data_sources/planned-route-encoding.html">planned route encoding</a>.</p>
 <h2 id="tokenization">Tokenization<a class="headerlink" href="#tokenization" title="Permanent link">&para;</a></h2>
 <p>The first step gives a meaning to each element of the route: speed and level,
@@ -3756,7 +3790,8 @@ EUROCONTROL data; the tracks and the North American routes are not in these
 data. The North American Routes are in the NASR of the FAA, with the airways,
 departure and arrival procedures of the United States: with these data (in
 the configuration file, or added with <code>resolver.faa(nasr=...)</code>), <code>N756C</code> goes
-from <code>HOIST</code> to <code>ANATI</code> through the <code>YYR</code> VOR. The tracks are published every day for a few hours (see
+from <code>HOIST</code> to <code>ANATI</code> through the <code>YYR</code> VOR. The tracks are published
+every day for a few hours (see
 <a href="../navigation/#north-atlantic-tracks">North Atlantic Tracks</a>): the route is
 resolved with the tracks registered with <code>resolver.nat()</code>, valid at the date
 of the flight (<code>when</code>).</p>
@@ -3787,8 +3822,145 @@ published in the Canada Air Pilot, which is not free): the route goes direct
 from <code>OBTEK</code> to the destination airport (<code>destination</code>).</p>
 <p>Routes crossing several data sets (e.g. entering China from the EUROCONTROL
 area, or crossing Central Asia to Japan) are resolved on all of them: see
-<a href="../navigation/#in-the-configuration-file">Other AIXM data</a> to add these data, and to
-select the AIRAC cycle by date.</p>
+<a href="../navigation/#sources-of-data">sources of data</a> to add these data, and
+<a href="../navigation/#airac-cycles">AIRAC cycles</a> for the cycle in effect at a
+date.</p>
+<h3 id="runways">Runways<a class="headerlink" href="#runways" title="Permanent link">&para;</a></h3>
+<p>At Paris-Charles de Gaulle, the departures to the west take off from <code>27L</code>
+(northern runways) or <code>26R</code> (southern runways), and those to the east from
+<code>09R</code> or <code>08L</code>. The SIDs differ for each runway, and so do their
+designators: the letter tells the runway. <code>OPALE7A</code> (or <code>7D</code>) leaves from
+<code>27L</code> through <code>PG270</code>, <code>OPALE7B</code> from <code>26R</code> through <code>PG263</code>, <code>OPALE7G</code> from
+<code>09R</code> and <code>OPALE7H</code> from <code>08L</code>. The data of EUROCONTROL do not tell the runway
+of a procedure; their legs have vertical limits:</p>
+<div class="highlight"><pre><span></span><code><span class="n">opale</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">sid</span><span class="o">=</span><span class="s2">"OPALE7A"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-24"</span><span class="p">)</span><span class="o">.</span><span class="n">procedure</span>
+<span class="n">opale</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"fix"</span><span class="p">,</span> <span class="s2">"altitude"</span><span class="p">]]</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>fix</th>
+<th>altitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LFPG</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>PG270</code></td>
+<td><code>≤ FL240</code></td>
+</tr>
+<tr>
+<td><code>PG276</code></td>
+<td><code>≤ FL240</code></td>
+</tr>
+<tr>
+<td><code>BOV</code></td>
+<td><code>FL115–FL240</code></td>
+</tr>
+<tr>
+<td><code>OPALE</code></td>
+<td><code>FL115–FL240</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<p>The four departures <code>OPALE</code>, one per runway, on a map (hover the points for
+their constraints):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ipyleaflet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Map</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">Map</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">49.45</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">),</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"OPALE7A"</span><span class="p">,</span> <span class="s2">"OPALE7B"</span><span class="p">,</span> <span class="s2">"OPALE7G"</span><span class="p">,</span> <span class="s2">"OPALE7H"</span><span class="p">],</span>
+    <span class="p">[</span><span class="s2">"#4c78a8"</span><span class="p">,</span> <span class="s2">"#f58518"</span><span class="p">,</span> <span class="s2">"#54a24b"</span><span class="p">,</span> <span class="s2">"#e45756"</span><span class="p">],</span>
+<span class="p">):</span>
+    <span class="n">sid</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">sid</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-24"</span><span class="p">)</span><span class="o">.</span><span class="n">procedure</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sid</span><span class="o">.</span><span class="n">leaflet</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">))</span>
+<span class="n">m</span>
+</code></pre></div>
+<!-- style {"layers": [{"color": "#4c78a8"}, {"color": "#f58518"}, {"color": "#54a24b"}, {"color": "#e45756"}]} -->
+
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/flight-plans-6.json"></div>
+<!-- /output -->
+
+<p>The runway of the departure (and of the arrival) is given with the airport,
+as a dict: <code>origin={"airport": "LFPG", "runway": "27L"}</code>. With the data of
+EUROCONTROL, the procedures are kept for any runway (their runway is not
+known); where the same designator is published for several runways (in
+China, see <a href="../navigation/#procedures">procedures</a>), the runway selects the
+variant of the procedure:</p>
+<div class="highlight"><pre><span></span><code><span class="n">departure</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span>
+    <span class="s2">"N0450F350 OPALE7A OPALE UT225 VESAN"</span><span class="p">,</span>
+    <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-24"</span><span class="p">,</span>
+    <span class="n">origin</span><span class="o">=</span><span class="p">{</span><span class="s2">"airport"</span><span class="p">:</span> <span class="s2">"LFPG"</span><span class="p">,</span> <span class="s2">"runway"</span><span class="p">:</span> <span class="s2">"27L"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">departure</span><span class="o">.</span><span class="n">data</span>
+</code></pre></div>
+<!-- output -->
+<div class="dataframe">
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>start</th>
+<th>end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPALE7A</code></td>
+<td><code>LFPG</code></td>
+<td><code>PG270</code></td>
+</tr>
+<tr>
+<td><code>OPALE7A</code></td>
+<td><code>PG270</code></td>
+<td><code>PG276</code></td>
+</tr>
+<tr>
+<td><code>OPALE7A</code></td>
+<td><code>PG276</code></td>
+<td><code>BOV</code></td>
+</tr>
+<tr>
+<td><code>OPALE7A</code></td>
+<td><code>BOV</code></td>
+<td><code>OPALE</code></td>
+</tr>
+<tr>
+<td><code>UT225</code></td>
+<td><code>OPALE</code></td>
+<td><code>VESAN</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /output -->
+
+<div class="highlight"><pre><span></span><code><span class="n">departure</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">()</span>
+</code></pre></div>
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/flight-plans-8.json"></div>
+<!-- /output -->
+
+<p>The same, at Tianjin Binhai, with <code>BOTPU3T</code> from the runway <code>34L</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">tianjin</span> <span class="o">=</span> <span class="n">resolver</span><span class="o">.</span><span class="n">parse_route</span><span class="p">(</span>
+    <span class="s2">"K0830S1010 BOTPU3T BOTPU W200 DOGAR"</span><span class="p">,</span>
+    <span class="n">origin</span><span class="o">=</span><span class="p">{</span><span class="s2">"airport"</span><span class="p">:</span> <span class="s2">"ZBTJ"</span><span class="p">,</span> <span class="s2">"runway"</span><span class="p">:</span> <span class="s2">"34L"</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">tianjin</span><span class="o">.</span><span class="n">map_leaflet</span><span class="p">()</span>
+</code></pre></div>
+<!-- output -->
+<div class="leaflet-map" data-src="../../assets/maps/flight-plans-9.json"></div>
+<!-- /output -->
+
 <!--
 The outputs of the code blocks are generated by
 docs-new/tools/generate_page_outputs.py:

@@ -3662,7 +3662,8 @@ heliports:</p>
 <p>The <code>resolver</code> looks into several sources, and says which one gave each
 candidate (see <a href="../navigation/#resolver-structure">navigation data</a>).
 Castelsarrasin-Moissac airfield (<code>LFCX</code>) is not in the flightradar24
-database, but it is in the AIRAC data of EUROCONTROL and in OurAirports:</p>
+database, but it is in the AIRAC data of EUROCONTROL, in the data set of
+the French SIA (read directly, and by aiploader) and in OurAirports:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolver</span>
 
 <span class="n">resolver</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">airport</span><span class="o">=</span><span class="s2">"LFCX"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()[[</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"airac"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">]]</span>
@@ -3680,13 +3681,23 @@ database, but it is in the AIRAC data of EUROCONTROL and in OurAirports:</p>
 <tbody>
 <tr>
 <td><code>eurocontrol_aixm</code></td>
-<td><code>2612</code></td>
-<td><code>CASTELSARRASIN</code></td>
+<td><code>2613</code></td>
+<td><code>CASTELSARRASIN MOISSAC</code></td>
 </tr>
 <tr>
 <td><code>eurocontrol_ddr</code></td>
 <td><code>2111</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>sia_france</code></td>
+<td><code>2612</code></td>
+<td><code>CASTELSARRASIN MOISSAC</code></td>
+</tr>
+<tr>
+<td><code>aiploader_france</code></td>
+<td><code>2612</code></td>
+<td><code>CASTELSARRASIN MOISSAC</code></td>
 </tr>
 <tr>
 <td><code>ourairports</code></td>
