@@ -1,11 +1,13 @@
 import zipfile
-from typing import Optional
+from typing import Any, Optional
 
 import httpx
 import pytest
 
+import numpy as np
 import pandas as pd
 from traffic.core import Flight
+from traffic.core.structure import Navaid
 from traffic.data import airports, runways
 from traffic.data.samples import (
     airbus_tree,
@@ -55,6 +57,50 @@ def test_landing_based_on_ils() -> None:
     assert segment is not None
     assert segment.ILS_max == "26"
     assert segment.data.altitude.min() == 5575
+
+
+def northbound(latitude: Any, longitude: float, altitude: Any) -> Flight:
+    return Flight(
+        pd.DataFrame(
+            dict(
+                timestamp=pd.date_range(
+                    "2026-01-01", periods=len(latitude), freq="1s", tz="UTC"
+                ),
+                icao24="abcdef",
+                callsign="TEST",
+                latitude=latitude,
+                longitude=longitude,
+                altitude=altitude,
+                track=0.0,
+            )
+        )
+    )
+
+
+@pytest.mark.skipif(skip_runways, reason="no runways")
+@pytest.mark.parametrize("offset", [-5e-4, 5e-4])
+def test_landing_runway_facing_north(offset: float) -> None:
+    airport = airports["CYYC"]
+    assert airport is not None and airport.runways is not None
+    threshold = next(t for t in airport.runways.list if t.name == "35L")
+
+    # 10 NM final, 35 m to the left or to the right of the centreline
+    distance = np.linspace(10, 0, 260)
+    flight = northbound(
+        threshold.latitude - distance / 60,
+        threshold.longitude + offset,
+        (airport.altitude or 0) + 318 * distance,
+    )
+    segment = flight.landing("CYYC").next()
+    assert segment is not None
+    assert segment.ILS_max == "35L"
+
+
+@pytest.mark.parametrize("longitude", [4.99, 5.01])
+def test_aligned_northbound(longitude: float) -> None:
+    flight = northbound(44 + np.arange(600) / 480, 5.0, 35000.0)
+    beacon = Navaid("BCN", "FIX", 45.4, longitude, 0, None, None, None)
+    assert flight.aligned([beacon]).has()
 
 
 @pytest.mark.slow

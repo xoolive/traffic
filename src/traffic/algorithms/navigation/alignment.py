@@ -4,6 +4,7 @@ from typing import Iterable, Iterator, Sequence
 import numpy as np
 
 from ...core import Flight, FlightPlan
+from ...core.distance import minimal_angular_difference
 from ...core.mixins import PointLike
 
 _log = logging.getLogger(__name__)
@@ -83,10 +84,10 @@ class BeaconTrackBearingAlignment:
                 flight.distance(navpoint)
                 .bearing(navpoint)
                 .assign(
-                    shift=lambda df: (
-                        df.distance * (np.radians(df.bearing - df.track).abs())
+                    delta=lambda df: minimal_angular_difference(
+                        df.bearing, df.track
                     ),
-                    delta=lambda df: (df.bearing - df.track).abs(),
+                    shift=lambda df: df.distance * np.radians(df.delta),
                 )
                 .query(f"delta < {self.angle_precision} and distance < 500")
             )

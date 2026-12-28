@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Iterator, Optional, cast
 import numpy as np
 import pandas as pd
 
+from ...core.distance import minimal_angular_difference
 from ...core.flight import Flight
 from ...core.structure import Airport
 from ...core.time import deltalike
@@ -102,7 +103,11 @@ class LandingAlignedOnILS:
                 .assign(
                     b_diff=lambda df: (
                         df.distance
-                        * np.radians(df.bearing - threshold.bearing).abs()
+                        * np.radians(
+                            minimal_angular_difference(
+                                df.bearing, threshold.bearing
+                            )
+                        )
                     )
                 )
                 .query(
