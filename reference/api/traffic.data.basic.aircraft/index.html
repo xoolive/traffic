@@ -3355,6 +3355,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.download_basestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        download_basestation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.aircraft.Aircraft.download_opensky" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3410,10 +3421,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.from_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        from_config
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.aircraft.Aircraft.from_file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         from_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.from_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        from_sources
       </span>
     </span>
   </a>
@@ -3798,6 +3831,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.download_basestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        download_basestation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.aircraft.Aircraft.download_opensky" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3853,10 +3897,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.from_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        from_config
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.basic.aircraft.Aircraft.from_file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         from_file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#traffic.data.basic.aircraft.Aircraft.from_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        from_sources
       </span>
     </span>
   </a>
@@ -4268,23 +4334,16 @@ Tail(icao24='391558', registration='F-GFKY', typecode='A320', flag='🇫🇷')</
 </blockquote>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Different custom databases may also be used as a replacement if you
-provide a path in the configuration file.</p>
+<p>Your own files and the BaseStation database of jetvision.de may
+come before the OpenSky database: for each field, the first database
+which knows it wins (see :meth:<code>from_sources</code>). List them in the
+configuration file, with the names of their columns if they differ:</p>
 </div>
-<p>| You may set the path to any file that pandas can open (.csv, .pickle, etc.).
-| Required columns for the library are:</p>
-<ul>
-<li>icao24: the hexadecimal transponder identifier</li>
-<li>registration: the tail number of the aircraft</li>
-<li>typecode: the short identifier for the type of aircraft</li>
-<li>model: the full name of the aircraft</li>
-</ul>
-<p>If the columns have other names in your file, map them in the
-configuration file:</p>
 <p>.. parsed-literal::</p>
 <div class="highlight"><pre><span></span><code>[aircraft]
 
 database = /home/user/Downloads/aircraft_db.csv
+basestation = /home/user/Downloads/basestation.sqb
 
 icao24 = icao
 registration = regid
@@ -4380,6 +4439,32 @@ structure.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="traffic.data.basic.aircraft.Aircraft.download_basestation" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">download_basestation</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#traffic.data.basic.aircraft.Aircraft.download_basestation" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">download_basestation</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Downloads the BaseStation database of jetvision.de into the cache,
+where :meth:<code>from_sources</code> finds it (about 100 MB to download, 1.3
+million aircraft).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="traffic.data.basic.aircraft.Aircraft.download_opensky" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">download_opensky</span>
 
@@ -4390,8 +4475,9 @@ structure.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Downloads the latest version of the OpenSky aircraft database.</p>
-<p>Reference: https://opensky-network.org/aircraft-database</p>
+        <p>Downloads the latest version of the OpenSky aircraft database
+(<code>aircraft-database-complete-YYYY-MM.csv</code>).</p>
+<p>Reference: https://opensky-network.org/datasets/#metadata/</p>
 
 
     </div>
@@ -4510,6 +4596,36 @@ structure.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="traffic.data.basic.aircraft.Aircraft.from_config" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_config</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#traffic.data.basic.aircraft.Aircraft.from_config" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_config</span><span class="p">(</span>
+    <span class="n">config</span><span class="p">:</span> <span class="n">ConfigParser</span><span class="p">,</span> <span class="n">database</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Aircraft"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The aircraft databases of the section <code>[aircraft]</code> of the
+configuration file (see :meth:<code>from_sources</code>): <code>database</code>, the
+files of the user, one per line (or <code>database</code>, e.g. the variable
+<code>TRAFFIC_AIRCRAFTDB</code>), <code>basestation</code>, a BaseStation database,
+and the renaming of the columns of the files (<code>icao24 = icao</code>).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="traffic.data.basic.aircraft.Aircraft.from_file" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">from_file</span>
 
@@ -4544,6 +4660,39 @@ underlying <code>pandas.read_*</code> method with the kwargs argument.</p>
 <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">traffic.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Traffic</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">Traffic</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
 </code></pre></div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="traffic.data.basic.aircraft.Aircraft.from_sources" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">from_sources</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#traffic.data.basic.aircraft.Aircraft.from_sources" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_sources</span><span class="p">(</span>
+    <span class="n">files</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">basestation</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Aircraft"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The aircraft databases merged by address, in order: the files of
+the user (each with the renaming of its columns), the BaseStation
+database (<code>basestation</code>, a <code>.sqb</code> file, else the one downloaded
+by :meth:<code>download_basestation</code>, if any), then the OpenSky database.
+For each field, the first database which knows it wins.</p>
+<p>The merged database is kept in the cache, until one of its sources
+changes.</p>
 
 
     </div>

@@ -3698,6 +3698,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.resolver.Resolver.aixm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aixm
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.resolver.Resolver.data" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3757,17 +3768,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         nat
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#traffic.data.resolver.Resolver.open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        open_aixm
       </span>
     </span>
   </a>
@@ -3857,6 +3857,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#traffic.data.resolver.aixm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aixm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#traffic.data.resolver.download_cifp" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3927,17 +3938,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         nat
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#traffic.data.resolver.open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        open_aixm
       </span>
     </span>
   </a>
@@ -4441,6 +4441,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#traffic.data.resolver.Resolver.aixm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aixm
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#traffic.data.resolver.Resolver.data" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4500,17 +4511,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         nat
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#traffic.data.resolver.Resolver.open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        open_aixm
       </span>
     </span>
   </a>
@@ -4600,6 +4600,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#traffic.data.resolver.aixm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        aixm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#traffic.data.resolver.download_cifp" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4670,17 +4681,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         nat
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#traffic.data.resolver.open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        open_aixm
       </span>
     </span>
   </a>
@@ -5947,6 +5947,40 @@ across them.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="traffic.data.resolver.Resolver.aixm" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">aixm</span>
+
+
+<a href="#traffic.data.resolver.Resolver.aixm" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">aixm</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Resolver"</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add the AIXM data sets of states: a folder of one folder per
+country, one source per country (<code>aixm_&lt;country&gt;</code>, e.g.
+<code>aixm_uk</code>), with all its cycles, or the one in effect at <code>when</code>.</p>
+<p>Each folder is read in its format: AIXM 5.1 data sets, one folder
+per cycle (<code>uk/AIRAC_2613/</code>: Germany, Spain, the United Kingdom,
+Georgia, as aiploader downloads them), the archives of the AIP data
+set of China (<code>china/CN_AIP-DS_*.zip</code>, see :meth:<code>eaipchina</code>), or
+the exports of the SIA (<code>france/</code>, see :meth:<code>sia_france</code>).</p>
+<p>Points, airports, airways and airspaces are resolved from these data
+and the others, and routes (<code>parse_route()</code>) across them.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="traffic.data.resolver.Resolver.data" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">data</span>
 
@@ -5982,6 +6016,7 @@ most recent one if None) when it was added for several cycles.</p>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aixm_china"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Resolver"</span>
 </code></pre></div>
@@ -6093,7 +6128,7 @@ path. The layers of the open data portal are not downloaded: see
 
         <p>Add all the AIRAC data listed in the configuration file.</p>
 <p>Sections <code>[airac.eurocontrol.aixm]</code>, <code>[airac.eurocontrol.ddr]</code>,
-<code>[airac.eaipchina]</code>, <code>[airac.open_aixm]</code>, <code>[airac.sia_france]</code>,
+<code>[airac.aixm]</code> (several folders, one per line),
 <code>[airac.faa.nasr]</code>,
 <code>[airac.faa.arcgis]</code>, <code>[airac.faa.cifp]</code>, <code>[airac.aiploader]</code>
 and <code>[airac.xplane]</code> (its procedures) give the folder of
@@ -6122,36 +6157,6 @@ data of a cycle are read at the first query which needs them.</p>
         <p>Registers North Atlantic Tracks (a <code>NATracks</code>, or the path to a
 JSON file in the format of thrust) to complete the routes with
 tracks (e.g. <code>NATD</code>).</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="traffic.data.resolver.Resolver.open_aixm" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">open_aixm</span>
-
-
-<a href="#traffic.data.resolver.Resolver.open_aixm" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">open_aixm</span><span class="p">(</span>
-    <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Resolver"</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Add the AIXM 5.1 data sets published by states
-(<code>&lt;root&gt;/&lt;country&gt;/AIRAC_2613/</code>: Germany, Spain, the United
-Kingdom, Georgia…): one source per country (<code>open_aixm_uk</code>), with
-all its cycles, or the one in effect at <code>when</code>.</p>
-<p>Points, airports, airways and airspaces are resolved from these data
-and the others, and routes (<code>parse_route()</code>) across them.</p>
 
 
     </div>
@@ -6287,6 +6292,7 @@ procedure, with the attributes of its legs.</p>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aixm_france"</span><span class="p">,</span>
     <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Resolver"</span>
 </code></pre></div>
@@ -6300,7 +6306,7 @@ them (each read when a query needs it), or the one in effect at
 <code>when</code> (before them all, the earliest one, with a warning). Of
 several versions of the export of a cycle, the highest one is read.</p>
 <p>Its aerodromes, points, ATS routes and airspaces (source
-<code>sia_france</code>) are resolved with the other data sets, and routes
+<code>aixm_france</code>) are resolved with the other data sets, and routes
 (<code>parse_route()</code>) across them. The airspaces defined by a point
 only (model flying, parachuting…) have a <code>point</code> and no
 coordinates.</p>
@@ -6386,6 +6392,31 @@ open source, after the official ones.</p>
     <div class="doc doc-contents ">
 
         <p>Add the archives written by aiploader; see :meth:<code>Resolver.aiploader</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="traffic.data.resolver.aixm" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">aixm</span>
+
+
+<a href="#traffic.data.resolver.aixm" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">aixm</span><span class="p">(</span>
+    <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Resolver</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add the AIXM data sets of states; see :meth:<code>Resolver.aixm</code>.</p>
 
 
     </div>
@@ -6566,31 +6597,6 @@ under its official name; a file already there is kept.</p>
 
         <p>Registers North Atlantic Tracks (a <code>NATracks</code>, or the path to a JSON
 file) to expand tracks (e.g. <code>NATD</code>) in <code>parse_route()</code>.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h2 id="traffic.data.resolver.open_aixm" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">open_aixm</span>
-
-
-<a href="#traffic.data.resolver.open_aixm" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">open_aixm</span><span class="p">(</span>
-    <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
-    <span class="o">*</span><span class="p">,</span>
-    <span class="n">when</span><span class="p">:</span> <span class="kc">None</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Timestamp</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="o">**</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Resolver</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Add the AIXM data sets of states; see :meth:<code>Resolver.open_aixm</code>.</p>
 
 
     </div>

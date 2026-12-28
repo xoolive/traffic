@@ -1324,10 +1324,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-custom-database" class="md-nav__link">
+  <a href="#several-databases" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A custom database
+        Several databases
       </span>
     </span>
   </a>
@@ -3483,10 +3483,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-custom-database" class="md-nav__link">
+  <a href="#several-databases" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        A custom database
+        Several databases
       </span>
     </span>
   </a>
@@ -3604,7 +3604,9 @@ downloads the
 <a href="https://opensky-network.org/aircraft-database">OpenSky aircraft database</a>
 the first time it is needed, then keeps it in the cache.</p>
 <p>Keeping such a database up to date, and legally, is an arduous task: traffic
-lets you use your own file instead (see <a href="#a-custom-database">below</a>).</p>
+lets you add your own files, and the BaseStation database of
+<a href="https://jetvision.de/">jetvision.de</a>, before the OpenSky database (see
+<a href="#several-databases">below</a>).</p>
 <h2 id="looking-up-an-aircraft">Looking up an aircraft<a class="headerlink" href="#looking-up-an-aircraft" title="Permanent link">&para;</a></h2>
 <p><code>aircraft.get()</code> returns the aircraft matching a transponder address or a
 registration:</p>
@@ -3836,21 +3838,33 @@ helicopters:</p>
 
 <div class="highlight"><pre><span></span><code><span class="n">no_helicopters</span> <span class="o">=</span> <span class="n">enriched</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s1">'category != "helicopter"'</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="a-custom-database">A custom database<a class="headerlink" href="#a-custom-database" title="Permanent link">&para;</a></h2>
-<p>Any file that pandas can open (<code>.csv</code>, <code>.parquet</code>, etc.) may replace the
-OpenSky database, with a path in the <code>[aircraft]</code> section of the
-configuration file. The required columns are:</p>
+<h2 id="several-databases">Several databases<a class="headerlink" href="#several-databases" title="Permanent link">&para;</a></h2>
+<p>The <code>aircraft</code> database may gather several databases, in order: your own
+files, the BaseStation database, then the OpenSky database. For each
+aircraft, each field comes from the first database which knows it: a
+registration missing from your file is taken from BaseStation, an operator
+missing from BaseStation from OpenSky. The merged database is kept in the
+cache until one of its sources changes.</p>
 <ul>
-<li><code>icao24</code>: the hexadecimal transponder address;</li>
-<li><code>registration</code>: the tail number of the aircraft;</li>
-<li><code>typecode</code>: the ICAO aircraft type designator;</li>
-<li><code>model</code>: the full name of the aircraft.</li>
+<li>Your files are listed in the <code>[aircraft]</code> section of the configuration
+  file, one per line: BaseStation databases (<code>.sqb</code>), or any table pandas can
+  open (<code>.csv</code>, <code>.csv.gz</code>, <code>.parquet</code>…) with at least the columns <code>icao24</code>
+  (the hexadecimal transponder address), and <code>registration</code> or <code>typecode</code>
+  (the ICAO aircraft type designator), and possibly <code>model</code>, <code>operator</code>,
+  <code>owner</code>.</li>
+<li>The BaseStation database of <a href="https://jetvision.de/">jetvision.de</a> (1.3
+  million aircraft) is downloaded into the cache with
+  <code>aircraft.download_basestation()</code>, or given by its path
+  (<code>basestation = ...</code>), e.g. the copy of another application.</li>
+<li>The OpenSky database is downloaded the first time it is needed;
+  <code>aircraft.download_opensky()</code> downloads its latest version.</li>
 </ul>
-<p>If the columns have other names in your file, map them in the configuration
-file:</p>
+<p>If the columns of your files have other names, map them in the
+configuration file:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[aircraft]</span>
-
 <span class="na">database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/home/user/Downloads/aircraft_db.csv</span>
+<span class="w">           </span><span class="na">/home/user/Downloads/my_aircraft.csv.gz</span>
+<span class="na">basestation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/home/user/Downloads/basestation.sqb</span>
 
 <span class="na">icao24</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">icao</span>
 <span class="na">registration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">regid</span>

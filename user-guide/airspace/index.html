@@ -3876,14 +3876,9 @@ volumes, as one <code>ExtrudedPolygon</code> per range of levels. <code>source()
 <td>limited</td>
 </tr>
 <tr>
-<td><code>eaipchina_aixm</code></td>
-<td>the airspaces of China</td>
-<td>upon registration</td>
-</tr>
-<tr>
-<td><code>open_aixm_&lt;country&gt;</code></td>
-<td>the airspaces of Germany, Spain, the United Kingdom, Georgia</td>
-<td>open</td>
+<td><code>aixm_&lt;country&gt;</code></td>
+<td>the airspaces of the AIP data sets of states</td>
+<td>depends</td>
 </tr>
 <tr>
 <td><code>faa_nasr</code></td>
@@ -3894,11 +3889,6 @@ volumes, as one <code>ExtrudedPolygon</code> per range of levels. <code>source()
 <td><code>faa_arcgis</code></td>
 <td>classes B, C, D, E and special use airspaces</td>
 <td>open</td>
-</tr>
-<tr>
-<td><code>sia_france</code></td>
-<td>the export of the SIA (France), read as published</td>
-<td>free account</td>
 </tr>
 <tr>
 <td><code>aiploader_france</code></td>
@@ -4249,9 +4239,9 @@ LFBOAW [(0.0, 145.0)]
 <!-- /output -->
 
 <h3 id="china">China<a class="headerlink" href="#china" title="Permanent link">&para;</a></h3>
-<p>The airspaces of the AIP data set of China (<code>eaipchina_aixm</code>) are read in the
+<p>The airspaces of the AIP data set of China (<code>aixm_china</code>) are read in the
 same way, by their designator, with the cycle in effect at a date:</p>
-<div class="highlight"><pre><span></span><code><span class="n">airspaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ZGZU"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"eaipchina_aixm"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-01"</span><span class="p">)</span>  <span class="c1"># Guangzhou FIR</span>
+<div class="highlight"><pre><span></span><code><span class="n">airspaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ZGZU"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"aixm_china"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-01"</span><span class="p">)</span>  <span class="c1"># Guangzhou FIR</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Terms of use</p>
@@ -4486,8 +4476,9 @@ its designator (<code>LFBOFS1</code>) or by its type and its name (<code>SIV TOU
 <!-- /output -->
 
 <p>The export of the SIA is also read as it is published, without aiploader,
-as <code>sia_france</code> (<code>resolver.sia_france(path)</code>, or <code>[airac.sia_france]</code> in the
-configuration file), with the same airspaces. In both sources, the sites
+as <code>aixm_france</code> (the folder <code>france/</code> of <code>[airac.aixm]</code> in the configuration
+file, see <a href="../navigation/#states-aixm_country">the data sets of states</a>), with
+the same airspaces. In both sources, the sites
 defined by a point only (model flying, parachuting) have a <code>point</code> and no
 polygon: <code>get()</code> makes no airspace of them.</p>
 <p>The TMA of Toulouse is made of 17 volumes, between 2000 ft and FL115,
@@ -4504,8 +4495,8 @@ the CTR.</p>
 </code></pre></div>
 <!-- /output -->
 
-<p>The SIV, the TMA, and the CTR of Blagnac, here from <code>sia_france</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">ctr</span> <span class="o">=</span> <span class="n">airspaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"sia_france"</span><span class="p">,</span> <span class="n">type_</span><span class="o">=</span><span class="s2">"CTR"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-01"</span><span class="p">)</span>
+<p>The SIV, the TMA, and the CTR of Blagnac, here from <code>aixm_france</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ctr</span> <span class="o">=</span> <span class="n">airspaces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"LFBO"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="s2">"aixm_france"</span><span class="p">,</span> <span class="n">type_</span><span class="o">=</span><span class="s2">"CTR"</span><span class="p">,</span> <span class="n">when</span><span class="o">=</span><span class="s2">"2026-12-01"</span><span class="p">)</span>
 <span class="n">m</span> <span class="o">=</span> <span class="n">Map</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="p">(</span><span class="mf">43.6</span><span class="p">,</span> <span class="mf">1.4</span><span class="p">),</span> <span class="n">zoom</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">group</span><span class="p">(</span><span class="s2">"aiploader France (SIV)"</span><span class="p">,</span> <span class="p">[</span><span class="n">siv</span><span class="p">],</span> <span class="s2">"#f58518"</span><span class="p">))</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">group</span><span class="p">(</span><span class="s2">"aiploader France (TMA)"</span><span class="p">,</span> <span class="p">[</span><span class="n">tma</span><span class="p">],</span> <span class="s2">"#54a24b"</span><span class="p">))</span>

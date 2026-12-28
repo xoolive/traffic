@@ -1353,32 +1353,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#china" class="md-nav__link">
+  <a href="#states-aixm_country" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        China
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#france" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        France
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#states-publishing-aixm-open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        States publishing AIXM: open_aixm
+        States: <code>aixm_&lt;country&gt;</code>
       </span>
     </span>
   </a>
@@ -3738,32 +3716,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#china" class="md-nav__link">
+  <a href="#states-aixm_country" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        China
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#france" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        France
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#states-publishing-aixm-open_aixm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        States publishing AIXM: open_aixm
+        States: <code>aixm_&lt;country&gt;</code>
       </span>
     </span>
   </a>
@@ -4748,28 +4704,12 @@ China are published in AIXM 5.1, one data set per AIRAC cycle.</p>
 <td>limited</td>
 </tr>
 <tr>
-<td><code>eaipchina_aixm</code></td>
+<td><code>aixm_&lt;country&gt;</code></td>
 <td>yes</td>
 <td>yes</td>
 <td>yes</td>
 <td>yes</td>
-<td>upon registration</td>
-</tr>
-<tr>
-<td><code>open_aixm_&lt;country&gt;</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>open</td>
-</tr>
-<tr>
-<td><code>sia_france</code></td>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>free account</td>
+<td>depends</td>
 </tr>
 <tr>
 <td><code>faa_nasr</code></td>
@@ -4855,52 +4795,31 @@ not read X-Plane).</p>
 <p>The NASR files are downloaded into the folder where the resolver looks for
 them, when the cycle asked for is not there; the ArcGIS layers on request
 only (<a href="#faa-downloads">below</a>).</p>
-<h3 id="china">China<a class="headerlink" href="#china" title="Permanent link">&para;</a></h3>
-<p>The AIP data set of China, published by its civil aviation authority on
-<a href="https://www.eaipchina.cn/">eaipchina.cn</a> as <code>CN_AIP-DS_*.zip</code> archives (one
-per AIRAC cycle, for registered users), is read as <code>eaipchina_aixm</code>.</p>
-<p>This data set gives the airports and their runways, the points, the navaids,
-the ATS routes and the airspaces, but no procedure. The rest of the
-information comes from aiploader, which parses the pages of the eAIP saved
-for the airports of your choice (in this documentation: Tianjin Binhai): their
-runways and declared distances, their SIDs and STARs with their legs, and
-their airspaces (AD 2.17), in the source <code>aiploader_china</code> (see
-<a href="#other-states-aiploader">aiploader</a>).</p>
-<div class="admonition warning">
-<p class="admonition-title">Terms of use</p>
-<p>The AIP data set of China is distributed to registered users, and marked
-as a trial: it is not to be used for operations. Check its terms before
-publishing data derived from it.</p>
-</div>
-<h3 id="france">France<a class="headerlink" href="#france" title="Permanent link">&para;</a></h3>
-<p>The SIA (Service de l'Information Aéronautique) publishes for each AIRAC
-cycle an export of its database, <code>export_xml_bd_sia_&lt;date&gt;-v&lt;NN&gt;.zip</code>,
-free under the Licence Ouverte (a free account of its
-<a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">shop</a>
-is needed). It is read as it is downloaded, as <code>sia_france</code>: aerodromes,
-points, navaids, ATS routes and airspaces of France and its overseas
-territories, from its AIXM 4.5 data set. Put the zip files in a folder,
-directly or one sub-folder per cycle (<code>20261126/</code>); of several versions of
-a cycle, the highest one is read.</p>
-<p>The airspaces sharing a type and a designator are one airspace with several
-volumes (the parts of a restricted area); the CTR and the TMA <code>LFBO</code> stay
-apart. About 2000 airspaces (model flying, gliding, parachuting, balloons)
-are published as a point only: their volumes have a <code>point</code> (longitude,
-latitude) and no <code>coordinates</code>.</p>
-<h3 id="states-publishing-aixm-open_aixm">States publishing AIXM: open_aixm<a class="headerlink" href="#states-publishing-aixm-open_aixm" title="Permanent link">&para;</a></h3>
-<p>Some states publish their AIP data set in AIXM 5.1 for each AIRAC cycle,
-free of charge:
-<a href="https://aip.dfs.de/datasets/rest/">Germany</a> (DFS),
-<a href="https://aip.enaire.es/AIP/DatosDigitales-es.html">Spain</a> (ENAIRE),
-the <a href="https://nats-uk.ead-it.com/cms-nats/opencms/en/Publications/digital-datasets/">United Kingdom</a>
-(NATS) and <a href="https://ais.airnav.ge/en/aip-dataset">Georgia</a>. Laid out as the
-data sets of EUROCONTROL, one folder per country and per cycle
-(<code>&lt;root&gt;/&lt;country&gt;/AIRAC_2613/</code>, one archive per feature), they are read by
-<code>resolver.open_aixm(root)</code>, or the section <code>[airac.open_aixm]</code>: one source
-per country (<code>open_aixm_uk</code>, <code>open_aixm_germany</code>…), with its airports,
-points, navaids, ATS routes and airspaces, in more detail than in the data
-set of EUROCONTROL, and no procedure. Check the licence of each state
-before publishing data derived from them.</p>
+<h3 id="states-aixm_country">States: <code>aixm_&lt;country&gt;</code><a class="headerlink" href="#states-aixm_country" title="Permanent link">&para;</a></h3>
+<p>Some states publish their AIP data set for each AIRAC cycle, each with its
+own terms, and the resolver reads them with <code>resolver.aixm(root)</code>, or the
+section <code>[airac.aixm]</code>: a folder of one folder per country, each a source of
+its own (<code>aixm_china</code>, <code>aixm_france</code>, <code>aixm_uk</code>…) with its airports, points,
+navaids, ATS routes and airspaces, and no procedure. Each folder is read in
+its format:</p>
+<ul>
+<li>AIXM 5.1 data sets, one folder per cycle (<code>uk/AIRAC_2613/</code>, one archive
+  per feature, as the data sets of EUROCONTROL): Germany, Spain, the United
+  Kingdom and Georgia publish them openly, and
+  <a href="https://mode-s.org/aiploader/europe/#open-data-sets-in-aixm">aiploader</a>
+  downloads them and sorts them in this layout;</li>
+<li>the AIP data set of China (<code>china/CN_AIP-DS_*.zip</code>, AIXM 5.1, for
+  registered users of <a href="https://www.eaipchina.cn/">eaipchina.cn</a>);</li>
+<li>the export of the database of the SIA (<code>france/</code>, AIXM 4.5, free with an
+  account of its
+  <a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">shop</a>),
+  as it is downloaded: the zip files, directly or one sub-folder per cycle
+  (<code>20261126/</code>); of several versions of a cycle, the highest one is read.</li>
+</ul>
+<p>See the <a href="https://mode-s.org/aiploader/sources/">sources</a> of the
+documentation of aiploader for where to get each of them, and their terms.
+The data set of China is marked as a trial, not to be used for operations;
+the procedures of its airports come from aiploader (<code>aiploader_china</code>).</p>
 <h3 id="other-states-aiploader">Other states: aiploader<a class="headerlink" href="#other-states-aiploader" title="Permanent link">&para;</a></h3>
 <p>Elsewhere, the ATS routes are only published in the AIP of each state, as
 web pages (eAIP) or PDF documents.
@@ -4922,7 +4841,8 @@ above (see <a href="#north-atlantic-tracks">North Atlantic Tracks</a>).</p>
 (<code>traffic.conf</code>), one section per provider: the folder of all the cycles
 (<code>root</code>), where the cycle of each file or folder is read in its name
 (<code>AIRAC_2612</code>, <code>AIRAC 2111</code>, <code>_AIRAC2612_</code>), and/or the path of a cycle on
-its own line (<code>2612 = ...</code>):</p>
+its own line (<code>2612 = ...</code>). The data sets of states (<code>[airac.aixm]</code>) may be
+in several folders, one per line, each holding one folder per country:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[airac.eurocontrol.aixm]</span>
 <span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/eurocontrol_aixm/</span>
 <span class="c1"># 2612 = ~/Documents/data/airac/eurocontrol_aixm/AIRAC_2612</span>
@@ -4930,14 +4850,9 @@ its own line (<code>2612 = ...</code>):</p>
 <span class="k">[airac.eurocontrol.ddr]</span>
 <span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/eurocontrol_ddr/</span>
 
-<span class="k">[airac.eaipchina]</span>
-<span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/other_aixm/china/</span>
-
-<span class="k">[airac.open_aixm]</span>
+<span class="k">[airac.aixm]</span>
 <span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/open_aixm/</span>
-
-<span class="k">[airac.sia_france]</span>
-<span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/other_aixm/france/</span>
+<span class="w">       </span><span class="na">~/Documents/data/airac/other_aixm/</span>
 
 <span class="k">[airac.faa.nasr]</span>
 <span class="na">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">~/Documents/data/airac/faa_nasr/</span>
@@ -5118,7 +5033,7 @@ the candidates, with the columns filled by at least one of them:</p>
 <td></td>
 </tr>
 <tr>
-<td><code>sia_france</code></td>
+<td><code>aixm_france</code></td>
 <td><code>2612</code></td>
 <td style="text-align: right;">0.9</td>
 <td><code>NARAK</code></td>
@@ -5217,7 +5132,7 @@ DME remains.</p>
 date of the flight (see <a href="../flight-plans/">flight plans</a>).</p>
 <h3 id="adding-sources">Adding sources<a class="headerlink" href="#adding-sources" title="Permanent link">&para;</a></h3>
 <p>Each method of the resolver adds a source: <code>eurocontrol()</code>, <code>faa()</code>,
-<code>eaipchina()</code>, <code>sia_france()</code>, <code>aiploader()</code>, <code>xplane()</code>. With a folder, all the cycles in the folder
+<code>aixm()</code>, <code>eaipchina()</code>, <code>sia_france()</code>, <code>aiploader()</code>, <code>xplane()</code>. With a folder, all the cycles in the folder
 are added, or with <code>when=</code>, the cycle in effect at that date only:</p>
 <div class="highlight"><pre><span></span><code><span class="n">resolver</span><span class="o">.</span><span class="n">eurocontrol</span><span class="p">(</span><span class="n">aixm</span><span class="o">=</span><span class="s2">"~/Documents/data/airac/eurocontrol_aixm"</span><span class="p">)</span>
 <span class="n">resolver</span><span class="o">.</span><span class="n">eurocontrol</span><span class="p">(</span>
