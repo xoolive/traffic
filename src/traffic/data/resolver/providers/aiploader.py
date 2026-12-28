@@ -1,6 +1,7 @@
-"""Airports, points and ATS routes of the archives written by aiploader
-(``<root>/<country>/<date>.tar.zst``), from national AIPs which are not
-published in AIXM (Japan, Korea, Kazakhstan…)."""
+"""Airports, points, ATS routes and airspaces of the archives written by
+aiploader (``<root>/<region>/<country>/<date>.tar.zst``), from national AIPs
+which are not published in AIXM (Japan, Korea, Kazakhstan…), or from other
+exports of them (the airspaces of France)."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from typing import Any
 import pandas as pd
 
 from ..models import EntityKind, ResolutionCandidate
+from .airspaces import airspace_candidate, airspace_frame
 
 # national data, as published by each state
 _CONFIDENCE = 0.9
@@ -189,3 +191,50 @@ class AiploaderAirwaysProvider(_AiploaderProvider):
                 for record in self._source.list_airways()
             ]
         )
+
+
+class AiploaderAirspacesProvider(_AiploaderProvider):
+    """The airspaces (France): one candidate per volume, as the AIXM
+    sources, with its limits in flight levels (``None`` for ``UNL``)."""
+
+    kinds = ("airspace",)
+    _kind = "airspaces"
+    _class = ("airspaces", "AiploaderAirspacesSource")
+    _names: None | dict[str, list[Any]] = None
+
+    def resolve(
+        self,
+        code: str,
+        *,
+        kind: None | EntityKind = None,
+        reference: None | tuple[float, float] = None,
+        when: None | pd.Timestamp = None,
+    ) -> list[ResolutionCandidate]:
+        del reference, when
+        if kind not in (None, "airspace"):
+            return []
+        # by designator (LFBOFS1), or by type and name (SIV TOULOUSE): all
+        # the volumes of all the airspaces of this name
+        key = code.upper()
+        records = self._source.resolve_airspace(key)
+        if not records:
+            records = self._by_name().get(" ".join(key.split()), [])
+        return [
+            airspace_candidate(record, self.source, _CONFIDENCE)
+            for record in records
+        ]
+
+    def _by_name(self) -> dict[str, list[Any]]:
+        """The volumes, by type and name of their airspace (``SIV
+        TOULOUSE``, ``CTR BLAGNAC``)."""
+        if self._names is None:
+            self._names = {}
+            for record in self._source.list_airspaces():
+                if record.type_ and record.name:
+                    key = f"{record.type_} {record.name}".upper()
+                    self._names.setdefault(key, []).append(record)
+        return self._names
+
+    def to_dataframe(self) -> pd.DataFrame:
+        # one row per volume
+        return airspace_frame(self._source.list_airspaces(), self.source)

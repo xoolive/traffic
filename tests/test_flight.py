@@ -11,7 +11,7 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 from traffic.algorithms.douglas_peucker import douglas_peucker
 from traffic.core import Flight, Traffic
-from traffic.data import airports, eurofirs, navaids
+from traffic.data import airports, navaids
 from traffic.data.samples import (
     airbus_tree,
     belevingsvlucht,
@@ -199,8 +199,13 @@ def test_geometry() -> None:
     simplified_3d = flight.simplify(1e3, altitude="altitude")
     assert len(simplified) < len(simplified_3d) < len(flight)
 
-    EHAA = eurofirs["EHAA"]
-    LFBB = eurofirs["LFBB"]
+
+@pytest.mark.slow
+def test_geometry_airspaces(fir: Any) -> None:
+    flight = cast(Flight, get_sample(featured, "belevingsvlucht"))
+
+    EHAA = fir("EHAA")
+    LFBB = fir("LFBB")
     assert EHAA is not None
     assert LFBB is not None
 
@@ -210,15 +215,15 @@ def test_geometry() -> None:
 
     assert flight.distance(EHAA).data.distance.mean() < 0
 
-    clip_dk = airbus_tree.clip(eurofirs["EKDK"])
+    clip_dk = airbus_tree.clip(fir("EKDK"))
     assert clip_dk is not None
     assert clip_dk.duration < flight.duration
 
-    clip_gg = airbus_tree.clip(eurofirs["EDGG"])
+    clip_gg = airbus_tree.clip(fir("EDGG"))
     assert clip_gg is not None
     assert clip_gg.duration < flight.duration
 
-    clip_mm = airbus_tree.clip(eurofirs["EDMM"])
+    clip_mm = airbus_tree.clip(fir("EDMM"))
     assert clip_mm is not None
     assert clip_mm.duration < flight.duration
 
@@ -246,7 +251,7 @@ def test_clip_iterate() -> None:
     )
 
 
-def test_clip_point() -> None:
+def test_clip_point(fir: Any) -> None:
     records = [
         {
             "timestamp": pd.Timestamp("2019-07-02 15:02:30+0000", tz="UTC"),
@@ -277,7 +282,7 @@ def test_clip_point() -> None:
         },
     ]
     flight = Flight(pd.DataFrame.from_records(records))
-    assert flight.clip(eurofirs["LFBB"]) is None
+    assert flight.clip(fir("LFBB")) is None
 
 
 def test_coords_with_pyarrow_dtypes() -> None:

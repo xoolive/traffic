@@ -128,6 +128,58 @@ jobs:
         run: |
           uv run pytest
 
+  tests_airac:
+    name: (AIRAC data) python-3.14 on ubuntu-latest
+
+    runs-on: ubuntu-latest
+    needs: cache_traffic
+    # the secret is not available to pull requests from forks
+    if: >-
+      ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+      && (github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name == github.repository) }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: AIRAC data (private repository)
+        uses: ./.github/actions/airac-data
+        with:
+          token: ${{ secrets.PRIVATE_TOKEN }}
+
+      - name: Cache folder for traffic
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/traffic/
+          key: traffic-${{ runner.os }}-3.14-${{ hashFiles('uv.lock') }}
+
+      - name: Install project
+        run: |
+          uv sync --dev --all-extras
+
+      # the tests reading $AIRAC_DATA or the [airac.*] sections of
+      # traffic.conf (skipped in the other jobs), slow ones included
+      - name: Run tests on the AIRAC data
+        env:
+          TRAFFIC_CACHE_PATH: ~/.cache/traffic/
+        run: |
+          uv run pytest -m "not extra" -rs \
+            tests/test_airspace.py tests/test_airways.py tests/test_field15.py \
+            tests/test_traffic.py tests/test_resolver.py \
+            tests/test_resolver_aiploader.py tests/test_resolver_airac_data.py \
+            tests/test_resolver_aixm.py tests/test_resolver_sia_france.py
+
   tests_fast_full_matrix:
     name: (fast/full-matrix) python-${{ matrix.python-version }} on ${{ matrix.os }}
 
@@ -222,33 +274,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Download extra data from private repository
-        uses: actions/checkout@v6
+      - name: AIRAC data (private repository)
+        uses: ./.github/actions/airac-data
         with:
-          repository: xoolive/traffic_data
           token: ${{ secrets.PRIVATE_TOKEN }}
-          persist-credentials: false
-          path: ./traffic_data
-
-      - name: Create LFS file list (private repository)
-        working-directory: ./traffic_data
-        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
-        shell: bash
-
-      - name: Restore LFS cache (private repository)
-        uses: actions/cache@v5
-        id: lfs-cache
-        with:
-          path: ./traffic_data/.git/lfs
-          key: lfs-${{ hashFiles('./traffic_data/.lfs-assets-id') }}-v1
-
-      - name: Git LFS Pull (private repository)
-        working-directory: ./traffic_data
-        run: |
-          git remote set-url origin https://xoolive:${{ secrets.PRIVATE_TOKEN }}@github.com/xoolive/traffic_data.git
-          git lfs pull
-          unzip ENV_PostOPS_AIRAC_2111_04NOV2021_With_Airspace_Closure.zip -d airac_2111
-        shell: bash
 
       - name: Cache folder for traffic
         uses: actions/cache@v5
@@ -261,14 +290,6 @@ jobs:
       - name: Install project
         run: |
           uv sync --dev --all-extras
-
-      - name: AIRAC data in the configuration file
-        run: |
-          mkdir -p ~/.config/traffic
-          cat > ~/.config/traffic/traffic.conf <<EOF
-          [airac.eurocontrol.ddr]
-          2111 = ${{ github.workspace }}/traffic_data/airac_2111
-          EOF
 
       - name: Run tests
         env:

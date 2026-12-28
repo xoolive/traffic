@@ -14,6 +14,35 @@ from ...core.structure import Navaid
 
 _log = logging.getLogger(__name__)
 
+#: The types of the navaids read, by row code of ``earth_nav.dat`` (13, a
+#: DME alone in X-Plane, is labelled TACAN as it always was in traffic).
+ROW_CODES = {2: "NDB", 3: "VOR", 4: "ILS", 6: "GS", 12: "DME", 13: "TACAN"}
+
+
+def xplane_path() -> tuple[Path, None | str]:
+    """The X-Plane navigation data (a folder or a zip archive), and its
+    AIRAC cycle.
+
+    With a section ``[airac.xplane]`` in the configuration file (see
+    :mod:`traffic.data.resolver.airac`), the latest cycle of its ``root``
+    folder or of the cycles given one by one (``1901 = ...``)::
+
+        [airac.xplane]
+        root = ~/Documents/data/airac/xplane/  # xplane11_native_1901.zip
+
+    Each cycle holds ``earth_fix.dat``, ``earth_nav.dat``, ``earth_awy.dat``.
+    Otherwise, the files bundled with traffic (June 2024, no cycle).
+    """
+    from ... import config
+    from ..resolver.airac import read_config, select_cycle
+
+    entry = read_config(config).get("xplane")
+    cycles = entry.all() if entry is not None else {}
+    if cycles:
+        cycle, path, _ = select_cycle(cycles, None, None)
+        return path, cycle
+    return Path(__file__).parent.parent / "navdata", None
+
 
 class Navaids(GeoDBMixin):
     """
@@ -71,135 +100,69 @@ class Navaids(GeoDBMixin):
     def available(self) -> bool:
         return True
 
+    @property
+    def cache_file(self) -> Path:
+        """The cache of the navaids: one per AIRAC cycle of the configured
+        X-Plane data, else the one of the files bundled with traffic."""
+        _, cycle = xplane_path()
+        name = "traffic_navaid" if cycle is None else f"xplane_navaid_{cycle}"
+        return self.cache_path / f"{name}.parquet"
+
     def parse_data(self) -> None:  # coverage: ignore
-        navaids = []
+        """Read the X-Plane navigation data (see :func:`xplane_path`) with
+        thrust: the fixes, and the NDB, VOR, ILS, GS, DME and TACAN (row
+        codes 2, 3, 4, 6, 12 and 13) navaids."""
+        from thrust.xplane import XPlaneNavdata
 
-        cache_file = Path(__file__).parent.parent / "navdata" / "earth_fix.dat"
-        assert cache_file.exists()
-        iter_lines = cache_file.open("rb")
-
-        for line_bytes in iter_lines:
-            line = line_bytes.decode(encoding="ascii", errors="ignore").strip()
-
-            # Skip empty lines or comments
-            if len(line) < 3 or line[0] == "#":
-                continue
-
-            # Start with valid 2 digit latitude -45. or 52.
-            if not ((line[0] == "-" and line[3] == ".") or line[2] == "."):
-                continue
-
-            # Data line => Process fields of this record, separated by a comma
-            # Example line:
-            #  30.580372 -094.384169 FAREL
-            fields = line.split()
-            navaids.append(
-                Navaid(
-                    fields[2],
-                    "FIX",
-                    float(fields[0]),
-                    float(fields[1]),
-                    float("nan"),
-                    None,
-                    None,
-                    None,
-                )
+        path, _ = xplane_path()
+        navdata = XPlaneNavdata(str(path))
+        nan = float("nan")
+        rows: list[tuple[Any, ...]] = [
+            (
+                p.identifier,
+                "FIX",
+                p.latitude,
+                p.longitude,
+                nan,
+                None,
+                None,
+                None,
             )
-
-        cache_file = Path(__file__).parent.parent / "navdata" / "earth_nav.dat"
-        assert cache_file.exists()
-        iter_lines = cache_file.open("rb")
-
-        for line_bytes in iter_lines:
-            line = line_bytes.decode(encoding="ascii", errors="ignore").strip()
-
-            # Skip empty lines or comments
-            if len(line) == 0 or line[0] == "#":
+            for p in navdata.list_points("fix")
+        ]
+        for n in navdata.list_navaids():
+            wptype = ROW_CODES.get(n.row_code)
+            if wptype is None:
                 continue
-
-            # Data line => Process fields of this record, separated by a comma
-            # Example lines:
-            # 2  58.61466599  125.42666626 451   522  30  0.0 A   Aldan NDB
-            # 3  31.26894444 -085.72630556 334 11120  40 -3.0 OZR CAIRNS VOR-DME
-            # type    lat       lon        elev freq  ?   var id   desc
-            #   0      1         2           3    4   5    6   7    8
-
-            fields = line.split()
-
-            # Valid line starts with integers
-            if not fields[0].isdigit():
-                continue  # Next line
-
-            # Get code for type of navaid
-            itype = int(fields[0])
-
-            # Type names
-            wptypedict = {
-                2: "NDB",
-                3: "VOR",
-                4: "ILS",
-                5: "LOC",
-                6: "GS",
-                7: "OM",
-                8: "MM",
-                9: "IM",
-                12: "DME",
-                13: "TACAN",
-            }
-
-            # Type code never larger than 20
-            if itype not in list(wptypedict.keys()):
-                continue  # Next line
-
-            wptype = wptypedict[itype]
-
-            # Select types to read
-            if wptype not in ["NDB", "VOR", "ILS", "GS", "DME", "TACAN"]:
-                continue  # Next line
-
-            # Find description
-            try:
-                idesc = line.index(fields[7]) + len(fields[7])
-                description: None | str = line[idesc:].strip().upper()
-            except Exception:
-                description = None
-
-            navaids.append(
-                Navaid(
-                    fields[7],
+            magnetic = wptype in ("VOR", "NDB", "ILS", "GS")
+            rows.append(
+                (
+                    n.ident,
                     wptype,
-                    float(fields[1]),
-                    float(fields[2]),
-                    float(fields[3][1:])
-                    if fields[3].startswith("0-")
-                    else float(fields[3]),
-                    float(fields[4])
-                    if wptype == "NDB"
-                    else float(fields[4]) / 100,
-                    float(fields[6])
-                    if wptype in ["VOR", "NDB", "ILS", "GS"]
-                    else None,
-                    description,
+                    n.latitude,
+                    n.longitude,
+                    n.elevation,
+                    n.frequency,
+                    n.variation if magnetic else None,
+                    n.name.upper(),
                 )
             )
 
-        self._data = pd.DataFrame(
-            [
-                {
-                    "name": navaid.name,
-                    "type": navaid.type,
-                    "latitude": navaid.latitude,
-                    "longitude": navaid.longitude,
-                    "altitude": navaid.altitude,
-                    "frequency": navaid.frequency,
-                    "magnetic_variation": navaid.magnetic_variation,
-                    "description": navaid.description,
-                }
-                for navaid in navaids
-            ]
+        self._data = pd.DataFrame.from_records(
+            rows,
+            columns=[
+                "name",
+                "type",
+                "latitude",
+                "longitude",
+                "altitude",
+                "frequency",
+                "magnetic_variation",
+                "description",
+            ],
         )
 
-        self._data.to_parquet(self.cache_path / "traffic_navaid.parquet")
+        self._data.to_parquet(self.cache_file)
 
     @property
     def data(self) -> pd.DataFrame:
@@ -238,13 +201,11 @@ class Navaids(GeoDBMixin):
         if self._data is not None:
             return self._data
 
-        if not (self.cache_path / "traffic_navaid.parquet").exists():
+        if not self.cache_file.exists():
             self.parse_data()
         else:
             _log.info("Loading navaid database")
-            self._data = pd.read_parquet(
-                self.cache_path / "traffic_navaid.parquet"
-            )
+            self._data = pd.read_parquet(self.cache_file)
 
         if self._data is not None:
             self._data = self._data.rename(

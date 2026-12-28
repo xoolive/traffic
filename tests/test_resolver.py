@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -16,8 +15,10 @@ from traffic.data import (
     navaids,
     resolver,
 )
-from traffic.data.eurocontrol.ddr.airspaces import DDRAirspaceParser
 from traffic.data.resolver.models import ResolutionCandidate
+
+#: the EUROCONTROL cycle tested, in $AIRAC_DATA
+AIXM_CYCLE = "eurocontrol_aixm/AIRAC_2508"
 
 
 def test_sources_frame_has_default_airport_sources() -> None:
@@ -82,15 +83,47 @@ def test_resolver_resolves_airway_from_default_source() -> None:
     assert result.selected.kind == "airway"
 
 
-@pytest.mark.slow
-def test_activate_nasr_source_if_available() -> None:
-    nasr_path = os.environ.get("TRAFFIC_TEST_NASR_ZIP")
-    if nasr_path is None:
-        pytest.skip("Set TRAFFIC_TEST_NASR_ZIP to run NASR resolver test")
+#: the files of the FAA on ArcGIS in $AIRAC_DATA (a part of them: the
+#: airspace files are large, they are read the same way)
+FAA_ARCGIS = "faa_arcgis"
 
-    path = Path(nasr_path).expanduser()
-    if not path.exists():
-        pytest.skip(f"NASR file not found: {path}")
+
+def test_faa_arcgis_source(
+    airac_data: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from traffic.data.basic.airspaces import Airspaces
+
+    folder = airac_data(FAA_ARCGIS)
+    faa = resolver.Resolver(providers=[]).faa(arcgis=folder)
+    assert set(faa.sources_frame()["label"]) == {"faa_arcgis"}
+
+    lax = faa.resolve(navaid="LAX").selected
+    assert lax is not None and lax.source == "faa_arcgis"
+    assert lax.payload["name"] == "LOS ANGELES"
+    assert lax.payload["frequency"] == 113.6
+
+    monkeypatch.setattr(resolver, "_DEFAULT_RESOLVER", faa)
+    # Washington DC: the prohibited area P-56 is made of two volumes
+    p56 = Airspaces().source("faa_arcgis").data.query("designator == 'P-56'")
+    assert len(p56) >= 2
+    assert set(p56.type) == {"P"}
+
+
+def test_faa_arcgis_navaid_position(airac_data: Any) -> None:
+    folder = airac_data(FAA_ARCGIS)
+    faa = resolver.Resolver(providers=[]).faa(arcgis=folder)
+    lax = faa.resolve(navaid="LAX").selected
+    assert lax is not None
+    assert lax.payload["latitude"] == pytest.approx(33.9331, abs=1e-3)
+    assert lax.payload["longitude"] == pytest.approx(-118.432, abs=1e-3)
+
+
+@pytest.mark.slow
+def test_activate_nasr_source_if_available(airac_data: Any) -> None:
+    files = sorted(airac_data("faa_nasr").glob("28DaySubscription_*.zip"))
+    if not files:
+        pytest.skip("No NASR subscription file in $AIRAC_DATA/faa_nasr")
+    path = files[-1]
 
     resolver.faa(nasr=path)
     labels = set(resolver.sources_frame()["label"])
@@ -266,15 +299,13 @@ def test_activate_nasr_source_if_available() -> None:
 
 
 @pytest.mark.slow
-def test_activate_aixm_source_if_available() -> None:
-    aixm_dir = os.environ.get("TRAFFIC_TEST_AIXM_DIR")
-    if aixm_dir is None:
-        pytest.skip("Set TRAFFIC_TEST_AIXM_DIR to run AIXM resolver test")
+def test_activate_aixm_source_if_available(
+    airac_data: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = airac_data(AIXM_CYCLE)
 
-    path = Path(aixm_dir).expanduser()
-    if not path.exists():
-        pytest.skip(f"AIXM path not found: {path}")
-
+    # not on the default resolver of the other tests
+    monkeypatch.setattr(resolver, "_DEFAULT_RESOLVER", resolver.Resolver())
     resolver.eurocontrol(aixm=path)
     labels = set(resolver.sources_frame()["label"])
     assert "eurocontrol_aixm" in labels
@@ -386,77 +417,33 @@ def test_airspaces_get_handles_layered_payload_with_shapely_union(
 
 @pytest.mark.slow
 def test_airspaces_get_matches_nm_airspaces_for_lfbb_designators(
-    monkeypatch: pytest.MonkeyPatch,
+    airac_data: Any,
 ) -> None:
-    ddr_dir = os.environ.get("TRAFFIC_TEST_DDR_DIR")
-    if ddr_dir is None:
-        pytest.skip("Set TRAFFIC_TEST_DDR_DIR to run DDR airspace parity test")
-
-    ddr_path = Path(ddr_dir).expanduser()
-    if not ddr_path.exists():
-        pytest.skip(f"DDR path not found: {ddr_path}")
-
-    DDRAirspaceParser.ddr_path = ddr_path
-    nm = DDRAirspaceParser(data=None, config_file=None)
-
-    targets = ["LFBBBDX", "LFBBRL", "LFBBR1"]
-    payload_by_code: dict[str, dict[str, object]] = {}
-    expected_by_code: dict[str, list[tuple[float | None, float | None]]] = {}
-
-    for code in targets:
-        expected = nm[code]
-        expected_by_code[code] = sorted(
-            [(elt.lower, elt.upper) for elt in expected.elements],
-            key=lambda item: (
-                float("inf") if item[0] is None else float(item[0]),
-                float("inf") if item[1] is None else float(item[1]),
-            ),
-        )
-
-        rows = (
-            nm.consolidate()
-            .data.query("designator == @code")
-            .dropna(subset=["geometry", "lower", "upper"])
-        )
-        if rows.empty:
-            pytest.skip(f"No consolidated rows found for {code}")
-
-        layers = [
-            {
-                "lower": float(row.lower),
-                "upper": float(row.upper),
-                "coordinates": [
-                    (float(lon), float(lat))
-                    for (lon, lat, *_) in row.geometry.exterior.coords
-                ],
-            }
-            for row in rows.itertuples()
-        ]
-        payload_by_code[code] = {
-            "designator": code,
-            "name": str(rows.iloc[0].get("name") or code),
-            "type": str(rows.iloc[0].get("type") or ""),
-            "layers": layers,
+    """The sectors of the DDR (AIRAC 2111), read by thrust, have the levels
+    the former Python parser of the DDR gave them."""
+    path = airac_data(
+        "eurocontrol_ddr/"
+        "ENV_PostOPS_AIRAC_2111_04NOV2021_With_Airspace_Closure.zip"
+    )
+    ddr = resolver.Resolver(providers=[]).eurocontrol(ddr=path)
+    default = resolver._DEFAULT_RESOLVER  # type: ignore[attr-defined]
+    resolver._DEFAULT_RESOLVER = ddr  # type: ignore[attr-defined]
+    try:
+        expected = {
+            "LFBBR1": [(195.0, 295.0)],
+            "LFBOAE": [(20.0, 145.0)],
+            "EDYYUAC": [
+                (245.0, 255.0),
+                (255.0, 285.0),
+                (285.0, 325.0),
+                (325.0, float("inf")),
+            ],
         }
-
-    def fake_resolve(*, airspace: str | None = None, **_: object) -> object:
-        assert airspace is not None
-        payload = payload_by_code[airspace]
-        selected = SimpleNamespace(code=airspace, payload=payload)
-        return SimpleNamespace(selected=selected, alternatives=[])
-
-    monkeypatch.setattr(resolver, "resolve", fake_resolve)
-
-    for code in targets:
-        got = airspaces.get(code, source="eurocontrol_ddr")
-        bands = sorted(
-            [(elt.lower, elt.upper) for elt in got.elements],
-            key=lambda item: (
-                float("inf") if item[0] is None else float(item[0]),
-                float("inf") if item[1] is None else float(item[1]),
-            ),
-        )
-        assert bands == expected_by_code[code]
+        for code, bands in expected.items():
+            got = airspaces.get(code, source="eurocontrol_ddr")
+            assert sorted((e.lower, e.upper) for e in got.elements) == bands
+    finally:
+        resolver._DEFAULT_RESOLVER = default  # type: ignore[attr-defined]
 
 
 def test_resolver_falls_through_provider_errors() -> None:

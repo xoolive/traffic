@@ -12,18 +12,8 @@ Tests are organised in three groups:
    LFBB/EDYY sector structures (using synthetic but representative data)
 
 The "expected baseline" values in each test were extracted by running the
-full Python DDRAirspaceParser on an AIRAC snapshot and recording the output.
-They can be regenerated with:
-
-    uv run python - <<'EOF'
-    from traffic.data.eurocontrol.ddr.airspaces import DDRAirspaceParser
-    from pathlib import Path
-    import os
-    nm = DDRAirspaceParser(data=None)
-    for code in ["LFBBBDX", "LFBBRL", "LFBBR1", "EDYYUTAX"]:
-        a = nm[code]
-        print(code, [(e.lower, e.upper) for e in a.elements])
-    EOF
+former Python parser of the DDR (DDRAirspaceParser, now removed: the DDR is
+read by thrust) on an AIRAC snapshot and recording the output.
 """
 
 from __future__ import annotations

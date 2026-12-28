@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, Callable, Union, cast
 
 import pandas as pd
 
-from ...core import Airspace, Flight, Traffic
+from ...core import Flight, Traffic
 
 if TYPE_CHECKING:
     from ..resolver.route import ResolvedRoute
@@ -104,7 +104,6 @@ af7402: Flight  # Paris to Toulouse, 6 July 2024, all frames decoded
 airbus_tree: Flight
 belevingsvlucht: Flight
 elal747: Flight
-lfbo_tma: Airspace
 noisy_landing: Flight
 quickstart: Traffic
 switzerland: Traffic
@@ -158,8 +157,6 @@ def __getattr__(name: str) -> Any:
         return _onboard_flight(name)
     if name.endswith("_raw") and name[:-4] in _onboard:
         return _onboard_raw(name[:-4])
-    if name == "lfbo_tma":
-        return Airspace.from_file(_current_dir / "airspaces" / "LFBOTMA.json")
     filelist = list(_current_dir.glob(f"**/{name}.json*"))
     if len(filelist) == 0:
         msg = f"File {name}.json.gz not found in available samples"

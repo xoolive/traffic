@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -190,7 +191,7 @@ def test_eurocontrol_cycle_selected_by_date(tmp_path: Path) -> None:
     assert Resolver().eurocontrol(aixm=tmp_path).sources[-1].airac == "2612"
     single = Resolver().eurocontrol(aixm=tmp_path / "AIRAC_2611")
     assert single.sources[-1].airac == "2611"
-    # a cycle missing: the closest one
+    # a cycle missing: the latest one before it, else the earliest one
     later = Resolver().eurocontrol(aixm=tmp_path, when="2027-06-01")
     assert later.sources[-1].airac == "2612"
     earlier = Resolver().eurocontrol(aixm=tmp_path, airac="2501")
@@ -273,3 +274,57 @@ root = {china}
         "EEEEE B111 AAAAA A999 CCCCC", when="2026-11-01"
     ).data
     assert segments["name"].tolist() == ["B111", "A999", "A999"]
+
+
+def test_china_data_set(airac_data: Any) -> None:
+    """The AIP data set of China (AIRAC 2613) in ``$AIRAC_DATA/eaipchina``."""
+    archive = airac_data("eaipchina/CN_AIP-DS_EFF202612231600_AIRAC2613_V0.zip")
+    resolver = Resolver(providers=[]).eaipchina(archive)
+    assert [s.airac for s in resolver.sources] == ["2613"]
+
+    tianjin = resolver.resolve(airport="ZBTJ").selected
+    assert tianjin is not None and tianjin.source == "eaipchina_aixm"
+    assert tianjin.payload["name"] == "BINHAI"
+    assert tianjin.payload["latitude"] == pytest.approx(39.1233, abs=1e-3)
+    assert tianjin.payload["longitude"] == pytest.approx(117.345, abs=1e-3)
+
+    elkal = resolver.resolve(fix="ELKAL").selected
+    assert elkal is not None
+    assert elkal.payload["latitude"] == pytest.approx(26.0967, abs=1e-3)
+
+    airway = resolver.resolve(airway="A461").selected
+    assert airway is not None and airway.kind == "airway"
+
+
+def test_open_aixm(airac_data: Any) -> None:
+    """The AIXM data sets of states in ``$AIRAC_DATA/open_aixm``
+    (``<country>/AIRAC_2613/``): one source per country."""
+    root = airac_data("open_aixm")
+    resolver = Resolver(providers=[]).open_aixm(root)
+    labels = set(resolver.sources_frame()["label"])
+    assert {"open_aixm_uk", "open_aixm_germany"} <= labels
+
+    heathrow = resolver.resolve(airport="EGLL").selected
+    assert heathrow is not None and heathrow.source == "open_aixm_uk"
+    assert heathrow.payload["name"] == "LONDON HEATHROW"
+    frankfurt = resolver.resolve(airport="EDDF").selected
+    assert frankfurt is not None and frankfurt.source == "open_aixm_germany"
+
+    big = resolver.resolve(navaid="BIG").selected
+    assert big is not None and big.source == "open_aixm_uk"
+    l9 = resolver.resolve(airway="L9").selected
+    assert l9 is not None and l9.kind == "airway"
+    if "open_aixm_georgia" in labels:
+        fir = resolver.resolve(airspace="UGGG").selected
+        assert fir is not None and fir.source == "open_aixm_georgia"
+
+    # a route across the data set of the United Kingdom
+    segments = resolver.parse_route("DVR L9 KONAN", origin="EGLL")
+    names = [s["start"]["name"] for s in segments] + [
+        segments[-1]["end"]["name"]
+    ]
+    assert names == ["EGLL", "DVR", "KONAN"]
+
+    # the cycle in effect at a date
+    cycles = Resolver(providers=[]).open_aixm(root, when="2027-01-10")
+    assert set(cycles.sources_frame()["label"]) == labels

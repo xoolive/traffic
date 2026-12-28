@@ -3,9 +3,68 @@ from __future__ import annotations
 from typing import Any
 
 import pandas as pd
+from shapely import make_valid
 from shapely.geometry import Polygon
 
 from ...core.airspace import Airspace, ExtrudedPolygon, unary_union_with_alt
+from ..resolver.providers.airspaces import lower_level, upper_level
+
+
+def _polygons(volume: dict[str, Any]) -> list[Polygon]:
+    """The polygons of a volume: its ring, made valid if it crosses itself
+    (``shapely.make_valid``: all its parts are kept); or for an airspace
+    defined by a point and a radius, a circle (72 points). None for a
+    volume without area (a point without radius, a line)."""
+    coords = volume.get("coordinates") or []
+    if len(coords) < 3:
+        point, radius = volume.get("point"), volume.get("radius")
+        if point is None or not radius:
+            return []
+        from pyproj import Geod
+
+        lon, lat = point
+        angles = [5.0 * i for i in range(72)]
+        lons, lats, _ = Geod(ellps="WGS84").fwd(
+            [lon] * 72, [lat] * 72, angles, [radius] * 72
+        )
+        coords = list(zip(lons, lats))
+    polygon = Polygon(coords)
+    if polygon.is_valid:
+        return [] if polygon.is_empty else [polygon]
+    valid = make_valid(polygon)
+    parts = getattr(valid, "geoms", [valid])
+    return [p for p in parts if p.geom_type == "Polygon" and not p.is_empty]
+
+
+def _type(candidate: Any) -> str:
+    return str(candidate.payload.get("type") or "").upper()
+
+
+def _types(candidates: list[Any]) -> dict[str, list[str]]:
+    """The types of the candidates, with the names of their airspaces."""
+    types: dict[str, list[str]] = {}
+    for candidate in candidates:
+        kind = _type(candidate)
+        if not kind:
+            continue
+        names = types.setdefault(kind, [])
+        name = candidate.payload.get("name")
+        if name and name not in names:
+            names.append(str(name))
+    return dict(sorted(types.items()))
+
+
+def _names(candidates: list[Any]) -> list[str]:
+    return [
+        str(c.payload.get("name")) for c in candidates if c.payload.get("name")
+    ]
+
+
+def _of_type(candidates: list[Any], wanted: str) -> list[Any]:
+    """The candidates of a type: exactly, or else containing it."""
+    query = wanted.strip().upper()
+    exact = [c for c in candidates if _type(c) == query]
+    return exact or [c for c in candidates if query in _type(c)]
 
 
 class Airspaces:
@@ -156,8 +215,22 @@ class Airspaces:
         name: str,
         source: None | str = None,
         when: None | str | pd.Timestamp = None,
+        type_: None | str = None,
+        union: bool = False,
         **kwargs: Any,
     ) -> Airspace:
+        """The airspace of a designator (or of a name, for some sources),
+        from the resolver: in the source of the best match (``source=`` to
+        choose it), in the AIRAC cycle in effect at ``when``.
+
+        All the volumes of the airspaces of this designator and of the same
+        type in the source make the airspace (the parts of a restricted
+        area). Airspaces of different types sharing a designator (the FIR
+        and the UIR ``LFFF``, the CTR and the TMA ``LFBO``) are not merged:
+        choose one with ``type_=`` (or ``airspaces.type(...)``), or ask
+        for their union with ``union=True``; otherwise, a ``LookupError``
+        lists them.
+        """
         from .. import resolver
 
         selected_source = (
@@ -172,61 +245,74 @@ class Airspaces:
         if result.selected is None:
             raise AttributeError(f"Airspace {name} not found")
 
-        if not self._payload_matches_filters(result.selected.payload):
+        best = result.selected
+        # the volumes of the airspace in the source of the best candidate
+        # (AIXM, aiploader…), not those of the same airspace in the others
+        candidates = [
+            best,
+            *(c for c in result.alternatives if c.source == best.source),
+        ]
+        candidates = [
+            c for c in candidates if self._payload_matches_filters(c.payload)
+        ]
+        if type_ is not None:
+            candidates = _of_type(candidates, type_)
+        elif self._airspace_type is not None:
+            # airspaces.type("CTR"): the CTR rather than the TMA if both
+            candidates = _of_type(candidates, self._airspace_type) or candidates
+        if not candidates:
             raise AttributeError(f"Airspace {name} not found")
 
-        candidate = result.selected
-        candidates = [candidate, *list(result.alternatives)]
+        types = _types(candidates)
+        if len(types) > 1 and not union:
+            listed = ", ".join(
+                f"{kind} ({' / '.join(names)})" if names else kind
+                for kind, names in types.items()
+            )
+            first = next(iter(types))
+            raise LookupError(
+                f"{name} is the designator of airspaces of several types in "
+                f"{best.source}: {listed}. Choose one with "
+                f'type_="{first}", or their union with union=True.'
+            )
 
         elements = []
         for item in candidates:
             payload = item.payload
             layers = payload.get("layers") or []
-
-            if isinstance(layers, list) and len(layers) > 0:
-                for layer in layers:
-                    if not isinstance(layer, dict):
-                        continue
-                    coords = layer.get("coordinates") or []
-                    if len(coords) < 3:
-                        continue
-                    polygon = Polygon(coords)
-                    if not polygon.is_valid:
-                        continue
+            volumes = (
+                [layer for layer in layers if isinstance(layer, dict)]
+                if isinstance(layers, list) and len(layers) > 0
+                else [payload]
+            )
+            for volume in volumes:
+                for polygon in _polygons(volume):
                     elements.append(
                         ExtrudedPolygon(
                             polygon,
-                            layer.get("lower"),
-                            layer.get("upper"),
+                            lower_level(volume.get("lower")),
+                            upper_level(volume.get("upper")),
                         )
                     )
-                continue
-
-            coords = payload.get("coordinates") or []
-            if len(coords) < 3:
-                continue
-            polygon = Polygon(coords)
-            if not polygon.is_valid:
-                continue
-            elements.append(
-                ExtrudedPolygon(
-                    polygon,
-                    payload.get("lower"),
-                    payload.get("upper"),
-                )
-            )
 
         elements = unary_union_with_alt(elements)
 
         if len(elements) == 0:
+            points = [c.payload.get("point") for c in candidates]
+            if any(point is not None for point in points):
+                raise AttributeError(
+                    f"Airspace {name} is defined by a point only, without "
+                    f"radius ({points[0]}): see the ``point`` of "
+                    "resolver.resolve(airspace=...)"
+                )
             raise AttributeError(f"Airspace {name} has no polygon data")
 
+        first = candidates[0]
+        names = list(dict.fromkeys(_names(candidates)))
         return Airspace(
-            name=str(candidate.payload.get("name") or candidate.code),
-            designator=str(
-                candidate.payload.get("designator") or candidate.code
-            ),
-            type_=candidate.payload.get("type"),
+            name=" / ".join(names) if names else str(first.code),
+            designator=str(first.payload.get("designator") or first.code),
+            type_="+".join(types) if types else None,
             elements=elements,
         )
 

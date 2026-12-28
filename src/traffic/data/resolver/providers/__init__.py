@@ -1,5 +1,6 @@
 from .aiploader import (
     AiploaderAirportsProvider,
+    AiploaderAirspacesProvider,
     AiploaderAirwaysProvider,
     AiploaderNavpointsProvider,
 )
@@ -24,10 +25,15 @@ from .faa import (
     NasrAirspacesProvider,
     NasrAirwaysProvider,
     NasrNavpointsProvider,
-    NasrPolicy,
 )
 from .flightradar24 import Fr24AirportsProvider
 from .ourairports import DownloadedAirportsProvider, OurAirportsProvider
+from .sia_france import (
+    SiaFranceAirportsProvider,
+    SiaFranceAirspacesProvider,
+    SiaFranceAirwaysProvider,
+    SiaFranceNavpointsProvider,
+)
 
 __all__ = [
     "AIXMAirportsProvider",
@@ -36,6 +42,7 @@ __all__ = [
     "AIXMField15Provider",
     "AIXMNavpointsProvider",
     "AiploaderAirportsProvider",
+    "AiploaderAirspacesProvider",
     "AiploaderAirwaysProvider",
     "AiploaderNavpointsProvider",
     "BasicAirwaysProvider",
@@ -54,6 +61,9 @@ __all__ = [
     "NasrAirspacesProvider",
     "NasrAirwaysProvider",
     "NasrNavpointsProvider",
-    "NasrPolicy",
     "OurAirportsProvider",
+    "SiaFranceAirportsProvider",
+    "SiaFranceAirspacesProvider",
+    "SiaFranceAirwaysProvider",
+    "SiaFranceNavpointsProvider",
 ]

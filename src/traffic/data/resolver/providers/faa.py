@@ -2,69 +2,38 @@
 
 from __future__ import annotations
 
-import json
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 from pathlib import Path
-from typing import Any, ClassVar, Literal
-
-import httpx
+from typing import Any
 
 import pandas as pd
 
-from .... import cache_expiration
 from ... import client
 from ..models import EntityKind, ResolutionCandidate
+from .airspaces import airspace_candidate, airspace_frame
 
-_NASR_ANCHOR = date(2026, 2, 19)
 _NASR_BASE_URL = "https://nfdc.faa.gov/webContent/28DaySub"
-NasrPolicy = Literal[
-    "auto_current",
-    "latest_cached_only",
-    "effective_date",
-]
+_CIFP_BASE_URL = "https://aeronav.faa.gov/Upload_313-d/cifp"
+_ARCGIS_BASE_URL = "https://opendata.arcgis.com/datasets"
+
+#: The layers of the FAA open data portal (ArcGIS), by file name.
+ARCGIS_DATASETS: dict[str, str] = {
+    "faa_airports.json": "e747ab91a11045e8b3f8a3efd093d3b5_0",
+    "faa_ats_routes.json": "acf64966af5f48a1a40fdbcb31238ba7_0",
+    "faa_designated_points.json": "861043a88ff4486c97c3789e7dcdccc6_0",
+    "faa_navaid_components.json": "c9254c171b6741d3a5e494860761443a_0",
+    "faa_airspace_boundary.json": "67885972e4e940b2aa6d74024901c561_0",
+    "faa_class_airspace.json": "c6a62360338e408cb1512366ad61559e_0",
+    "faa_special_use_airspace.json": "dd0d1b726e504137ab3c41b21835d05b_0",
+    "faa_route_airspace.json": "8bf861bb9b414f4ea9f0ff2ca0f1a851_0",
+    "faa_prohibited_airspace.json": "354ee0c77484461198ebf728a2fca50c_0",
+}
 
 
-def _current_airac_effective_date(today: None | date = None) -> date:
-    if today is None:
-        today = datetime.now(timezone.utc).date()
-    delta_days = (today - _NASR_ANCHOR).days
-    cycles = delta_days // 28
-    return _NASR_ANCHOR + timedelta(days=28 * cycles)
-
-
-def _nasr_url_for_effective_date(effective: date) -> str:
-    return (
-        f"{_NASR_BASE_URL}/"
-        f"28DaySubscription_Effective_{effective.strftime('%Y-%m-%d')}.zip"
-    )
-
-
-def _parse_effective_date(value: str | date) -> date:
-    if isinstance(value, date):
-        return value
-    return date.fromisoformat(value)
-
-
-def _pick_existing_nasr_zip(
-    folder: Path, effective_date: None | date = None
-) -> None | Path:
-    """The file of the cycle in effect at a date (the latest one before
-    it, or the earliest one), or the latest one."""
-    dated = sorted(
-        (date.fromisoformat(m.group(1)), child)
-        for child in folder.glob("*.zip")
-        if (m := re.search(r"(\d{4}-\d{2}-\d{2})", child.name))
-    )
-    if len(dated) > 0:
-        before = [
-            d for d in dated if effective_date is None or d[0] <= effective_date
-        ]
-        return (before or dated)[-1][1]
-    candidates = list(folder.glob("NASR_*.zip"))
-    if len(candidates) == 0:
-        return None
-    return sorted(candidates, key=lambda p: p.name)[-1]
+def nasr_file_name(effective: date) -> str:
+    """The official name of the NASR subscription file of a cycle."""
+    return f"28DaySubscription_Effective_{effective:%Y-%m-%d}.zip"
 
 
 def nasr_effective_date(path: str | Path) -> None | date:
@@ -73,120 +42,187 @@ def nasr_effective_date(path: str | Path) -> None | date:
     return date.fromisoformat(m.group(1)) if m else None
 
 
-def _download_nasr_zip(folder: Path, target: Path) -> Path:
-    effective = _current_airac_effective_date()
-    dates = [
-        effective,
-        effective + timedelta(days=28),
-        effective - timedelta(days=28),
+def nasr_files(folder: str | Path) -> list[tuple[date, Path]]:
+    """The NASR subscription files of a folder, by effective date."""
+    found = [
+        (effective, p)
+        for p in Path(folder).expanduser().glob("*.zip")
+        if (effective := nasr_effective_date(p)) is not None
     ]
-    last_error: None | Exception = None
-
-    for day in dates:
-        url = _nasr_url_for_effective_date(day)
-        try:
-            response = client.get(url)
-            response.raise_for_status()
-            target.write_bytes(response.content)
-            return target
-        except Exception as exc:
-            last_error = exc
-            continue
-
-    if last_error is not None:
-        raise RuntimeError(
-            "Unable to download current NASR cycle"
-        ) from last_error
-    raise RuntimeError("Unable to download current NASR cycle")
+    return sorted(found)
 
 
-def _download_exact_nasr_zip(target: Path, effective: date) -> Path:
-    response = client.get(_nasr_url_for_effective_date(effective))
-    response.raise_for_status()
+def nasr_in_effect(
+    folder: str | Path, when: None | date | pd.Timestamp = None
+) -> tuple[Path, bool]:
+    """The NASR file of a folder in effect at a date: the latest one
+    effective then (the latest one without a date), or before them all, the
+    earliest one (and False). ``FileNotFoundError`` without any file."""
+    files = nasr_files(folder)
+    if not files:
+        raise FileNotFoundError(
+            f"No NASR subscription file (28DaySubscription_Effective_*.zip) "
+            f"in {folder}: see download_nasr()"
+        )
+    if when is None:
+        return files[-1][1], True
+    day = when.date() if isinstance(when, pd.Timestamp) else when
+    started = [path for effective, path in files if effective <= day]
+    if started:
+        return started[-1], True
+    return files[0][1], False
+
+
+def download_nasr(
+    folder: str | Path,
+    *,
+    airac: None | str = None,
+    when: None | str | date | pd.Timestamp = None,
+) -> Path:
+    """Download the NASR subscription file of an AIRAC cycle (``airac``,
+    or the one in effect at ``when``, or the current one) into a folder,
+    under its official name; a file already there is kept.
+
+    ``Resolver.faa(nasr=folder, airac=...)`` calls it (through
+    :func:`fetch_nasr`) when the cycle asked for is not in the folder."""
+    from thrust.airac import (
+        airac_code_from_date,
+        effective_date_from_airac_code,
+    )
+
+    if airac is None:
+        moment = pd.Timestamp("now", tz="utc") if when is None else when
+        day = pd.Timestamp(moment).strftime("%Y-%m-%d")
+        airac = airac_code_from_date(day)
+    effective = date.fromisoformat(effective_date_from_airac_code(airac))
+    target = Path(folder).expanduser() / nasr_file_name(effective)
+    if target.exists() and target.stat().st_size > 0:
+        return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(response.content)
+    response = client.get(f"{_NASR_BASE_URL}/{target.name}")
+    response.raise_for_status()
+    partial = target.with_suffix(".zip.part")
+    partial.write_bytes(response.content)
+    partial.replace(target)
     return target
 
 
-def _resolve_nasr_zip_path(
-    path: str | Path,
+def cifp_file_name(effective: date) -> str:
+    """The official name of the archive of the CIFP of a cycle."""
+    return f"CIFP_{effective:%y%m%d}.zip"
+
+
+def download_cifp(
+    folder: str | Path,
     *,
-    policy: NasrPolicy,
-    effective_date: None | date,
+    airac: None | str = None,
+    when: None | str | date | pd.Timestamp = None,
 ) -> Path:
-    requested = Path(path).expanduser()
+    """Download the archive of the CIFP of the FAA (the SIDs, STARs and
+    approaches in ARINC 424) of an AIRAC cycle (``airac``, or the one in
+    effect at ``when``, or the current one) into a folder, under its
+    official name (``CIFP_261224.zip``); a file already there is kept.
+    The FAA publishes the current cycle and the next one only.
 
-    if requested.exists() and requested.is_file():
-        return requested
+    ``Resolver.faa(cifp=folder)`` reads them."""
+    from thrust.airac import (
+        airac_code_from_date,
+        effective_date_from_airac_code,
+    )
 
-    if requested.suffix.lower() == ".zip":
-        requested.parent.mkdir(parents=True, exist_ok=True)
-        if requested.exists():
-            return requested
+    if airac is None:
+        moment = pd.Timestamp("now", tz="utc") if when is None else when
+        day = pd.Timestamp(moment).strftime("%Y-%m-%d")
+        airac = airac_code_from_date(day)
+    effective = date.fromisoformat(effective_date_from_airac_code(airac))
+    target = Path(folder).expanduser() / cifp_file_name(effective)
+    if target.exists() and target.stat().st_size > 0:
+        return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    response = client.get(f"{_CIFP_BASE_URL}/{target.name}")
+    response.raise_for_status()
+    partial = target.with_suffix(".zip.part")
+    partial.write_bytes(response.content)
+    partial.replace(target)
+    return target
 
-        if policy == "latest_cached_only":
-            raise FileNotFoundError(
-                f"NASR zip does not exist: {requested} (policy=latest_cached_only)"
-            )
 
-        if policy == "effective_date":
-            if effective_date is None:
-                raise ValueError(
-                    "effective_date policy requires effective_date=YYYY-MM-DD"
-                )
-            return _download_exact_nasr_zip(requested, effective_date)
+def fetch_nasr(folder: str | Path, airac: str) -> Path:
+    """The NASR subscription file of an AIRAC cycle, downloaded into the
+    folder where the resolver looks for it (under its official name), by
+    thrust (``download_nasr(folder, airac)``) when its bindings provide it,
+    else by :func:`download_nasr`. ``FileNotFoundError`` when it cannot be
+    downloaded."""
+    import importlib
 
-        m = re.search(r"Effective_(\d{4}-\d{2}-\d{2})", requested.name)
-        if m is not None:
-            return _download_exact_nasr_zip(
-                requested,
-                date.fromisoformat(m.group(1)),
-            )
-
-        return _download_nasr_zip(requested.parent, requested)
-
-    requested.mkdir(parents=True, exist_ok=True)
-    if policy == "effective_date":
-        if effective_date is None:
-            raise ValueError(
-                "effective_date policy requires effective_date=YYYY-MM-DD"
-            )
-        # the cycle in effect at the date, downloaded if missing
-        cycle = _current_airac_effective_date(effective_date)
-        target = requested / f"28DaySubscription_Effective_{cycle:%Y-%m-%d}.zip"
-        if target.exists():
-            return target
-        return _download_exact_nasr_zip(target, cycle)
-
-    existing = _pick_existing_nasr_zip(requested, effective_date)
-    if existing is not None:
-        return existing
-
-    if policy == "latest_cached_only":
+    root = Path(folder).expanduser()
+    download: Any = None
+    for module in ("thrust.airac", "thrust.core.airac"):
+        try:
+            download = getattr(importlib.import_module(module), "download_nasr")
+            break
+        except (ImportError, AttributeError):
+            continue
+    try:
+        if download is not None:
+            root.mkdir(parents=True, exist_ok=True)
+            return Path(download(root.as_posix(), airac))
+        return download_nasr(root, airac=airac)
+    except Exception as exc:
         raise FileNotFoundError(
-            f"No NASR zip found in {requested} (policy=latest_cached_only)"
-        )
+            f"The NASR subscription file of AIRAC {airac} is not in {root} "
+            f"and could not be downloaded: {exc}"
+        ) from exc
 
-    effective = _current_airac_effective_date()
-    target = requested / f"28DaySubscription_Effective_{effective:%Y-%m-%d}.zip"
-    return _download_nasr_zip(requested, target)
+
+def download_faa_arcgis(folder: str | Path) -> list[Path]:
+    """Download the layers of the FAA open data portal (ArcGIS) into a
+    folder (``faa_airports.json``, ``faa_class_airspace.json``…), replacing
+    the files there; ``Resolver.faa(arcgis=folder)`` reads them.
+
+    From Python 3.14 (``compression.zstd``), the files are compressed with
+    Zstandard (``faa_airports.json.zst``: 560 MB of airspaces of class
+    become 116 MB), and the uncompressed files of the same layers removed;
+    thrust reads both."""
+    import sys
+
+    root = Path(folder).expanduser()
+    root.mkdir(parents=True, exist_ok=True)
+    written = []
+    for filename, dataset_id in ARCGIS_DATASETS.items():
+        response = client.get(f"{_ARCGIS_BASE_URL}/{dataset_id}.geojson")
+        response.raise_for_status()
+        content = response.content
+        if sys.version_info >= (3, 14):
+            from compression import zstd
+
+            target = root / f"{filename}.zst"
+            content = zstd.compress(content, level=19)
+        else:
+            target = root / filename
+        partial = target.with_name(f"{target.name}.part")
+        partial.write_bytes(content)
+        partial.replace(target)
+        if target.name != filename:
+            (root / filename).unlink(missing_ok=True)
+        written.append(target)
+    return written
+
+
+def _nasr_file(path: Path) -> Path:
+    if not path.is_file():
+        raise FileNotFoundError(f"No NASR subscription file: {path}")
+    return path
 
 
 class NasrAirportsProvider:
     def __init__(
         self,
         path: str | Path,
-        *,
-        policy: NasrPolicy = "auto_current",
-        effective_date: None | str | date = None,
     ) -> None:
-        self.requested_path = Path(path)
-        self.policy: NasrPolicy = policy
-        self.effective_date = (
-            None
-            if effective_date is None
-            else _parse_effective_date(effective_date)
-        )
+        """A NASR subscription file (``28DaySubscription_Effective_*.zip``),
+        read at the first query."""
+        self.requested_path = Path(path).expanduser()
         self.source = "faa_nasr"
         self.priority = 100
         self.kinds = ("airport",)
@@ -203,11 +239,7 @@ class NasrAirportsProvider:
 
     def _load_source(self) -> Any:
         if self._source is None:
-            path = _resolve_nasr_zip_path(
-                self.requested_path,
-                policy=self.policy,
-                effective_date=self.effective_date,
-            )
+            path = _nasr_file(self.requested_path)
             self._source = self._source_cls(path.as_posix())
         return self._source
 
@@ -256,17 +288,10 @@ class NasrNavpointsProvider:
     def __init__(
         self,
         path: str | Path,
-        *,
-        policy: NasrPolicy = "auto_current",
-        effective_date: None | str | date = None,
     ) -> None:
-        self.requested_path = Path(path)
-        self.policy: NasrPolicy = policy
-        self.effective_date = (
-            None
-            if effective_date is None
-            else _parse_effective_date(effective_date)
-        )
+        """A NASR subscription file (``28DaySubscription_Effective_*.zip``),
+        read at the first query."""
+        self.requested_path = Path(path).expanduser()
         self.source = "faa_nasr"
         self.priority = 100
         self.kinds: tuple[str, ...] = ("fix", "navaid")
@@ -283,11 +308,7 @@ class NasrNavpointsProvider:
 
     def _load_source(self) -> Any:
         if self._source is None:
-            path = _resolve_nasr_zip_path(
-                self.requested_path,
-                policy=self.policy,
-                effective_date=self.effective_date,
-            )
+            path = _nasr_file(self.requested_path)
             self._source = self._source_cls(path.as_posix())
         return self._source
 
@@ -337,17 +358,10 @@ class NasrAirwaysProvider:
     def __init__(
         self,
         path: str | Path,
-        *,
-        policy: NasrPolicy = "auto_current",
-        effective_date: None | str | date = None,
     ) -> None:
-        self.requested_path = Path(path)
-        self.policy: NasrPolicy = policy
-        self.effective_date = (
-            None
-            if effective_date is None
-            else _parse_effective_date(effective_date)
-        )
+        """A NASR subscription file (``28DaySubscription_Effective_*.zip``),
+        read at the first query."""
+        self.requested_path = Path(path).expanduser()
         self.source = "faa_nasr"
         self.priority = 100
         self.kinds = ("airway",)
@@ -364,11 +378,7 @@ class NasrAirwaysProvider:
 
     def _load_source(self) -> Any:
         if self._source is None:
-            path = _resolve_nasr_zip_path(
-                self.requested_path,
-                policy=self.policy,
-                effective_date=self.effective_date,
-            )
+            path = _nasr_file(self.requested_path)
             self._source = self._source_cls(path.as_posix())
         return self._source
 
@@ -421,17 +431,10 @@ class NasrAirspacesProvider:
     def __init__(
         self,
         path: str | Path,
-        *,
-        policy: NasrPolicy = "auto_current",
-        effective_date: None | str | date = None,
     ) -> None:
-        self.requested_path = Path(path)
-        self.policy: NasrPolicy = policy
-        self.effective_date = (
-            None
-            if effective_date is None
-            else _parse_effective_date(effective_date)
-        )
+        """A NASR subscription file (``28DaySubscription_Effective_*.zip``),
+        read at the first query."""
+        self.requested_path = Path(path).expanduser()
         self.source = "faa_nasr"
         self.priority = 100
         self.kinds = ("airspace",)
@@ -448,11 +451,7 @@ class NasrAirspacesProvider:
 
     def _load_source(self) -> Any:
         if self._source is None:
-            path = _resolve_nasr_zip_path(
-                self.requested_path,
-                policy=self.policy,
-                effective_date=self.effective_date,
-            )
+            path = _nasr_file(self.requested_path)
             self._source = self._source_cls(path.as_posix())
         return self._source
 
@@ -473,41 +472,17 @@ class NasrAirspacesProvider:
         source = self._load_source()
         matches = source.resolve_airspace(code.upper())
         return [
-            ResolutionCandidate(
-                code=record.designator,
-                kind="airspace",
-                source=self.source,
-                confidence=0.92,
-                payload={
-                    "designator": record.designator,
-                    "name": record.name,
-                    "type": record.type_,
-                    "lower": record.lower,
-                    "upper": record.upper,
-                    "coordinates": record.coordinates,
-                },
-            )
-            for record in matches
+            airspace_candidate(record, self.source, 0.92) for record in matches
         ]
 
     def to_dataframe(self) -> pd.DataFrame:
         source = self._load_source()
-        rows = [record.to_dict() for record in source.list_airspaces()]
-        return pd.DataFrame.from_records(rows)
+        return airspace_frame(source.list_airspaces(), self.source)
 
 
 class FaaArcgisAirspacesProvider:
-    DATASETS: ClassVar[dict[str, str]] = {
-        "faa_airports.json": "e747ab91a11045e8b3f8a3efd093d3b5_0",
-        "faa_ats_routes.json": "acf64966af5f48a1a40fdbcb31238ba7_0",
-        "faa_designated_points.json": "861043a88ff4486c97c3789e7dcdccc6_0",
-        "faa_navaid_components.json": "c9254c171b6741d3a5e494860761443a_0",
-        "faa_airspace_boundary.json": "67885972e4e940b2aa6d74024901c561_0",
-        "faa_class_airspace.json": "c6a62360338e408cb1512366ad61559e_0",
-        "faa_special_use_airspace.json": "dd0d1b726e504137ab3c41b21835d05b_0",
-        "faa_route_airspace.json": "8bf861bb9b414f4ea9f0ff2ca0f1a851_0",
-        "faa_prohibited_airspace.json": "354ee0c77484461198ebf728a2fca50c_0",
-    }
+    """The layers of the FAA open data portal (ArcGIS) in a folder, as
+    written by ``download_faa_arcgis()``: nothing is downloaded here."""
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path).expanduser()
@@ -525,38 +500,13 @@ class FaaArcgisAirspacesProvider:
         self._source_cls = FaaAirspacesSource
         self._source: None | Any = None
 
-    def _dataset_url(self, dataset_id: str) -> str:
-        return f"https://opendata.arcgis.com/datasets/{dataset_id}.geojson"
-
-    def _needs_refresh(self, target: Path) -> bool:
-        if not target.exists():
-            return True
-        if cache_expiration is None:
-            return False
-        last_modification = target.lstat().st_mtime
-        delta = pd.Timestamp("now") - pd.Timestamp(last_modification * 1e9)
-        return bool(delta > cache_expiration)
-
-    def _download_dataset(self, dataset_id: str, target: Path) -> None:
-        response = client.get(self._dataset_url(dataset_id))
-        response.raise_for_status()
-        with target.open("w") as fh:
-            json.dump(response.json(), fh)
-
-    def _ensure_cache(self) -> None:
-        self.path.mkdir(parents=True, exist_ok=True)
-        for filename, dataset_id in self.DATASETS.items():
-            target = self.path / filename
-            if self._needs_refresh(target):
-                try:
-                    self._download_dataset(dataset_id, target)
-                except httpx.TransportError:
-                    if not target.exists():
-                        raise
-
     def _load_source(self) -> Any:
         if self._source is None:
-            self._ensure_cache()
+            if not self.path.is_dir():
+                raise FileNotFoundError(
+                    f"No FAA ArcGIS folder: {self.path} "
+                    "(see download_faa_arcgis())"
+                )
             self._source = self._source_cls(self.path.as_posix())
         return self._source
 
@@ -577,27 +527,12 @@ class FaaArcgisAirspacesProvider:
         source = self._load_source()
         matches = source.resolve_airspace(code.upper())
         return [
-            ResolutionCandidate(
-                code=record.designator,
-                kind="airspace",
-                source=self.source,
-                confidence=0.9,
-                payload={
-                    "designator": record.designator,
-                    "name": record.name,
-                    "type": record.type_,
-                    "lower": record.lower,
-                    "upper": record.upper,
-                    "coordinates": record.coordinates,
-                },
-            )
-            for record in matches
+            airspace_candidate(record, self.source, 0.9) for record in matches
         ]
 
     def to_dataframe(self) -> pd.DataFrame:
         source = self._load_source()
-        rows = [record.to_dict() for record in source.list_airspaces()]
-        return pd.DataFrame.from_records(rows)
+        return airspace_frame(source.list_airspaces(), self.source)
 
 
 class FaaArcgisNavpointsProvider(FaaArcgisAirspacesProvider):

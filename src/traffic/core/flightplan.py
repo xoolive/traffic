@@ -178,20 +178,24 @@ class _Procedure(Airway):
     def get(  # type: ignore
         self, airport: Optional[str] = None
     ) -> Optional[Route]:
-        from traffic.data import airways, ddr_airways
+        from traffic.data import airways, resolver
 
         name = self.elt[0]
         if not isinstance(name, str):
             return None
 
-        if ddr_airways.available:
-            possible = set(
-                ddr_airways.data.query(f'route.str.startswith("{name}")').route
-            )
+        # the procedures of the DDR (FISTO5BLFBO), through the resolver
+        routes = resolver.data(source="eurocontrol_ddr", kind="airway")
+        if "name" in routes.columns:
+            possible = {
+                route
+                for route in routes["name"].dropna().astype(str)
+                if route.startswith(name)
+            }
             if airport is not None:
                 possible = {p for p in possible if p.endswith(airport)}
             if len(possible) == 1:
-                return ddr_airways[possible.pop()]
+                return airways.get(possible.pop(), source="eurocontrol_ddr")
 
         if airport is not None:
             try:

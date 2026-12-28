@@ -11,16 +11,30 @@ One section per provider, under ``airac``: the folder of all the cycles
     2111 = ~/Documents/data/airac/eurocontrol_ddr/ENV_PostOPS_AIRAC_2111.zip
 
     [airac.eaipchina]
-    root = ~/Documents/data/airac/eaipchina/
+    root = ~/Documents/data/airac/other_aixm/china/
+
+    [airac.open_aixm]
+    root = ~/Documents/data/airac/open_aixm/  # <country>/AIRAC_2613/
+
+    [airac.sia_france]
+    root = ~/Documents/data/airac/other_aixm/france/  # export_xml_bd_sia_*.zip
 
     [airac.faa.nasr]
     root = ~/.cache/traffic/nasr/  # 28DaySubscription_Effective_*.zip
 
+    [airac.faa.cifp]
+    root = ~/Documents/data/airac/faa_cifp/  # CIFP_YYMMDD.zip
+
     [airac.aiploader]
-    root = ~/Documents/data/airac/aiploader/  # <country>/<date>.tar.zst
+    # <region>/<country>/<date>.tar.zst
+    root = ~/Documents/data/airac/aiploader/
+
+    [airac.xplane]
+    root = ~/Documents/data/airac/xplane/  # xplane11_native_1901.zip
 
 In a ``root`` folder, the cycle of each file or folder is read in its name
-(``AIRAC_2612``, ``AIRAC 1903``, ``_AIRAC2612_``). A cycle given by its own
+(``AIRAC_2612``, ``AIRAC 1903``, ``_AIRAC2612_``, and else a folder named
+``1901`` or an archive named ``..._1901.zip``). A cycle given by its own
 key comes first. A section written ``[[...]]`` is read as ``[...]``.
 """
 
@@ -38,11 +52,18 @@ SECTIONS = {
     "airac.eurocontrol.aixm": "eurocontrol.aixm",
     "airac.eurocontrol.ddr": "eurocontrol.ddr",
     "airac.eaipchina": "eaipchina",
+    "airac.open_aixm": "open_aixm",
+    "airac.sia_france": "sia_france",
+    "airac.faa.arcgis": "faa.arcgis",
     "airac.faa.nasr": "faa.nasr",
+    "airac.faa.cifp": "faa.cifp",
     "airac.aiploader": "aiploader",
+    "airac.xplane": "xplane",
 }
 
 _CYCLE = re.compile(r"AIRAC[ _]?(\d{4})(?!\d)", re.IGNORECASE)
+#: Otherwise, a folder ``1901`` or an archive ``xplane11_native_1901.zip``
+_BARE_CYCLE = re.compile(r"^(\d{4})$|_(\d{4})\.zip$", re.IGNORECASE)
 
 
 @dataclass
@@ -57,15 +78,19 @@ class AiracCycles:
         found: dict[str, Path] = {}
         if self.root is not None and self.root.is_dir():
             for child in sorted(self.root.iterdir()):
-                if (m := _CYCLE.search(child.name)) is not None:
-                    found[m.group(1)] = child  # sorted: the latest version wins
+                if (cycle := cycle_of(child)) is not None:
+                    found[cycle] = child  # sorted: the latest version wins
         return {**found, **self.cycles}
 
 
 def cycle_of(path: str | Path) -> None | str:
     """The AIRAC cycle in a file or folder name, if any."""
-    m = _CYCLE.search(Path(path).name)
-    return m.group(1) if m else None
+    name = Path(path).name
+    if (m := _CYCLE.search(name)) is not None:
+        return m.group(1)
+    if (m := _BARE_CYCLE.search(name)) is not None:
+        return m.group(1) or m.group(2)
+    return None
 
 
 def wanted_cycle(airac: None | str, when: None | pd.Timestamp) -> None | str:
@@ -81,7 +106,9 @@ def select_cycle(
     cycles: dict[str, Path], airac: None | str, when: None | pd.Timestamp
 ) -> tuple[str, Path, bool]:
     """The cycle to read: ``airac``, or the one in effect at ``when``, or the
-    latest one; when it is missing, the closest one (and False)."""
+    latest one; when it is missing, the latest one before it, else the
+    earliest one (and False): the rule of ``thrust`` for all the
+    collections of files (``airac::select``)."""
     if not cycles:
         raise FileNotFoundError("No AIRAC cycle available")
     wanted = wanted_cycle(airac, when)
@@ -93,13 +120,10 @@ def select_cycle(
 
     from thrust.airac import effective_date_from_airac_code
 
-    target = pd.Timestamp(effective_date_from_airac_code(wanted))
-
-    def gap(cycle: str) -> float:
-        effective = pd.Timestamp(effective_date_from_airac_code(cycle))
-        return abs((effective - target).total_seconds())
-
-    cycle = min(cycles, key=gap)
+    target = effective_date_from_airac_code(wanted)  # YYYY-MM-DD
+    ordered = sorted(cycles, key=effective_date_from_airac_code)
+    before = [c for c in ordered if effective_date_from_airac_code(c) <= target]
+    cycle = before[-1] if before else ordered[0]
     return cycle, cycles[cycle], False
 
 

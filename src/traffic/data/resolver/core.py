@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import logging
 import math
 import re
 from dataclasses import asdict, replace
 from functools import partial
 from pathlib import Path
-from typing import Any, Literal, TypeVar
+from typing import Any, Literal, TypedDict, TypeVar
 
 import pandas as pd
 
@@ -26,8 +28,10 @@ from .models import (
     ResolverProvider,
     ResolverSource,
 )
+from .procedure import AmbiguousProcedureError
 from .providers import (
     AiploaderAirportsProvider,
+    AiploaderAirspacesProvider,
     AiploaderAirwaysProvider,
     AiploaderNavpointsProvider,
     AIXMAirportsProvider,
@@ -50,13 +54,20 @@ from .providers import (
     NasrAirspacesProvider,
     NasrAirwaysProvider,
     NasrNavpointsProvider,
-    NasrPolicy,
     OurAirportsProvider,
+    SiaFranceAirportsProvider,
+    SiaFranceAirspacesProvider,
+    SiaFranceAirwaysProvider,
+    SiaFranceNavpointsProvider,
 )
-from .providers.faa import (
-    _parse_effective_date,
-    _resolve_nasr_zip_path,
-    nasr_effective_date,
+from .providers.faa import nasr_effective_date, nasr_files, nasr_in_effect
+from .providers.procedures import (
+    AiploaderProceduresProvider,
+    AIXMProceduresProvider,
+    CifpProceduresProvider,
+    DDRProceduresProvider,
+    NasrProceduresProvider,
+    XPlaneProceduresProvider,
 )
 from .route import ResolvedRoute, complete
 
@@ -93,8 +104,8 @@ def _airac_folder(
     ``path`` is the data of a cycle (AIXM: a folder of zip files; DDR: a zip
     file or a folder), or a folder of cycles (``AIRAC_2612``, ``... AIRAC
     1903 ...zip``): the cycle ``airac`` is taken, or the one in effect at
-    ``when``, or the latest one; a cycle missing is replaced by the closest
-    one (with a warning)."""
+    ``when``, or the latest one; a cycle missing is replaced by the latest
+    one before it, or else the earliest one (with a warning)."""
     folder = Path(path).expanduser()
     if ddr:
         single = folder.is_file() or any(folder.glob("Sectors_*"))
@@ -107,17 +118,27 @@ def _airac_folder(
     if not exact:
         wanted = wanted_cycle(airac, when)
         logger.warning(
-            f"AIRAC {wanted} not in {folder}: the closest, AIRAC {cycle}, is used"
+            f"AIRAC {wanted} not in {folder}: AIRAC {cycle} is used instead"
         )
     return selected.as_posix(), cycle
 
 
-def _aiploader_editions(root: str, day: None | str) -> list[tuple[str, str]]:
+def _aiploader_editions(
+    root: str, day: None | str
+) -> list[tuple[str, str, Path]]:
     """The edition of each country in effect at a day (YYYY-MM-DD): the
     latest one before it, or the earliest one, as aiploader reads them
-    (``("japan", "2026-11-26")``); without a day, all the editions."""
+    (``("japan", "2026-11-26", path)``); without a day, all the editions.
+    The first level of folders is the region (``asia``, ``eurocontrol``); a
+    country right under the root (the former layout) is read too."""
+    folder = Path(root).expanduser()
+    countries: dict[str, Path] = {}
+    for region in sorted(p for p in folder.iterdir() if p.is_dir()):
+        former = any(region.glob("*.tar.zst"))
+        for country in [region] if former else region.glob("*/"):
+            countries.setdefault(country.name, country)
     chosen = []
-    for country in sorted(Path(root).expanduser().iterdir()):
+    for name, country in sorted(countries.items()):
         dates = sorted(
             p.name.removesuffix(".tar.zst")
             for p in country.glob("*.tar.zst")
@@ -126,10 +147,11 @@ def _aiploader_editions(root: str, day: None | str) -> list[tuple[str, str]]:
         if not dates:
             continue
         if day is None:
-            chosen.extend((country.name, d) for d in dates)
+            selected = dates
         else:
             before = [d for d in dates if d <= day]
-            chosen.append((country.name, (before or dates)[-1]))
+            selected = [(before or dates)[-1]]
+        chosen.extend((name, d, country / f"{d}.tar.zst") for d in selected)
     return chosen
 
 
@@ -313,6 +335,28 @@ def _rank(
     )
 
 
+class Endpoint(TypedDict, total=False):
+    """The departure or arrival of a route: the airport (ICAO code) and
+    the runway."""
+
+    airport: str
+    runway: str
+
+
+def _endpoint(
+    value: None | str | Endpoint,
+) -> tuple[None | str, None | str]:
+    """The airport and the runway of an origin or a destination."""
+    if value is None or isinstance(value, str):
+        return value, None
+    unknown = set(value) - {"airport", "runway"}
+    if unknown:
+        raise ValueError(
+            f"Unknown keys {sorted(unknown)}: expected 'airport' and 'runway'"
+        )
+    return value.get("airport"), value.get("runway")
+
+
 class _Unreadable:
     """A data set which cannot be read: no candidate, no data."""
 
@@ -334,7 +378,17 @@ class _Deferred:
         self._provider: Any = None
         self.source = source
         self.name = name
-        self.priority = 100
+        base = getattr(factory, "func", factory)
+        while hasattr(base, "func"):
+            base = base.func
+        # the providers of procedures, known without reading their data
+        self.procedures = bool(getattr(base, "procedures", False))
+        # the priority of the provider itself (DDR after AIXM, the CIFP
+        # before the NASR, X-Plane after the official sources)
+        self.priority = getattr(base, "_priority", 100)
+        # the providers which resolve no code (procedures by airport only):
+        # not read for a code
+        self._codes = getattr(base, "resolves_codes", True)
 
     @property
     def provider(self) -> Any:
@@ -356,9 +410,16 @@ class _Deferred:
         reference: None | tuple[float, float] = None,
         when: None | pd.Timestamp = None,
     ) -> list[ResolutionCandidate]:
+        if not self._codes:
+            return []
         return self.provider.resolve(
             code, kind=kind, reference=reference, when=when
         )
+
+    def resolve_procedure(
+        self, designator: str, **kwargs: Any
+    ) -> list[ResolutionCandidate]:
+        return self.provider.resolve_procedure(designator, **kwargs)
 
     def __getattr__(self, attribute: str) -> Any:
         if attribute.startswith("_"):
@@ -389,13 +450,66 @@ def _cycles(
     return [(cycle, p.as_posix()) for cycle, p in sorted(cycles.items())]
 
 
-def _nasr_files(folder: Path) -> list[str]:
-    """The NASR subscription files of a folder, by effective date."""
-    return sorted(
-        p.as_posix()
-        for p in folder.glob("*.zip")
-        if nasr_effective_date(p) is not None
+def _same_variant(
+    known: ResolutionCandidate, candidate: ResolutionCandidate
+) -> bool:
+    """Whether a procedure of another source is a variant already found:
+    the same airport and transition, runways in common (the CIFP splits by
+    runway transition what the NASR gives in one body)."""
+    if known.source == candidate.source:
+        return False
+    a, b = known.payload, candidate.payload
+    if (a.get("airport"), a.get("transition")) != (
+        b.get("airport"),
+        b.get("transition"),
+    ):
+        return False
+    runways_a = set((a.get("runways") or "").split("/")) - {""}
+    runways_b = set((b.get("runways") or "").split("/")) - {""}
+    return bool(runways_a & runways_b)
+
+
+def _cifp_cycle(day: str) -> str:
+    """The AIRAC cycle in effect on a day (YYYY-MM-DD)."""
+    from thrust.airac import airac_code_from_date
+
+    return airac_code_from_date(day)
+
+
+_CIFP_NAME = re.compile(r"^CIFP_(\d{6})\.zip$", re.IGNORECASE)
+
+
+def _cifp_archives(
+    path: Path, wanted: None | str
+) -> list[tuple[None | str, Path]]:
+    """The archives of the CIFP to add, with their effective day: the file
+    itself, or in a folder all the archives ``CIFP_YYMMDD.zip`` (or the one
+    in effect at the start of the cycle ``wanted``)."""
+
+    def effective(file: Path) -> None | str:
+        if (m := _CIFP_NAME.match(file.name)) is None:
+            return None
+        day = m.group(1)
+        return f"20{day[:2]}-{day[2:4]}-{day[4:]}"
+
+    if path.is_file():
+        return [(effective(path), path)]
+    if not path.is_dir():
+        raise FileNotFoundError(f"No CIFP at {path}")
+    archives = sorted(
+        (day, file)
+        for file in path.iterdir()
+        if (day := effective(file)) is not None
     )
+    if not archives:
+        raise FileNotFoundError(f"No CIFP archive (CIFP_*.zip) in {path}")
+    if wanted is None:
+        return [(day, file) for day, file in archives]
+    from thrust.airac import effective_date_from_airac_code
+
+    start = str(effective_date_from_airac_code(wanted))
+    before = [entry for entry in archives if entry[0] <= start]
+    return [(before or archives)[-1 if before else 0]]
 
 
 class Resolver:
@@ -516,7 +630,7 @@ class Resolver:
         self,
         path: str,
         cycle: None | str,
-        family: Literal["eurocontrol", "eaipchina"],
+        family: Literal["eurocontrol", "eaipchina", "open_aixm"],
         label: str,
         metadata: dict[str, Any],
     ) -> None:
@@ -536,10 +650,15 @@ class Resolver:
                 AIXMNavpointsProvider,
                 AIXMAirwaysProvider,
                 AIXMAirspacesProvider,
+                # no procedure in the AIP data set of China
+                *([AIXMProceduresProvider] if family == "eurocontrol" else []),
             )
         ]
         self._add_cycle(source, providers, start)
-        self._add_route_data(family, path, start)
+        # one data set of each country in the routes (open_aixm_uk…)
+        self._add_route_data(
+            label if family == "open_aixm" else family, path, start
+        )
 
     def eurocontrol(
         self,
@@ -583,6 +702,7 @@ class Resolver:
                         DDRAirspacesProvider,
                         DDRNavpointsProvider,
                         DDRAirwaysProvider,
+                        DDRProceduresProvider,
                     )
                 ]
                 self._add_cycle(source, providers, start)
@@ -592,9 +712,12 @@ class Resolver:
         """Add all the AIRAC data listed in the configuration file.
 
         Sections ``[airac.eurocontrol.aixm]``, ``[airac.eurocontrol.ddr]``,
-        ``[airac.eaipchina]``, ``[airac.faa.nasr]`` and ``[airac.aiploader]``
-        give the folder of the cycles (``root``) and/or the path of each
-        cycle (``2612 = ...``); see :mod:`traffic.data.resolver.airac`. The
+        ``[airac.eaipchina]``, ``[airac.open_aixm]``, ``[airac.sia_france]``,
+        ``[airac.faa.nasr]``,
+        ``[airac.faa.arcgis]``, ``[airac.faa.cifp]``, ``[airac.aiploader]``
+        and ``[airac.xplane]`` (its procedures) give the folder of
+        the cycles (``root``) and/or the path of each cycle (``2612 =
+        ...``); see :mod:`traffic.data.resolver.airac`. The
         data of a cycle are read at the first query which needs them.
         """
         from ... import config
@@ -611,13 +734,43 @@ class Resolver:
                 self.eaipchina(china.root)
             for path in china.cycles.values():
                 self.eaipchina(path)
+        if (states := entries.get("open_aixm")) is not None:
+            if states.root is not None:
+                self.open_aixm(states.root)
+        if (sia := entries.get("sia_france")) is not None:
+            for path in [sia.root, *sia.cycles.values()]:
+                if path is None:
+                    continue
+                try:
+                    self.sia_france(path)
+                except FileNotFoundError as exc:
+                    logger.warning(f"[airac.sia_france] is not read: {exc}")
         if (nasr := entries.get("faa.nasr")) is not None:
             for path in [nasr.root, *nasr.cycles.values()]:
                 if path is not None:
-                    self.faa(nasr=path)
+                    try:
+                        self.faa(nasr=path)
+                    except FileNotFoundError as exc:
+                        logger.warning(f"[airac.faa.nasr] is not read: {exc}")
+        if (arcgis := entries.get("faa.arcgis")) is not None:
+            if arcgis.root is not None:
+                try:
+                    self.faa(arcgis=arcgis.root)
+                except FileNotFoundError as exc:
+                    logger.warning(f"[airac.faa.arcgis] is not read: {exc}")
         if (local := entries.get("aiploader")) is not None:
             if local.root is not None:
                 self.aiploader(local.root)
+        if (cifp := entries.get("faa.cifp")) is not None:
+            for path in [cifp.root, *cifp.cycles.values()]:
+                if path is not None:
+                    try:
+                        self.faa(cifp=path)
+                    except FileNotFoundError as exc:
+                        logger.warning(f"[airac.faa.cifp] is not read: {exc}")
+        if (xplane := entries.get("xplane")) is not None:
+            for cycle, path in sorted(xplane.all().items()):
+                self.xplane(path, airac=cycle)
         return self
 
     def eaipchina(
@@ -655,29 +808,153 @@ class Resolver:
             )
         return self
 
+    def open_aixm(
+        self,
+        root: str | Path,
+        *,
+        when: None | str | pd.Timestamp = None,
+        **metadata: Any,
+    ) -> "Resolver":
+        """Add the AIXM 5.1 data sets published by states
+        (``<root>/<country>/AIRAC_2613/``: Germany, Spain, the United
+        Kingdom, Georgia…): one source per country (``open_aixm_uk``), with
+        all its cycles, or the one in effect at ``when``.
+
+        Points, airports, airways and airspaces are resolved from these data
+        and the others, and routes (``parse_route()``) across them.
+        """
+        normalized = _normalize_path(root)
+        if normalized is None:
+            return self
+        timestamp = _utc(when)
+        folder = Path(normalized).expanduser()
+        for country in sorted(p for p in folder.iterdir() if p.is_dir()):
+            cycles = AiracCycles(root=country).all()
+            if not cycles:
+                continue
+            if timestamp is not None:
+                cycle, selected, _ = select_cycle(cycles, None, timestamp)
+                cycles = {cycle: selected}
+            for cycle, path in sorted(cycles.items()):
+                self._add_aixm(
+                    path.as_posix(),
+                    cycle,
+                    "open_aixm",
+                    f"open_aixm_{country.name}",
+                    metadata,
+                )
+        return self
+
+    def sia_france(
+        self,
+        path: str | Path,
+        *,
+        when: None | str | pd.Timestamp = None,
+        **metadata: Any,
+    ) -> "Resolver":
+        """Add the export of the database of the SIA (France), as published
+        (``export_xml_bd_sia_2026-11-26-v03.zip``, AIXM 4.5): the zip file,
+        or a folder of exports (in it, or one sub-folder per cycle), all of
+        them (each read when a query needs it), or the one in effect at
+        ``when`` (before them all, the earliest one, with a warning). Of
+        several versions of the export of a cycle, the highest one is read.
+
+        Its aerodromes, points, ATS routes and airspaces (source
+        ``sia_france``) are resolved with the other data sets, and routes
+        (``parse_route()``) across them. The airspaces defined by a point
+        only (model flying, parachuting…) have a ``point`` and no
+        coordinates.
+        """
+        from thrust.airac import sia_france_exports
+
+        normalized = _normalize_path(path)
+        if normalized is None:
+            return self
+        if not Path(normalized).exists():
+            raise FileNotFoundError(f"No export of the SIA: {normalized}")
+        exports = sia_france_exports(normalized)
+        if not exports:
+            raise FileNotFoundError(
+                f"No export of the SIA (export_xml_bd_sia_*.zip) in {normalized}"
+            )
+        # the highest version of each cycle
+        latest = list({e["effective"]: e for e in exports}.values())
+        timestamp = _utc(when)
+        if timestamp is not None:
+            started = [
+                e
+                for e in latest
+                if e["effective"] is None
+                or pd.Timestamp(e["effective"]) <= timestamp
+            ]
+            if not started:
+                logger.warning(
+                    f"No export of the SIA in effect at {timestamp} in "
+                    f"{normalized}: the earliest, AIRAC "
+                    f"{latest[0]['airac']}, is used"
+                )
+            latest = [(started or latest[:1])[-1]]
+        for export in latest:
+            file = Path(export["path"]).as_posix()
+            cycle = export["airac"]
+            start = _airac_start(cycle)
+            source = ResolverSource(
+                family="sia_france",
+                label="sia_france",
+                path=file,
+                airac=cycle,
+                effective=_day(start),
+                metadata=metadata,
+            )
+            providers: list[tuple[Any, ...]] = [
+                (cls, file)
+                for cls in (
+                    SiaFranceAirportsProvider,
+                    SiaFranceNavpointsProvider,
+                    SiaFranceAirwaysProvider,
+                    SiaFranceAirspacesProvider,
+                )
+            ]
+            self._add_cycle(source, providers, start)
+            self._add_route_data("sia_france", ("sia_france", file), start)
+        return self
+
     def aiploader(
         self,
         root: str | Path,
         *,
         when: None | str | pd.Timestamp = None,
     ) -> "Resolver":
-        """Add the archives written by aiploader (``<root>/<country>/<date>.tar.zst``:
-        Japan, Korea, Kazakhstan…): one source per country
+        """Add the archives written by aiploader
+        (``<root>/<region>/<country>/<date>.tar.zst``: Japan, Korea,
+        Kazakhstan…): one source per country
         (``aiploader_japan``), with all its editions, or the one in effect
-        at ``when``. Their airports, points and airways are resolved with
-        the other data sets, and routes (``parse_route()``) across them."""
+        at ``when``. Their airports, points, airways and airspaces are
+        resolved with the other data sets, and routes (``parse_route()``)
+        across them."""
         normalized = _normalize_path(root)
         if normalized is None:
             return self
         timestamp = _utc(when)
         day = None if timestamp is None else timestamp.strftime("%Y-%m-%d")
-        for country, edition in _aiploader_editions(normalized, day):
+        # the airspaces (France), with a version of thrust reading them
+        thrust_airspaces = importlib.import_module("thrust.airspaces")
+        airspaces = (
+            [AiploaderAirspacesProvider]
+            if hasattr(thrust_airspaces, "AiploaderAirspacesSource")
+            else []
+        )
+        # the SIDs and STARs, with a version of thrust reading them
+        procedures = (
+            [AiploaderProceduresProvider]
+            if importlib.util.find_spec("thrust.procedures") is not None
+            else []
+        )
+        for country, edition, path in _aiploader_editions(normalized, day):
             source = ResolverSource(
                 family="aiploader",
                 label=f"aiploader_{country}",
-                path=(Path(normalized) / country / f"{edition}.tar.zst")
-                .expanduser()
-                .as_posix(),
+                path=path.as_posix(),
                 airac=_airac_of_day(edition),
                 effective=edition,
             )
@@ -687,6 +964,8 @@ class Resolver:
                     AiploaderAirportsProvider,
                     AiploaderNavpointsProvider,
                     AiploaderAirwaysProvider,
+                    *airspaces,
+                    *procedures,
                 )
             ]
             self._add_cycle(source, providers, _timestamp(edition))
@@ -701,7 +980,10 @@ class Resolver:
         """The route provider, with the data sets of each family in effect
         at ``when``, merged."""
         specs = []
-        for entries in self._field15_paths.values():
+        # X-Plane last: its points of the name of a point of another source
+        # a few kilometres away are taken as that point
+        families = sorted(self._field15_paths, key=lambda f: f == "xplane")
+        for entries in (self._field15_paths[f] for f in families):
             if not entries:
                 continue
             spec = _in_effect(entries, when)
@@ -716,92 +998,144 @@ class Resolver:
             self._field15_cache[key] = AIXMField15Provider(specs)
         return self._field15_cache[key]
 
+    @staticmethod
+    def _nasr_archives(path: Path, wanted: None | str) -> list[Path]:
+        """The NASR files to add (see :meth:`faa`), downloaded into their
+        folder when the cycle asked for is missing."""
+        from datetime import date
+
+        from thrust.airac import (
+            airac_code_from_date,
+            effective_date_from_airac_code,
+        )
+
+        from .providers import faa as _faa
+
+        if path.is_file():
+            return [path]
+        if path.suffix == ".zip":
+            # a file of the official name: its cycle, into its folder
+            effective = nasr_effective_date(path)
+            if effective is None:
+                raise FileNotFoundError(f"No NASR data at {path}")
+            cycle = airac_code_from_date(effective.isoformat())
+            return [_faa.fetch_nasr(path.parent, cycle)]
+        files = nasr_files(path) if path.is_dir() else []
+        if wanted is None:
+            if files:
+                return [p for _, p in files]
+            current = pd.Timestamp("now", tz="utc").strftime("%Y-%m-%d")
+            return [_faa.fetch_nasr(path, airac_code_from_date(current))]
+        start = date.fromisoformat(effective_date_from_airac_code(wanted))
+        if exact := [p for effective, p in files if effective == start]:
+            return exact
+        try:
+            return [_faa.fetch_nasr(path, wanted)]
+        except FileNotFoundError as exc:
+            if not files:
+                raise
+            selected, in_effect = nasr_in_effect(path, start)
+            logger.warning(
+                f"{exc}; {selected.name} is used"
+                + ("" if in_effect else " (before the first file)")
+            )
+            return [selected]
+
     def faa(
         self,
         *,
         nasr: None | str | Path = None,
         arcgis: None | str | Path = None,
+        cifp: None | str | Path = None,
         airac: None | str = None,
         when: None | str | pd.Timestamp = None,
-        nasr_policy: None | NasrPolicy = None,
-        effective_date: None | str = None,
         **metadata: Any,
     ) -> "Resolver":
         """Add the data of the FAA: the NASR subscription (``nasr``, a zip
-        file or a folder of them) and/or the layers of its open data portal
-        (``arcgis``, a cache folder).
+        file or a folder of them), the layers of its open data portal
+        (``arcgis``, a folder) and/or the Coded Instrument Flight Procedures
+        (``cifp``, an archive ``CIFP_YYMMDD.zip`` or a folder of them: all
+        of them, each read when a query needs it, or the one of ``airac``,
+        or in effect at ``when``; their SIDs and STARs, source
+        ``faa_cifp``, with all the attributes of their legs, come before
+        those of the NASR).
 
-        In a folder, all the NASR files are added (each is read when a query
-        needs it), or with ``when``, the file of the cycle in effect at that
-        date, downloaded if missing; the current cycle is downloaded into an
-        empty folder. ``nasr_policy="latest_cached_only"`` never downloads
-        anything. (``effective_date`` is the former name of ``when``.)"""
-        if when is None:
-            when = effective_date
+        In a folder, the NASR file of the cycle asked for (``airac``, or the
+        one in effect at ``when``) is added; when it is not there, it is
+        downloaded into this folder (:func:`~traffic.data.resolver.download_nasr`),
+        or if this fails, the file in effect at that date is used (the
+        latest one effective then; before them all, the earliest one, with a
+        warning). Without ``airac`` nor ``when``, all the files of the folder
+        are added (each is read when a query needs it), and the current
+        cycle is downloaded into an empty folder. A missing zip file of the
+        official name (``28DaySubscription_Effective_<date>.zip``) is
+        downloaded into its folder. Nothing is downloaded without a NASR
+        path. The layers of the open data portal are not downloaded: see
+        :func:`~traffic.data.resolver.download_faa_arcgis`."""
         timestamp = _utc(when)
-        if nasr_policy is None:
-            nasr_policy = (
-                "auto_current" if timestamp is None else "effective_date"
-            )
         if nasr is not None and (normalized := _normalize_path(nasr)):
-            folder = Path(normalized).expanduser()
-            archives = (
-                _nasr_files(folder)
-                if timestamp is None and folder.is_dir()
-                else []
+            archives = self._nasr_archives(
+                Path(normalized), wanted_cycle(airac, timestamp)
             )
-            if not archives:
-                try:
-                    archives = [
-                        _resolve_nasr_zip_path(
-                            normalized,
-                            policy=nasr_policy,
-                            effective_date=(
-                                None
-                                if timestamp is None
-                                else _parse_effective_date(
-                                    f"{timestamp:%Y-%m-%d}"
-                                )
-                            ),
-                        ).as_posix()
-                    ]
-                except (OSError, RuntimeError, ValueError) as exc:
-                    logger.warning(f"No NASR subscription file: {exc}")
             for archive in archives:
                 effective = nasr_effective_date(archive)
                 start = (
                     None if effective is None else _timestamp(f"{effective}")
                 )
+                # the cycle of the file (another one than airac, if it
+                # could not be downloaded)
                 cycle = airac
-                if cycle is None and effective is not None:
+                if effective is not None:
                     from thrust.airac import airac_code_from_date
 
                     cycle = airac_code_from_date(effective.isoformat())
                 source = ResolverSource(
                     family="faa",
                     label="faa_nasr",
-                    path=archive,
+                    path=archive.as_posix(),
                     airac=cycle,
                     effective=_day(start),
                     metadata=metadata,
                 )
                 providers: list[tuple[Any, ...]] = [
-                    (partial(cls, policy=nasr_policy), archive)
+                    (cls, archive.as_posix())
                     for cls in (
                         NasrAirportsProvider,
                         NasrNavpointsProvider,
                         NasrAirwaysProvider,
                         NasrAirspacesProvider,
+                        NasrProceduresProvider,
                     )
                 ]
                 self._add_cycle(source, providers, start)
-                self._add_route_data("faa_nasr", ("nasr", archive), start)
-        if arcgis is not None:
-            normalized_arcgis = _normalize_path(arcgis)
-            if normalized_arcgis is None:
-                from ... import cache_path
-
-                normalized_arcgis = (cache_path / "faa_arcgis").as_posix()
+                self._add_route_data(
+                    "faa_nasr", ("nasr", archive.as_posix()), start
+                )
+        if cifp is not None and (normalized_cifp := _normalize_path(cifp)):
+            for effective, archive in _cifp_archives(
+                Path(normalized_cifp), wanted_cycle(airac, timestamp)
+            ):
+                start = None if effective is None else _timestamp(effective)
+                source = ResolverSource(
+                    family="faa",
+                    label="faa_cifp",
+                    path=archive.as_posix(),
+                    airac=None if effective is None else _cifp_cycle(effective),
+                    effective=effective,
+                    metadata=metadata,
+                )
+                providers = [(CifpProceduresProvider, archive.as_posix())]
+                self._add_cycle(source, providers, start)
+                self._add_route_data(
+                    "faa_cifp", ("cifp", archive.as_posix()), start
+                )
+        if arcgis is not None and (
+            normalized_arcgis := _normalize_path(arcgis)
+        ):
+            if not Path(normalized_arcgis).is_dir():
+                raise FileNotFoundError(
+                    f"No FAA ArcGIS folder at {normalized_arcgis}"
+                )
             self._add_source(
                 ResolverSource(
                     family="faa",
@@ -815,6 +1149,36 @@ class Resolver:
             self.register(FaaArcgisAirportsProvider(normalized_arcgis))
             self.register(FaaArcgisNavpointsProvider(normalized_arcgis))
             self.register(FaaArcgisAirwaysProvider(normalized_arcgis))
+        return self
+
+    def xplane(
+        self, path: str | Path, *, airac: None | str = None
+    ) -> "Resolver":
+        """Add the navigation data of X-Plane (a folder or a zip archive,
+        ``xplane11_native_1901.zip``), of the cycle ``airac`` (in its name
+        otherwise): the SIDs, STARs and approaches of its files
+        ``CIFP/<ICAO>.dat`` (read by airport; without airport, those of the
+        airports having a procedure of the designator, from an index built
+        on first use); in the routes of ``parse_route()``, the source of last
+        resort: its data are read only for the points, airways, SIDs and
+        STARs of a route found nowhere else, and only those are added. An
+        open source, after the official ones."""
+        normalized = _normalize_path(path)
+        if normalized is None:
+            return self
+        cycle = airac or cycle_of(normalized)
+        start = _airac_start(cycle)
+        source = ResolverSource(
+            family="xplane",
+            label="xplane",
+            path=normalized,
+            airac=cycle,
+            effective=_day(start),
+        )
+        self._add_cycle(source, [(XPlaneProceduresProvider, normalized)], start)
+        # the routes too, as their source of last resort: only the points,
+        # airways, SIDs and STARs of a route found nowhere else are read
+        self._add_route_data("xplane", ("xplane", normalized), start)
         return self
 
     @property
@@ -867,13 +1231,46 @@ class Resolver:
         fix: None | str = None,
         airway: None | str = None,
         airspace: None | str = None,
+        sid: None | str = None,
+        star: None | str = None,
+        approach: None | str = None,
+        runway: None | str = None,
+        transition: None | str = None,
         source: None | str = None,
         kind: None | EntityKind = None,
         reference: None | tuple[float, float] = None,
         when: None | str | pd.Timestamp = None,
         **kwargs: object,
     ) -> ResolutionResult:
+        """Resolve a code with the providers of the sources, the best
+        candidate first (``selected``), the others as ``alternatives``.
+
+        A SID, a STAR or an approach (``sid="BOTPU3T"``, ``star=...``,
+        ``approach="I25L"``: the ARINC 424 identifier) is resolved
+        with the airport (``airport``, a filter here), the runway
+        (``runway="34L"``) and the transition (``transition``) when given:
+        the variants published for several airports or runways raise an
+        :class:`~traffic.data.resolver.procedure.AmbiguousProcedureError`
+        (a ``ValueError``) listing them. ``result.procedure`` gives the
+        procedure, with the attributes of its legs.
+        """
         del kwargs
+        asked: list[tuple[Literal["sid", "star", "approach"], str]] = [
+            (k, v)
+            for k, v in (("sid", sid), ("star", star), ("approach", approach))
+            if v is not None
+        ]
+        if asked:
+            procedure_kind, procedure = asked[0]
+            return self._resolve_procedure(
+                procedure,
+                procedure_kind,
+                airport=airport,
+                runway=runway,
+                transition=transition,
+                source=source,
+                when=when,
+            )
         query: str | None = None
         if airport is not None:
             query = airport
@@ -944,6 +1341,84 @@ class Resolver:
             alternatives=tuple(candidates[1:]),
         )
 
+    def _resolve_procedure(
+        self,
+        designator: str,
+        kind: Literal["sid", "star", "approach"],
+        *,
+        airport: None | str,
+        runway: None | str,
+        transition: None | str,
+        source: None | str,
+        when: None | str | pd.Timestamp,
+    ) -> ResolutionResult:
+        """The procedures of a designator from all the sources: one per
+        variant (airport, runways, transition), from the source of the
+        highest priority; several variants are ambiguous."""
+        moment = _utc(when)
+        variants: dict[tuple[Any, ...], ResolutionCandidate] = {}
+        provider_errors: list[str] = []
+        providers = [
+            p
+            for p in self._in_effect(moment)
+            if getattr(p, "procedures", False)
+            and (source is None or p.source == source)
+        ]
+        for provider in sorted(providers, key=lambda p: -p.priority):
+            try:
+                found = provider.resolve_procedure(
+                    designator,
+                    kind=kind,
+                    airport=airport,
+                    runway=runway,
+                    transition=transition,
+                )
+            except Exception as exc:
+                provider_errors.append(f"{provider.name}: {exc}")
+                logger.warning(
+                    "Resolver provider %s failed", provider.name, exc_info=True
+                )
+                continue
+            if (cycle := self._cycles.get(provider.name)) is not None:
+                found = [replace(c, airac=cycle) for c in found]
+            for candidate in found:
+                payload = candidate.payload
+                key = (
+                    payload.get("airport"),
+                    payload.get("runways"),
+                    payload.get("transition"),
+                )
+                if any(
+                    _same_variant(known, candidate)
+                    for known in variants.values()
+                ):
+                    continue  # from a source of a higher priority
+                variants.setdefault(key, candidate)
+        candidates = list(variants.values())
+        query = designator.upper()
+        if not candidates:
+            return ResolutionResult(
+                query=query,
+                kind=kind,
+                selected=None,
+                reason="; ".join(provider_errors)
+                or f"No {kind.upper()} {query} in the sources",
+            )
+        # the variants of unknown runways (EUROCONTROL), with others
+        # known (another source), are the same procedure
+        if any(c.payload.get("runways") for c in candidates):
+            known = [c for c in candidates if c.payload.get("runways")]
+            airports = {c.payload.get("airport") for c in known}
+            candidates = known + [
+                c
+                for c in candidates
+                if not c.payload.get("runways")
+                and c.payload.get("airport") not in airports
+            ]
+        if len(candidates) > 1:
+            raise AmbiguousProcedureError(query, candidates)
+        return ResolutionResult(query=query, kind=kind, selected=candidates[0])
+
     def nat(self, tracks: Any) -> "Resolver":
         """Registers North Atlantic Tracks (a ``NATracks``, or the path to a
         JSON file in the format of thrust) to complete the routes with
@@ -959,8 +1434,8 @@ class Resolver:
         self,
         route: str,
         when: None | str | pd.Timestamp = None,
-        origin: None | str = None,
-        destination: None | str = None,
+        origin: None | str | Endpoint = None,
+        destination: None | str | Endpoint = None,
     ) -> ResolvedRoute:
         """Parse and resolve a raw ICAO field 15 route string into geographic segments.
 
@@ -982,8 +1457,12 @@ class Resolver:
         The departure and arrival airports (``origin`` and ``destination``,
         ICAO codes) select the SID and STAR procedures published for several
         airports, and the route is connected to them (``DCT``) when it does
-        not start or end there.
+        not start or end there. With their runways (``origin={"airport":
+        "ZBTJ", "runway": "34L"}``), the variants of the SID and STAR
+        published for these runways are selected.
         """
+        origin_airport, origin_runway = _endpoint(origin)
+        destination_airport, destination_runway = _endpoint(destination)
         timestamp = _utc(when)
         provider = self._route_provider(timestamp)
         if provider is None:
@@ -992,7 +1471,11 @@ class Resolver:
                 "Call resolver.eurocontrol(aixm=<path>) or resolver.eaipchina(<path>) first."
             )
         segments = provider.parse_route(
-            route, origin=origin, destination=destination
+            route,
+            origin=origin_airport,
+            destination=destination_airport,
+            origin_runway=origin_runway,
+            destination_runway=destination_runway,
         )
         return ResolvedRoute(
             complete(
@@ -1000,8 +1483,8 @@ class Resolver:
                 segments,
                 when=timestamp,
                 tracks=self._nat,
-                origin=origin,
-                destination=destination,
+                origin=origin_airport,
+                destination=destination_airport,
             ),
             route,
         )

@@ -8,6 +8,7 @@ from typing import Any, Sequence
 import pandas as pd
 
 from ..models import EntityKind, ResolutionCandidate
+from .airspaces import airspace_candidate, airspace_frame
 
 
 class AIXMAirportsProvider:
@@ -216,20 +217,7 @@ class AIXMAirspacesProvider:
         record: object,
         source: str,
     ) -> ResolutionCandidate:
-        return ResolutionCandidate(
-            code=getattr(record, "designator"),
-            kind="airspace",
-            source=source,
-            confidence=0.95,
-            payload={
-                "designator": getattr(record, "designator"),
-                "name": getattr(record, "name"),
-                "type": getattr(record, "type_"),
-                "lower": getattr(record, "lower"),
-                "upper": getattr(record, "upper"),
-                "coordinates": getattr(record, "coordinates"),
-            },
-        )
+        return airspace_candidate(record, source, 0.95)
 
     def resolve(
         self,
@@ -252,9 +240,7 @@ class AIXMAirspacesProvider:
 
     def to_dataframe(self) -> pd.DataFrame:
         # one row per volume (LFBBCTA is made of 51 volumes)
-        return pd.DataFrame.from_records(
-            [record.to_dict() for record in self._source.list_airspaces()]
-        )
+        return airspace_frame(self._source.list_airspaces(), self.source)
 
 
 class DDRAirspacesProvider:
@@ -284,20 +270,7 @@ class DDRAirspacesProvider:
         record: object,
         source: str,
     ) -> ResolutionCandidate:
-        return ResolutionCandidate(
-            code=getattr(record, "designator"),
-            kind="airspace",
-            source=source,
-            confidence=0.9,
-            payload={
-                "designator": getattr(record, "designator"),
-                "name": getattr(record, "name"),
-                "type": getattr(record, "type_"),
-                "lower": getattr(record, "lower"),
-                "upper": getattr(record, "upper"),
-                "coordinates": getattr(record, "coordinates"),
-            },
-        )
+        return airspace_candidate(record, source, 0.9)
 
     def resolve(
         self,
@@ -325,13 +298,13 @@ class DDRAirspacesProvider:
         ]
 
     def to_dataframe(self) -> pd.DataFrame:
-        rows = [record.to_dict() for record in self._source.list_airspaces()]
-        fra_rows = [
-            record.to_dict() for record in self._fra_source.list_airspaces()
-        ]
-        frame = pd.DataFrame.from_records([*rows, *fra_rows])
-        if frame.empty:
-            return frame
+        frame = airspace_frame(
+            [
+                *self._source.list_airspaces(),
+                *self._fra_source.list_airspaces(),
+            ],
+            self.source,
+        )
         return frame.drop_duplicates(
             subset=["designator", "name", "type", "lower", "upper"]
         )
@@ -465,7 +438,10 @@ class AIXMField15Provider:
         path: str | Path | Sequence[str | Path | tuple[str, ...]],
     ) -> None:
         """``path``: AIXM data sets (paths), or tuples ``("aixm", path)``,
-        ``("aiploader", root, when)``, ``("nasr", zip)``, merged in order."""
+        ``("aiploader", root, when)``, ``("nasr", zip)``, ``("sia_france",
+        zip)``, ``("cifp", zip)``, merged in order; ``("xplane", path)``, the
+        source of last resort, read only for the features of a route found
+        nowhere else."""
         entries = [path] if isinstance(path, (str, Path)) else list(path)
         specs = [
             tuple(e) if isinstance(e, tuple) else ("aixm", Path(e).as_posix())
@@ -493,6 +469,12 @@ class AIXMField15Provider:
                 return AiracDatabase.from_aiploader(location, *rest)
             if kind == "nasr":
                 return AiracDatabase.from_nasr(location)
+            if kind == "sia_france":
+                return AiracDatabase.from_sia_france(location, *rest)
+            if kind == "cifp":
+                return AiracDatabase.from_cifp(location, *rest)
+            if kind == "xplane":
+                return AiracDatabase.from_xplane(location)
             return AiracDatabase(location)
 
         # several data sets are merged, so that a route crossing them
@@ -507,23 +489,31 @@ class AIXMField15Provider:
         route: str,
         origin: None | str = None,
         destination: None | str = None,
+        origin_runway: None | str = None,
+        destination_runway: None | str = None,
     ) -> list[dict[str, Any]]:
         """Parse and resolve a raw ICAO field 15 route string.
 
         The departure and arrival airports (ICAO codes) select the SID and
-        STAR procedures published for several airports.
+        STAR procedures published for several airports, and their runways
+        the variants of the procedures published for them.
 
         Returns a list of segment dicts, each with keys:
         - ``start``: ``{latitude, longitude, name?}``
         - ``end``:   ``{latitude, longitude, name?}``
         - ``name``:  airway or connector name, or ``None`` for direct routings
         """
-        if origin is None and destination is None:
+        runways = {}
+        if origin_runway is not None:
+            runways["origin_runway"] = origin_runway
+        if destination_runway is not None:
+            runways["destination_runway"] = destination_runway
+        if origin is None and destination is None and not runways:
             segments = self._db.enrich_route(route)
         else:
             try:
                 segments = self._db.enrich_route(
-                    route, origin=origin, destination=destination
+                    route, origin=origin, destination=destination, **runways
                 )
             except TypeError:  # thrust without airports for procedures
                 segments = self._db.enrich_route(route)

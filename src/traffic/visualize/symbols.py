@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import math
 import re
+from collections.abc import Sequence
 from html import escape
 from typing import Any
 
@@ -180,9 +181,11 @@ def card_html(
     extra: str = "",
     subtitle: str = "",
     caption: str = "",
+    rows: Sequence[Sequence[str]] = (),
 ) -> str:
     """An information card: the symbol, a title and an extra information
-    (e.g. a frequency), a subtitle (e.g. a name), and a caption. The title of
+    (e.g. a frequency), a subtitle (e.g. a name), rows of attributes (e.g.
+    the constraints of a leg of a procedure), and a caption. The title of
     an element of an airport (e.g. a taxiway) is drawn on its sign."""
     mono = (
         "font-family: Inconsolata, ui-monospace, monospace; font-size: 1.15em"
@@ -221,6 +224,13 @@ def card_html(
             )
         lines.append(
             f'<div class="subtitle" style="font-weight: 600">{text}</div>'
+        )
+    for key, value in rows:
+        lines.append(
+            '<div class="row" style="display: flex; '
+            'justify-content: space-between; gap: 12px">'
+            f'<span class="key" style="opacity: 0.65">{escape(key)}</span>'
+            f'<span class="value">{escape(value)}</span></div>'
         )
     if caption:
         lines.append(

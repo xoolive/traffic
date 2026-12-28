@@ -8,6 +8,7 @@ import pandas as pd
 
 from ...core.mixins import GeoDBMixin
 from ...core.structure import Navaid, Route
+from .navaid import xplane_path
 
 _log = logging.getLogger(__name__)
 
@@ -90,12 +91,32 @@ class Airways(GeoDBMixin):
         clone._resolver_source = source
         return clone
 
+    @property
+    def cache_file(self) -> Path:
+        """The cache of the airways: one per AIRAC cycle of the configured
+        X-Plane data, else the one of the files bundled with traffic."""
+        _, cycle = xplane_path()
+        name = "traffic_airways" if cycle is None else f"xplane_airways_{cycle}"
+        return self.cache_path / f"{name}.parquet"
+
     def parse_data(self) -> pd.DataFrame:  # coverage: ignore
-        cache_file = Path(__file__).parent.parent / "navdata" / "earth_awy.dat"
-        assert cache_file.exists()
-        self._data = pd.read_csv(cache_file, sep=" ", header=None)
-        self._data.columns = ["route", "id", "navaid", "latitude", "longitude"]
-        self._data.to_parquet(self.cache_path / "traffic_airways.parquet")
+        """Read the airways of the X-Plane navigation data (see
+        :func:`~traffic.data.basic.navaid.xplane_path`) with thrust: the
+        points of each route in order (``id`` from 1, on through the parts
+        of a route)."""
+        from thrust.xplane import XPlaneNavdata
+
+        path, _ = xplane_path()
+        rows: list[tuple[str, int, str, float, float]] = []
+        count: dict[str, int] = {}
+        for airway in XPlaneNavdata(str(path)).list_airways():
+            for p in airway.points:
+                count[airway.name] = idx = count.get(airway.name, 0) + 1
+                rows.append((airway.name, idx, p.code, p.latitude, p.longitude))
+        self._data = pd.DataFrame.from_records(
+            rows, columns=["route", "id", "navaid", "latitude", "longitude"]
+        )
+        self._data.to_parquet(self.cache_file)
         assert self._data is not None
         return self._data
 
@@ -138,13 +159,11 @@ class Airways(GeoDBMixin):
         if self._data is not None:
             return self._data
 
-        if not (self.cache_path / "traffic_airways.parquet").exists():
+        if not self.cache_file.exists():
             self.parse_data()
         else:
             _log.info("Loading airways database")
-            self._data = pd.read_parquet(
-                self.cache_path / "traffic_airways.parquet"
-            )
+            self._data = pd.read_parquet(self.cache_file)
 
         if self._data is not None:
             self._data = self._data.rename(

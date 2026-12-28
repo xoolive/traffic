@@ -30,33 +30,13 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Download extra data from private repository
-        uses: actions/checkout@v6
+      # the AIRAC data sets ($AIRAC_DATA, traffic.conf) and the files of
+      # the former documentation (DDR, so6, ALL_FT+)
+      - name: Data (private repository)
+        uses: ./.github/actions/airac-data
         with:
-          repository: xoolive/traffic_data
           token: ${{ secrets.PRIVATE_TOKEN }}
-          persist-credentials: false
-          path: ./traffic_data
-
-      - name: Create LFS file list (private repository)
-        working-directory: ./traffic_data
-        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
-        shell: bash
-
-      - name: Restore LFS cache (private repository)
-        uses: actions/cache@v5
-        id: lfs-cache
-        with:
-          path: ./traffic_data/.git/lfs
-          key: lfs-${{ hashFiles('./traffic_data/.lfs-assets-id') }}-v1
-
-      - name: Git LFS Pull (private repository)
-        working-directory: ./traffic_data
-        run: |
-          git remote set-url origin https://xoolive:${{ secrets.PRIVATE_TOKEN }}@github.com/xoolive/traffic_data.git
-          git lfs pull
-          unzip ENV_PostOPS_AIRAC_2111_04NOV2021_With_Airspace_Closure.zip -d airac_2111
-        shell: bash
+          include: "*"
 
       - name: Cache folder for traffic
         uses: actions/cache@v5
@@ -86,14 +66,6 @@ jobs:
       - name: Install the project
         run: |
           uv sync --dev --all-extras
-
-      - name: AIRAC data in the configuration file
-        run: |
-          mkdir -p ~/.config/traffic
-          cat > ~/.config/traffic/traffic.conf <<EOF
-          [airac.eurocontrol.ddr]
-          2111 = ${{ github.workspace }}/traffic_data/airac_2111
-          EOF
 
       - name: Build pages
         env:

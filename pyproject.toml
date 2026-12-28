@@ -43,7 +43,7 @@ dependencies = [
   "python-dotenv>=1.0.1",
   "rich>=13.9.4",
   "rs1090>=0.4.4",
-  "traffic-thrust>=0.4.0",
+  "traffic-thrust>=0.5.0",
 ]
 
 [dependency-groups]
@@ -145,7 +145,7 @@ include = ["src/", "tests/"]
 rules = { "unused-type-ignore-comment" = "ignore", "unresolved-attribute" = "ignore" }
 
 [[tool.ty.overrides]]
-include = ["tangram/", "src/traffic/data/eurocontrol/aixm/routes.py"]
+include = ["tangram/"]
 rules = { "unresolved-import" = "ignore" }
 
 [[tool.ty.overrides]]

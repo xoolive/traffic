@@ -7,7 +7,6 @@ from cartes.crs import Mercator
 
 import pandas as pd
 from traffic.core import Flight, Traffic
-from traffic.data import eurofirs
 from traffic.data.samples import switzerland
 
 
@@ -138,15 +137,46 @@ def high_altitude(flight: Flight) -> bool:
     return float(flight.altitude_min) > 35000
 
 
+#: the bounding box of the Switzerland FIR in the AIXM data set of
+#: EUROCONTROL, AIRAC 2508 (``FIR_CYCLE`` in conftest.py)
+LSAS_BOUNDS = (5.9722, 45.8517, 10.4889, 47.8833)
+
+
+def check_chaining(sw_filtered: Traffic) -> None:
+    """The flights of 1 August 2018 above FL350 in the bounding box of LSAS.
+
+    The former eurofirs.json (2015) drew LSAS a little larger, to the west
+    (5.9561) and to the south (45.8258): it kept 784 flights, the shortest
+    with 60 samples. With AIRAC 2508:
+
+    - BAW79PL and EWG5EB are kept: they were not yet above FL350 (34750 ft,
+      35000 ft) in the strip south of 45.8517, now out of the box;
+    - GMI12HJ and IBK6622 skim the western edge: their first 10 and 11
+      samples were west of 5.9722, hence 52 samples (instead of 62, 63).
+    """
+    assert len(sw_filtered) == 786
+    assert sw_filtered.data.shape[0] > 80000
+    shortest = min(len(f) for f in sw_filtered)
+    assert shortest == 52
+    assert {f.callsign for f in sw_filtered if len(f) == shortest} == {
+        "GMI12HJ",
+        "IBK6622",
+    }
+    assert {"BAW79PL", "EWG5EB"} <= sw_filtered.callsigns
+    assert sw_filtered.data.altitude.max() == 47000.0
+
+
 @pytest.mark.slow
-def test_chaining() -> None:
+def test_chaining(fir: Any) -> None:
+    LSAS = fir("LSAS")
+    assert LSAS.flatten().bounds == pytest.approx(LSAS_BOUNDS, abs=1e-4)
     subset = switzerland.between("2018-08-01", "2018-08-02")
     assert subset is not None
     # TODO improve that typing, it's not great that we have to cast to Any
     # to be able to chain the methods
     subset_any = cast(Any, subset)
     sw_filtered = (
-        subset_any.inside_bbox(eurofirs["LSAS"])
+        subset_any.inside_bbox(LSAS)
         .assign_id()
         .pipe(high_altitude)
         .resample("10s")
@@ -156,11 +186,7 @@ def test_chaining() -> None:
         .airborne()
         .eval(max_workers=4)
     )
-
-    assert len(sw_filtered) == 784
-    assert sw_filtered.data.shape[0] > 80000
-    assert min(len(f) for f in sw_filtered) == 60
-    assert sw_filtered.data.altitude.max() == 47000.0
+    check_chaining(sw_filtered)
 
     # not smart to pop this out
     flight_id: str = sw_filtered.flight_ids.pop()
@@ -170,14 +196,14 @@ def test_chaining() -> None:
 
 
 @pytest.mark.slow
-def test_chaining_with_lambda() -> None:
+def test_chaining_with_lambda(fir: Any) -> None:
     subset = switzerland.between("2018-08-01", "2018-08-02")
     assert subset is not None
     # TODO improve that typing, it's not great that we have to cast to Any
     # to be able to chain the methods
     subset_any = cast(Any, subset)
     sw_filtered = (
-        subset_any.inside_bbox(eurofirs["LSAS"])
+        subset_any.inside_bbox(fir("LSAS"))
         .assign_id()
         .pipe(lambda flight: flight.altitude_min > 35000)
         .resample("10s")
@@ -187,11 +213,7 @@ def test_chaining_with_lambda() -> None:
         .airborne()
         .eval(max_workers=4)
     )
-
-    assert len(sw_filtered) == 784
-    assert sw_filtered.data.shape[0] > 80000
-    assert min(len(f) for f in sw_filtered) == 60
-    assert sw_filtered.data.altitude.max() == 47000.0
+    check_chaining(sw_filtered)
 
 
 def test_none() -> None:

@@ -1,85 +1,59 @@
 """Tests for field15 route parsing and resolver integration.
 
 Tests that require external AIXM data are guarded by ``@pytest.mark.slow``
-and skip unless ``TRAFFIC_TEST_AIXM_DIR`` is set in the environment.
+and skip unless ``$AIRAC_DATA/eurocontrol_aixm/AIRAC_2508`` exists.
 
 Unit tests (the bulk of this file) exercise the Python bindings directly via
-``thrust.data.field15.Field15Parser`` and the resolver plumbing without
+``thrust.field15.parse`` and the resolver plumbing without
 requiring any on-disk navigation database.
 """
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
-
 import pytest
+
+#: the EUROCONTROL cycle tested, in $AIRAC_DATA
+AIXM_CYCLE = "eurocontrol_aixm/AIRAC_2508"
 
 # ---------------------------------------------------------------------------
 # Thrust field15 Python binding tests (pure parser — no DB needed)
 # ---------------------------------------------------------------------------
 
 
-def _import_field15_parser():
-    """Return Field15Parser, or skip if thrust is unavailable."""
-    try:
-        from thrust.data.field15 import (  # ty: ignore[unresolved-import]
-            Field15Parser,
-        )
-
-        return Field15Parser
-    except ImportError:
-        pytest.skip("thrust Python bindings not installed")
+def _parse(route: str) -> list:
+    """The tokens of a field 15 (``thrust.field15.parse``): strings for the
+    connectors (``DCT``), dicts for the others (``{"waypoint": ...}``)."""
+    field15 = pytest.importorskip("thrust.field15")
+    return field15.parse(route)
 
 
 def test_parse_direct_route_returns_tokens():
-    """A simple DCT route tokenises to aerodrome + DCT + waypoint sequences."""
-    pytest.importorskip("thrust")
-    Field15Parser = _import_field15_parser()
-
-    tokens = Field15Parser.parse("LFPG DCT LACOU DCT LFLL")
-    # At minimum we expect points and connectors — not an empty list
-    assert len(tokens) >= 3
+    """A simple DCT route tokenises to aerodromes, DCT and waypoints."""
+    assert _parse("LFPG DCT LACOU DCT LFLL") == [
+        {"aerodrome": "LFPG"},
+        "DCT",
+        {"waypoint": "LACOU"},
+        "DCT",
+        {"aerodrome": "LFLL"},
+    ]
 
 
 def test_parse_airway_route_contains_airway_connector():
     """A route with an ATS airway segment contains an airway connector."""
-    pytest.importorskip("thrust")
-    Field15Parser = _import_field15_parser()
-    tokens = Field15Parser.parse("LFPG DCT LACOU UM184 VEBIT DCT LFLL")
-    # Alternatively check by repr — Connector.Airway should appear
-    token_reprs = [repr(t) for t in tokens]
-    assert any("UM184" in r for r in token_reprs)
+    tokens = _parse("LFPG DCT LACOU UM184 VEBIT DCT LFLL")
+    assert {"airway": "UM184"} in tokens
 
 
 def test_parse_speed_altitude_modifier():
-    """A speed/altitude prefix should parse as a Modifier token."""
-    pytest.importorskip("thrust")
-    Field15Parser = _import_field15_parser()
-    from thrust.data.field15 import (  # ty: ignore[unresolved-import]
-        Modifier,
-    )
-
-    # Typical field 15 with speed/level modifier
-    tokens = Field15Parser.parse("N0450F350 LFPG DCT LACOU")
-    modifier_tokens = [t for t in tokens if isinstance(t, Modifier)]
-    assert len(modifier_tokens) >= 1
+    """A speed/level prefix is parsed as a modifier."""
+    tokens = _parse("N0450F350 LFPG DCT LACOU")
+    assert tokens[0] == {"speed": {"kts": 450}, "altitude": {"FL": 350}}
 
 
 def test_parse_dct_only_route_has_no_airway():
-    """A DCT-only route should produce no Connector.Airway tokens."""
-    pytest.importorskip("thrust")
-    Field15Parser = _import_field15_parser()
-
-    tokens = Field15Parser.parse("LFPG DCT NARAK DCT LFLL")
-    token_reprs = [repr(t) for t in tokens]
-    # Should contain DCT but no airway codes like L738
-    assert not any(
-        r
-        for r in token_reprs
-        if "Airway" in r
-        or any(code in r for code in ["UN869", "UM184", "L738", "UL613"])
-    )
+    """A DCT-only route has no airway connector."""
+    tokens = _parse("LFPG DCT NARAK DCT LFLL")
+    assert not any(isinstance(t, dict) and "airway" in t for t in tokens)
 
 
 # ---------------------------------------------------------------------------
@@ -88,15 +62,9 @@ def test_parse_dct_only_route_has_no_airway():
 
 
 @pytest.mark.slow
-def test_airac_database_enrich_route_returns_segments():
+def test_airac_database_enrich_route_returns_segments(airac_data):
     """AiracDatabase.enrich_route returns Segment objects."""
-    aixm_dir = os.environ.get("TRAFFIC_TEST_AIXM_DIR")
-    if aixm_dir is None:
-        pytest.skip("Set TRAFFIC_TEST_AIXM_DIR to run AIXM field15 test")
-
-    path = Path(aixm_dir).expanduser()
-    if not path.exists():
-        pytest.skip(f"AIXM path not found: {path}")
+    path = airac_data(AIXM_CYCLE)
 
     try:
         from thrust.core.field15 import AiracDatabase  # type: ignore[import]
@@ -121,15 +89,9 @@ def test_airac_database_enrich_route_returns_segments():
 
 
 @pytest.mark.slow
-def test_airac_database_enrich_route_segment_to_dict():
+def test_airac_database_enrich_route_segment_to_dict(airac_data):
     """Segment.to_dict() returns a dict with start/end keys."""
-    aixm_dir = os.environ.get("TRAFFIC_TEST_AIXM_DIR")
-    if aixm_dir is None:
-        pytest.skip("Set TRAFFIC_TEST_AIXM_DIR to run AIXM field15 test")
-
-    path = Path(aixm_dir).expanduser()
-    if not path.exists():
-        pytest.skip(f"AIXM path not found: {path}")
+    path = airac_data(AIXM_CYCLE)
 
     try:
         from thrust.core.field15 import AiracDatabase  # type: ignore[import]
@@ -137,14 +99,17 @@ def test_airac_database_enrich_route_segment_to_dict():
         pytest.skip("thrust Python bindings not installed")
 
     db = AiracDatabase(path.as_posix())
-    segments = db.enrich_route("LFPG DCT LACOU DCT LFLL")
-    assert len(segments) > 0
+    # the aerodromes of departure and destination make no segment: the
+    # direct between the two points does
+    segments = db.enrich_route("LFPG DCT LACOU DCT VEBIT DCT LFLL")
+    assert len(segments) == 1
 
     d = segments[0].to_dict()
     assert "start" in d
     assert "end" in d
     assert "latitude" in d["start"]
     assert "longitude" in d["start"]
+    assert (d["start"]["name"], d["end"]["name"]) == ("LACOU", "VEBIT")
 
 
 # ---------------------------------------------------------------------------
@@ -181,17 +146,9 @@ def test_module_level_parse_route_raises_without_nixm():
 
 
 @pytest.mark.slow
-def test_resolver_parse_route_with_aixm():
+def test_resolver_parse_route_with_aixm(airac_data):
     """Resolver.parse_route returns segments when AIXM is configured."""
-    aixm_dir = os.environ.get("TRAFFIC_TEST_AIXM_DIR")
-    if aixm_dir is None:
-        pytest.skip(
-            "Set TRAFFIC_TEST_AIXM_DIR to run AIXM resolver field15 test"
-        )
-
-    path = Path(aixm_dir).expanduser()
-    if not path.exists():
-        pytest.skip(f"AIXM path not found: {path}")
+    path = airac_data(AIXM_CYCLE)
 
     from traffic.data.resolver import Resolver
 
@@ -208,27 +165,24 @@ def test_resolver_parse_route_with_aixm():
 
 
 @pytest.mark.slow
-def test_resolver_parse_route_airway_segment_has_name():
+def test_resolver_parse_route_airway_segment_has_name(airac_data):
     """Segments on an ATS airway have a non-None name field."""
-    aixm_dir = os.environ.get("TRAFFIC_TEST_AIXM_DIR")
-    if aixm_dir is None:
-        pytest.skip(
-            "Set TRAFFIC_TEST_AIXM_DIR to run AIXM resolver field15 test"
-        )
-
-    path = Path(aixm_dir).expanduser()
-    if not path.exists():
-        pytest.skip(f"AIXM path not found: {path}")
+    path = airac_data(AIXM_CYCLE)
 
     from traffic.data.resolver import Resolver
 
     r = Resolver().eurocontrol(aixm=path)
-    # UM184 is a well-known upper airway in France
-    segments = r.parse_route("LACOU UM184 VEBIT")
-    assert len(segments) > 0
-    # At least some segments should have name "UM184"
-    names = {seg.get("name") for seg in segments}
-    assert "UM184" in names
+    # UM184 in AIRAC 2508 (HEMEL to TUPAR): EKRAS, RINSO, EPAPU, USODA, LUGEN
+    segments = r.parse_route("EKRAS UM184 LUGEN")
+    assert [seg["start"]["name"] for seg in segments] == [
+        "EKRAS",
+        "RINSO",
+        "EPAPU",
+        "USODA",
+    ]
+    assert segments[-1]["end"]["name"] == "LUGEN"
+    # all the segments along the airway have its name
+    assert {seg.get("name") for seg in segments} == {"UM184"}
 
 
 # ---------------------------------------------------------------------------

@@ -8,13 +8,14 @@ from typing import Any
 
 import pandas as pd
 
-from .core import Resolver
+from .core import Endpoint, Resolver
 from .models import (
     EntityKind,
     ResolutionResult,
     ResolverProvider,
     ResolverSource,
 )
+from .procedure import AmbiguousProcedureError, Procedure, ProcedurePoint
 from .providers import (
     AIXMAirportsProvider,
     AIXMAirspacesProvider,
@@ -36,9 +37,9 @@ from .providers import (
     NasrAirspacesProvider,
     NasrAirwaysProvider,
     NasrNavpointsProvider,
-    NasrPolicy,
     OurAirportsProvider,
 )
+from .providers.faa import download_cifp, download_faa_arcgis, download_nasr
 from .route import ResolvedRoute
 
 __all__ = [
@@ -47,12 +48,14 @@ __all__ = [
     "AIXMAirwaysProvider",
     "AIXMField15Provider",
     "AIXMNavpointsProvider",
+    "AmbiguousProcedureError",
     "BasicAirwaysProvider",
     "BasicNavaidsProvider",
     "DDRAirportsProvider",
     "DDRAirspacesProvider",
     "DDRAirwaysProvider",
     "DDRNavpointsProvider",
+    "Endpoint",
     "EntityKind",
     "FaaArcgisAirportsProvider",
     "FaaArcgisAirspacesProvider",
@@ -63,8 +66,9 @@ __all__ = [
     "NasrAirspacesProvider",
     "NasrAirwaysProvider",
     "NasrNavpointsProvider",
-    "NasrPolicy",
     "OurAirportsProvider",
+    "Procedure",
+    "ProcedurePoint",
     "ResolutionResult",
     "ResolvedRoute",
     "Resolver",
@@ -72,15 +76,21 @@ __all__ = [
     "ResolverSource",
     "aiploader",
     "data",
+    "download_cifp",
+    "download_faa_arcgis",
+    "download_nasr",
     "eaipchina",
     "eurocontrol",
     "faa",
     "from_config",
     "nat",
+    "open_aixm",
     "parse_route",
     "register",
     "resolve",
+    "sia_france",
     "sources_frame",
+    "xplane",
 ]
 
 
@@ -159,14 +169,37 @@ def aiploader(
     return _default()
 
 
+def open_aixm(
+    root: str | Path,
+    *,
+    when: None | str | pd.Timestamp = None,
+    **metadata: Any,
+) -> Resolver:
+    """Add the AIXM data sets of states; see :meth:`Resolver.open_aixm`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().open_aixm(root, when=when, **metadata)
+    return _default()
+
+
+def sia_france(
+    path: str | Path,
+    *,
+    when: None | str | pd.Timestamp = None,
+    **metadata: Any,
+) -> Resolver:
+    """Add the export of the SIA (France); see :meth:`Resolver.sia_france`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().sia_france(path, when=when, **metadata)
+    return _default()
+
+
 def faa(
     *,
     nasr: None | str | Path = None,
     arcgis: None | str | Path = None,
+    cifp: None | str | Path = None,
     airac: None | str = None,
     when: None | str | pd.Timestamp = None,
-    nasr_policy: None | NasrPolicy = None,
-    effective_date: None | str = None,
     **metadata: Any,
 ) -> Resolver:
     """Add the data of the FAA; see :meth:`Resolver.faa`."""
@@ -174,12 +207,18 @@ def faa(
     _DEFAULT_RESOLVER = _default().faa(
         nasr=nasr,
         arcgis=arcgis,
+        cifp=cifp,
         airac=airac,
         when=when,
-        nasr_policy=nasr_policy,
-        effective_date=effective_date,
         **metadata,
     )
+    return _default()
+
+
+def xplane(path: str | Path, *, airac: None | str = None) -> Resolver:
+    """Add the procedures of X-Plane; see :meth:`Resolver.xplane`."""
+    global _DEFAULT_RESOLVER
+    _DEFAULT_RESOLVER = _default().xplane(path, airac=airac)
     return _default()
 
 
@@ -204,12 +243,19 @@ def resolve(
     fix: None | str = None,
     airway: None | str = None,
     airspace: None | str = None,
+    sid: None | str = None,
+    star: None | str = None,
+    approach: None | str = None,
+    runway: None | str = None,
+    transition: None | str = None,
     source: None | str = None,
     kind: None | EntityKind = None,
     reference: None | tuple[float, float] = None,
     when: None | str | pd.Timestamp = None,
-    **kwargs: object,
+    **kwargs: Any,
 ) -> ResolutionResult:
+    """See :meth:`Resolver.resolve`: ``resolve(sid="BOTPU3T",
+    airport="ZBTJ", runway="34L").procedure``."""
     return _default().resolve(
         code=code,
         airport=airport,
@@ -217,6 +263,11 @@ def resolve(
         fix=fix,
         airway=airway,
         airspace=airspace,
+        sid=sid,
+        star=star,
+        approach=approach,
+        runway=runway,
+        transition=transition,
         source=source,
         kind=kind,
         reference=reference,

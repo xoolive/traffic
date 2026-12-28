@@ -866,8 +866,8 @@ class GeoDBMixin(DataFrameMixin):
         :class:`~traffic.data.basic.navaid.Navaids`.
 
         ```pycon
-        >>> from traffic.data import airways
-        >>> airways.extent(eurofirs['LFBB'])  # doctest: +SKIP
+        >>> from traffic.data import airspaces, airways
+        >>> airways.extent(airspaces.type("FIR")["LFBB"])  # doctest: +SKIP
           route    id   navaid   latitude    longitude
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           A25      6    GODAN    47.64       -1.96
