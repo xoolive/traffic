@@ -1049,6 +1049,14 @@ class Traffic(HBoxMixin, GeographyMixin):
     ): ...
 
     @lazy_evaluation()
+    def descent(self, /, *args, method="default", **kwargs):  # type: ignore
+        ...
+
+    @lazy_evaluation()
+    def continuous_descent(self, /, *args, **kwargs):  # type: ignore
+        ...
+
+    @lazy_evaluation()
     def landing_at(self, airport: str) -> bool:  # type: ignore
         ...
 

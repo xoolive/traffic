@@ -7,6 +7,12 @@ Alignment detection
 .. automodule:: traffic.algorithms.navigation.alignment
     :members:
 
+Descent detection
+-----------------
+
+.. automodule:: traffic.algorithms.navigation.descent
+    :members:
+
 Go-around detection
 -------------------
 
